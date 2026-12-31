@@ -12,8 +12,10 @@
 # the tip (stated by the user); every other size an estimate. Inside, the
 # storey floors and newel stairs from the ground floor to the spire drum's
 # floor (staircases through the whole building: stated by the user; their
-# type, corner and blocks an estimate). The plot's frame, y 0 the ground
-# walking level.
+# type, corner and blocks an estimate; a flat landing at every turn,
+# 3 clear rows over every tread and lanterns all the way up: stated by
+# the user). Glass in every window: stated by the user. The plot's
+# frame, y 0 the ground walking level.
 theme: greymantle
 site: 2x2 chunks
 
@@ -39,7 +41,8 @@ buildings:
         - {at: [5, 13], tier: 2}
         - {at: [4, 10], tier: 3}
       newel stairs: {block: spruce stairs, newel: stone bricks, corner: back left}   # a ring round a newel in each tier's corner
-      stair railing: spruce fence    # round each stairwell, open at the way off
+      stair railing: spruce fence    # round the drum floor's stairwell, open at the way off
+      glazed openings: yes           # glass panes in every arrow slit, gate tower slit and belfry opening (USER)
     keep gate:
       wide: 12                       # x 10..21, flush with the pilasters
       towers: {wide: 3, tall: 20}

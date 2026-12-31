@@ -13,11 +13,12 @@ for two tiers under a bigger spire.
 
 The render set covers the outside (front-left and back-right isos, front
 elevation), a plan per tier and a roof plan, a section and a cutaway, the
-stairs (a cutaway of the whole stair core, one per tier, a section through it
-and a plan at every floor), and the 3D files (Litematica, structure block,
-browser viewer and a placement note). The interior is the storey floors and
-the stairs between them (see Stairs); no rooms or furnishings yet. The
-75-block keep has three views and no 3D files, and no stairs.
+stairs (a cutaway of the whole stair core, one per tier, one lap close up, a
+section through it and a plan at every floor), and the 3D files (Litematica,
+structure block, browser viewer and a placement note). The interior is the
+storey floors and the stairs between them (see Stairs); no rooms or
+furnishings yet. Every opening is glazed (see Glass). The 75-block keep has
+three views and no 3D files, and no stairs.
 
 ## Frame
 
@@ -46,90 +47,117 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
   the arris; the panels between them recessed 1 block. A string course at each
   setback: a diorite band under a deepslate-brick deck edge. A cobblestone base
   course (2 rows) at the foot, a deepslate-brick plinth row on each upper tier.
-  Arrow slits (3 tall) in the base. In the middle and upper shafts, a pair of
+  Glazed arrow slits (3 tall) in the base. In the middle and upper shafts, a pair of
   Gothic windows on every face of every storey: a projecting diorite sill,
   glass 2 wide and 6 tall from 2 above the floor, a point of two upside-down
   diorite stairs (glass behind, half a block of glass at the apex) and a
   chiseled keystone, so the head reaches 8 above the sill; bare wall (the slab)
   above. The glass sits in the panel plane, with a 1-deep reveal inside.
 - **Spire**: a 12 x 12 drum (y 72..85, 14 rows so the top stays at 100 with
-  24-tall tiers) with 2-wide, 8-tall belfry openings on each
+  24-tall tiers) with 2-wide, 8-tall glazed belfry openings on each
   face and a diorite band, then a steep deepslate tile pyramid (rings 12, 10, 8 and 6
   wide, 3 rows each, y 86..97), ending on a 4 x 4 iron block layer (y 98) that
   carries the beacons (y 99, top face at 100). No battlement crown.
 - **Gatehouse**: a fortified gatehouse on the front face, kept
   inside the 24 x 24 footprint so the ring stays free: a 12-wide frontispiece
   flush with the corner pilasters (so it stands proud of the recessed panel),
-  two 3-wide flanking towers with slits and merlons, a crenellated gate wall
+  two 3-wide flanking towers with glazed slits and merlons, a crenellated gate wall
   between them, a 4-wide diorite arch with keystones and springers, an iron-bar
   portcullis 1 block in and dark oak doors 3 in, torches either side.
 
 ## Stairs
 
 The first step of the interior: a way up from the ground floor through every
-storey to the spire drum's floor, written as two parts of the `keep:` line
+storey to the spire drum's floor, written as parts of the `keep:` line
 (`newel stairs: {block: spruce stairs, newel: stone bricks, corner: back left}`
-and `stair railing: spruce fence`). Everything is inside the shell: no block
-of the outside changes (see Exterior check).
+and `stair railing: spruce fence`). Everything is inside the shell; the only
+change to the outside is the glass (see Glass and Exterior check).
 
-- **Type**: a spiral (newel) stair, a 3 x 3 ring round a 1 x 1 stone brick
-  newel, a stair on every cell, so 8 rows a lap and 12 cells a storey. Under
-  each tread an upside-down stair of the same wood, so the flight reads as one
-  ribbon and no tread hangs by an edge.
+- **Walkable** (USER): a flat landing at every turn, so no stair stands on a
+  cell where the way changes direction; every stair is walked onto from its
+  low side, one row up, never from the side; no jumps (between two cells of
+  the walk the rise is 0 on a landing or 1 by a stair); 3 clear rows over
+  every stair and landing. `tests/test_mason_keep.py` checks all of it on the
+  built world.
+- **Type**: a square newel stair, a 3 x 3 ring round a 1 x 1 stone brick
+  newel: a spruce-plank landing on each corner of the ring and a spruce stair
+  on each side between them, so a lap is 8 cells and 4 rows, and the lap above
+  passes exactly 3 clear rows over the one below (no underside blocks: they
+  would eat that headroom). 72 stairs and 70 landings from floor 0 to 72.
 - **Where**: in each tier's inside back-left corner (left = low x, back =
   high z), against both walls, so every storey keeps the rest of its floor as
-  one clear L (base 18 x 18, middle 14 x 14, upper 10 x 10, each less the 4 x 4
-  corner of the stair and its railing). A tier set back 2 puts the next tier's
-  newel 2 in along the diagonal, so the three rings share a corner cell: the
-  stair crosses there to the next ring, which turns the other way. The core
-  steps in with the tiers, like the tiers themselves.
+  one clear L. A tier set back 2 puts the next tier's newel 2 in along the
+  diagonal, so two rings share a corner landing: the way crosses there to the
+  next ring, on the flat. The core steps in with the tiers.
 
-  | Ring | Newel (x, z) | Treads (rows) | Storeys |
+  | Ring | Newel (x, z) | Walk (top of the steps) | Floors met |
   |---|---|---|---|
-  | base | 8, 23 | y 0 to 21 | 1, 2 |
-  | middle | 10, 21 | y 22 to 41 | 3, 4 |
-  | upper | 12, 19 | y 42 to 70, and a last tread at 12, 17 (y 71) | 4 (top), 5, 6 |
+  | base | 8, 23 | 0 to 21 | 0 (way in), 12 |
+  | middle | 10, 21 | 21 to 43 | 24, 36 |
+  | upper | 12, 19 | 43 to 69, then a last flight of 3 stairs to 72 | 48, 60, 72 |
 
-- **Ways off**: at every floor a tread level with it stands beside a cell of
-  the room, open in the railing: floor 12 at x 10, z 24; floor 24 at 9, 19;
-  floor 36 at 12, 22; floor 48 at 11, 17; floor 60 at 14, 20. The way in on the
-  ground floor is along the left wall at 7, 22. The top tread steps out of the
-  ring onto the spire drum's floor at y 72 (off at 12, 16), inside the hollow
-  belfry drum, with the belfry openings round it.
-- **Headroom**: 3 clear rows over every tread (2 is the least a player
-  needs), and 7 over the tread a lap below. Where the last treads of a tier run
-  under the next tier's walls, the slab between (inside the walls, never the
-  outer face) is cut away: the base ring's top treads reach y 21 with 3 clear
-  rows under the middle tier's wall at 24.
+- **Ways off**: every floor is met by a corner landing level with it beside a
+  doorway (3 tall) into the room: the way in on the ground floor at x 10, z 24
+  (from the landing at 9, 24, the floor itself); floor 12 at 10, 24; floors 24
+  and 36 at 9, 19; floors 48 and 60 at 14, 20. At the top the way goes on out
+  of the upper ring's front-right corner in a straight flight of 3 stairs up
+  through the upper tier's deck (13, 17 to 13, 15) onto the spire drum's floor
+  at 72 (off at 13, 14), inside the hollow belfry drum.
+- **Stair towers**: on each storey, walls of stone bricks round the rings it
+  holds, floor to ceiling, with the doorway at the way off; masonry fills
+  under the steps (never in their clear rows), so nothing beside the walk is
+  a floor a row above or below it: a player can only get on or off at a
+  doorway. Each tower takes about a 5 x 5 corner of its storey.
+- **Lighting** (USER): a lantern in a niche of the tower or shell wall beside
+  a landing, one row over it (the niche never opens the outer face); 14 of
+  them, placed so every stair and landing is within 4 blocks of one (the
+  farthest is 3.7). The landings take most of the light; the glow stays the
+  renderer's subtle one.
 - **Stairwells**: each ring's shaft is open through the slabs it climbs
-  through (the cut blocks are all inside the tiers' inside faces); a spruce
-  fence stands round the hole on every floor from 12 to 72, open at the way
-  off. The upper ring starts in storey 4, so storey 4 has the middle ring and
-  the first six treads of the upper ring round the upper newel (from floor 36).
-- **Windows**: the stair passes inside some Gothic windows of the middle and
-  upper shafts and inside two of the base's arrow slits (as a castle's stair
-  would); from outside, the stair is seen through that glass.
-- **Materials**: spruce stairs (treads and the ribbon under them), a stone
-  brick newel (weathered with the walls), spruce fence; all in Bedrock
-  Edition. Stone brick stairs read like the rest of the shell; the stairs block
-  is one word in `keep.mason.yaml` (`block: stone brick stairs`).
-- **The set-back walks are not reached** (open): the walks at 24, 48 and 72
-  have no opening onto them from inside. The tier walls are solid at deck level,
-  and a belfry opening's sill (a slab at y 73) is 1.5 over the spire walk, too
-  high to step back in. Reaching them needs a change to the outside, so it is
-  left for a decision: a door through the middle shaft's wall at floor 24 and
-  the upper shaft's at 48 (2 tall, in a panel), and a door or a step at one
-  belfry opening for the spire walk.
-- **Floors**: none added or moved; the storeys of 12 on slabs 2 thick take a
-  12-cell lap each.
+  through (inside the tiers' inside faces only), inside the stair tower; on
+  the spire drum's floor, which has no tower, a spruce fence goes round the
+  hole, open at the way off.
+- **Windows**: the stair towers stand inside some openings: the base's arrow
+  slits at z 23 (left face) and x 8 (back face), and in the middle and upper
+  shafts the Gothic windows nearest the corner, which now light the stairs.
+  Half of two Gothic windows of the middle shaft (left face at z 19, back face
+  at x 12) have a tower wall behind them, seen through the glass from outside.
+- **Materials**: spruce stairs, spruce plank landings, a stone brick newel
+  and tower walls (weathered with the shell), lanterns, spruce fence; all in
+  Bedrock Edition.
+- **The set-back walks are not reached** (open, unchanged): the walks at 24,
+  48 and 72 have no opening onto them from inside. Reaching them needs a door
+  through the outside, left for a decision: a door through the middle shaft's
+  wall at floor 24 and the upper shaft's at 48 (2 tall, in a panel), and a
+  door or a step at one belfry opening for the spire walk.
+- **Floors**: none added or moved; each storey of 12 rows is 3 laps.
+
+## Glass
+
+`glazed openings: yes` (USER: all the ward keep windows should have glass)
+sets the theme's glass panes in every opening that had none; the Gothic
+windows were glazed already.
+
+| Opening | Where | Glass |
+|---|---|---|
+| Arrow slits | base, every face, columns 4, 8, 15, 19 from rows 6, 12, 18, 3 tall (48 slits) | in the panels' plane, as the Gothic windows' glass |
+| Gate tower slits | both gate towers, rows 6 and 12, 3 tall (4 slits) | 1 in from the towers' face |
+| Belfry openings | spire drum, every face, columns 5 and 6, y 74 to 81 | 1 in from the drum's face |
+| Gothic windows | middle and upper shafts | unchanged (glass already) |
+
+The gate passage stays open (its portcullis and doors are the way in). 220
+panes; with them no air from outside reaches a room or the drum (a test fills
+the air from outside and finds no way in). The 75-block keep says
+`glazed openings` too: its slits and belfry openings take 268 panes.
 
 ### Exterior check
 
-The keep's blocks outside the tiers' inside faces are the same before and
-after the stairs (a block-by-block comparison: every changed block is inside).
-The outside pictures (iso, rear iso, front, roof plan) differ only inside
-window and slit openings, where the new stairs and railings are now seen
-through the glass; the roof plan is pixel-identical.
+Block by block, the keep's outside is the same as before the stairs but for
+the 220 panes in the openings (and 4 lantern niches in the shell's inner
+layer, which don't reach the outer face). Rendered without labels, the
+outside pictures (iso, rear iso, front) differ only inside the openings (the
+glass, and the towers and stairs seen through it); the roof plan is
+pixel-identical.
 
 ## Decisions
 
@@ -193,7 +221,7 @@ it is 1 row inside the parapet with lantern pinnacles at the corners.
 | Belfry openings | one 2-wide per face, 8 tall | two 2-wide per face, 7 tall |
 | Pyramid rings | 12, 10, 8, 6; 3 rows each; y 86..97 | 16, 14, 12, 10, 8, 6; 2 rows each; y 61..72 |
 | Iron layer, beacons | y 98, y 99 (top 100) | y 73, y 74 (top 75) |
-| Blocks (with the plot's grass) | 17,358 (17,228 before the stairs) | 14,728 |
+| Blocks (with the plot's grass) | 18,164 (17,228 before the stairs and glass) | 14,996 (14,728 before the glass) |
 
 ## Sizes (the lines of `keep.mason.yaml`)
 
@@ -211,7 +239,9 @@ it is 1 row inside the parapet with lantern pinnacles at the corners.
 | Keep gate | 12 wide, towers 3 wide by 20 tall, wall 14, passage 4 by 4, portcullis 1 in, doors 3 in | ESTIMATE |
 | Beacon spire | drum 14 tall 6 in, belfry openings 8 tall at 5 and 6, 3 rows a ring, iron top 4 wide, beacons 2 wide | ESTIMATE (USER: a beacon at the tip) |
 | Placement | plot frame, walking level Y 93 | ESTIMATE (no plot chosen) |
-| Stairs (`newel stairs`, `stair railing`) | a newel stair 3 x 3 in each tier's back-left corner, a stair a cell, spruce on a stone brick newel, spruce fence railing; 3 clear rows over each tread | ESTIMATE (USER: staircases through the whole building) |
+| Stairs (`newel stairs`, `stair railing`) | a newel stair 3 x 3 in each tier's back-left corner, spruce stairs and plank landings on a stone brick newel, stair towers, spruce fence railing on the drum floor | ESTIMATE (USER: staircases through the whole building) |
+| Stair rules | a flat landing at every turn, stairs walked from the low side, 3 clear rows over every step, a lantern within 4 of every step | USER |
+| Glass (`glazed openings`) | glass panes in every slit and belfry opening | USER |
 
 Open: doors onto the set-back walks (see Stairs), rooms and furnishings, and
 which plot the keep goes on (the 3D files are in the plot frame until then).
@@ -233,15 +263,21 @@ writes, in `out/`:
   levels, and the Gothic windows from inside;
 - `ward_keep_cutaway.png`: the same back half in 3D from the front-left;
 - `ward_keep_stairs_cutaway.png`: the back-left quarter from the front-right,
-  the whole stair core from the ground to the spire floor;
+  the whole stair core from the ground to the spire floor, each tier's stair
+  tower cut away in front of its ring;
 - `ward_keep_stairs_base.png`, `ward_keep_stairs_middle.png`,
-  `ward_keep_stairs_upper.png`: the stair core of each tier, closer;
-- `ward_keep_stairs_section.png`: section through the stair core at z 19;
+  `ward_keep_stairs_upper.png`: the stair core of each tier, closer, inside its
+  stair tower (the lanterns kept with the block they stand on);
+- `ward_keep_stairs_flight.png`: one lap round the middle newel close up, its
+  landings and stairs numbered with their tops' heights (orange a landing,
+  blue a stair) and the lantern over a landing;
+- `ward_keep_stairs_section.png`: section through the stair core, cut in steps
+  along each ring's front;
 - `ward_keep_plan_stairs_0.png` to `ward_keep_plan_stairs_72.png`: the
   back-left corner at each floor (0, 12, 24, 36, 48, 60, 72), cut 2 over it:
-  the stairwell (dashed), its railing, the way off, and each tread seen from
-  above numbered with the height of its top (blue from that floor up, grey
-  below). The numbers are `marks` in `keep.mason.toml`, written from the
+  the ring (dashed), its stair tower and doorway, and each step seen from
+  above numbered with the height of its top (blue a stair, orange a landing,
+  grey below that floor). The numbers are `marks` in `keep.mason.toml`, written from the
   built stairs; they need writing again if the stairs change.
 
 `python -m blockrender.mason build scenes/greymantle/ward-keep/keep75.variant.toml`
@@ -257,6 +293,6 @@ The same build writes, in `out/ward_keep_3d/`: `ward_keep.litematic`, the
 structure-block pieces `ward_keep_tile_0_{0,1,2}_0.nbt` (the keep is 102 tall,
 so the `.nbt` is split into 48-high tiles), `ward_keep_viewer.html` (a
 self-contained browser viewer with a layer slider) and
-`ward_keep_placement.txt` (the paste corner and the tile corners). 17,358
+`ward_keep_placement.txt` (the paste corner and the tile corners). 18,164
 blocks, box 32 x 102 x 32, paste corner X 0, Y 91, Z 0 in the plot frame (see
 Decisions).
