@@ -31,7 +31,7 @@
   code { font: 12px ui-monospace, Menlo, Consolas, monospace; }
   #help { position: absolute; right: 10px; bottom: 8px; background: #fffc; padding: 4px 8px; border-radius: 6px; color: #555; font-size: 12px; pointer-events: none; }
   #err { position: absolute; left: 20px; top: 20px; color: #a00; font-weight: 600; }
-  #tog, #tip { display: none; }
+  #tog, #tip, #gbtn { display: none; }
   #more svg { max-width: 100%; height: auto; }
   #more table { display: table; }
   /* touch screens: bigger targets */
@@ -39,6 +39,7 @@
     button { min-height: 40px; min-width: 40px; padding: 6px 10px; }
     input[type=range] { height: 32px; }
     input[type=checkbox] { width: 20px; height: 20px; vertical-align: -4px; }
+    .row label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
   }
   /* ---- compact layout: phones (portrait or landscape) and narrow windows ---- */
   @media (max-width: 760px), (max-height: 520px) and (orientation: landscape) {
@@ -46,11 +47,12 @@
     #side { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 72%; padding: 0;
             display: flex; flex-direction: column; overflow: hidden; border-right: 0; border-top: 1px solid #d6d1c4;
             border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px #0002; z-index: 5; }
-    #bar { flex: none; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t g" "l l"; align-items: center; column-gap: 8px;
+    #bar { flex: none; display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "t b g" "l l l"; align-items: center; column-gap: 8px;
            padding: 8px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
     body.open #bar { padding-bottom: 6px; border-bottom: 1px solid #e3ded2; }
     #bar h1 { grid-area: t; font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #tog { grid-area: g; display: inline-block; }
+    #gbtn { grid-area: b; display: inline-block; }
     #barlayer { grid-area: l; }
     #barlayer .row { margin: 4px 0 0; }
     #more { display: none; flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -66,10 +68,10 @@
   }
   /* landscape phones: the opened panel slides in from the left, full height */
   @media (max-height: 520px) and (orientation: landscape) {
-    #bar { grid-template-columns: minmax(80px, 30%) 1fr auto; grid-template-areas: "t l g"; }
+    #bar { grid-template-columns: minmax(80px, 30%) 1fr auto auto; grid-template-areas: "t l b g"; }
     #barlayer .row { margin: 0; }
     body.open #side { top: 0; right: auto; width: min(380px, 55vw); max-height: none; border-radius: 0 14px 14px 0; border-top: 0; border-right: 1px solid #d6d1c4; }
-    body.open #bar { grid-template-columns: 1fr auto; grid-template-areas: "t g" "l l"; padding-top: calc(8px + env(safe-area-inset-top)); }
+    body.open #bar { grid-template-columns: 1fr auto auto; grid-template-areas: "t b g" "l l l"; padding-top: calc(8px + env(safe-area-inset-top)); }
     body.open #barlayer .row { margin-top: 4px; }
     #tip { right: auto; max-width: 46%; }
   }
@@ -77,13 +79,14 @@
 </head>
 <body>
 <div id="side">
-  <div id="bar"><h1 id="title"></h1><div id="barlayer"></div><button id="tog" aria-expanded="false" aria-controls="more">Controls</button></div>
+  <div id="bar"><h1 id="title"></h1><div id="barlayer"></div><button id="gbtn" aria-pressed="false" title="grid lines on blocks (also: G)">Grid</button><button id="tog" aria-expanded="false" aria-controls="more">Controls</button></div>
   <div id="more">
   <div class="muted" id="note"></div>
   <div class="box" id="place"></div>
   <h2>Layer</h2>
   <div id="layerslot"><div class="row" id="layerrow"><button id="ydn" title="one layer down (also: PageDown / S)">&minus;</button><input type="range" id="ys" aria-label="layer"><button id="yup" title="one layer up (also: PageUp / W)">+</button><span id="yval"></span></div></div>
   <div class="row"><label><input type="checkbox" id="only"> This layer only (layers below ghosted)</label></div>
+  <div class="row"><label title="thin lines along every block's edges, for telling blocks apart and counting them (also: G)"><input type="checkbox" id="lines"> Grid lines on blocks (G)</label></div>
   <div class="row" id="handrow" hidden><label><input type="checkbox" id="showhand" checked> Show hand-placed items (entities, decor)</label></div>
   <div class="row"><button id="all">Show whole build</button></div>
   <h2>Camera</h2>
@@ -100,7 +103,7 @@
   </div>
 </div>
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas>
-  <div id="help">Drag: orbit &middot; Right-drag or Shift-drag: pan &middot; Wheel: zoom &middot; Click: pin block</div>
+  <div id="help">Drag: orbit &middot; Right-drag or Shift-drag: pan &middot; Wheel: zoom &middot; Click: pin block &middot; G: grid lines</div>
   <div id="tip"></div>
   <div id="err"></div>
 </div>
@@ -177,16 +180,23 @@ void main() {
   if (uOnly > 0.5 && aY < uMaxY - 0.5) vG = 1.0;
   vCol = vec4(c, a);
 }`;
-// no drawn seams at block edges: coplanar blocks blend as in the game, faces read by their
-// shade, and real block borders come baked into the textures
-const FS = `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG; uniform float uPick;
+// By default no drawn seams at block edges: coplanar blocks blend as in the game, faces read
+// by their shade, and real block borders come baked into the textures. The "Grid lines"
+// toggle (uGrid) draws thin dark lines on every face along the 1x1 block grid, for telling
+// blocks apart and counting them: about uLineW device pixels wide where the GPU has screen
+// derivatives (OES_standard_derivatives), fading out where blocks get too small to count,
+// else a fixed fraction of a block. Never on sprite planes or in the pick pass.
+const DERIV = !!gl.getExtension('OES_standard_derivatives');
+const FS = (DERIV ? '#extension GL_OES_standard_derivatives : enable\n' : '') + `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG; uniform float uPick;
 uniform vec3 uBg; uniform sampler2D uAtlas; uniform vec3 uAtlasN;   // tiles per row, rows, 1 when the atlas is loaded
+uniform float uGrid; uniform float uLineW;
 void main() {
   vec4 c = vCol;
-  if (uPick < 0.5 && uAtlasN.z > 0.5 && vT > -0.5) {
+  vec2 fp = vF < 1.5 ? vec2(vP.z, vP.y) : vF < 3.5 ? vec2(vP.x, vP.z) : vec2(vP.x, vP.y);   // world coords on the face
+  ` + (DERIV ? `vec2 w = fwidth(fp);   // blocks per device pixel (outside any branch, as derivatives need)
+  ` : ``) + `  if (uPick < 0.5 && uAtlasN.z > 0.5 && vT > -0.5) {
     // real procedural texture: the tile maps onto the world-aligned 1x1 block face
-    vec2 f = vF < 1.5 ? vec2(vP.z, vP.y) : vF < 3.5 ? vec2(vP.x, vP.z) : vec2(vP.x, vP.y);
-    f = clamp(fract(f + 0.0001), 0.002, 0.998);
+    vec2 f = clamp(fract(fp + 0.0001), 0.002, 0.998);
     if (vF > 5.5) f = vec2(clamp(vF - 6.0, 0.002, 0.998), clamp(fract(vP.y - 0.0001), 0.002, 0.998));
     f.y = 1.0 - f.y;
     float col = mod(vT, uAtlasN.x), row = floor(vT / uAtlasN.x);
@@ -195,8 +205,16 @@ void main() {
     // the vertex stage sends the face shade (and highlight tints) in rgb; the texture supplies the hue
     c = vec4(t.rgb * vCol.rgb, vCol.a);
   }
+  if (uPick < 0.5 && uGrid > 0.5 && vF < 5.5) {
+    vec2 e = abs(fract(fp - 0.5) - 0.5);                  // distance to the nearest block edge, in blocks
+    ` + (DERIV ? `vec2 g = e / max(w, vec2(1e-6));                      // ... in device pixels
+    float l = 1.0 - smoothstep(uLineW * 0.5 - 0.5, uLineW * 0.5 + 0.5, min(g.x, g.y));
+    l *= 1.0 - smoothstep(0.12, 0.3, max(w.x, w.y));      // blocks under ~4 px: no lines` : `float l = 1.0 - smoothstep(0.018, 0.03, min(e.x, e.y));`) + `
+    c.rgb = mix(c.rgb, vec3(0.05, 0.05, 0.08), 0.62 * l);
+    c.a = mix(c.a, 1.0, 0.4 * l);
+  }
   if (uPick < 0.5) {
-    if (vG > 0.5) c.rgb = mix(c.rgb, uBg, 0.78);
+    if (vG > 0.5) c.rgb = mix(c.rgb, uBg, 0.78);      // ghosted layers fade their grid lines too
   }
   gl_FragColor = c;
 }`;
@@ -334,7 +352,7 @@ const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-M
 
 // ------------------------------------------------------------ layers
 const ys = $('ys');
-let maxY = 0, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true;
+let maxY = 0, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true, lines = false;
 function setY(wy) { if (!B) return; wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
 ys.oninput = () => setY(+ys.value);
 $('ydn').onclick = () => setY(+ys.value - 1);
@@ -354,12 +372,27 @@ function handRow() {
   if (B.hand_total) $('handrow').hidden = false;
 }
 $('showhand').onchange = () => setShowHand($('showhand').checked);
+// grid lines on the blocks: off by default (the build reads as in the game); the choice
+// is kept in this browser where storage is allowed
+const LINES_KEY = 'blockrender.viewer.gridLines';
+function setLines(on) {
+  lines = !!on; showLines();
+  try { window.localStorage.setItem(LINES_KEY, lines ? '1' : '0'); } catch (_) {}
+  draw();
+}
+// the checkbox in the panel; in the compact layout also a "Grid" button in the always-visible bar
+function showLines() { $('lines').checked = lines; $('gbtn').className = lines ? 'on' : ''; $('gbtn').setAttribute('aria-pressed', lines ? 'true' : 'false'); }
+$('lines').onchange = () => setLines($('lines').checked);
+$('gbtn').onclick = () => setLines(!lines);
+try { lines = window.localStorage.getItem(LINES_KEY) === '1'; } catch (_) {}
+showLines();
 $('tl').onclick = () => { matMode = 'layer'; $('tl').className = 'on'; $('tw').className = ''; materials(); };
 $('tw').onclick = () => { matMode = 'all'; $('tw').className = 'on'; $('tl').className = ''; materials(); };
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIEWS[b.dataset.v]; C.yaw = v[0]; C.pitch = v[1]; draw(); });
 window.addEventListener('keydown', e => {
   if (e.key === 'PageUp' || e.key === 'w' || e.key === 'W') setY(+ys.value + 1);
   if (e.key === 'PageDown' || e.key === 's' || e.key === 'S') setY(+ys.value - 1);
+  if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey) setLines(!lines);
 });
 
 function pretty(n) { return n.replace(/_/g, ' '); }
@@ -453,6 +486,8 @@ function uniforms(pick) {
   gl.uniform1f(gl.getUniformLocation(prog, 'uSel'), sel);
   gl.uniform3fv(gl.getUniformLocation(prog, 'uBg'), BG);
   gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 1);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uGrid'), lines && !pick ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uLineW'), 1.5 * (window.devicePixelRatio || 1));
   gl.uniform3f(gl.getUniformLocation(prog, 'uAtlasN'), ATLAS ? ATLAS.cols : 1, ATLAS ? ATLAS.rows : 1, ATLAS ? 1 : 0);
 }
 function drawLines(m, mode) {
@@ -645,7 +680,7 @@ function load(data) {
 }
 
 // test hooks (used by automated checks): window.viewer.setY(93) etc.
-window.viewer = { load, setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, showHand, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
+window.viewer = { load, setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, lines: setLines, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, showHand, lines, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
 setOpen(false);
 if (D) load(D); else $('err').textContent = 'No build loaded yet.';
 </script>
