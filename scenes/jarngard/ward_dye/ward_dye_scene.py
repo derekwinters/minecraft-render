@@ -92,7 +92,7 @@ def main():
             f'the outer hall rows under the curtain are sealed.')
     kpt = (K.KILN_AT[0] + 5, g + 12, K.KILN_AT[1] + 4)
     dpt = (K.DYEHOUSE_AT[0] + 5, g + 14, K.DYEHOUSE_AT[1] + 6)
-    ypt = ((K.YARD[0] + K.YARD[1] + 1) / 2, g, (K.YARD[2] + K.YARD[3] + 1) / 2)
+    ypt = (K.YARD[0] + 3, g, K.YARD[3] - 1.5)   # inside its fence, south of the Kiln house's row: the leader clears it
     gpt = (gx[1] + 1, g + 2, (gz[0] + gz[1] + 1) / 2)
     front, back = pg['rows']
     v0 = pg['vestibules'][0]
@@ -178,8 +178,8 @@ def main():
         L('Dyehouse (plot 2, 1)', (39, g + 14, 24), 'left'),
         L(f'Kiln house east wall x {kb[0]}: x 2..3 open, curtain to x 1', (3, g, 21.5), 'right'),
         L(f'Kiln house x {kb[0]}..{kb[1]}, z {kb[2]}..{kb[3]} (10 x 8)', (9, g + 10, 22), 'right'),
-        L('Apiary (plot 1, 1): the hatch to the second vault on its walk', (19.5, g, 23.5), 'right'),
-        L('Shared wall: inner face x 1', (0.5, g + 6, 27), 'right'),
+        L('Apiary (plot 1, 1): the hatch to the second vault is on its walk', ypt, 'right'),
+        L('Shared wall: inner face x 1', (0.5, g + 6, 31), 'right'),
     ]
     render(tw, H.camera(ortho('top')), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,
            clip={'x': (-5, 52), 'z': (12, 37), 'y': (g - 2, None)},

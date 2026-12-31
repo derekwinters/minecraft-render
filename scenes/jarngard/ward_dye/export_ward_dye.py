@@ -250,6 +250,7 @@ def check_views(res, w, out='out'):
                      (gate[-1][0] + 1, g + 2, gate[-1][1] + 0.5), 'right'),
                    L(f'Dyehouse {wxr(34, 43)}', (39, g + 8, 24), 'right'),
                    L(f'Kiln house {wxr(4, 13)}', (8, g + 6, 22), 'left'),
+                   L(f'Apiary {wxr(16, 31)}: gate north, lean-to west', (22.5, g + 5, 22.5), 'left'),
                    L('Sheep pens (16, two rows of 8)', (36, g, 52), 'right'),
                    L(f'Shared wall: ward 1\'s, not in the files ({wxr(-2, 1)})', (2, g, 40), 'left'),
                    L(f'North-west corner tower {wxr(44, 51)}, {wzr(-4, 3)}', (48, g + 13, -1), 'right')])
