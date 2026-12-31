@@ -335,20 +335,20 @@ def render_b(w, infos):
         return (x0 + x + 0.5, dy, z + 0.5)
     st = [(x, z) for x, z, s in oak['trees'] if s == 'stump']   # a real stump in the oak plot
     labels = [
-        L('Logging hut plot 16 x 16: hut, woodpiles, nursery', hut['hut']['roof'], 'left'),
-        L('Open bay: crafting table, 4 chests, barrels', hut['hut']['bay'], 'left'),
-        L('Sapling nursery: potted stock, 6 species', (4, 1.5, 5.5), 'left'),
-        L('Log stacks + chopping block', (12, 3, 2), 'right'),
-        L('Free 16 x 16 behind the hut (next plot)', (8, 0, 24), 'left'),
-        L('Cut stump (break, replant)', (16 + st[0][0] + 0.5, 1, st[0][1] + 0.5), 'left'),
-        L(f'Oak plot 16 x 32: {len(oak["trees"])} spots', front_tree(oak, 16, 6), 'right'),
-        L(f'Spruce plot 16 x 32: {len(spr["trees"])} spots', front_tree(spr, 32, 8), 'right'),
+        L('Logging hut plot 16 x 16: hut, woodpiles, nursery', hut['hut']['roof'], 'right'),
+        L('Open bay: crafting table, 4 chests, barrels', hut['hut']['bay'], 'right'),
+        L('Sapling nursery: potted stock, 6 species', (4, 1.5, 5.5), 'right'),
+        L('Log stacks + chopping block', (12, 3, 2), 'left'),
+        L('Free 16 x 16 behind the hut (next plot)', (8, 0, 24), 'right'),
+        L('Cut stump (break, replant)', (16 + st[0][0] + 0.5, 1, st[0][1] + 0.5), 'right'),
+        L(f'Oak plot 16 x 32: {len(oak["trees"])} spots', front_tree(oak, 16, 6), 'left'),
+        L(f'Spruce plot 16 x 32: {len(spr["trees"])} spots', front_tree(spr, 32, 8), 'left'),
         L(f'Dark oak plot 16 x 32: {len(dko["trees"])} squares (2 x 2)',
-          front_tree(dko, 48, 8), 'right'),
-        L('Seam slots knocked out: lane at z 7..8 through the row', (31.5, 0.3, 7.5), 'right'),
-        L('Gate on each plot front', (40, 4.5, 0), 'right'),
-        L('Path along the -x side of each plot', (17.5, 0.2, 10), 'right'),
-        L('Low lanterns: light 9+ at every sapling', (16 + 10.5, 1.5, 6.5), 'right'),
+          front_tree(dko, 48, 8), 'left'),
+        L('Seam slots knocked out: lane at z 7..8 through the row', (31.5, 0.3, 7.5), 'left'),
+        L('Gate on each plot front', (40, 4.5, 0), 'left'),
+        L('Path along the -x side of each plot', (17.5, 0.2, 10), 'left'),
+        L('Low lanterns: light 9+ at every sapling', (16 + 10.5, 1.5, 6.5), 'left'),
     ]
     render(w, iso('front-left', pitch=PITCH), f'{OUT}/tree_farm_b_iso.png', labels=labels,
            title='Option B: a row of 16 x 32 tree plots (oak, spruce, dark oak) with a '
@@ -370,15 +370,15 @@ def render_c(w, info, groves):
         return (x + 0.5, g + dy, z + 0.5)
     tall = {'giant_spruce': 18, 'jungle': 15, 'dark_oak': 7, 'cherry': 6}
     site_dy = dict(tall, dark_oak=9)
-    labels = [L(grove_label(gi), at(gi, site_dy.get(gi['sp'], 6)), 'right') for gi in groves]
+    labels = [L(grove_label(gi), at(gi, site_dy.get(gi['sp'], 6)), 'left') for gi in groves]
     labels += [
         L('Lantern path from the castle approach',
-          (66.5, S.natural_ground(66, 3) + .2, 3), 'right'),
-        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'left'),
-        L('Tithe barn + stable yard (farm plot)', (50, 14, 15), 'left'),
-        L('Crop farm, pastures, pig pen (column 0)', (13, 13.5, 47), 'left'),
-        L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1, 32), 'left'),
-        L('Tall tower house', (48, info['tall']['top'] + 0.5, 43), 'left'),
+          (66.5, S.natural_ground(66, 3) + .2, 3), 'left'),
+        L('Gatehouse', (31.5, info['gate']['T'] + 0.7, 25), 'right'),
+        L('Tithe barn + stable yard (farm plot)', (50, 14, 15), 'right'),
+        L('Crop farm, pastures, pig pen (column 0)', (13, 13.5, 47), 'right'),
+        L('Great hall', (info['hall']['box'][0] + 6.5, info['hall']['ridge'] - 1, 32), 'right'),
+        L('Tall tower house', (48, info['tall']['top'] + 0.5, 43), 'right'),
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/tree_groves_site_iso.png', labels=labels,
            scale=SITE_SCALE, clip={'x': (0, SITE_X1), 'z': (0, 79)},
@@ -390,22 +390,22 @@ def render_c(w, info, groves):
     stump = [t for t in gm['oak']['trees'] if t[2] == 'stump'][0]
     sap = [t for t in gm['dark_oak']['trees'] if t[2] == 'sapling'][0]
     lamp = gm['birch']['lamps'][0]
-    right = {'oak', 'cherry', 'jungle'}
+    on_left = {'oak', 'cherry', 'jungle'}
     close = [L(grove_label(gi), at(gi, tall.get(gi['sp'], 6)),
-               'right' if gi['sp'] in right else 'left') for gi in groves]
+               'left' if gi['sp'] in on_left else 'right') for gi in groves]
     close += [
         L('Marker post: species log + lantern', (bx - 0.5, S.natural_ground(bx - 1, bz) + 3,
-                                                  bz + 0.5), 'left'),
+                                                  bz + 0.5), 'right'),
         L('Kerb: cobblestone + oak fence, follows the slope', (79, S.natural_ground(79, 40) +
-                                                              1.5, 40), 'left'),
+                                                              1.5, 40), 'right'),
         L('Lantern path between the grove rows', (97, S.natural_ground(97, 26) + .2,
-                                                   27), 'right'),
-        L('Podzol floor (giant spruce)', (104, S.natural_ground(104, 37) + 0.2, 37), 'left'),
-        L('Cut oak stump', (stump[0] + 0.5, stump[3] + 1, stump[1] + 0.5), 'right'),
-        L('Dark oak: 4 saplings on one level', (sap[0] + 1, sap[3] + 0.6, sap[1] + 1), 'left'),
+                                                   27), 'left'),
+        L('Podzol floor (giant spruce)', (104, S.natural_ground(104, 37) + 0.2, 37), 'right'),
+        L('Cut oak stump', (stump[0] + 0.5, stump[3] + 1, stump[1] + 0.5), 'left'),
+        L('Dark oak: 4 saplings on one level', (sap[0] + 1, sap[3] + 0.6, sap[1] + 1), 'right'),
         L('Low lantern in the grove (light 9+)', (lamp[0] + 0.5,
                                                    S.natural_ground(*lamp) + 1.5,
-                                                   lamp[1] + 0.5), 'left'),
+                                                   lamp[1] + 0.5), 'right'),
     ]
     render(w, iso(**S.CAMERA), f'{OUT}/tree_groves_close.png', labels=close,
            scale=CLOSE_SCALE, clip=CLOSE_CLIP,

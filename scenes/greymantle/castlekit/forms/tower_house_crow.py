@@ -101,11 +101,11 @@ def build(c, m, p):
         footprint=footprint(m, p), at=(x0 + W / 2, top - 4, z0), top=top, ridge=ridge,
         box=(x0, x1, z0, z1), g=g, door=door_pt, chimney=(cx, chim_z[0], chim_z[-1]),
         side_z=side_z, fires=[fire] if fire else [],
-        accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
-                 ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0), 'right'),
-                 ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'right'),
-                 ('Corbel course ({B})', (x0 + 3.5, top - CR + 0.7, z0 - 1), 'right'),
-                 ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'right'),
-                 ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'left'),
-                 ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'right')])
+        accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'right'),
+                 ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0), 'left'),
+                 ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'left'),
+                 ('Corbel course ({B})', (x0 + 3.5, top - CR + 0.7, z0 - 1), 'left'),
+                 ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'left'),
+                 ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'right'),
+                 ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'left')])
 

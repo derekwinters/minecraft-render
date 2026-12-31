@@ -48,203 +48,203 @@ title = "section through the front kiln (z = 2 from the hall's front), seen from
 [[labels]]
 text = "Kiln stack: round an open flue, smoke from the fire in the kiln (top y 10)"
 at = [2.5, 11, 3.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Kiln: three by three, a lit blast furnace for its mouth"
 at = [1, 1.5, 4.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Domed shoulder: stone brick stairs"
 at = [1.5, 3.25, 3]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Corner pilaster: stone bricks, two by two"
 at = [3, 2.5, 1]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Corbel table: stone brick stairs under the eaves"
 at = [3, 5.5, 3.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Finials: deepslate on each end of the ridge (y 11)"
 at = [9.5, 13.5, 1.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Quatrefoil: stained glass, in the gable"
 at = [9.5, 8.5, 2]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Roof: a 45-degree deepslate brick gable"
 at = [12.5, 9, 5.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Pointed portal: spruce door, stained glass sidelights and head"
 at = [9.5, 3.5, 2]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Lancets: twin, stained glass, four tall"
 at = [12.5, 2.5, 2]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Walls: stone, five rows to the eaves; ceiling on row 5 (USER)"
 at = [13.5, 3.5, 2]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Kiln stacks: stone bricks"
 at = [2.5, 9, 8.5]
-side = "left"
+side = "right"
 views = ["iso_back"]
 
 [[labels]]
 text = "Side lancets: stained glass"
 at = [15, 2.5, 6.5]
-side = "left"
+side = "right"
 views = ["iso_back"]
 
 [[labels]]
 text = "Back door: spruce"
 at = [9.5, 1.5, 11]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Back lancets: stained glass"
 at = [12.5, 3, 11]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Finial: top y 13"
 at = [9.5, 13.5, 1]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Kiln stack and smoke: top y 10"
 at = [2.5, 10.5, 3]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Ridge: y 11"
 at = [9.5, 11.5, 1]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Eaves: on y 6"
 at = [4.5, 6.5, 1]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Wall top: row 5"
 at = [5.5, 5.5, 2]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Quatrefoil: stained glass"
 at = [10.5, 8.5, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Portal: the full width to y 3, its pointed head y 4"
 at = [10.5, 4.5, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Lancet: four panes of stained glass"
 at = [12.5, 3.5, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Door: spruce"
 at = [9.5, 1.5, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Foot: stone bricks"
 at = [13.5, 0.5, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Flue: open, one block, up the stack"
 at = [2.5, 7.5, 5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Stack: four stone brick arms round the flue"
 at = [1, 9.5, 4]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Campfire: closed in the kiln, under the flue"
 at = [2.5, 1.5, 4]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Lit blast furnace: the stoking mouth"
 at = [1, 1.5, 4.5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Furnace: behind the kiln"
 at = [5.5, 1.5, 4]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Lectern: the librarian's job site, turned to the front"
 at = [8.5, 1.9, 7.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Ceiling: spruce on row 5 (4 rows of air under it)"
 at = [9.5, 5.5, 4]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Floor: spruce"
 at = [10.5, 0.5, 4]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Loft: under the roof, the back gable behind it"
 at = [9.5, 7.5, 4]
-side = "right"
+side = "left"
 views = ["section"]

@@ -69,7 +69,7 @@ def labels_for(t, F, items, mid=None, plan=False):
         p = (t.X(0) + ix + .5, F + dy, t.Z(0) + iz + .5)
         side = itm.side
         if plan or side == 'auto':
-            side = 'left' if ix < mid else 'right'
+            side = 'right' if ix < mid else 'left'
         out.append(L(itm.text.strip(), p, side))
     return out
 
@@ -310,17 +310,17 @@ def smoker_section(w, t):
     F = G
     b = R.BANK_IZ
     z = lambda iz: t.Z(iz) + .5          # noqa: E731
-    lab = [L('Raw-food chest (input)', (x + .5, F + 3.6, z(b)), 'left'),
-           L('Hopper pointing DOWN into the smoker top = input', (x + .5, F + 2.5, z(b)), 'left'),
-           L('Smoker at floor + 1', (x + .5, F + 1.5, z(b)), 'left'),
-           L('Hopper under the smoker pulls cooked food out ...', (x + .5, F + .7, z(b)), 'left'),
-           L('... and pushes it into the output chest', (x + .5, F + .3, z(b - 1)), 'left'),
-           L('Fuel chest', (x + .5, F + 2.6, z(b + 1)), 'right'),
+    lab = [L('Raw-food chest (input)', (x + .5, F + 3.6, z(b)), 'right'),
+           L('Hopper pointing DOWN into the smoker top = input', (x + .5, F + 2.5, z(b)), 'right'),
+           L('Smoker at floor + 1', (x + .5, F + 1.5, z(b)), 'right'),
+           L('Hopper under the smoker pulls cooked food out ...', (x + .5, F + .7, z(b)), 'right'),
+           L('... and pushes it into the output chest', (x + .5, F + .3, z(b - 1)), 'right'),
+           L('Fuel chest', (x + .5, F + 2.6, z(b + 1)), 'left'),
            L('Hopper pointing into the smoker back = side = fuel', (x + .5, F + 1.5, z(b + 1)),
-             'right'),
-           L('Plinth (not a hopper)', (x + .5, F + .5, z(b + 1)), 'right'),
-           L('Service aisle for the fuel', (x + .5, F + .1, z(b + 2)), 'right'),
-           L('Front aisle: output and input chests', (x + .5, F + .1, z(0)), 'left')]
+             'left'),
+           L('Plinth (not a hopper)', (x + .5, F + .5, z(b + 1)), 'left'),
+           L('Service aisle for the fuel', (x + .5, F + .1, z(b + 2)), 'left'),
+           L('Front aisle: output and input chests', (x + .5, F + .1, z(0)), 'right')]
     render(w, ortho('right'), f'{OUT}_kitchen_smoker_section.png',
            clip={'x': (x, x), 'y': (F - 1, F + K.CLEAR), 'z': (t.z0, t.z1)}, ruler=True, grid=True,
            labels=lab, style=STYLE, scale=110,

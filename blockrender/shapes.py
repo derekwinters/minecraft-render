@@ -22,7 +22,7 @@ class Quad:
     s runs along texture u (left->right), t along texture v (top->bottom).
     """
     __slots__ = ('p0', 'e1', 'e2', 'tex', 'uv', 'normal', 'emissive', 'outline',
-                 'translucent', 'two_sided', 'glow', 'ao')
+                 'translucent', 'two_sided', 'glow', 'ao', 'sprite')
 
     def __init__(self, p0, e1, e2, tex, uv=(0, 0, 1, 1), normal=None, emissive=0.0,
                  outline=True, translucent=False, two_sided=False, glow=None):
@@ -38,6 +38,7 @@ class Quad:
         self.two_sided = two_sided
         self.glow = glow
         self.ao = None                # (s0, s1, t0, t1) edges next to a solid block
+        self.sprite = False           # built along the camera's screen right (billboard)
 
 
 def full_neighbor(world, pos, d):
@@ -126,8 +127,10 @@ def billboard(camera, center, w, h, tex, emissive=0.0, glow=None):
     r = camera.right_world()
     c = np.asarray(center, float)
     p0 = c - r * (w / 2) + np.array([0, h / 2, 0])
-    return Quad(p0, r * w, (0, -h, 0), tex, (0, 0, 1, 1), None, emissive,
-                outline=False, two_sided=True, glow=glow)
+    q = Quad(p0, r * w, (0, -h, 0), tex, (0, 0, 1, 1), None, emissive,
+             outline=False, two_sided=True, glow=glow)
+    q.sprite = True
+    return q
 
 
 # ------------------------------------------------------------------ shapes
@@ -274,8 +277,12 @@ def s_door(world, pos, b, mat, cam):
               '-x': ((0, 0, 0), (t, 1, 1)), '+x': ((1 - t, 0, 0), (1, 1, 1))}[facing]
     big = {'-z', '+z'} if facing in ('-z', '+z') else {'-x', '+x'}
     ft = {k: (face if k in big else edge) for k in DIRS}
-    return box(world, pos, mat, b, lo, hi, face_tex=ft,
-               flip_u=b.get('hinge', 'left') == 'right', cull=False)
+    # the handle stands on the side away from the hinge: the texture's u is
+    # turned round with the hinge, and once more on a right-handed camera
+    # (which turns every texture round, see render._raster_quad), so the
+    # handle stays opposite the hinge as the door's geometry is drawn
+    flip = (b.get('hinge', 'left') == 'right') == bool(cam is None or cam.mirrored)
+    return box(world, pos, mat, b, lo, hi, face_tex=ft, flip_u=flip, cull=False)
 
 
 def _wall_offset(b, amount):
@@ -1268,3 +1275,54 @@ def s_rod(world, pos, b, mat, cam):
 
 SHAPES['rod'] = s_rod
 SHAPES['cocoa'] = s_cocoa
+
+
+def s_rail(world, pos, b, mat, cam):
+    """Rail: a flat sleepers-and-rails panel just above the floor, running
+    along `axis` ('x' or 'z', default 'z'), alpha-tested like a ladder."""
+    o = np.array(pos, float)
+    h = 1 / 16
+    t = mat.texture('all')
+    if b.get('axis', 'z') == 'x':
+        return [Quad(o + (0, h, 0), (0, 0, 1), (1, 0, 0), t, normal='+y', outline=False, two_sided=True)]
+    return [Quad(o + (0, h, 1), (1, 0, 0), (0, 0, -1), t, normal='+y', outline=False, two_sided=True)]
+
+
+# minecart parts (lo, hi, texture key), given for a cart running along z;
+# shared with the 3D viewer (export.hand_boxes). The tub sits on four wheels
+# a little above the rail, open at the top.
+MINECART_PARTS = [((.14, .12, .04), (.86, .2, .96), 'all'),               # floor
+                  ((.14, .12, .04), (.86, .7, .1), 'all'),                # end plates
+                  ((.14, .12, .9), (.86, .7, .96), 'all'),
+                  ((.1, .12, .04), (.16, .7, .96), 'all'),                # side plates
+                  ((.84, .12, .04), (.9, .7, .96), 'all'),
+                  ((.06, 0, .16), (.14, .16, .32), 'wheel'),              # wheels
+                  ((.86, 0, .16), (.94, .16, .32), 'wheel'),
+                  ((.06, 0, .68), (.14, .16, .84), 'wheel'),
+                  ((.86, 0, .68), (.94, .16, .84), 'wheel')]
+MINECART_CHEST = ((.2, .2, .18), (.8, .86, .82))       # a chest minecart's chest, in the tub
+
+
+def s_minecart(world, pos, b, mat, cam):
+    """Minecart on a rail running along `axis` ('x' or 'z', default 'z'): an
+    open iron tub on four wheels. A material with a 'chest' texture (the
+    chest minecart) carries a chest in the tub; load=<block> heaps that
+    block's texture in the tub (a cart of ore, drawn only: the game's carts
+    carry no blocks). It stands on a rail along the same axis, drawn with it
+    (rail=False: on the bare floor)."""
+    from .palette import material
+    facing = '+x' if b.get('axis', 'z') == 'x' else '+z'
+    parts = [(lo, hi, mat.texture(k)) for lo, hi, k in MINECART_PARTS]
+    if 'chest' in mat.tex:
+        lo, hi = MINECART_CHEST
+        parts.append((lo, hi, mat.texture('chest')))
+    elif b.get('load'):
+        parts.append(((.18, .2, .1), (.82, .62, .9), material(b.get('load')).texture('+y')))
+    q = _boxes(world, pos, b, mat, parts, facing)
+    if b.get('rail', True):                            # the rail it stands on (the cell holds the cart)
+        q += s_rail(world, pos, b, material('rail'), cam)
+    return q
+
+
+SHAPES['rail'] = s_rail
+SHAPES['minecart'] = s_minecart

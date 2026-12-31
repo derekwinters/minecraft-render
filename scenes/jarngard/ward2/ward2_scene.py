@@ -13,7 +13,8 @@ ward2_kit.py; the constants here only say what to show.
     out/ward2_gate.png        mini gate B in ward 1's west curtain, from ward 2
     out/ward2_context.png     ward 2 beside the whole of ward 1 (from the north-west)
 
-Every view is drawn world-true (castlekit/handed.py: the design frame mirrored in x).
+Every view is drawn world-true: the design frame is the world's (+x east, +z south), as the
+library draws it (seen from the north, east is on the left).
 """
 import os
 import sys
@@ -22,9 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import ward2_kit as K                                  # noqa: E402  (sets the import paths)
-from blockrender import World, render, iso, ortho, Style   # noqa: E402
-from castlekit import handed as H                      # noqa: E402
-from castlekit.handed import L                         # noqa: E402
+from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
 
 OUT = os.environ.get('OUT', 'out')
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
@@ -66,8 +65,8 @@ def main():
     rep = K.light_report(res)
     g = w2.g
     st = Style(label_size=LABEL_SIZE, label_gap=12)
-    rose = H.rose(wd.rose())
-    tw = H.world(w)
+    rose = wd.rose()
+    tw = w
     gx0, gx1, gz0, gz1 = w2.grid_box
     rx0, rx1, rz0, rz1 = w2.ring
     east = wd.grid_box[0] + WEST_COL - 1
@@ -102,7 +101,7 @@ def main():
         L('Lanterns on the fence posts (corners, opening ends)', gv[(1, 2)]['lantern'], 'right'),
     ]
     render(tw, ortho('top'), f'{OUT}/ward2_plan.png', labels=plan,
-           clip=H.clip({'x': (None, east)}),
+           clip={'x': (None, east)},
            title='Logging ward 2 (proposal): top view, north at the bottom, east on the left',
            note=note, scale=PLAN_SCALE, style=st, compass=rose)
 
@@ -140,8 +139,8 @@ def main():
         L('Jungle grove (2, 3): giant 2 x 2', top_pt((2, 3), 0.9), 'left'),
         L('Mini gate B in ward 1\'s west curtain', gt['deck'], 'left'),
     ]
-    render(tw, iso('front-right'), f'{OUT}/ward2_iso_front.png', labels=front,
-           clip=H.clip({'x': (None, east), 'y': (g - 2, None)}),
+    render(tw, iso('front-left'), f'{OUT}/ward2_iso_front.png', labels=front,
+           clip={'x': (None, east), 'y': (g - 2, None)},
            title='Logging ward 2 (proposal) from the north-west', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
@@ -158,8 +157,8 @@ def main():
         L('Jungle (2, 3): giant 2 x 2 trunks', (gv[(2, 3)]['grown'][0] + .5, g + 7, gv[(2, 3)]['grown'][2] + .5), 'right'),
         L('Empty plot (1, 2), fenced and lit', c((1, 2), 0.3), 'right'),
     ]
-    render(tw, iso('back-right'), f'{OUT}/ward2_iso_back.png', labels=back,
-           clip=H.clip({'x': (None, east), 'y': (g - 2, None)}),
+    render(tw, iso('back-left'), f'{OUT}/ward2_iso_back.png', labels=back,
+           clip={'x': (None, east), 'y': (g - 2, None)},
            title='Logging ward 2 (proposal) from the south-west', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
@@ -184,8 +183,8 @@ def main():
         L('Grown 2 x 2 trunk (canopy cut away)', (gi['grown'][0] + .5, g + 2, gi['grown'][2] + .5), 'left'),
         L('Dirt path between the plots, 2 wide', (x0 + 3.5, g, z1 + 1), 'right'),
     ]
-    render(tw, iso('back-right'), f'{OUT}/ward2_grove.png', labels=close,
-           clip=H.clip({'x': (x0 - 2, x1 - 2), 'z': (z0 - 2, z1 + 2), 'y': (g - 2, g + GROVE_CUT)}),
+    render(tw, iso('back-left'), f'{OUT}/ward2_grove.png', labels=close,
+           clip={'x': (x0 - 2, x1 - 2), 'z': (z0 - 2, z1 + 2), 'y': (g - 2, g + GROVE_CUT)},
            title=f'Logging ward 2: the {name(gi["sp"]).lower()} grove, plot {GROVE}, '
                  f'canopy cut off {GROVE_CUT + 1} above the ground (from the south-west)',
            note=f'PROPOSAL; lowest ground block light on the plot {r["min_ground"]} (mobs spawn only at 0)',
@@ -212,9 +211,9 @@ def main():
         L('The next plot\'s fence: the same ring', (fx0 + 4.5, g + 0.6, fz0 - 1.5), 'left'),
     ]
     assert corner in fp['lanterns'] and end in fp['lanterns'], 'fence detail: lanterns moved'
-    render(tw, iso('front-right'), f'{OUT}/ward2_fence.png', labels=det,
-           clip=H.clip({'x': (fx0 - 2, fx0 + FENCE_SPAN), 'z': (fz0 - 2, fz0 + FENCE_SPAN),
-                        'y': (g - 2, g + FENCE_CUT)}),
+    render(tw, iso('front-left'), f'{OUT}/ward2_fence.png', labels=det,
+           clip={'x': (fx0 - 2, fx0 + FENCE_SPAN), 'z': (fz0 - 2, fz0 + FENCE_SPAN),
+                        'y': (g - 2, g + FENCE_CUT)},
            title=f'Logging ward 2: a plot fence corner and opening (empty plot {FENCE_PLOT}, '
                  'north-west corner, from the north-west)',
            note='Every plot: one fence ring at local 1 / 14, openings at local 6..9 on all four sides; '
@@ -235,9 +234,9 @@ def main():
     gw = World()
     gw.blocks = {q: b for q, b in w.blocks.items()
                  if not (b.name in trees and gx0 <= q[0] <= gx1 and gz0 <= q[2] <= gz1)}
-    render(H.world(gw), iso('front-right', yaw=GATE_YAW), f'{OUT}/ward2_gate.png', labels=gate,
-           clip=H.clip({'x': (gxa - 14, gxb + 8), 'z': (gza - GATE_SLICE, gzb + GATE_SLICE),
-                        'y': (g - 2, None)}),
+    render(gw, iso('front-left', yaw=GATE_YAW), f'{OUT}/ward2_gate.png', labels=gate,
+           clip={'x': (gxa - 14, gxb + 8), 'z': (gza - GATE_SLICE, gzb + GATE_SLICE),
+                        'y': (g - 2, None)},
            title='Logging ward 2: mini gate B through ward 1\'s west curtain, seen from ward 2 (a slice along the path, trees left out)',
            note=f'PROPOSAL; passage world X {gxa + 2616}..{gxb + 2616}, Z {gza - 248}..{gzb - 248}, '
                 f'mini gate B (mini_gate_b.mason.yaml) in the west curtain, seam {K.GATE_SEAM}',
@@ -252,7 +251,7 @@ def main():
         L('Ward 1 gatehouse', res['infos1']['gatehouse']['at'], 'left'),
         L('Ward 1\'s west curtain: now the wall between the wards', (wd.ring[0] + 2, g + 8, wd.grid_box[2] + 6), 'right'),
     ]
-    render(tw, iso('front-right'), f'{OUT}/ward2_context.png', labels=ctx, clip=under,
+    render(tw, iso('front-left'), f'{OUT}/ward2_context.png', labels=ctx, clip=under,
            title='Logging ward 2 beside ward 1 (from the north-west)', note=note,
            scale=CONTEXT_SCALE, style=st, compass=rose)
 

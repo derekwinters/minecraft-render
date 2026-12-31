@@ -61,7 +61,7 @@ def build(P=None):
 
 if __name__ == '__main__':
     world, tops = build()
-    labels = [L(t, p, side='left' if i < 2 else 'right') for i, (t, p) in enumerate(tops)]
+    labels = [L(t, p, side='right' if i < 2 else 'left') for i, (t, p) in enumerate(tops)]
     render(world, iso('front-left'), 'out/highneedle_compare.png', labels=labels,
            title='Highneedle: four small buildings, one scale (working palette)',
            min_long_side=2600)

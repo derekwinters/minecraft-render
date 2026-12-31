@@ -455,7 +455,7 @@ def room(box, storey):
 
 def _oven_cells(x0, z0, way, block, base=''):
     """{(dx, y, dz): (name, props)} of an oven with its front-left cell at
-    (x0, z0) (in the room, as seen from the front) and its mouth facing `way`."""
+    (x0, z0) (in the room; left is -x, as seen from inside looking out the front) and its mouth facing `way`."""
     stairs = STAIRS_FOR.get(block, block if PALETTE[block].shape == 'stairs' else None)
     out = {}
     W, D = OVEN_WIDE, OVEN_DEEP

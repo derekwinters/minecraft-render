@@ -59,6 +59,14 @@ class Camera:
 
     screen_x = p . right, screen_y = p . down (block units, y grows downward),
     depth = p . far (bigger = farther from the viewer).
+
+    The library's cameras are right-handed, as the game's: right = far x up
+    (screen up), so a still shows a build as it stands in the world, the way
+    the game and the 3D viewer show its export, never its mirror image.
+    Seen from the front (looking along +z), +x runs to the LEFT. A camera
+    whose (right, down, far) is mirrored would draw every texture mirrored:
+    `mirrored` tells the rasterizer, which then turns the textures round
+    (see _raster_quad).
     """
     name: str
     right: np.ndarray
@@ -69,6 +77,11 @@ class Camera:
     # top, screen-right side, screen-left side, bottom. The lit side sits close to an ortho
     # front so a wall reads as light in 3D as in its elevation; the shadow side stays distinct.
     tones: tuple = (1.0, 0.94, 0.76, 0.56)
+
+    @property
+    def mirrored(self):
+        """True for a left-handed camera (mirror-image pictures)."""
+        return float(np.dot(np.cross(self.right, self.down), self.far)) < 0
 
     def project(self, p):
         p = np.asarray(p, float)
@@ -121,7 +134,7 @@ def axo(view='front-left', yaw=45.0, pitch=ISO_PITCH, tones=None):
     a, p = math.radians(yaw), math.radians(pitch)
     vx, vz = sx * math.sin(a), sz * math.cos(a)          # toward the viewer
     far = np.array([-math.cos(p) * vx, -math.sin(p), -math.cos(p) * vz])
-    right = np.cross([0.0, 1.0, 0.0], far)               # up x forward = screen right
+    right = np.cross(far, [0.0, 1.0, 0.0])               # forward x up = screen right (right-handed, as the game)
     right /= np.linalg.norm(right)
     up = np.cross(far, right)
     up /= np.linalg.norm(up)
@@ -135,23 +148,42 @@ def axo(view='front-left', yaw=45.0, pitch=ISO_PITCH, tones=None):
 
 def iso(view='front-left', yaw=45.0, pitch=ISO_PITCH, tones=None):
     """Isometric camera from one of the 4 diagonals ('front-left' stands
-    outside the build, at negative x and negative z). Pass `yaw` < 45 to
-    turn toward the front face (see axo)."""
+    outside the build, at negative x and negative z). Left and right in the
+    names mean -x and +x: the build's left and right as seen from inside it,
+    looking out through its front; seen from outside, 'front-left' stands at
+    the front's right-hand corner. Pass `yaw` < 45 to turn toward the front
+    face (see axo)."""
     return axo(view, yaw, pitch, tones)
 
 
 def ortho(view='front'):
     """Orthographic elevation: 'front' (from -z), 'back', 'left' (from -x),
-    'right' (from +x) or 'top' (plan, front of the build at the bottom)."""
-    v = {
-        'front': ((1, 0, 0), (0, -1, 0), (0, 0, 1)),
-        'back': ((-1, 0, 0), (0, -1, 0), (0, 0, -1)),
-        'left': ((0, 0, -1), (0, -1, 0), (1, 0, 0)),
-        'right': ((0, 0, 1), (0, -1, 0), (-1, 0, 0)),
-        'top': ((1, 0, 0), (0, 0, -1), (0, -1, 0)),
+    'right' (from +x) or 'top' (plan, front of the build at the bottom).
+
+    Drawn as the game shows it (right-handed): on 'front' and 'top', +x runs
+    from right to left; on 'left' the front (z=0) is at the left, on
+    'right' at the right."""
+    v = {   # (screen right, screen down, into the picture)
+        'front': ((-1, 0, 0), (0, -1, 0), (0, 0, 1)),
+        'back': ((1, 0, 0), (0, -1, 0), (0, 0, -1)),
+        'left': ((0, 0, 1), (0, -1, 0), (1, 0, 0)),
+        'right': ((0, 0, -1), (0, -1, 0), (-1, 0, 0)),
+        'top': ((-1, 0, 0), (0, 0, -1), (0, -1, 0)),
     }[view]
     return Camera('ortho-' + view, *(np.array(a, float) for a in v),
                   side_shade=1.0 if view == 'top' else 0.96)
+
+
+def mirrored(camera):
+    """`camera` drawing the mirror image (screen right turned round).
+
+    For a World built in a frame that is the game's mirrored, x running
+    west (a design placed into the world with Placement(mirror_x=True), or
+    a site plan laid out with x = X_max - X): drawn with the mirrored
+    camera, the picture still shows the build as it stands in the world.
+    Textures stay the right way round (Camera.mirrored)."""
+    return Camera(camera.name + '-mirrored', -np.asarray(camera.right, float), camera.down, camera.far,
+                  camera.iso, camera.side_shade, camera.tones)
 
 
 # ======================================================================
@@ -303,6 +335,13 @@ def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
     if not inside.any():
         return
     u0, v0, u1, v1 = q.uv
+    if not q.sprite and not cam.mirrored:
+        # Face uvs are laid out so a texture reads the right way round with
+        # its u along e1 on a mirrored (left-handed) screen; on the library's
+        # right-handed cameras e1 runs the other way across the screen, so u
+        # is turned round and textures read as in the game. Camera-facing
+        # sprites are built along the screen's right: they keep their u.
+        u0, u1 = u1, u0
     sc = np.clip(s, 0, 0.99999); tc = np.clip(t, 0, 0.99999)
     tex = q.tex
     th, tw = tex.shape[:2]

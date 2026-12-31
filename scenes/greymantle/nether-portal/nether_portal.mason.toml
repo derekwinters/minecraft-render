@@ -76,149 +76,149 @@ title = "the vault in 3D, cut at y -4, its front and left walls taken away: the 
 [[labels]]
 text = "Portal bay: its gable crosses the hall roof, ridge at y 14"
 at = [7.5, 15.05, 10.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Rose window: purple glass over the portal"
 at = [7.5, 12.5, 7.9]
-side = "left"
+side = "right"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Buttress: two steps, blackstone caps"
 at = [1.9, 2.5, 11.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Door hood: deepslate tiles over diorite corbels"
 at = [7.5, 4.6, 2.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Door hood: deepslate tiles over diorite corbels"
 at = [7.5, 3.5, 1.9]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Apron: cobblestone, the andesite path to the door, lantern posts"
 at = [4.5, 0.05, 2.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Walkway: dirt path on the outer block, grass inside it"
 at = [1, -0.5, 0.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Band: polished blackstone bricks round the bay"
 at = [5.5, 9.5, 13.1]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Back buttresses: either side of the portal"
 at = [5.5, 6.05, 13.5]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Lancet: in each side of the bay"
 at = [11.1, 4, 10.5]
-side = "left"
+side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Nether portal: a portal 3 x 4 inside, a step up onto its dais"
 at = [7.5, 3, 11.4]
-side = "right"
+side = "left"
 views = ["plan_main", "cutaway_hall"]
 
 [[labels]]
 text = "Stair down: to the vault, a wall rail round the opening"
 at = [4.5, 0, 6.5]
-side = "left"
+side = "right"
 views = ["plan_main", "cutaway_hall"]
 
 [[labels]]
 text = "Portal arch: pointed blackstone bricks, a gilded blackstone key"
 at = [7.5, 8.5, 11]
-side = "left"
+side = "right"
 views = ["section_portal"]
 
 [[labels]]
 text = "Treads: polished diorite stairs with 3 clear rows over each"
 at = [4, -3.5, 8.5]
-side = "right"
+side = "left"
 views = ["section_stair"]
 
 [[labels]]
 text = "Display island: Nether blocks, nether wart on soul sand"
 at = [9.5, -5, 7.5]
-side = "right"
+side = "left"
 views = ["plan_vault", "cutaway_vault"]
 
 [[labels]]
 text = "Chests: eighteen double chests two high on three walls"
 at = [14.5, -4.5, 8]
-side = "right"
+side = "left"
 views = ["plan_vault", "cutaway_vault"]
 
 [[labels]]
 text = "Work row: drop-off barrel, blast furnace and smithing table"
 at = [1.5, -5, 12.5]
-side = "left"
+side = "right"
 views = ["plan_vault", "cutaway_vault"]
 
 [[labels]]
 text = "Overflow barrels: two high in the corners"
 at = [14.5, -4, 1.5]
-side = "right"
+side = "left"
 views = ["plan_vault", "cutaway_vault"]
 
 [[labels]]
 text = "Stair: six treads up to the portal floor in a walled slot"
 at = [4.5, -3, 7.5]
-side = "left"
+side = "right"
 views = ["plan_vault", "cutaway_vault"]
 
 [[labels]]
 text = "Pillars: under the hall's front wall"
 at = [11.5, -3, 3.5]
-side = "right"
+side = "left"
 views = ["plan_vault"]
 
 [[labels]]
 text = "Dais: polished blackstone bricks, the frame's bottom row sunk in it"
 at = [6.5, 0.5, 9]
-side = "left"
+side = "right"
 views = ["section_portal"]
 
 [[labels]]
 text = "Vault: deepslate brick walls on the plot's edge, 4 clear rows"
 at = [0.5, -4.5, 9]
-side = "left"
+side = "right"
 views = ["section_portal"]
 
 [[labels]]
 text = "Back-wall chests: two high"
 at = [12.5, -5.5, 14]
-side = "right"
+side = "left"
 views = ["section_portal"]
 
 [[labels]]
 text = "Main floor: y 0 on a ceiling 2 thick over the vault"
 at = [4, -1.5, 10.5]
-side = "left"
+side = "right"
 views = ["section_stair"]
 
 [[labels]]
 text = "Hall back wall: the flight runs on under it"
 at = [4, 1.5, 8.5]
-side = "left"
+side = "right"
 views = ["section_stair"]

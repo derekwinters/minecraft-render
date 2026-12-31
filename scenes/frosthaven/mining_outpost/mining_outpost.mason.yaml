@@ -1,0 +1,198 @@
+# The Frosthaven mining outpost: a compact timber head house over a mine shaft, its
+# low roof carried on one bay past the house as an open cart shed. One `norse hall:`
+# 14 long and 9 wide makes both: the house is its right part (x 6 to 12, behind a
+# timber cross wall at x 5, a stone back gable at x 13), the cart shed its left bay
+# (x 0 to 4), the long walls there taken out between thick dark oak posts and the
+# left gable open under its lintel. The whole floor under the roof is raised one row
+# (row 0): a gravel loading platform in the shed, planks in the house, a plank porch
+# along the house front with a step and a fence rail. Rails run from the shaft head
+# through the cross wall and out of the open gable to a log buffer over a spoil heap.
+# Inside the house a 2 x 2 shaft goes down through timber cribbing in the soil and bare
+# rock below to a short gallery; a ladder runs down its back wall, a fence rail rings
+# the opening, a windlass beam over it hangs a lantern down the shaft on a chain.
+# Places are counted from the hall's front-left corner (the front wall's left end),
+# y 0 the footing course (the yard's grass y -1). Every size: ESTIMATE (design
+# concept, no build yet):
+#   hall 14 x 9, walls 4 rows (0 to 3), eaves 1, overhang 1 each gable, ridge row 8
+#     (9 over the end bays), sheer 1 and 1, wall posts every 5 (x 0, 5, 10)
+#   cart shed x 0 to 4: one open bay (x 1 to 4) between the corner post and the
+#     cross wall's post, rows 1 to 2 under a stripped-log plate on row 3
+#   house x 6 to 12 inside (7 x 7), floor row 0, door at x 7, stone back gable x 13
+#   porch x 6 to 13, z -3 to -1, deck on row 0, a step at x 9 to 10
+#   shaft x 10 to 11, z 4 to 5 (2 x 2), open from row 0 down to the gallery floor's
+#     top at row -12 (13 rows); cribbing in the soil rows -4 to -2
+#   gallery x 3 to 11, z 4 to 5, rows -12 to -10 (3 tall), timber sets at x 5 and 8
+#   ground block under the lot x -3 to 16, z -5 to 12, rows -14 to -2 (soil -4 to -2)
+# The `blocks:` lines are the ground, the shaft and gallery, the shed, the house's
+# fittings and the yard no word says.
+theme: frosthaven
+site: 31x27 blocks
+
+buildings:
+  - name: house
+    at: {left: 9, front: 9}
+    norse hall:
+      long: 14
+      wide: 9
+      walls: 4
+      eaves: 1
+      overhang: 1
+      sheer: 1 and 1
+      posts: 5
+      open left gable: yes
+      gable doors: none
+      inner posts: no
+      smoke louvre: no
+      finials: dragon
+      seed: 5
+    woodpile:   # ESTIMATE: pit props stacked behind the house
+      - from: {from: 6, to: 11, at: 10}
+        tall: 2
+        logs along: x
+    lantern pole:   # ESTIMATE: by the path to the porch
+      - {at: 12 -6, tall: 3}
+    spruce tree:   # ESTIMATE: round the lot's edges
+      - {at: -7 14, tall: 9}
+      - {at: 19 -6, tall: 7}
+    blocks:
+      # the ground under the lot: soil over rock, a few pockets of gravel, andesite and ore
+      - dirt at -3 -4 -5 to 16 -2 12
+      - stone at -3 -14 -5 to 16 -5 12
+      - gravel at 0 -4 4 to 2 -3 7
+      - andesite at 4 -8 4 to 7 -7 8
+      - andesite at -3 -12 4 to -1 -11 9
+      - iron ore at 0 -9 4 to 1 -8 4
+      - coal ore at 13 -11 4 to 14 -10 4
+      - coal ore at 15 -7 4
+      # the shaft's cribbing through the soil: planks between dark oak corner logs
+      - spruce planks at 9 -4 3 to 12 -2 3
+      - spruce planks at 9 -4 6 to 12 -2 6
+      - spruce planks at 9 -4 4 to 9 -2 5
+      - spruce planks at 12 -4 4 to 12 -2 5
+      - dark oak log at 9 -4 3 to 9 -2 3
+      - dark oak log at 12 -4 3 to 12 -2 3
+      - dark oak log at 9 -4 6 to 9 -2 6
+      - dark oak log at 12 -4 6 to 12 -2 6
+      # the raised floors: the shed's gravel platform, the house's planks, the porch deck
+      - gravel at -1 0 1 to 4 0 7
+      - cobblestone at -1 0 0 to -1 0 8
+      - mossy cobblestone at -1 0 2
+      - mossy cobblestone at -1 0 7
+      - cobblestone at 2 0 2 to 3 0 2
+      - coarse dirt at 3 0 6
+      - spruce planks at 6 0 1 to 12 0 7
+      - spruce planks at 6 0 -2 to 13 0 -1
+      - stripped spruce log at 6 0 -3 to 13 0 -3, axis x
+      - spruce stairs at 9 0 -4 to 10 0 -4, facing back
+      # taken away: the shaft, the gallery, the shed's long walls, the eave fringe over the porch and the shed
+      - air at 10 -12 4 to 11 0 5
+      - air at 3 -12 4 to 11 -10 5
+      - air at 1 1 0 to 4 2 0
+      - air at 1 1 8 to 4 2 8
+      - air at 6 2 -1 to 13 2 -1
+      - air at -1 2 -1 to 4 2 -1
+      - air at -1 2 9 to 4 2 9
+      # the shed's frame: thick dark oak posts, a stripped-log plate, knee braces
+      - dark oak log at 5 1 0 to 5 3 0
+      - dark oak log at 5 1 8 to 5 3 8
+      - stripped spruce log at 1 3 0 to 4 3 0, axis x
+      - stripped spruce log at 1 3 8 to 4 3 8, axis x
+      - dark oak stairs at 1 2 0, facing left, half top
+      - dark oak stairs at 4 2 0, facing right, half top
+      - dark oak stairs at 1 2 8, facing left, half top
+      - dark oak stairs at 4 2 8, facing right, half top
+      # the gable beams: collar beams whose ends stand out of the roof, ridge beam ends, king posts
+      - stripped spruce log at 0 5 -1 to 0 5 9, axis z
+      - stripped spruce log at 13 5 -1 to 13 5 9, axis z
+      - stripped spruce log at -2 8 4 to -1 8 4, axis x
+      - stripped spruce log at 14 8 4 to 15 8 4, axis x
+      - dark oak log at -1 10 4 to -1 11 4
+      - dark oak log at 14 10 4 to 14 11 4
+      # the cross wall between shed and house: sill, daub, tie beam, plank gable, a rail opening
+      - cobblestone at 5 0 1 to 5 0 7
+      - stripped spruce log at 5 1 1 to 5 1 7, axis z
+      - packed mud at 5 2 1 to 5 3 7
+      - stripped spruce log at 5 4 1 to 5 4 7, axis z
+      - dark oak planks at 5 5 3 to 5 5 5
+      - dark oak planks at 5 6 4
+      - air at 5 1 3 to 5 3 5
+      - dark oak log at 5 1 2 to 5 3 2
+      - dark oak log at 5 1 6 to 5 3 6
+      # the stone back gable: cobble to the collar beam, stone bricks above
+      - cobblestone at 13 0 1 to 13 4 7
+      - mossy cobblestone at 13 0 2
+      - mossy cobblestone at 13 0 5 to 13 0 6
+      - mossy cobblestone at 13 1 3
+      - mossy cobblestone at 13 3 6
+      - stone bricks at 13 6 2 to 13 6 6
+      - stone bricks at 13 7 3 to 13 7 5
+      - stone bricks at 13 8 4
+      # the house door: dark oak jambs, a stripped-log lintel
+      - dark oak log at 6 1 0 to 6 3 0
+      - dark oak log at 8 1 0 to 8 3 0
+      - stripped spruce log at 7 3 0, axis x
+      - spruce door at 7 1 0, facing front, half lower, hinge left
+      - spruce door at 7 2 0, facing front, half upper, hinge left
+      # the porch: a fence rail along the front and the right end, a step in the middle
+      - spruce fence at 6 1 -3 to 8 1 -3
+      - spruce fence at 11 1 -3 to 13 1 -3
+      - spruce fence at 13 1 -2 to 13 1 -1
+      # the shaft head: a fence rail on three sides, a windlass beam on two posts, a lantern down on a chain
+      - spruce fence at 9 1 3 to 12 1 3
+      - spruce fence at 9 1 4 to 9 2 5
+      - spruce fence at 12 1 4 to 12 2 5
+      - stripped spruce log at 9 3 4 to 12 3 4, axis x
+      - chain at 11 -2 4 to 11 2 4
+      - lantern at 11 -3 4, hanging
+      - ladder at 10 -12 5 to 10 0 5, wall +z
+      - torch at 11 -8 4, wall +x
+      # the gallery: timber sets, rails, an ore cart, ore in the face, a lantern
+      - dark oak log at 5 -12 3 to 5 -11 3
+      - dark oak log at 5 -12 6 to 5 -11 6
+      - dark oak log at 8 -12 3 to 8 -11 3
+      - dark oak log at 8 -12 6 to 8 -11 6
+      - stripped spruce log at 5 -10 3 to 5 -10 6, axis z
+      - stripped spruce log at 8 -10 3 to 8 -10 6, axis z
+      - coal ore at 2 -11 4 to 2 -10 5
+      - iron ore at 2 -12 5
+      - iron ore at 3 -9 5
+      - rail at 4 -12 4 to 9 -12 4, axis x
+      - minecart at 6 -12 4, axis x, load coal_ore
+      - lantern at 8 -11 5, hanging
+      - item frame at 3 -11 5, item pickaxe, wall -x
+      # the rails from the shaft head to the buffer, and the carts on them
+      - rail at 0 1 4 to 8 1 4, axis x
+      - minecart at 8 1 4, axis x
+      - chest minecart at 2 1 4, axis x
+      - dark oak log at -1 1 4, axis z
+      # the house's fittings: tool rack, grindstone, bench, crate store, lantern
+      - item frame at 6 2 7, item pickaxe, wall +z
+      - item frame at 7 2 7, item shovel, wall +z
+      - item frame at 8 2 7, item pickaxe, wall +z
+      - grindstone at 6 1 7, axis x
+      - spruce stairs at 10 1 1 to 12 1 1, facing front
+      - barrel at 12 1 6 to 12 2 7
+      - chest at 11 1 7, facing front
+      - barrel at 6 1 1
+      - chain at 7 4 4 to 7 6 4
+      - lantern at 7 3 4, hanging
+      # the shed's stores: barrels and chests along the back and in the front corner, lanterns
+      - barrel at 1 1 7 to 2 2 7
+      - barrel at 1 1 6
+      - chest at 3 1 7, facing front
+      - barrel at 4 1 1
+      - chest at 4 1 7, facing front
+      - lantern at 2 2 0, hanging
+      - chain at 2 4 4 to 2 7 4
+      - lantern at 2 3 4, hanging
+      - lantern at 9 2 -1, hanging
+      # the yard: trodden earth at the shed's mouth, a spoil heap below the buffer, the path to the porch
+      - coarse dirt at -6 -1 -1 to -2 -1 9
+      - coarse dirt at 5 -1 -4 to 14 -1 -4
+      - dirt path at 9 -1 -9 to 10 -1 -5
+      - gravel at -4 0 2 to -2 0 6
+      - gravel at -3 1 3 to -2 1 5
+      - coal ore at -2 0 3
+      - iron ore at -4 0 5
+      - cobblestone at -3 0 6
+      - andesite at -4 0 3

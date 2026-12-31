@@ -27,7 +27,7 @@ the same labels.
 """
 import numpy as np
 
-from ..render import L, Label, choose_sides, iso, ortho, point_hidden
+from ..render import L, Label, choose_sides, point_hidden
 from . import labels as T
 from .captions import captioned, near
 
@@ -41,9 +41,9 @@ STAY = ('site', 'box', 'door')   # never handed on from the iso
 PAIRS = (('iso', 'front', FACE_ON), ('front', 'iso', DEPTH))
 
 
-def camera(v):
-    kind, corner = v.camera
-    return iso(corner) if kind == 'iso' else ortho(corner)
+def camera(v, b=None):
+    from .pictures import view_camera
+    return view_camera(v.camera, getattr(b, 'mirror_view', False))
 
 
 def part(b, lb):
@@ -152,12 +152,12 @@ def built_bounds(world):
     return tuple(pts.min(0)), tuple(pts.max(0))
 
 
-def sided(v, world):
+def sided(v, world, b=None):
     """Step 3: the view's labels, each in the column on its point's side."""
     labs = v.labels
     if not labs:
         return labs
-    cam = camera(v)
+    cam = camera(v, b)
     lo, hi = built_bounds(world)
     corners = np.array([(x, y, z) for x in (lo[0], hi[0] + 1) for y in (lo[1], hi[1] + 1)
                         for z in (lo[2], hi[2] + 1)], float)
@@ -178,12 +178,12 @@ def arrange(b, views, given=()):
             rank.update(ranks(b, v.labels, given))
     every = {v.name: groups(b, v.labels, given) for v in views if not v.make}
     shared = {n: every[n] for n in ('iso', 'front') if n in std}
-    every.update(cap(drop_hidden(b, shared, {n: camera(std[n]) for n in shared})))
+    every.update(cap(drop_hidden(b, shared, {n: camera(std[n], b) for n in shared})))
     for v in views:
         if v.make or v.options.get('as_written'):     # a sidecar's cut with its labels as written: every one kept
             continue
-        kept = uncrowd(near([(w, lb) for w, g in every[v.name] for lb in g], camera(v)), camera(v), rank)
+        kept = uncrowd(near([(w, lb) for w, g in every[v.name] for lb in g], camera(v, b)), camera(v, b), rank)
         v.labels = [lb for _, g in limit([(w, [lb]) for w, lb in kept]) for lb in g]
     for v in std.values():
-        v.labels = sided(v, b.world)
+        v.labels = sided(v, b.world, b)
     return views

@@ -178,8 +178,8 @@ def build(c, m, p):
         door=(dx + 0.5, g + 1, z0), back_door=(dx + 0.5, g + 1, z1 + 1),
         chimney=(x1 + 0.5, cap, Z(2) + 1.0), windows=sills,
         at=(x0 + W / 2, g + 3.5, z0),
-        accents=[('Door surrounds, chimney cap ({A})', (dx - 1 + 0.5, g + 1.5, z0), 'left'),
-                 ('Window sills ({B})', (X(m['windows']['front'][0]) + 0.5, g + 0.5, z0), 'left'),
-                 ('Big chimney on the gable', (x1 + 0.5, cap, Z(2) + 1.0), 'right'),
-                 ('Back door onto the yard', (dx + 0.5, g + 1.0, z1 + 1), 'right'),
-                 ('Herb beds and woodpile', (yd['herbs'][0][0] + 0.5, g + 0.5, 12.5), 'right')])
+        accents=[('Door surrounds, chimney cap ({A})', (dx - 1 + 0.5, g + 1.5, z0), 'right'),
+                 ('Window sills ({B})', (X(m['windows']['front'][0]) + 0.5, g + 0.5, z0), 'right'),
+                 ('Big chimney on the gable', (x1 + 0.5, cap, Z(2) + 1.0), 'left'),
+                 ('Back door onto the yard', (dx + 0.5, g + 1.0, z1 + 1), 'left'),
+                 ('Herb beds and woodpile', (yd['herbs'][0][0] + 0.5, g + 0.5, 12.5), 'left')])

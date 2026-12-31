@@ -385,14 +385,13 @@ the north-west corner, the paddock gate in its east fence onto the lane to the
 gate court. The armory stands with `"mirror": true`.
 
 The ward's design frame is the world's (x east, z south), which is right-handed,
-while the library draws +x to the right looking along +z. A render straight
-from the design frame is therefore a mirror image of the world. The ward views
-(`ward_scene.py`, Järngård's `ward_gate_front.py`, the curtain views in
-`curtain_scene.py`) draw world-true through `castlekit/handed.py`: the
-world, label points, clip ranges and compass are mirrored in x for the view
-only. After that mirror, `iso('front-right')` looks from the north-west and
-`iso('back-left')` from the south-east. The exports and their 3D viewer use
-world coordinates and were already world-true.
+and the library draws it as the game does (+x, east, on the left looking along
++z, south), so every ward view (`ward_scene.py`, Järngård's `ward_gate_front.py`,
+the curtain views in `curtain_scene.py`) is world-true drawn straight, as the
+exports' 3D viewer shows the ward: `iso('front-left')` looks from the
+north-west, `iso('front-right')` from the north-east and `iso('back-right')`
+from the south-east. A design frame placed into the world mirrored (the dye
+ward) is drawn with `castlekit/handed.py`'s `camera()`.
 
     python -m blockrender scenes/greymantle/ward_scene.py        # the modules on their plots, the stable in its row
     python -m blockrender scenes/jarngard/ward_gate_front.py     # the front row: stable, gate court with the fountain, stonemason, lava house

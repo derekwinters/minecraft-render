@@ -155,8 +155,8 @@ def build(c, m, p):
         fence=(x0, x1, pz0, pz1), paddock=(x0 + 1, x1, pz0 + 1, pz1),
         at=(x0 + 6.0, g + 2.5, z1 + 1),
         accents=[('Open timber front, a gate pair per stall', (stalls[1][0] + 1.0, g + 0.8, z0),
-                  'left'),
-                 ('Hay loft over the stalls', (x0 + 6.0, loft + 1.0, z0), 'left'),
-                 ('Hay door in the gable', (x0, loft + 1.5, hz + 0.5), 'left'),
-                 ('Low slate gable', (x0 + 8.0, g + 6.5, z0 + 1.0), 'right'),
-                 ('Paddock gate onto the lane', gate_at, 'left')])
+                  'right'),
+                 ('Hay loft over the stalls', (x0 + 6.0, loft + 1.0, z0), 'right'),
+                 ('Hay door in the gable', (x0, loft + 1.5, hz + 0.5), 'right'),
+                 ('Low slate gable', (x0 + 8.0, g + 6.5, z0 + 1.0), 'left'),
+                 ('Paddock gate onto the lane', gate_at, 'right')])

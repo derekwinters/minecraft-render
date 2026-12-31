@@ -14,7 +14,8 @@ from blockrender import World                                         # noqa: E4
 from blockrender import nbt                                           # noqa: E402
 from blockrender.export import (Model, Placement, export, pack_bits, unpack_bits,  # noqa: E402
                                 litematic_bits, read_litematic, read_snapshot, read_structure,
-                                structure_tiles, state_boxes, info, hand_boxes, _viewer_data)
+                                structure_tiles, state_boxes, info, hand_boxes, _viewer_data,
+                                mirror_x_props)
 from blockrender.states import Mapper, item_count                    # noqa: E402
 
 
@@ -49,6 +50,19 @@ class TestNBT(unittest.TestCase):
             with open(p, 'rb') as f:
                 self.assertEqual(f.read(2), b'\x1f\x8b')
             self.assertEqual(nbt.read(p)['DataVersion'], 3953)
+
+    def test_little_endian_uncompressed(self):
+        root = {'i': 1, 'l': nbt.List(nbt.INT, [nbt.Int(-2)]), 'b': True, 's': 'ab'}
+        data = nbt.dumps(root, little=True)
+        # TAG_Compound, empty name, then TAG_Int "i" = 1, all little-endian
+        self.assertEqual(data[:12], b'\x0a\x00\x00\x03\x01\x00i\x01\x00\x00\x00\x09')
+        self.assertEqual(nbt.loads(data, little=True)[1], {'i': 1, 'l': [-2], 'b': 1, 's': 'ab'})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'a.mcstructure')
+            nbt.write(p, root, little=True)
+            with open(p, 'rb') as f:
+                self.assertEqual(f.read(), data)           # uncompressed by default
+            self.assertEqual(nbt.read(p, little=True)['l'], [-2])
 
 
 class TestBitPacking(unittest.TestCase):
@@ -309,6 +323,21 @@ class TestFiles(unittest.TestCase):
                 'http-equiv', ''))
             self.assertIn('2600', html)
 
+    def test_viewer_grid_lines_toggle(self):
+        """Grid lines on the blocks: off by default, a checkbox, a compact-layout
+        button and the G key, drawn by the block shader, never in the pick pass."""
+        with tempfile.TemporaryDirectory() as d:
+            export(self.world(), os.path.join(d, 'hut'), ('html',), quiet=True)
+            with open(os.path.join(d, 'hut_viewer.html')) as f:
+                html = f.read()
+        self.assertIn('<input type="checkbox" id="lines"> Grid lines on blocks (G)', html)
+        self.assertIn('<button id="gbtn" aria-pressed="false"', html)
+        self.assertIn("lines = false;", html)
+        self.assertIn("e.key === 'g' || e.key === 'G'", html)
+        self.assertIn('G: grid lines', html)
+        self.assertIn("'uGrid'), lines && !pick ? 1 : 0", html)
+        self.assertIn('uPick < 0.5 && uGrid > 0.5 && vF < 5.5', html)
+
     def test_snapshot_round_trip(self):
         w = self.world()
         with tempfile.TemporaryDirectory() as d:
@@ -446,3 +475,138 @@ class TestViewerHandPlaced(unittest.TestCase):
                 self.assertNotIn(rel, blocks)
                 self.assertFalse(any('armor_stand' in v[0] for v in blocks.values()))
                 self.assertEqual(len(blocks), len(m.states))
+
+
+class TestRailsAndCarts(unittest.TestCase):
+    """Rails export as rail states along their axis; a minecart is an entity
+    on a rail: the rail goes in the files, the cart is drawn by hand."""
+
+    def world(self):
+        w = World()
+        w.put(0, 0, 0, 'stone')
+        w.put(0, 1, 0, 'rail', axis='x')
+        w.put(1, 1, 0, 'minecart', axis='x')
+        w.put(2, 1, 0, 'chest_minecart')
+        w.put(3, 1, 0, 'minecart', rail=False)
+        w.put(4, 0, 0, 'iron_ore')
+        return w
+
+    def test_rail_states(self):
+        w = self.world()
+        self.assertEqual(state(w, (0, 1, 0)), ('minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'}))
+        self.assertEqual(state(w, (2, 1, 0))[1]['shape'], 'north_south')
+        self.assertEqual(state(w, (4, 0, 0)), ('minecraft:iron_ore', {}))
+        self.assertIsNone(Mapper(w).state((3, 1, 0)))           # a cart off the rails: the entity alone
+
+    def test_carts_by_hand_rails_in_the_files(self):
+        m = Model(self.world())
+        self.assertEqual(sorted(m.extras.values()), ['chest_minecart', 'minecart', 'minecart'])
+        self.assertEqual(m.libname[(1, 1, 0)], 'rail')
+        self.assertEqual(sum(1 for mid, _ in m.states.values() if mid == 'minecraft:rail'), 3)
+        self.assertEqual(len(hand_boxes(self.world().get(1, 1, 0))), 9)       # floor, 4 plates, 4 wheels
+        self.assertEqual(len(hand_boxes(self.world().get(2, 1, 0))), 10)      # and the chest
+
+
+def _mirror_boxes(boxes):
+    """Boxes mirrored across the cell's east-west middle, as the viewer's Flip draws them."""
+    return sorted((round(1 - hi[0], 4), round(lo[1], 4), round(lo[2], 4),
+                   round(1 - lo[0], 4), round(hi[1], 4), round(hi[2], 4)) for lo, hi in boxes)
+
+
+def _boxes(boxes):
+    return sorted(tuple(round(v, 4) for v in (*lo, *hi)) for lo, hi in boxes)
+
+
+class TestViewerFlip(unittest.TestCase):
+    """The viewer's Flip toggle: block states mirrored east <-> west (export.mirror_x_props)."""
+
+    def test_props(self):
+        m = lambda **p: dict(mirror_x_props(list(p.items())))         # noqa: E731
+        self.assertEqual(m(facing='east', half='top', shape='inner_left'),
+                         {'facing': 'west', 'half': 'top', 'shape': 'inner_right'})
+        self.assertEqual(m(facing='north', shape='outer_right'), {'facing': 'north', 'shape': 'outer_left'})
+        self.assertEqual(m(facing='south', hinge='left', open='true')['hinge'], 'right')
+        self.assertEqual(m(facing='west', type='left'), {'facing': 'east', 'type': 'right'})
+        self.assertEqual(m(north='true', east='true', south='false', west='false'),
+                         {'north': 'true', 'east': 'false', 'south': 'false', 'west': 'true'})
+        self.assertEqual(m(east='low', west='tall', up='true'), {'east': 'tall', 'west': 'low', 'up': 'true'})
+        self.assertEqual(m(shape='ascending_east'), {'shape': 'ascending_west'})
+        self.assertEqual(m(shape='north_west'), {'shape': 'north_east'})
+        self.assertEqual(m(shape='east_west'), {'shape': 'east_west'})        # a straight rail
+        self.assertEqual(m(axis='x'), {'axis': 'x'})
+        self.assertEqual(m(facing='up'), {'facing': 'up'})
+        self.assertEqual([m(rotation=str(r))['rotation'] for r in (0, 4, 8, 12, 1, 15)],
+                         ['0', '12', '8', '4', '15', '1'])
+        self.assertEqual(m(facing='+x', wall='-x'), {'facing': '-x', 'wall': '+x'})   # library props (by hand)
+        self.assertEqual(list(mirror_x_props([('west', 'true'), ('north', 'x')])),   # a lone side moves
+                         [('east', 'true'), ('north', 'x')])
+
+    def test_states_mirror_their_shapes(self):
+        # the mirrored state is drawn exactly as the mirror image of the original
+        hz = ('north', 'east', 'south', 'west')
+        states = []
+        for f in hz:
+            for half in ('bottom', 'top'):
+                for sh in ('straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right'):
+                    states.append(('minecraft:oak_stairs', {'facing': f, 'half': half, 'shape': sh}))
+            for hinge in ('left', 'right'):
+                for op in ('false', 'true'):
+                    states.append(('minecraft:oak_door', {'facing': f, 'half': 'lower', 'hinge': hinge, 'open': op}))
+            for op in ('false', 'true'):
+                states.append(('minecraft:oak_trapdoor', {'facing': f, 'half': 'bottom', 'open': op}))
+            for mid in ('minecraft:wall_torch', 'minecraft:white_wall_banner', 'minecraft:ladder',
+                        'minecraft:stone_button', 'minecraft:oak_fence_gate', 'minecraft:cocoa'):
+                states.append((mid, {'facing': f}))
+        for e in ('true', 'false'):
+            for wv in ('true', 'false'):
+                for mid in ('minecraft:oak_fence', 'minecraft:glass_pane'):
+                    states.append((mid, {'north': 'true', 'east': e, 'south': 'false', 'west': wv}))
+        states.append(('minecraft:stone_brick_wall', {'up': 'true', 'north': 'none', 'east': 'low',
+                                                      'south': 'tall', 'west': 'none'}))
+        for mid, p in states:
+            props = tuple(p.items())
+            self.assertEqual(_boxes(state_boxes(mid, tuple(mirror_x_props(props)))),
+                             _mirror_boxes(state_boxes(mid, props)), (mid, p))
+
+    def test_matches_a_mirrored_world(self):
+        # the same states as the build mirrored in the library and mapped afresh
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')      # inner and outer stair corners
+        w.put(1, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, 1, 'stone_brick_stairs', facing='-x')
+        w.put(4, 0, 0, 'stone_brick_stairs', facing='+z')
+        w.put(4, 0, 1, 'stone_brick_stairs', facing='+x')
+        w.door(7, 0, 0, 'dark_oak_door', facing='-z', hinge='left')
+        w.door(9, 0, 0, 'dark_oak_door', facing='+x', hinge='right', open=True)
+        w.put(11, 0, 0, 'oak_fence')
+        w.put(12, 0, 0, 'oak_fence')
+        w.put(11, 0, 1, 'oak_fence')
+        w.put(14, 0, 0, 'glass_pane')
+        w.put(15, 0, 0, 'glass_pane')
+        w.put(14, 0, 2, 'stone_brick_wall')
+        w.put(15, 0, 2, 'stone_brick_wall')
+        w.put(17, 0, 0, 'chest', facing='+x')
+        w.put(18, 0, 0, 'spruce_trapdoor', facing='-x', half='top')
+        w.put(19, 0, 0, 'wall_torch', wall='-x')
+        w.put(20, 0, 0, 'white_banner', wall='+x')
+        m0, m1 = Model(w), Model(w, Placement(mirror_x=True))
+        p = Placement(mirror_x=True).pos
+        for q, (mid, props) in m0.states.items():
+            self.assertEqual(dict(mirror_x_props(props)), dict(m1.states[p(*q)][1]), (q, mid, props))
+
+    def test_viewer_has_the_toggle(self):
+        w = World()
+        w.put(0, 0, 0, 'oak_stairs', facing='+x')
+        w.put(1, 0, 0, 'armor_stand', facing='+x')
+        data = _viewer_data(Model(w), 't', '')
+        stair = next(e for e in data['palette'] if e['id'] == 'minecraft:oak_stairs')
+        self.assertIn('facing=east', stair['props'])
+        self.assertIn('facing=west', stair['mprops'])
+        stand = next(e for e in data['palette'] if e.get('hand'))
+        self.assertEqual(stand['mprops'], 'facing=-x')
+        tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'blockrender', 'viewer.html')
+        with open(tpl, encoding='utf-8') as f:
+            html = f.read()
+        self.assertIn('<button id="flip" aria-pressed="false"', html)
+        self.assertIn('function mirrorData(d)', html)
+        self.assertIn('window.viewer.flip = setFlip;', html)

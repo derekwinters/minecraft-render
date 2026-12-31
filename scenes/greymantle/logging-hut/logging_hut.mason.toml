@@ -129,593 +129,593 @@ title = "the north chest run in the cellar, seen from the south: a column of 3 d
 [[labels]]
 text = "Front door: dark oak under a stripped spruce lintel"
 at = [9.5, 1, 5]
-side = "left"
+side = "right"
 views = ["iso", "front", "plan"]
 
 [[labels]]
 text = "Roof: a flush dark oak gable"
 at = [12, 9.5, 9.5]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Covered log yard: a stack per wood"
 at = [3, 3, 9.5]
-side = "right"
+side = "left"
 views = ["iso", "front", "plan"]
 
 [[labels]]
 text = "Hand cart: in the cart bay"
 at = [3, 2, 3.5]
-side = "right"
+side = "left"
 views = ["iso", "front", "plan"]
 
 [[labels]]
 text = "Chopping blocks: in the front yard"
 at = [12.5, 0.6, 3.5]
-side = "left"
+side = "right"
 views = ["iso", "front", "plan"]
 
 [[labels]]
 text = "Sawbuck: logs being stripped"
 at = [6.5, 1.5, 3]
-side = "left"
+side = "right"
 views = ["iso", "front", "plan"]
 
 [[labels]]
 text = "Walls: birch planks in a stripped spruce frame on cobblestone, to Y 98"
 at = [11.5, 4.2, 5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Chimney: the hearth inside, the ridge at Y 103"
 at = [9.5, 11.5, 12.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Cellar: under the whole 16 x 16 plot, its floor at Y 87"
 at = [0, -5, 2]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Chimney: the stack, capped with polished diorite"
 at = [9.5, 11, 12.5]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Cellar: below grade, its floor at Y 87"
 at = [13, -5.5, 6]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Back wall: the hearth inside, its stack up through the roof"
 at = [9.5, 3, 14]
-side = "left"
+side = "right"
 views = ["rear"]
 
 [[labels]]
 text = "Log yard roof: a lean-to falling to the east"
 at = [3, 3.5, 11.5]
-side = "right"
+side = "left"
 views = ["rear"]
 
 [[labels]]
 text = "Log stacks: one row per wood, their ends"
 at = [3, 1, 12]
-side = "right"
+side = "left"
 views = ["rear"]
 
 [[labels]]
 text = "Lane: gravel in the plot's border"
 at = [13, 0, 15.5]
-side = "left"
+side = "right"
 views = ["rear"]
 
 [[labels]]
 text = "Cellar walls: deepslate bricks, below grade"
 at = [13, -5, 14]
-side = "left"
+side = "right"
 views = ["rear"]
 
 [[labels]]
 text = "Walls: to Y 98, the ridge at Y 103"
 at = [7.5, 10, 9.5]
-side = "left"
+side = "right"
 views = ["rear"]
 
 [[labels]]
 text = "Hearth: fireplace and chimney"
 at = [9.5, 1, 12.5]
-side = "left"
+side = "right"
 views = ["plan", "cutaway"]
 
 [[labels]]
 text = "Rug: two chairs at the fire"
 at = [9.5, 0.5, 10.5]
-side = "right"
+side = "left"
 views = ["plan", "cutaway"]
 
 [[labels]]
 text = "Cellar stair: down, its top tread by the front door"
 at = [12.5, -0.5, 7.5]
-side = "left"
+side = "right"
 views = ["plan", "cutaway"]
 
 [[labels]]
 text = "Stairwell rail: spruce fence"
 at = [11.5, 1, 9.5]
-side = "left"
+side = "right"
 views = ["plan", "cutaway"]
 
 [[labels]]
 text = "Grindstone: axes and saw blades"
 at = [12.5, 1, 12.5]
-side = "left"
+side = "right"
 views = ["plan", "cutaway"]
 
 [[labels]]
 text = "Stonecutters: the saws, a saw on a frame over each"
 at = [6.5, 0.8, 12]
-side = "right"
+side = "left"
 views = ["plan", "cutaway_b"]
 
 [[labels]]
 text = "Crafting table: by the saws"
 at = [6.5, 1, 8.5]
-side = "right"
+side = "left"
 views = ["plan", "cutaway_b"]
 
 [[labels]]
 text = "Fletching table: handles"
 at = [6.5, 1, 7.5]
-side = "right"
+side = "left"
 views = ["plan", "cutaway_b"]
 
 [[labels]]
 text = "Planing bench: a stripped spruce log"
 at = [8.5, 1, 8.5]
-side = "right"
+side = "left"
 views = ["plan", "cutaway"]
 
 [[labels]]
 text = "Axe rack: frames at Y 95 and 96"
 at = [11.5, 0.5, 6.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Loading doors: a pair onto the log yard"
 at = [5.5, 1, 10]
-side = "right"
+side = "left"
 views = ["plan", "cutaway_b"]
 
 [[labels]]
 text = "Deposit barrels: hoppers down to the copper chests in the cellar"
 at = [3.5, 1, 12.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "North ring: oak, spruce, birch (a column each: logs, planks, stripped)"
 at = [6, -5, 14.5]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Vestibule wall: jungle, acacia, dark oak"
 at = [10.5, -5, 9]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "East ring: cherry and two spare columns"
 at = [1.5, -5, 8]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "South ring: three spare columns"
 at = [7, -5, 1.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Inner chest spine: twelve double chests, two high"
 at = [5.5, -4, 8.5]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Iron door: one, a polished blackstone button each side"
 at = [11.5, -5, 13.2]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Vestibule: the cellar stair up to the front door"
 at = [12.5, -3, 10.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Foot of the stair: a lantern over it"
 at = [12.5, -6, 13.8]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Tool chest: spare axes and saw blades"
 at = [13.5, -5, 5.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest N: north ring (9), its barrel in the hut"
 at = [7.5, -5, 12.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest P: spine, west face (6), its barrel in the hut"
 at = [7.5, -5, 11.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest V: vestibule wall (9), its barrel in the hut"
 at = [7.5, -5, 7.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest W: annex (6), its barrel in the front yard"
 at = [12.5, -5, 4.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest S: south ring (9), its barrel in the front yard"
 at = [8.5, -5, 3.5]
-side = "left"
+side = "right"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest Q: spine, east face (6), its barrel in the log yard"
 at = [4.5, -5, 3.5]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Copper chest E: east ring (9), its barrel in the log yard"
 at = [3.5, -5, 12.5]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Sunken strip: one row down, polished diorite"
 at = [2.5, -7, 6.5]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Corner pillar: deepslate tiles"
 at = [1.5, -5, 1.5]
-side = "right"
+side = "left"
 views = ["plan_basement"]
 
 [[labels]]
 text = "Side window: over the stairwell"
 at = [13.5, 2.5, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Axe rack: item frames on the front wall"
 at = [11.5, 2.5, 6.1]
-side = "left"
+side = "right"
 views = ["cutaway_b"]
 
 [[labels]]
 text = "Armour stand: the lumberjack's kit"
 at = [7.5, 1.2, 6.5]
-side = "right"
+side = "left"
 views = ["cutaway_b"]
 
 [[labels]]
 text = "Lectern: the tally book"
 at = [8.5, 1, 6.5]
-side = "right"
+side = "left"
 views = ["cutaway_b"]
 
 [[labels]]
 text = "Rug: at the hearth, the chairs behind its cheeks"
 at = [8.5, 0.1, 11.5]
-side = "left"
+side = "right"
 views = ["cutaway_b"]
 
 [[labels]]
 text = "Cellar stair: in the stairwell"
 at = [12.5, -0.5, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway_b"]
 
 [[labels]]
 text = "Oak column: three double chests"
 at = [9, -4, 14.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Spruce column: three double chests"
 at = [6, -4, 14.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Birch column: three double chests"
 at = [3, -4, 14.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Jungle column: three double chests"
 at = [10.5, -4, 12]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Acacia column: three double chests"
 at = [10.5, -4, 9]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Dark oak column: three double chests"
 at = [10.5, -4, 6]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Inner spine: a wall under the frame band, chests 2 high both faces"
 at = [5.5, -3.5, 6.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Spacer pillar: deepslate tiles, the cornice over the band"
 at = [7.5, -3, 14.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Iron door: from the vestibule"
 at = [11.5, -5, 13.5]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Hopper columns: from the deposit barrels into the copper chests"
 at = [7.5, -3.5, 12.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Copper golem: at its copper chest"
 at = [8.5, -5.2, 7.5]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Annex: the tool chest and two spare columns"
 at = [13.5, -5, 5.5]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "Cellar stair: in its vestibule, solid round it"
 at = [12.5, -3, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
 text = "South ring: three spare columns, three high"
 at = [7.5, -4, 1.5]
-side = "left"
+side = "right"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Bottom chest: its frame on its front, in the sunken strip"
 at = [10.5, -6.5, 2.9]
-side = "left"
+side = "right"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Spine east face: six double chests, frames on its band"
 at = [4.5, -4, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Step: a stair out of the strip"
 at = [4.5, -6.5, 13.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Copper chest Q: spine, east face (6), its barrel in the log yard"
 at = [4.5, -5.2, 3.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Copper chest E: east ring (9), its barrel in the log yard"
 at = [3.5, -5.2, 12.5]
-side = "right"
+side = "left"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Vestibule wall: jungle, acacia, dark oak columns"
 at = [10.5, -4, 9.5]
-side = "left"
+side = "right"
 views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Cellar: under the whole plot with fifty-four double chests and seven golems"
 at = [0.5, -5, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Inner chest spine: cut"
 at = [5.5, -4.5, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Vestibule wall: dark oak and acacia columns"
 at = [10.5, -4.5, 8.5]
-side = "right"
+side = "left"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Cellar stair: solid round it"
 at = [12.5, -3, 8.5]
-side = "right"
+side = "left"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Hut: the workshop over the cellar"
 at = [9.5, 4, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Lane: gravel over the cellar's ring"
 at = [15.5, -0.5, 8.5]
-side = "right"
+side = "left"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Cellar stair: six steps, from Y 87 to Y 93"
 at = [12.5, -3.5, 10.5]
-side = "left"
+side = "right"
 views = ["section_stair"]
 
 [[labels]]
 text = "Headroom: three clear rows over every step"
 at = [12.5, -2.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_stair"]
 
 [[labels]]
 text = "Top tread: flush with the floor, the landing by the front door"
 at = [12.5, -0.5, 7.5]
-side = "right"
+side = "left"
 views = ["section_stair"]
 
 [[labels]]
 text = "Foot: step off onto it, the iron door beside it"
 at = [12.5, -5.7, 13.5]
-side = "right"
+side = "left"
 views = ["section_stair"]
 
 [[labels]]
 text = "Stair: solid under every step"
 at = [12.5, -5, 9.5]
-side = "right"
+side = "left"
 views = ["section_stair"]
 
 [[labels]]
 text = "Ground floor: spruce planks on a 2-thick slab"
 at = [12.5, -1, 11.5]
-side = "left"
+side = "right"
 views = ["section_stair"]
 
 [[labels]]
 text = "Stairwell rail: spruce fence"
 at = [12.5, 0.5, 11.5]
-side = "right"
+side = "left"
 views = ["section_stair"]
 
 [[labels]]
 text = "Oak: logs, planks, stripped logs"
 at = [9, -3.5, 14]
-side = "right"
+side = "left"
 views = ["section_chests"]
 
 [[labels]]
 text = "Spruce: logs, planks, stripped logs"
 at = [5.5, -3.5, 14]
-side = "left"
+side = "right"
 views = ["section_chests"]
 
 [[labels]]
 text = "Birch: logs, planks, stripped logs"
 at = [3, -3.5, 14]
-side = "left"
+side = "right"
 views = ["section_chests"]
 
 [[labels]]
 text = "Logs: the floor row, the frame on the band, left"
 at = [3, -5.5, 14]
-side = "left"
+side = "right"
 views = ["section_chests"]
 
 [[labels]]
 text = "Planks: above, the frame on the band, right"
 at = [3, -4.5, 14]
-side = "left"
+side = "right"
 views = ["section_chests"]
 
 [[labels]]
 text = "Spacer pillar: between columns"
 at = [4.5, -5, 14]
-side = "left"
+side = "right"
 views = ["section_chests"]
 
 [[labels]]
 text = "Stripped logs: the bottom row, the frame on its front"
 at = [9, -6.5, 14]
-side = "right"
+side = "left"
 views = ["section_chests"]
 
 [[labels]]
 text = "Cellar: the inner chest spine and the east ring, cut"
 at = [3.5, -5, 8.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Open rafters: tie beams and lanterns"
 at = [9.5, 5, 9.5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Stair hall: the cellar stair under the rail"
 at = [12.5, -2, 8.5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Aisle: along the hut wall"
 at = [4.5, 0, 9.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Log stack: seven deep, cut through the fourth"
 at = [3, 1.5, 8.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Log yard roof: stairs falling outward from the hut"
 at = [3.5, 4, 8.5]
-side = "right"
+side = "left"
 views = ["section"]
