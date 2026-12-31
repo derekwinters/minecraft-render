@@ -106,438 +106,438 @@ title = "section at z=6 through the furnaces, the chimney and the vault (looking
 [[labels]]
 text = "Chimney: brick stack in the back wall, to y=107"
 at = [8.5, 13, 8.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Roof: gable, ridge along x, flush with the walls"
 at = [7, 9, 4]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Gable vent: iron bars"
 at = [4, 7.5, 5.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "West window: 2 tall"
 at = [4, 1.5, 8.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Front door: 2 wide"
 at = [11, 1, 2]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Front window: 2 tall, over the stair"
 at = [7.5, 1.5, 2]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Quoins: chiseled, on a cobblestone base course"
 at = [14, 2, 2]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Chimney: brick above the roof, stone brick cap"
 at = [9.5, 12, 10]
-side = "left"
+side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Back wall: grass behind it, to the lane"
 at = [9, 2, 10]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "East wall: on the plot's edge, the lane beyond"
 at = [14, 2, 6]
-side = "left"
+side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Gable vent: iron bars"
 at = [14, 7.5, 6.5]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Chimney top: y=107"
 at = [9, 14.5, 8]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Ridge: y=104"
 at = [5, 11.5, 2]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Walls: y=93..99, roof from y=100"
 at = [4.5, 6, 2]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Kiln room: walking y=93"
 at = [6.5, 1, 2]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Grade: y=92"
 at = [2, -0.5, 1]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Vault ring: down to y=84, the dig"
 at = [0.5, -8, 1]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Door: 2 wide"
 at = [11, 1, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Width: 10, usable 12 less 2 clear"
 at = [14, 3, 2]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Vault walk: y=87"
 at = [8.5, -5.5, 1]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Ring: under the west curtain (x 0..1)"
 at = [0.5, -4, 1]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Glazed terracotta: 4 high, white .. pink, front to back"
 at = [5.5, 1, 4.5]
-side = "left"
+side = "right"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Deposit barrel: west wall (slot 5)"
 at = [4.5, 1, 7.5]
-side = "left"
+side = "right"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Deposit barrel: back wall (slot 1)"
 at = [5.5, 1, 9.5]
-side = "left"
+side = "right"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Terracotta: magenta and pink, 2 high"
 at = [6.5, 1, 8.5]
-side = "left"
+side = "right"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Front door: 2 wide"
 at = [11, 0, 2.5]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Vault stair: its opening and rail"
 at = [7.5, 0, 3.5]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Deposit barrel: at the stair top (slot 13)"
 at = [9.5, 1, 4.5]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Deposit barrel: east wall (slot 3)"
 at = [13.5, 1, 3.5]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Furnaces: 2, a hopper above each (items to smelt)"
 at = [9, 2, 8.8]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Fuel hoppers: on the outer sides, pointing in"
 at = [10.5, 1, 8.5]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Raw stock: 3 high, sand, red sand, clay / glass, terracotta, fuel"
 at = [12.5, 1, 8]
-side = "right"
+side = "left"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Crafting table: on the east wall"
 at = [12.5, 1, 6.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_kiln"]
 
 [[labels]]
 text = "Stair: from the kiln room, iron door"
 at = [3.5, -5, 4.5]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Copper chests: 4 in wall slots, a golem by each"
 at = [6.5, -6, 12.5]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Sealed row: under the west curtain"
 at = [0.5, -4, 8]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 1: white, light gray, gray stained glass"
 at = [2.5, -4.5, 8]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 2: black, brown, red stained glass"
 at = [2.5, -4.5, 11]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 3: orange, yellow, lime stained glass"
 at = [5, -4.5, 13.5]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 4: green, cyan, light blue stained glass"
 at = [8, -4.5, 13.5]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 5: blue, purple, magenta stained glass"
 at = [11, -4.5, 13.65]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 6: pink stained glass; white, light gray terracotta"
 at = [13.5, -4.5, 11]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 7: gray, black, brown terracotta"
 at = [13.5, -4.5, 8]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 8: red, orange, yellow terracotta"
 at = [13.5, -4.5, 5]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 9: lime, green, cyan terracotta"
 at = [5, -4.5, 5.5]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Column 10: light blue, blue, purple terracotta"
 at = [8, -4.5, 5.5]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Slot 13: straight down at the stair top, 5 hoppers"
 at = [9.5, -1, 4.5]
-side = "left"
+side = "right"
 views = ["plan_hoppers"]
 
 [[labels]]
 text = "Slot 5: under the west wall, 10 hoppers"
 at = [4.5, 0, 8.5]
-side = "left"
+side = "right"
 views = ["plan_hoppers"]
 
 [[labels]]
 text = "Slot 1: under the back wall, across the ceiling, 11 hoppers"
 at = [6.5, -1, 13.5]
-side = "left"
+side = "right"
 views = ["plan_hoppers"]
 
 [[labels]]
 text = "Slot 3: under the east wall, 12 hoppers"
 at = [13.5, -1, 9.5]
-side = "right"
+side = "left"
 views = ["plan_hoppers"]
 
 [[labels]]
 text = "Glazed terracotta: barrels 4 high"
 at = [5.5, 3.5, 3.5]
-side = "left"
+side = "right"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Terracotta: magenta and pink"
 at = [6.5, 1.5, 8]
-side = "left"
+side = "right"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Chimney breast: brick, under a smoke hood"
 at = [8.5, 3.5, 7.5]
-side = "left"
+side = "right"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Top hoppers: the items to smelt"
 at = [8.5, 1.5, 8]
-side = "left"
+side = "right"
 views = ["cutaway_kiln", "section"]
 
 [[labels]]
 text = "Fuel hoppers: on the outer sides"
 at = [7.5, 0.5, 8]
-side = "left"
+side = "right"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Furnaces: 2, emptied by hand"
 at = [9.5, 0.5, 8]
-side = "right"
+side = "left"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Raw stock: barrels 3 high"
 at = [12.5, 2.5, 7.5]
-side = "right"
+side = "left"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Vault stair: its opening"
 at = [7.5, -0.5, 3.5]
-side = "right"
+side = "left"
 views = ["cutaway_kiln"]
 
 [[labels]]
 text = "Stair: up into the kiln room"
 at = [6.5, -3.5, 3.5]
-side = "left"
+side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Iron door: polished blackstone buttons"
 at = [3.5, -5, 4.5]
-side = "left"
+side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Stained glass: C and A bays"
 at = [5, -3.5, 13.5]
-side = "left"
+side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Terracotta: B bay and the core face"
 at = [13.5, -3.5, 8]
-side = "right"
+side = "left"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Copper chest: and its golem in a wall slot"
 at = [13.5, -6, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Hall: its east rows, under the lane"
 at = [15, -5, 8]
-side = "right"
+side = "left"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Chimney: to y=107"
 at = [8.5, 13, 8]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Terracotta: magenta and pink, 2 high"
 at = [6.5, 1.5, 8]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Chimney breast: brick"
 at = [8.5, 2.5, 8]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Fuel hoppers: pointing into the furnaces"
 at = [7.5, 0.5, 8]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Vault: walking y=87"
 at = [5.5, -5.5, 8]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Furnaces: 2, no output hopper"
 at = [9.5, 0.5, 8]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Raw stock: barrels on the east wall"
 at = [12.5, 1.5, 8]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Terracotta column: B bay"
 at = [13.5, -4.5, 8]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Sealed row: under the west curtain (x 0)"
 at = [0.5, -4.5, 8]
-side = "left"
+side = "right"
 views = ["section"]
 

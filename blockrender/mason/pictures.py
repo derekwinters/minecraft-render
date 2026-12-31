@@ -49,7 +49,7 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
-from ..render import L, Style, iso, ortho, point_hidden, render
+from ..render import L, Style, iso, mirrored, ortho, point_hidden, render
 from ..world import World
 from . import labels as T
 from .swap import table as swap_table
@@ -173,6 +173,7 @@ def plan(b, s):
     """Every view of the Build `b` (Settings `s`), in order; `standard` marks the default set."""
     title, x, w = s.title, b.box, b.world
     b.iso_from = s.iso                                # the sidecar's corner for the iso, if it names one
+    b.mirror_view = bool(s.placement.get('mirror_x'))   # placed mirrored: every picture drawn mirrored (view_camera)
     parent_path = s.builds_on or T.parent_of(s.path)
     parent = load(parent_path) if parent_path else None
     theme = s.focus == 'theme'
@@ -330,7 +331,17 @@ def brief(labs, keep=()):
     return out
 
 
-def ordered(labs, camera, keep=()):
+def view_camera(view, mirror=False):
+    """The render Camera of a view's ('iso', corner) or ('ortho', side);
+    `mirror`: the file's frame is the world's mirrored (its placement has
+    mirror_x), so the picture is drawn mirrored and shows the build as the
+    3D files place it (render.mirrored)."""
+    kind, corner = view
+    cam = iso(corner) if kind == 'iso' else ortho(corner)
+    return mirrored(cam) if mirror else cam
+
+
+def ordered(labs, camera, keep=(), mirror=False):
     """The labels, cut short (brief; but the texts in `keep`), top to bottom
     as the camera sees their points, each on its side of the picture, so
     leaders don't cross."""
@@ -355,11 +366,8 @@ def ordered(labs, camera, keep=()):
         key = lambda lb: -lb.at[1]                    # noqa: E731
     else:
         key = lambda lb: -(lb.at[1] + 0.3 * (lb.at[0] + lb.at[2]))   # noqa: E731
-    across = {('ortho', 'top'): lambda p: p[0], ('ortho', 'front'): lambda p: p[0],
-              ('ortho', 'back'): lambda p: -p[0], ('ortho', 'left'): lambda p: -p[2],
-              ('ortho', 'right'): lambda p: p[2], ('iso', 'front-left'): lambda p: p[0] - p[2],
-              ('iso', 'front-right'): lambda p: p[0] + p[2], ('iso', 'back-left'): lambda p: -p[0] - p[2],
-              ('iso', 'back-right'): lambda p: p[2] - p[0]}.get(camera, lambda p: p[0])
+    right = view_camera(camera, mirror).right
+    across = lambda p: sum(float(a) * float(r) for a, r in zip(p, right))   # noqa: E731  (screen x)
     xs = sorted(across(lb.at) for lb in labs)
     mid = (xs[0] + xs[-1]) / 2 if xs else 0         # each label on the side of the picture its point is on
     return sorted((replace(lb, side='left' if across(lb.at) < mid else 'right') for lb in labs), key=key)
@@ -394,7 +402,7 @@ def plan_views(b, s, title, only):
         labs = within(labs, dict(clip, y=(None, cut)))       # only what the cut leaves to see
         over = lintels(b, cut)
         out.append(View(name, ('ortho', 'top'), f'{title}: {what} (cut at y = {cut})',
-                        ordered(only(labs, name, own=True), ('ortho', 'top')),
+                        ordered(only(labs, name, own=True), ('ortho', 'top'), mirror=b.mirror_view),
                         {'clip': dict(clip, y=(None, cut)), **({'drop': over} if over else {})},
                         standard=False, by_name=True))
 
@@ -434,7 +442,7 @@ def cutaway_view(b, s, title, only):
     clip = {'z': (z, None)}
     labs = within(furniture_labels(b) + partition_labels(b) + site_labels(b), clip)
     return View('cutaway', ('iso', 'front-left'), f'{title}: cut away in front of z = {z}, the rooms from inside',
-                ordered(only(labs, 'cutaway', own=True), ('iso', 'front-left')), {'clip': clip},
+                ordered(only(labs, 'cutaway', own=True), ('iso', 'front-left'), mirror=b.mirror_view), {'clip': clip},
                 standard=False, by_name=True)
 
 
@@ -458,7 +466,7 @@ def storey_cutaways(b, s, title, only):
                     left.blocks.update(o.world.clipped(**clip).blocks)
         labs = [lb for lb in within(labs, clip) if not point_hidden(left, cam, lb.at, HIDDEN_SKIP)]
         out.append(View(name, ('iso', 'front-left'), f'{title}: {what}, cut at y = {top}',
-                        ordered(only(labs, name, own=True), ('iso', 'front-left')), {'clip': clip},
+                        ordered(only(labs, name, own=True), ('iso', 'front-left'), mirror=b.mirror_view), {'clip': clip},
                         standard=False, by_name=True))
 
     for k in range(x.storeys):
@@ -578,7 +586,7 @@ def cut_views(b, s, title, only):
             continue
         out.append(View(name, (kind, corner), head,
                         ordered(only(labs, name, own=True), (kind, corner),
-                                {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])}), opts,
+                                {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])}, b.mirror_view), opts,
                         standard=False, by_name=True))
     return out
 
@@ -1148,7 +1156,7 @@ def pair_view(b, s, parent_path, parent, title):
     """A theme example built on another ('the theme 2 house') in another
     theme, turning the theme's marks off ('not weathered') or swapping its
     blocks ('swap:'): both houses on their sites side by side, the other on
-    the left. None otherwise."""
+    the left (-x: seen from the front, drawn on the right). None otherwise."""
     nots = [word for word, said in b.said.items() if re.search(r'\bnot\b', said)]
     a = parent
     swapped = 'swap' in b.said
@@ -1210,8 +1218,8 @@ def draw(b, v, path, layout=None):
     world, labs = v.make() if v.make else (b.world, v.labels)
     tidied = any(lb.free for lb in labs)              # a standard view tidy.py arranged
     as_written = v.options.get('as_written')          # a cut's labels kept on the sides written
-    if not tidied and not as_written:                 # the others keep their sides unless leaders cross
-        labs = [replace(lb, free=True) for lb in labs]
+    if not tidied and not as_written:                 # the others start on the sides written, and move
+        labs = [replace(lb, free=True) for lb in labs]   # where that leaves fewer crossings and shorter leaders over the build
     kind, corner = v.camera
     opts = dict(v.options)
     if opts.get('drop'):                              # blocks a cut would leave floating (cut_strays)
@@ -1225,6 +1233,9 @@ def draw(b, v, path, layout=None):
         opts.setdefault('style', Style(ao=0.3))   # a cut's own style, if it gives one
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
+    if getattr(b, 'mirror_view', False):              # placed mirrored: drawn as the 3D files place it
+        cam = mirrored(cam)
+    if kind != 'iso':
         off = opts.pop('in_game', None)
         if off:                                       # each ruler's axis, its number the in-game one
             from ..render import _axis
@@ -1232,7 +1243,7 @@ def draw(b, v, path, layout=None):
             opts['ruler_hmap'], opts['ruler_vmap'] = (lambda n: n + off[ha]), (lambda n: n + off[va])
     opts.pop('in_game', None)
     render(world, cam, path, title=v.title or None, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
-           refine=True if tidied else False if as_written else 'crossings', **opts)
+           refine=False if as_written else True, **opts)
 
 
 WIDE = 48                        # blocks across past which a picture grows with the build

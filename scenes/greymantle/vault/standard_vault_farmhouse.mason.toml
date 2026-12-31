@@ -38,17 +38,17 @@ captions = ["Main floor (walk y 1)", "Vault (walk g-6): 36 double chests, 4 gole
 [[labels]]
 text = "Farmhouse: in place, not moved"
 at = [11.5, 3, 7.5]
-side = "right"
+side = "left"
 views = ["surface"]
 
 [[labels]]
 text = "Deposit barrels: 4, their lines hidden in the raised floor"
 at = [10.5, 2, 9.5]
-side = "right"
+side = "left"
 views = ["surface"]
 
 [[labels]]
 text = "Stair opening: the cottage's own"
 at = [5.5, 1, 9.5]
-side = "left"
+side = "right"
 views = ["surface"]

@@ -21,11 +21,9 @@ sys.path.insert(0, GREY)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import render, iso, ortho, Style      # noqa: E402
+from blockrender import render, iso, ortho, L, Style   # noqa: E402
 from blockrender.mason import compile_file             # noqa: E402
 from castlekit import Ward                             # noqa: E402
-from castlekit import handed as H                      # noqa: E402
-from castlekit.handed import L                         # noqa: E402  label points mirrored
 import ward_plan_top as WP                             # noqa: E402  the court's basin
 
 OUT = 'out'
@@ -46,7 +44,7 @@ def main():
     w, own, infos, _ = wd.build(ids=ring + SHOW, pads=True, curtain=True)
     wi = wd.build(ids=ring + [b for b in SHOW if b not in ISO_HIDE], pads=True, curtain=True)[0]
     st = Style(label_size=LABEL_SIZE, label_gap=12)
-    rose = H.rose(wd.rose())        # both views are drawn world-true: see castlekit/handed.py
+    rose = wd.rose()        # the ward's design frame is the world's: both views are world-true
     g = wd.g
     zcut = wd.origin[1] + ROWS * wd.plot - 1                # last row shown (design z)
     sm = compile_file(os.path.join(GREY, wd.placements['stonemason']['mason']))   # the stonemason's Mason file
@@ -77,7 +75,7 @@ def main():
         L('Stonemason back wall onto the lane to the lava house', mp(mb[0] + 3.5, 2.5, mb[3] + 1.0), 'right'),
         L('Fountain basin in the gate court, east of the route', fpt, 'right'),
     ]
-    render(H.world(wi), iso('back-left', yaw=YAW), f'{OUT}/ward_gate_front_iso.png',
+    render(wi, iso('back-right', yaw=YAW), f'{OUT}/ward_gate_front_iso.png',
            clip={'z': (None, zcut)}, labels=labels_iso,
            title='Ward 1, front row: stable, gate court with the fountain, stonemason (from inside the ward)',
            note=note.replace('the other plots', 'the lava house (in front of the stonemason from here) and the other plots'), scale=ISO_SCALE, style=st, compass=rose)
@@ -96,7 +94,7 @@ def main():
         L('Lava house', lh, 'left'),
         L('Gate court', ((gx0 + gx1) / 2 + 0.5, g, gz1 - 3.5), 'left'),
     ]
-    render(H.world(w), ortho('top'), f'{OUT}/ward_gate_front_plan.png',
+    render(w, ortho('top'), f'{OUT}/ward_gate_front_plan.png',
            clip={'z': (None, zcut + 2)}, labels=labels_plan,
            title='Ward 1, front two plot rows: top view (north / gate at the bottom, east on the left)',
            note=note, scale=PLAN_SCALE, style=st, compass=rose)

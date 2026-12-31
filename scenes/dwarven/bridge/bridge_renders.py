@@ -80,16 +80,16 @@ def labels_common(info, iso_view=False):
     tl = info['tower_ledge']
     out = [
         L('Gate tower: cobbled base, tuff corners, copper crown band, one gold cap',
-          (-2.5, tl + 1.5, zf - B.ABUT_OUT), 'left'),
-        L('Abutment: tuff frame columns, brick panel, cobbled base', (-0.5, 4.5, zf - B.ABUT_OUT), 'left'),
-        L('Chiseled tuff keystone', (kx + 0.5, ky + 0.5, kz), 'right'),
-        L('Tuff brick arch ring (segmental)', (a0 + 1.5, B.SPRING_Y + 2, zf), 'left'),
+          (-2.5, tl + 1.5, zf - B.ABUT_OUT), 'right'),
+        L('Abutment: tuff frame columns, brick panel, cobbled base', (-0.5, 4.5, zf - B.ABUT_OUT), 'right'),
+        L('Chiseled tuff keystone', (kx + 0.5, ky + 0.5, kz), 'left'),
+        L('Tuff brick arch ring (segmental)', (a0 + 1.5, B.SPRING_Y + 2, zf), 'right'),
         L('Polished tuff deck ledge on deepslate brick corbels',
-          (kx + 3.5, dk + deck_row(info, kx + 3) + 0.5, zf), 'right'),
+          (kx + 3.5, dk + deck_row(info, kx + 3) + 0.5, zf), 'left'),
         parapet_label(info),
     ]
     if not iso_view:     # the tower lantern hides behind the merlons in the iso views
-        out.insert(1, L('Lantern on the gate tower', (-1.5, tl + 2.5, zf - 0.5), 'left'))
+        out.insert(1, L('Lantern on the gate tower', (-1.5, tl + 2.5, zf - 0.5), 'right'))
     return out
 
 
@@ -102,10 +102,10 @@ def parapet_label(info):
     if info['parapet'] == 'merlon':
         return L('Parapet: deepslate bricks, merlon every other block',
                  (a1 - 0.5, B.DECK_TOP + 1.5, zf) if info['deck_profile'] == 'flat'
-                 else (x + 0.5, B.DECK_TOP + parapet_row(info, x) + 0.5, zf), 'right')
+                 else (x + 0.5, B.DECK_TOP + parapet_row(info, x) + 0.5, zf), 'left')
     assert x not in info['rail_posts']     # point at the rail, not at a post
     return L('Railing: deepslate brick wall on the deck ledge, tuff brick wall posts',
-             (x + 0.5, B.DECK_TOP + parapet_row(info, x) + B.RAIL_CURB + 0.4, zf + 0.5), 'right')
+             (x + 0.5, B.DECK_TOP + parapet_row(info, x) + B.RAIL_CURB + 0.4, zf + 0.5), 'left')
 
 
 def section_terrain(w, info):
@@ -135,11 +135,11 @@ def pier_labels(info, ground):
     mid = (p0 + p1) / 2 + 0.5
     zf = info['zf']
     lab = [L('Lantern post over each pier: polished deepslate, copper cap',
-             (mid, B.DECK_TOP + parapet_row(info, mid) + 3.5, zf), 'right')]
+             (mid, B.DECK_TOP + parapet_row(info, mid) + 3.5, zf), 'left')]
     if ground == 'water':
-        lab.append(L('Pier with pointed cutwater, polished deepslate cap', (mid, B.CUT_TOP + 1.5, zf - 2.5), 'right'))
+        lab.append(L('Pier with pointed cutwater, polished deepslate cap', (mid, B.CUT_TOP + 1.5, zf - 2.5), 'left'))
     else:
-        lab.append(L('Pier on a square buttress footing (land)', (mid, B.CUT_TOP + 1.5, zf - 1), 'right'))
+        lab.append(L('Pier on a square buttress footing (land)', (mid, B.CUT_TOP + 1.5, zf - 1), 'left'))
     return lab
 
 
@@ -151,7 +151,7 @@ def main():
     iso_view(w, info, f'{OUT}/dwarven_bridge_short_iso.png',
              f'Dwarven bridge, short span ({B.SHORT_SPAN}) over water', SC_ISO_SHORT,
              [L('Walkway: deepslate tiles, polished deepslate border, granite checker line',
-                (info['span'] / 2, info['dk'] + 1, 3.5), 'right')])
+                (info['span'] / 2, info['dk'] + 1, 3.5), 'left')])
     # long span: piers
     w, info = B.build_bridge(B.LONG_SPAN, ground='water')
     side(w, info, 'long', SC_SIDE_LONG, f'Dwarven bridge, long span ({B.LONG_SPAN}): side elevation',
@@ -177,14 +177,14 @@ def step_label(info, view):
         x = next(x for x in sorted(hl) if parapet_row(info, x + 1) == parapet_row(info, x) + 1)
         return L(f"Slab ramp: ledge and corbels follow the walkway, parapet steps by whole "
                  f"rows, +{rows(info['rise'])} at the middle",
-                 (x + 0.5, B.DECK_TOP + parapet_row(info, x) + 0.5, zf), 'left')
+                 (x + 0.5, B.DECK_TOP + parapet_row(info, x) + 0.5, zf), 'right')
     mid = (info['span'] - 1) / 2
     slabs = [x for x in sorted(hl) if x > mid and hl[x] % 2]
     x = slabs[(len(slabs) - 1) // 2]     # clear of the gate tower and the pier lantern posts
     border = info['zb'] - 1
     return L("Walkway ramp: deepslate tile slabs, polished deepslate slab border, "
              "brick slab checker (stand-in for polished granite)",
-             (x + 0.5, info['dk'] + deck_row(info, x) + 1.5, border + 0.5), 'right')
+             (x + 0.5, info['dk'] + deck_row(info, x) + 1.5, border + 0.5), 'left')
 
 
 def stepped():

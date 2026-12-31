@@ -117,7 +117,7 @@ class Settings:
     name: str                   # output name: out/<name>_<view>.png
     title: str                  # every picture's title starts with it
     views: object = 'standard'  # 'standard', 'all' or a list of view names
-    exports: object = True      # True, False, or a list of formats (litematic, nbt, html, obj, json)
+    exports: object = True      # True, False, or a list of formats (litematic, nbt, mcstructure, mcpack, html, obj, json)
     focus: str = ''             # 'theme': only the lines a theme gave, and the pair beside its parent
     builds_on: str | None = None   # the file it builds on: only its new lines are labelled
     iso: str = ''               # 'front-right' or 'front-left': the corner the iso view looks from; '' Mason picks

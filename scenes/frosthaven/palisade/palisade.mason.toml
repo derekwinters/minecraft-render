@@ -56,138 +56,138 @@ style = {label_size = 24}
 [[labels]]
 text = "Spruce logs, every other one taller with a sharpened tip"
 at = [6.5, 3, 6]
-side = "left"
+side = "right"
 views = ["iso_field"]
 
 [[labels]]
 text = "Cobble footing"
 at = [4.5, -0.5, 6]
-side = "left"
+side = "right"
 views = ["iso_field"]
 
 [[labels]]
 text = "Gate hood: dark oak verges, horn finials"
 at = [15.5, 9.5, 4.5]
-side = "left"
+side = "right"
 views = ["iso_field"]
 
 [[labels]]
 text = "Carved lintel: red ends on stair corbels"
 at = [15.5, 3.5, 5.9]
-side = "left"
+side = "right"
 views = ["iso_field"]
 
 [[labels]]
 text = "Raking buttress every 6 logs"
 at = [4.5, 1, 4.5]
-side = "left"
+side = "right"
 views = ["iso_field"]
 
 [[labels]]
 text = "Red banners on the gate posts"
 at = [14.5, 2.5, 5.1]
-side = "left"
+side = "right"
 views = ["iso_field"]
 
 [[labels]]
 text = "Watchtower: deck on row 7, fence rail"
 at = [26.5, 8.8, 7.5]
-side = "right"
+side = "left"
 views = ["iso_field"]
 
 [[labels]]
 text = "Knee braces carry the deck rim"
 at = [26.5, 6.5, 8.5]
-side = "right"
+side = "left"
 views = ["iso_field"]
 
 [[labels]]
 text = "Hipped roof with dark oak rings"
 at = [27, 13, 10.5]
-side = "right"
+side = "left"
 views = ["iso_field"]
 
 [[labels]]
 text = "Carved post finial, gilded knob"
 at = [23.5, 17.5, 10.5]
-side = "right"
+side = "left"
 views = ["iso_field"]
 
 [[labels]]
 text = "Plank leaves, shown swung open"
 at = [18.5, 1.5, 7.5]
-side = "right"
+side = "left"
 views = ["iso_field"]
 
 [[labels]]
 text = "Fighting walk: top slabs on fence posts"
 at = [10.5, 3, 7.5]
-side = "right"
+side = "left"
 views = ["iso_inside"]
 
 [[labels]]
 text = "Ladder up to the walk"
 at = [5.5, 1, 8]
-side = "right"
+side = "left"
 views = ["iso_inside"]
 
 [[labels]]
 text = "Tower ladder"
 at = [23.5, 3, 13]
-side = "left"
+side = "right"
 views = ["iso_inside"]
 
 [[labels]]
 text = "Knee braces on every corner post"
 at = [20.5, 6.5, 12.5]
-side = "left"
+side = "right"
 views = ["iso_inside"]
 
 [[labels]]
 text = "Gate leaves open against the palisade"
 at = [15.5, 1.5, 8.5]
-side = "right"
+side = "left"
 views = ["iso_inside"]
 
 [[labels]]
 text = "Fence tips"
 at = [8.5, 5.5, 6]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Gate opening 4 x 4"
 at = [17, 1.5, 6]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Tower deck on row 7"
 at = [26.5, 7.5, 6]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Palisade line"
 at = [6.5, 6, 6.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Walk behind it"
 at = [8.5, 6, 7.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Gate"
 at = [17, 6, 6.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Watchtower"
 at = [23.5, 13, 10.5]
-side = "right"
+side = "left"
 views = ["plan"]
 

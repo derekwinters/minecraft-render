@@ -440,15 +440,15 @@ def tower_house(w, cx0, cz0, g, p, size=TALL, door='-z'):
         at=(x0 + W / 2, top - 4, z0),
         top=top, ridge=ridge, box=(x0, x1, z0, z1), g=g, door=door_pt,
         chimney=(cx, chim_z[0], chim_z[-1]), side_z=side_z,
-        accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'left'),
+        accents=[('Quoins ({A})', (x0, g + 6.5, z0), 'right'),
                  ('Crown = garret floor, top 2 rows ({A})', (x0 + W / 2, top + 0.5, z0),
-                  'right'),
-                 ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'right'),
+                  'left'),
+                 ('Turret heads ({A})', (x1 + 0.5, top + 1.5, z0 - 1), 'left'),
                  ('Corbel course ({B})', (x0 + 3.5, top - CROWN_ROWS + 0.7, z0 - 1),
-                  'right'),
-                 ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'right'),
-                 ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'left'),
-                 ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'right')])
+                  'left'),
+                 ('Chimney stack, +x wall', (cx + 0.5, ridge + 1.5, chim_z[0]), 'left'),
+                 ('Crow-stepped slate roof', (x0 + W / 2, ridge - 3, z0 + D / 2), 'right'),
+                 ('Stone body + cobble base', (x1 - 1.5, g + 3.5, z0), 'left')])
 
 
 # ---------------------------------------------------------------- gatehouse
@@ -539,15 +539,15 @@ def gatehouse(w, cx0, cz0, g, p):
     return dict(
         at=(xc, T, bz0 - 1), gate=(ax0, ax1, bz0, bz1), T=T, TT=TT, mid=mid, xc=xc,
         box=(x0, x1, tz0, bz1), walk=walk,
-        accents=[('Arch voussoirs ({A})', (ax0 - 0.5, g + ARCH_H + 0.5, bz0), 'left'),
+        accents=[('Arch voussoirs ({A})', (ax0 - 0.5, g + ARCH_H + 0.5, bz0), 'right'),
                  ('Keystone (chiseled)' if len(mid) == 1 else 'Keystones (chiseled, a pair)',
                   (xc, g + ARCH_H + 0.5, bz0), 'left'),
-                 ('Springers ({B})', (ax1 + 0.5, g + ARCH_H - 0.4, bz0), 'right'),
-                 ('Machicolation corbels ({A})', (xc, T + 0.7, bz0 - 1), 'right'),
-                 ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, tz0 - 1), 'left'),
+                 ('Springers ({B})', (ax1 + 0.5, g + ARCH_H - 0.4, bz0), 'left'),
+                 ('Machicolation corbels ({A})', (xc, T + 0.7, bz0 - 1), 'left'),
+                 ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, tz0 - 1), 'right'),
                  ('Wall walk enters the upper floor (g+6)', (x0, walk + 1.5, cz0 + 2),
-                  'left'),
-                 ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + GATE_D / 2), 'left')])
+                  'right'),
+                 ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + GATE_D / 2), 'right')])
 
 
 def crenellate_sym(w, x0, x1, z0, z1, y, mat=BODY):
@@ -628,12 +628,12 @@ def great_hall(w, cx0, cz0, g, p, door='+x'):
     return dict(
         at=(x0 + 4.5, top, z0), top=top, ridge=ridge, box=(x0, x1, z0, z1),
         door=(xd, zm),
-        accents=[('Sill band ({A})', (x0 + 11.5, g + 1.5, z0), 'right'),
-                 ('Eaves band ({A})', (x0, top + 0.5, z0 + 2.5), 'left'),
+        accents=[('Sill band ({A})', (x0 + 11.5, g + 1.5, z0), 'left'),
+                 ('Eaves band ({A})', (x0, top + 0.5, z0 + 2.5), 'right'),
                  ('Window surrounds ({A})', (x0 + HALL_WIN[0] + 1.5, g + 5.5, z0),
-                  'left'),
-                 ('Stone buttresses', (x0 + 4.5, g + 4.5, z0 - 1), 'left'),
-                 ('Steep slate roof', (x0 + 6, ridge - 3, z0 + 2), 'left')])
+                  'right'),
+                 ('Stone buttresses', (x0 + 4.5, g + 4.5, z0 - 1), 'right'),
+                 ('Steep slate roof', (x0 + 6, ridge - 3, z0 + 2), 'right')])
 
 
 # ---------------------------------------------------------------- foundations
@@ -750,11 +750,11 @@ def curtain(w, cx0, cz0, g, p, side='front', u0=0, u1=MOD_N - 1, skip=(), ground
     return dict(
         at=(mx + 0.5, walk + 1, mz), walk=walk, us=us, rail=(rx + 0.5, walk + 0.6, rz + 0.5),
         accents=[('Coping on merlons and crenels ({A})', (mx + 0.5, walk + 2.3, mz),
-                  'right'),
-                 ('2-wide walk at g+6 (rows 1..2)', (wx + 0.5, walk, wz + 0.5), 'right'),
-                 ('Inner railing: stone-brick wall on row 3', (rx + 0.5, walk + 0.6, rz + 0.5),
                   'left'),
-                 ('Cobble foot + plinth (field face)', (mx + 0.5, g + 0.5, mz), 'left')])
+                 ('2-wide walk at g+6 (rows 1..2)', (wx + 0.5, walk, wz + 0.5), 'left'),
+                 ('Inner railing: stone-brick wall on row 3', (rx + 0.5, walk + 0.6, rz + 0.5),
+                  'right'),
+                 ('Cobble foot + plinth (field face)', (mx + 0.5, g + 0.5, mz), 'right')])
 
 
 def _tower_shell(w, box, gb, n, ladder_wall):
@@ -879,13 +879,13 @@ def corner_tower(w, walls, p, n=TOWER_STOREYS, ground=None, inn=CORNER_IN, proj=
     zc = (z0 + z1) / 2 + 0.5
     ox, oz = _VEC[out]
     face = (xc + ox * (x1 - x0 + 1) / 2, zc + oz * (z1 - z0 + 1) / 2)
-    acc = [('Merlon caps ({A})', (x0 + 0.5, top + 2.5, z0), 'left'),
-           ('Base batter + base course ({A})', (x0 + 2.5, gb + 0.5, z0 - 1), 'left'),
-           ('Deck at g+12 (walls to g+11)', (x1 - 1.5, top + 1, z0 + 2), 'right'),
-           ('Walk door 2 x 3 at g+6', doors[0], 'right')]
+    acc = [('Merlon caps ({A})', (x0 + 0.5, top + 2.5, z0), 'right'),
+           ('Base batter + base course ({A})', (x0 + 2.5, gb + 0.5, z0 - 1), 'right'),
+           ('Deck at g+12 (walls to g+11)', (x1 - 1.5, top + 1, z0 + 2), 'left'),
+           ('Walk door 2 x 3 at g+6', doors[0], 'left')]
     if ground_door:
         acc.append(('Ground door 1 wide in the inner corner', (lx + 0.5, gb + 1, lz + 0.5),
-                    'right'))
+                    'left'))
     return dict(
         at=(face[0], top - 3, face[1]), box=box, top=top, g=gb, doors=doors,
         ground_door=(lx + 0.5, gb + 1, lz + 0.5) if ground_door else None,
@@ -957,11 +957,11 @@ def interval_tower(w, cx0, cz0, side, g, p, ground=None, g_next=None):
     return dict(
         at=(fx + 0.5, top - 3, fz + 0.5), box=box, top=top, g=g, n=n,
         accents=[('Walk-door surround ({A})', (dx_ + 0.5, walk + WALK_DOOR_H + 0.5, dz_ + 0.5),
-                  'left'),
-                 ('String course at the deck ({B})', (fx + 0.5, top + 0.5, fz), 'right'),
-                 ('Plain merlons, stone caps', (x1 - 0.5, top + 2, z0), 'right'),
+                  'right'),
+                 ('String course at the deck ({B})', (fx + 0.5, top + 0.5, fz), 'left'),
+                 ('Plain merlons, stone caps', (x1 - 0.5, top + 2, z0), 'left'),
                  ('Ground door, ward side ({A} surround)', (gx + 0.5, g + 1, gz + 0.5),
-                  'right')])
+                  'left')])
 
 
 # ---------------------------------------------------------------- chapel
@@ -1227,11 +1227,11 @@ def chapel(w, cx0, cz0, g, p):
     return dict(
         at=(mid + 0.5, T - 1, tz0), box=(tx0, nx1, tz0, nz1),
         door=(xm, nz0),
-        accents=[('Base course, tower + nave ({A})', (mid + 0.5, g + 1, tz0), 'right'),
-                 ('Bell stage ({A})', (mid + 0.5, T + 0.5, tz0), 'right'),
-                 ('Bell-stage sill ({B})', (tx0 + 1, fb + 0.5, tz0 + 1), 'left'),
-                 ('Octagonal slate spire', (mid + 0.5, T + 5, midz), 'right'),
-                 ('Nave, steep slate roof', (nx0 + 1, ridge_n - 3, nz0 + 4), 'left')])
+        accents=[('Base course, tower + nave ({A})', (mid + 0.5, g + 1, tz0), 'left'),
+                 ('Bell stage ({A})', (mid + 0.5, T + 0.5, tz0), 'left'),
+                 ('Bell-stage sill ({B})', (tx0 + 1, fb + 0.5, tz0 + 1), 'right'),
+                 ('Octagonal slate spire', (mid + 0.5, T + 5, midz), 'left'),
+                 ('Nave, steep slate roof', (nx0 + 1, ridge_n - 3, nz0 + 4), 'right')])
 
 
 # ---------------------------------------------------------------- yard pieces

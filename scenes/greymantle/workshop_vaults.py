@@ -220,50 +220,50 @@ def ext(w, info):
         x0, z0 = V.U_BX[0], V.U_BZ[0]
         clip = {'x': (V.U_VAULT[0], V.PLOT + V.TER_SIDE)}
         labs += [
-            L('Terrain cut away at x 0 to show the buried vault', (0, gl - 2.5, -2.5), 'left'),
+            L('Terrain cut away at x 0 to show the buried vault', (0, gl - 2.5, -2.5), 'right'),
             L('Vault perimeter wall (x 0 shown), 1 thick, all 4 sides, no openings',
-              (0, gl + 2.0, 5.0), 'left'),
+              (0, gl + 2.0, 5.0), 'right'),
             L('Wall goes down to g-9 (the slab steps down under the 3-high chest runs)',
-              (0, gl - 2.5, 5.0), 'left'),
+              (0, gl - 2.5, 5.0), 'right'),
             L('Ceiling slab g-2, g-1 = workshop floor; cobblestone apron on top',
-              (0, g - 1.5, 5.0), 'left'),
-            L('Cut pad: terrace level at g over the whole cell', (3.5, g, -2.5), 'left'),
-            L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'left'),
+              (0, g - 1.5, 5.0), 'right'),
+            L('Cut pad: terrace level at g over the whole cell', (3.5, g, -2.5), 'right'),
+            L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'right'),
             L('Workshop door x 7-8 (the only way in: stair inside)', (8.0, g + 1.0, z0),
-              'right'),
+              'left'),
             L(f'Window under an accent-B lintel ({b_name})', (V.U_SHOP_WIN_X[0] + .5, g + 2.0, z0),
-              'left'),
+              'right'),
             L('Retaining wall of the cut pad, hillside 2 higher', (0.5, g + 1.0, V.PLOT + 3),
-              'left'),
+              'right'),
         ]
     else:
         x0, z0 = V.S_BX[0], V.S_BZ[0]
         labs += [
             L('Workshop door x 7-8 (the left plot\'s door slot)', (8.0, g + 1.0, z0),
-              'left'),
-            L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'left'),
-            L('One golem room (right plot, x 20..29), behind the room wall', (25.5, g + 2.5, z0),
               'right'),
-            L('Terrace (walk g), cobblestone apron', (3.5, g, 0.5), 'left'),
-            L('Bank up to the next terrace behind', (-2.5, V.s_ground(g, -3, 19), 19.5), 'left'),
-            L(f'Window under an accent-B lintel ({b_name})', (V.S_SHOP_WIN_X[0] + .5, g + 2.0, z0),
+            L(f'Corner quoins (accent A: {a_name})', (x0, g + 2.5, z0), 'right'),
+            L('One golem room (right plot, x 20..29), behind the room wall', (25.5, g + 2.5, z0),
               'left'),
+            L('Terrace (walk g), cobblestone apron', (3.5, g, 0.5), 'right'),
+            L('Bank up to the next terrace behind', (-2.5, V.s_ground(g, -3, 19), 19.5), 'right'),
+            L(f'Window under an accent-B lintel ({b_name})', (V.S_SHOP_WIN_X[0] + .5, g + 2.0, z0),
+              'right'),
         ]
     labs.append(L('Steep slate gable (deepslate tiles), ridge along x',
-                  (8.5 if kind == 'U' else 24.5, info['ridge'] - 4, 6.5), 'right'))
+                  (8.5 if kind == 'U' else 24.5, info['ridge'] - 4, 6.5), 'left'))
     if key == 'portal':
-        labs += [L('Tall gable window, polished blackstone surround', r['gable'], 'left'),
-                 L('Crying obsidian keystones', r['keystone'], 'left'),
+        labs += [L('Tall gable window, polished blackstone surround', r['gable'], 'right'),
+                 L('Crying obsidian keystones', r['keystone'], 'right'),
                  L('Blackstone quoins on the workshop storey',
                    (V.U_BX[1] + 1 if kind == 'U' else V.S_BX[1] + 1, g + 1.5,
-                    V.U_BZ[0] if kind == 'U' else V.S_BZ[0]), 'right')]
+                    V.U_BZ[0] if kind == 'U' else V.S_BZ[0]), 'left')]
     elif key == 'stone':
         labs += [L('Stone-yard lean-to on the apron (slab roof on wall posts)', r['leanto'],
-                   'right'),
-                 L('Yard stonecutter', r['yard_cutter'], 'right'),
-                 L('Block piles: cobble, stone, deepslate, andesite', r['piles'], 'right')]
+                   'left'),
+                 L('Yard stonecutter', r['yard_cutter'], 'left'),
+                 L('Block piles: cobble, stone, deepslate, andesite', r['piles'], 'left')]
     else:
-        labs += [L('Chimney stack (cobblestone) over the smoke hood', r['chimney'], 'right')]
+        labs += [L('Chimney stack (cobblestone) over the smoke hood', r['chimney'], 'left')]
     render(w, iso('front-left'), f'{OUT}_{key}_{kind}_ext.png', labels=labs, style=STYLE,
            scale=EXT_SCALE, clip=clip,
            title=f'{name_of(info)}: exterior ({p["key"]} colourway)')
@@ -321,47 +321,47 @@ def cut_u_labels(info):
     hx, hy, hz = info['chain']['handover']
     x, zb = V.U_BANK_X, V.U_BANK_Z
     labs = [
-        L('Input barrel (raw items) on a hopper DOWN', (x + .5, g + 2.5, zb[1] + .5), 'right'),
+        L('Input barrel (raw items) on a hopper DOWN', (x + .5, g + 2.5, zb[1] + .5), 'left'),
         L(f'{f.capitalize()} bank (4) along the left wall, lit, fronts +x',
-          (x + 1, g + .5, zb[2] + .5), 'right'),
+          (x + 1, g + .5, zb[2] + .5), 'left'),
         L('Fuel barrel on a side hopper into the back', (V.U_FUEL_X + .5, g + 1.5, zb[0]),
-          'right'),
+          'left'),
         L('Output hoppers in the floor slab (g-1), running +z', (x + 1, g - .5, zb[3] + .5),
-          'right'),
+          'left'),
         L(f'Hand-over hopper (g-1) pointing -x into bay {n}.1\'s column', (hx + 1, hy + .5,
-                                                                             hz + .5), 'right'),
+                                                                             hz + .5), 'left'),
         L(f'Deposit barrel {n}.1 over the column (frame on the lid)',
-          (cl[1]['deposit'][0] + .5, g + .5, 14), 'right'),
+          (cl[1]['deposit'][0] + .5, g + .5, 14), 'left'),
         L('Column: 5 hoppers DOWN, hidden in the vestibule wall',
-          (cl[1]['cu'][0] + .5, gl + 2.5, 14), 'right'),
+          (cl[1]['cu'][0] + .5, gl + 2.5, 14), 'left'),
         L(f'Copper chest H1 (bay {n}.1), latch to the room', (cl[1]['cu'][0] + .5, gl + .5, 14),
-          'right'),
+          'left'),
         L('Iron door from the stair vestibule (+ a button on each side)',
-          (R['door']['door'][0] + .5, gl + 1.0, 14), 'right'),
+          (R['door']['door'][0] + .5, gl + 1.0, 14), 'left'),
         L(f'Bay {n}.1 = left wall: double chests 3 high (g-7, g-6, g-5)',
-          (2.0, gl + .5, left['cols'][1][0][1] + 1.0), 'left'),
+          (2.0, gl + .5, left['cols'][1][0][1] + 1.0), 'right'),
         L('Sunken strip (walk g-7): the golem reaches the bottom 2 chests',
-          (2.5, gl - 1, 7.0), 'left'),
+          (2.5, gl - 1, 7.0), 'right'),
         L('Spacer pillar (full block, not a stair)',
-          (2.0, gl + 1.5, left['spacers'][0][1] + .5), 'left'),
-        L('Corner L-pillar: no chest in a corner', (2.0, gl + 2.5, 2.5), 'left'),
+          (2.0, gl + 1.5, left['spacers'][0][1] + .5), 'right'),
+        L('Corner L-pillar: no chest in a corner', (2.0, gl + 2.5, 2.5), 'right'),
         L(f'Bay {n}.2 = front wall, 3 columns x 3', (front['cols'][1][0][0] + 1.0, gl + 1.5,
-                                                     2.0), 'left'),
+                                                     2.0), 'right'),
         L(f'Copper chest H2 + golem (bay {n}.2)', (cl[2]['cu'][0] + .5, gl + 1.0,
-                                                   cl[2]['cu'][2] + .5), 'left'),
+                                                   cl[2]['cu'][2] + .5), 'right'),
         L('Item frames on the band g-4, 2 per column', (front['cols'][2][0][0] + .5,
-                                                         gl + 2.5, 1.5), 'left'),
+                                                         gl + 2.5, 1.5), 'right'),
         L(f'Copper chest H3 + golem (bay {n}.3, right wall)', (cl[3]['cu'][0] + .5, gl + 1.0,
-                                                               cl[3]['cu'][2] + .5), 'left'),
-        L('Stair down into the strip at each end', (2.5, gl - .5, 11.5), 'right'),
+                                                               cl[3]['cu'][2] + .5), 'right'),
+        L('Stair down into the strip at each end', (2.5, gl - .5, 11.5), 'left'),
     ]
     if R['inner']:
         labs.append(L(f'Optional inner spine: {R["inner"]} double chests, 2 high',
-                      (8.0, gl + 2.0, 7.5), 'left'))
+                      (8.0, gl + 2.0, 7.5), 'right'))
     if info['key'] == 'portal':
         px, _, pz = info['chain']['portal_drop']
         labs.append(L('Portal drop-off barrel -> the bank line -> H1', (px + .5, g + .5, pz + 1),
-                      'right'))
+                      'left'))
     return labs
 
 
@@ -394,7 +394,7 @@ def cut(w, info):
             L('Fuel line in the wall (g+2)', (xw, g + 2.5, zc), 'auto'),
             L('Copper chest B (fed by drop-off B)', (cB[0] + 1.0, g + .5, cB[2] + .5), 'auto'),
             L('Iron door (inside face)', (V.S_ROOMWALL_X + 1.0, g + 1.0, V.S_DOOR_Z + .5),
-              'left'),
+              'right'),
             L('Button inside', (R['b_in'][0] + .3, g + 1.5, R['b_in'][2] + .5), 'auto'),
             L('Outer ring: double chests, 2 barrels on each, frame band g+2',
               (24.0, g + .5, 4.0), 'auto'),
@@ -423,20 +423,20 @@ def section(w, info):
         z = V.S_COPPER_Z['A']
         x, xw = V.S_BANK_X + .5, V.S_ROOMWALL_X + .5
         labs = [
-            L('Input barrel g+3', (x, g + 3.5, z), 'left'),
-            L('Hopper DOWN g+2 (input, into the top)', (x, g + 2.5, z), 'left'),
-            L(f'{f.capitalize()} g+1 (front to the workshop)', (x, g + 1.5, z), 'left'),
+            L('Input barrel g+3', (x, g + 3.5, z), 'right'),
+            L('Hopper DOWN g+2 (input, into the top)', (x, g + 2.5, z), 'right'),
+            L(f'{f.capitalize()} g+1 (front to the workshop)', (x, g + 1.5, z), 'right'),
             L('Output hopper g: pulls from the furnace, points +x through the wall',
-              (x, g + .5, z), 'left'),
+              (x, g + .5, z), 'right'),
             L('Copper chest A at g, in the room wall: the golems empty it', (xw, g + .75, z),
-              'right'),
+              'left'),
             L('Fuel side hopper g+1 (in the wall), points -x into the furnace back',
-              (xw, g + 1.75, z), 'right'),
+              (xw, g + 1.75, z), 'left'),
             L('Fuel line g+2 (in the wall), fed from the fuel barrel at z 7', (xw, g + 2.75, z),
-              'right'),
+              'left'),
             L('Far wall of the outer ring: double chest, 2 barrels on it, frame band g+2',
-              (29.5, g + 1.5, z), 'right'),
-            L('Room ceiling slab g+4, g+5', (25.5, g + 4.5, z), 'right'),
+              (29.5, g + 1.5, z), 'left'),
+            L('Room ceiling slab g+4, g+5', (25.5, g + 4.5, z), 'left'),
         ]
         cam, clip = ortho('front'), {'z': (z, z), 'x': (V.S_BANK_X - 4, V.S_BX[1]),
                                      'y': (g - 2, g + 6)}
@@ -470,33 +470,33 @@ def section_u(w, info):
     X3, X2 = 4.0, 3.0                       # +x faces of the x 3 and x 2 blocks
     zb = V.U_BANK_Z
     labs = [
-        L('Input barrel g+2 (raw items)', (X3, g + 2.5, zb[0] + .5), 'left'),
-        L('Hopper DOWN g+1 into the furnace top', (X3, g + 1.5, zb[0] + .5), 'left'),
+        L('Input barrel g+2 (raw items)', (X3, g + 2.5, zb[0] + .5), 'right'),
+        L('Hopper DOWN g+1 into the furnace top', (X3, g + 1.5, zb[0] + .5), 'right'),
         L(f'{f.capitalize()} at g, front +x (toward you); fuel hopper + barrel behind it',
-          (X3, g + .5, zb[1] + .5), 'left'),
+          (X3, g + .5, zb[1] + .5), 'right'),
         L('Output hoppers g-1 (top row of the floor slab), pointing +z', (X3, g - .5, zb[2] + .5),
-          'left'),
-        L('Ceiling slab g-2, g-1 = the workshop floor', (X2, g - 1.5, 6.5), 'left'),
-        L('Frame band g-4: item frames of the g-6 / g-5 chests', (2.0, gl + 2.5, 4.0), 'left'),
-        L(f'Bay {n}.1 run (left wall): double chests 3 high, g-7 / g-6 / g-5',
-          (2.0, gl + .5, left['cols'][0][0][1] + 1.0), 'left'),
-        L('Spacer pillar between columns (full block)', (2.0, gl + .5,
-                                                          left['spacers'][0][1] + .5), 'left'),
-        L('Corner pillar', (2.0, gl + 1.5, 2.5), 'left'),
-        L('Sunken strip: floor g-8, walk g-7 (golem reaches the bottom 2 chests)',
-          (X2, gl - 1.5, 6.5), 'left'),
-        L('Slab stepped down to g-9, g-8 under the strip and the chests', (X2, gl - 2.5, 5.5),
-          'left'),
-        L('Perimeter wall z 0, down to g-9', (X2, gl + 1.5, .5), 'left'),
-        L('Hand-over hopper g-1, pointing -x into the column top', (X3, g - .5, 13.5), 'right'),
-        L(f'Deposit barrel {n}.1 (frame on the lid)', (X2, g + .5, 13.5), 'right'),
-        L(f'Bay {n}.1 column: 5 hoppers DOWN, g-1 .. g-5', (X2, gl + 2.5, 13.5), 'right'),
-        L(f'Copper chest H1 at g-6 in the vestibule wall (iron door beside it, x 1)',
-          (X2, gl + .5, 13.5), 'right'),
-        L('Stair down into the strip (2, 11)', (X2, gl - .5, 11.5), 'right'),
-        L('Vestibule stair: treads x 2..6 along z 14, g-6 .. g-2', (X3, gl + 1.5, 14.5),
           'right'),
-        L('Main floor slab g-8, g-7 (door landing)', (X2, gl - .5, 12.5), 'right'),
+        L('Ceiling slab g-2, g-1 = the workshop floor', (X2, g - 1.5, 6.5), 'right'),
+        L('Frame band g-4: item frames of the g-6 / g-5 chests', (2.0, gl + 2.5, 4.0), 'right'),
+        L(f'Bay {n}.1 run (left wall): double chests 3 high, g-7 / g-6 / g-5',
+          (2.0, gl + .5, left['cols'][0][0][1] + 1.0), 'right'),
+        L('Spacer pillar between columns (full block)', (2.0, gl + .5,
+                                                          left['spacers'][0][1] + .5), 'right'),
+        L('Corner pillar', (2.0, gl + 1.5, 2.5), 'right'),
+        L('Sunken strip: floor g-8, walk g-7 (golem reaches the bottom 2 chests)',
+          (X2, gl - 1.5, 6.5), 'right'),
+        L('Slab stepped down to g-9, g-8 under the strip and the chests', (X2, gl - 2.5, 5.5),
+          'right'),
+        L('Perimeter wall z 0, down to g-9', (X2, gl + 1.5, .5), 'right'),
+        L('Hand-over hopper g-1, pointing -x into the column top', (X3, g - .5, 13.5), 'left'),
+        L(f'Deposit barrel {n}.1 (frame on the lid)', (X2, g + .5, 13.5), 'left'),
+        L(f'Bay {n}.1 column: 5 hoppers DOWN, g-1 .. g-5', (X2, gl + 2.5, 13.5), 'left'),
+        L(f'Copper chest H1 at g-6 in the vestibule wall (iron door beside it, x 1)',
+          (X2, gl + .5, 13.5), 'left'),
+        L('Stair down into the strip (2, 11)', (X2, gl - .5, 11.5), 'left'),
+        L('Vestibule stair: treads x 2..6 along z 14, g-6 .. g-2', (X3, gl + 1.5, 14.5),
+          'left'),
+        L('Main floor slab g-8, g-7 (door landing)', (X2, gl - .5, 12.5), 'left'),
     ]
     render(sw, ortho('right'), f'{OUT}_{key}_U_section.png', ruler=True, grid=True,
            labels=labs, style=STYLE, scale=SECTION_SCALE, ruler_vfmt=rel,
@@ -517,44 +517,44 @@ def plan_shop(w, info):
     c = lambda x, z, y=g: (x + .5, y, z + .5)                   # noqa: E731
     hx, hy, hz = info['chain']['handover']
     labs = [
-        L(f'{f.capitalize()} bank (4), fronts +x -> H1', c(V.U_BANK_X, 10, g + 1), 'left'),
+        L(f'{f.capitalize()} bank (4), fronts +x -> H1', c(V.U_BANK_X, 10, g + 1), 'right'),
         L('Fuel row: side hoppers into the backs, fuel barrels on them',
-          c(V.U_FUEL_X, 11, g + 1), 'left'),
+          c(V.U_FUEL_X, 11, g + 1), 'right'),
         L('Under the floor (g-1): output line +z, hand-over -x into the column',
-          c(hx, hz, g), 'left'),
+          c(hx, hz, g), 'right'),
         L(f'Deposit {n}.1 ({bay_name[1]}) over H1 + the bank', c(*cl[1]['deposit'][::2], g + 1),
-          'left'),
-        L('Stair down to the vestibule and the iron door (railed)', (4.5, g - 2, 14.5), 'left'),
-        L('Landing (top of the stair)', (7.5, g - 1, 14.5), 'left'),
-        L(f'Deposit {n}.2 ({bay_name[2]}) over H2', c(*cl[2]['deposit'][::2], g + 1), 'left'),
-        L(f'Deposit {n}.3 ({bay_name[3]}) over H3', c(*cl[3]['deposit'][::2], g + 1), 'right'),
-        L(f'Deposit {n}.4 ({bay_name[4]}) over H4', c(*cl[4]['deposit'][::2], g + 1), 'right'),
-        L('Front door (x 7-8)', (7.5, g, V.U_BZ[0] + .5), 'left'),
-        L('No plain or copper chests up here: barrels only', c(9, 5), 'right'),
+          'right'),
+        L('Stair down to the vestibule and the iron door (railed)', (4.5, g - 2, 14.5), 'right'),
+        L('Landing (top of the stair)', (7.5, g - 1, 14.5), 'right'),
+        L(f'Deposit {n}.2 ({bay_name[2]}) over H2', c(*cl[2]['deposit'][::2], g + 1), 'right'),
+        L(f'Deposit {n}.3 ({bay_name[3]}) over H3', c(*cl[3]['deposit'][::2], g + 1), 'left'),
+        L(f'Deposit {n}.4 ({bay_name[4]}) over H4', c(*cl[4]['deposit'][::2], g + 1), 'left'),
+        L('Front door (x 7-8)', (7.5, g, V.U_BZ[0] + .5), 'right'),
+        L('No plain or copper chests up here: barrels only', c(9, 5), 'left'),
     ]
     if key == 'portal':
         px, _, pz = info['chain']['portal_drop']
         labs += [L('Nether portal: 4 x 5 obsidian, bottom row in the floor slab', r['portal'],
-                   'right'),
-                 L('Portal drop-off barrel -> the bank line -> H1', c(px, pz, g + 1), 'left'),
-                 L('Polished blackstone thresholds', r['threshold'], 'right'),
-                 L('Smithing table (netherite)', r['smith'], 'right'),
-                 L('Crafting table', r['craft'], 'right'),
-                 L('Barrels', r['barrels'], 'right'),
-                 L('Armour stand', r['stand'], 'right'),
-                 L('Blackstone bench', r['bench'], 'right')]
+                   'left'),
+                 L('Portal drop-off barrel -> the bank line -> H1', c(px, pz, g + 1), 'right'),
+                 L('Polished blackstone thresholds', r['threshold'], 'left'),
+                 L('Smithing table (netherite)', r['smith'], 'left'),
+                 L('Crafting table', r['craft'], 'left'),
+                 L('Barrels', r['barrels'], 'left'),
+                 L('Armour stand', r['stand'], 'left'),
+                 L('Blackstone bench', r['bench'], 'left')]
     elif key == 'stone':
-        labs += [L('Stonecutter', r['cutter'], 'right'), L('Crafting table', r['craft'], 'right'),
-                 L('Stonecutter ', r['cutter2'], 'right'),
-                 L('Stock barrels', r['stock_r'], 'right'),
-                 L('Cutting bench (stone-brick slabs)', r['bench'], 'right'),
-                 L('Stock barrels (manual)', r['stock'], 'right')]
+        labs += [L('Stonecutter', r['cutter'], 'left'), L('Crafting table', r['craft'], 'left'),
+                 L('Stonecutter ', r['cutter2'], 'left'),
+                 L('Stock barrels', r['stock_r'], 'left'),
+                 L('Cutting bench (stone-brick slabs)', r['bench'], 'left'),
+                 L('Stock barrels (manual)', r['stock'], 'left')]
     else:
-        labs += [L('Anvil', r['anvil'], 'right'), L('Smithing table', r['smith'], 'right'),
-                 L('Grindstone', r['grind'], 'right'), L('Crafting table', r['craft'], 'right'),
-                 L('Quench cauldron', r['quench'], 'right'), L('Armour stand', r['stand'], 'right'),
+        labs += [L('Anvil', r['anvil'], 'left'), L('Smithing table', r['smith'], 'left'),
+                 L('Grindstone', r['grind'], 'left'), L('Crafting table', r['craft'], 'left'),
+                 L('Quench cauldron', r['quench'], 'left'), L('Armour stand', r['stand'], 'left'),
                  L('Smoke hood at g+3 over the bank (above this cut), chimney above',
-                   (r['hood'][0], g + 1, r['hood'][2]), 'left')]
+                   (r['hood'][0], g + 1, r['hood'][2]), 'right')]
     render(w, ortho('top'), f'{OUT}_{key}_U_plan_shop.png',
            clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
                  'z': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1), 'y': (g - V.STOREY, g + 1)},
@@ -700,26 +700,26 @@ def plan_vault(w, info, suffix=''):
     right = next(r for r in u1['runs'] if r['bay'] == 3)
     labs = [
         L('Vestibule stair from the workshop (tags = step tops)',
-          (R['stair'][1][0] + .5, R['stair'][1][1] + 1, R['stair'][1][2] + .88), 'left'),
-        L('Iron door + buttons: the only way in', top(R['door']['door']), 'left'),
+          (R['stair'][1][0] + .5, R['stair'][1][1] + 1, R['stair'][1][2] + .88), 'right'),
+        L('Iron door + buttons: the only way in', top(R['door']['door']), 'right'),
         L(f'H1 (bay {n}.1) in the vestibule wall: its deposit + the furnace bank',
-          top(c1['cu'], .6), 'left'),
-        L(f'Bay {n}.1 = left wall (H1, golem G1)', (.5, gl + 1, Lv(5.6)), 'left'),
-        L('Corner L-pillar: no chest in or round a corner', (1.5, gl + 1, 1.5), 'left'),
-        L(f'Bay {n}.2 = front wall; H2 + G2', (c2['cu'][0] + .2, gl + 1, Lv(3.2)), 'left'),
-        L('Stair down into the strip at each end', (2.85, gl, 11.5), 'left'),
-        L(f'Bay {n}.4 = back wall; H4 + G4', (c4['cu'][0] + .5, gl + 1, Rv(12.6)), 'right'),
-        L(f'Bay {n}.3 = right wall; H3 + G3', (c3['cu'][0] + .9, gl + 1, Rv(6.6)), 'right'),
+          top(c1['cu'], .6), 'right'),
+        L(f'Bay {n}.1 = left wall (H1, golem G1)', (.5, gl + 1, Lv(5.6)), 'right'),
+        L('Corner L-pillar: no chest in or round a corner', (1.5, gl + 1, 1.5), 'right'),
+        L(f'Bay {n}.2 = front wall; H2 + G2', (c2['cu'][0] + .2, gl + 1, Lv(3.2)), 'right'),
+        L('Stair down into the strip at each end', (2.85, gl, 11.5), 'right'),
+        L(f'Bay {n}.4 = back wall; H4 + G4', (c4['cu'][0] + .5, gl + 1, Rv(12.6)), 'left'),
+        L(f'Bay {n}.3 = right wall; H3 + G3', (c3['cu'][0] + .9, gl + 1, Rv(6.6)), 'left'),
         L('Spacer pillar between columns (full block)',
-          (right['spacers'][1][0] + .5, gl + 1, right['spacers'][1][1] + .5), 'right'),
+          (right['spacers'][1][0] + .5, gl + 1, right['spacers'][1][1] + .5), 'left'),
         L('Sunken strip, 1 row down (walk g-7), in front of every run',
-          (13.5, gl - 1, Rv(2.4)), 'right'),
+          (13.5, gl - 1, Rv(2.4)), 'left'),
         L('Perimeter wall, rows 0 and 15, down to g-9: no openings', (15.5, gl + 1, Rv(8.2)),
-          'right'),
+          'left'),
     ]
     if R['inner']:
         labs.append(L(f'Inner spine (if needed): {R["inner"]} double chests, 2 high',
-                      (GH_SPINE_U0 + .05, gl + 1, Lv(8.5)), 'left'))
+                      (GH_SPINE_U0 + .05, gl + 1, Lv(8.5)), 'right'))
     p = f'{OUT}_{key}_U_plan_vault{suffix}.png'
     outer = R['slots'] - R['inner']
     render(pw, ortho('top'), p, clip={'x': (V.U_VAULT[0] - 1, V.U_VAULT[1] + 1),
@@ -741,28 +741,28 @@ def plan_s(w, info):
     v, r = info['variant'], info['room']
     R = info['vault']
     f = v['furnace'].replace('_', ' ')
-    labs = room_labels(info, g + 1, 'right', 'right')
+    labs = room_labels(info, g + 1, 'left', 'left')
     labs += [
         L(f'{f.capitalize()} bank (4) at g+1 -> copper chest A', (V.S_BANK_X + .5, g + 2, 9.5),
-          'left'),
-        L('Drop-off barrel A -> copper chest A', (V.S_BANK_X + .5, g + 2, 12.5), 'left'),
-        L('Drop-off barrel B -> copper chest B', (V.S_BANK_X + .5, g + 2, 6.5), 'left'),
+          'right'),
+        L('Drop-off barrel A -> copper chest A', (V.S_BANK_X + .5, g + 2, 12.5), 'right'),
+        L('Drop-off barrel B -> copper chest B', (V.S_BANK_X + .5, g + 2, 6.5), 'right'),
         L('Fuel barrel (g+3) -> fuel line in the room wall', (V.S_BANK_X + .5, g + 2, 7.5),
-          'left'),
-        L('Front door (x 7-8)', (8.0, g + 1, V.S_BZ[0] + .5), 'left'),
+          'right'),
+        L('Front door (x 7-8)', (8.0, g + 1, V.S_BZ[0] + .5), 'right'),
     ]
     if key == 'portal':
-        labs += [L('Nether portal, bottom row in the floor slab', r['portal'], 'left'),
-                 L('Smithing / crafting / barrels', r['smith'], 'left'),
-                 L('Tall gable window', r['gable'], 'left')]
+        labs += [L('Nether portal, bottom row in the floor slab', r['portal'], 'right'),
+                 L('Smithing / crafting / barrels', r['smith'], 'right'),
+                 L('Tall gable window', r['gable'], 'right')]
     elif key == 'stone':
-        labs += [L('Stonecutters + crafting table', r['craft'], 'left'),
-                 L('Cutting bench', r['bench'], 'left'),
-                 L('Stone-yard lean-to outside', r['leanto'], 'left')]
+        labs += [L('Stonecutters + crafting table', r['craft'], 'right'),
+                 L('Cutting bench', r['bench'], 'right'),
+                 L('Stone-yard lean-to outside', r['leanto'], 'right')]
     else:
-        labs += [L('Anvil, smithing table, grindstone, crafting table', r['smith'], 'left'),
-                 L('Quench cauldron', r['quench'], 'left'),
-                 L('Smoke hood + chimney over the bank', r['hood'], 'left')]
+        labs += [L('Anvil, smithing table, grindstone, crafting table', r['smith'], 'right'),
+                 L('Quench cauldron', r['quench'], 'right'),
+                 L('Smoke hood + chimney over the bank', r['hood'], 'right')]
     p = f'{OUT}_{key}_S_plan.png'
     A, B = R['size']
     render(w, ortho('top'), p,

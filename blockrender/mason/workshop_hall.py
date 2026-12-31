@@ -36,7 +36,7 @@ the foot's blocks up to that row only, as the Palespire castle's shares
 (after `hall blocks:`, so it reaches the stone among them too).
 
 Each `hall opening:` line cuts openings through one wall (`front`, `back`,
-`left`, `right`; across it from its left as seen from outside): `at 4 to
+`left`, `right`; across it from its right-hand end as seen from outside): `at 4 to
 6` one 3 wide, pointed (the full width to the top of its `rows`, then a
 head row with an upside-down stair of the walls' block in each side cell
 and the middle open), or `at 2 and 8` one 1 wide at each place,
@@ -107,7 +107,7 @@ CRANE = 'gantry crane: across 16, posts at 1 and 7, beam on row 7, hoist at 4 ho
 
 FACES = {'front': '-z', 'right': '+x', 'back': '+z', 'left': '-x'}
 OPP = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
-UDIR = {'-z': '+x', '+x': '+z', '+z': '-x', '-x': '-z'}    # +u along each face, seen from outside
+UDIR = {'-z': '+x', '+x': '+z', '+z': '-x', '-x': '-z'}    # +u along each face (right to left seen from outside)
 LEFT = {'-z': '-x', '+x': '-z', '+z': '+x', '-x': '+z'}    # -u along each face
 STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 CORNERS = ('front left', 'front right', 'back left', 'back right')
@@ -417,7 +417,7 @@ def form(src, n, block, shape):
 
 class Frame:
     """A hall's faces: x0..x1, z0..z1 its outer walls. A face's cells are
-    (u, y, d): u across the face from its left as seen from outside, d into
+    (u, y, d): u across the face from its right-hand end as seen from outside, d into
     the wall (0 the wall plane, -1 one block outside it)."""
 
     def __init__(self, w, d):

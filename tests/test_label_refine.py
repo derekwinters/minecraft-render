@@ -28,7 +28,7 @@ def draw(labels, refine, world=None, path=None):
 
 class Refine(unittest.TestCase):
     def test_a_free_label_leaves_the_column_across_the_building(self):
-        labs = [Label('far right point', (19.5, 5.5, 0), 'left', True), L('a', (1.5, 2.5, 0), side='left')]
+        labs = [Label('far right point', (1.5, 5.5, 0), 'left', True), L('a', (19.5, 2.5, 0), side='left')]   # +x drawn leftward
         fixed, _ = draw(labs, False)
         moved, _ = draw(labs, True)
         self.assertEqual(fixed[0].side, 'left')
@@ -38,19 +38,20 @@ class Refine(unittest.TestCase):
         self.assertLess(sum(lead.over for lead in moved), sum(lead.over for lead in fixed))
 
     def test_a_label_not_free_keeps_its_side(self):
-        lay, _ = draw([L('pinned', (19.5, 5.5, 0), side='left')], True)
+        lay, _ = draw([L('pinned', (1.5, 5.5, 0), side='left')], True)
         self.assertEqual(lay[0].side, 'left')
 
     def test_crossings_mode_moves_only_to_untangle(self):
-        labs = [Label('far right point', (19.5, 5.5, 0), 'left', True)]
+        labs = [Label('far right point', (1.5, 5.5, 0), 'left', True)]
         lay, _ = draw(labs, 'crossings')                 # nothing crosses: the side the scene chose stays
         self.assertEqual(lay[0].side, 'left')
 
     def test_crossing_leaders_from_both_columns_untangle(self):
         # left label to a point far right, right label to a point far left: the leaders cross
+        # (seen from the front +x runs to the left, so the far right is low x)
         # (each a label in three pieces, so the leaders fan out and cross in the middle)
-        labs = ([Label(f'to the right {i}', (18.5, 5.5, 0), 'left', True) for i in range(3)]
-                + [Label(f'to the left {i}', (1.5, 5.5, 0), 'right', True) for i in range(3)])
+        labs = ([Label(f'to the right {i}', (2.5, 5.5, 0), 'left', True) for i in range(3)]
+                + [Label(f'to the left {i}', (19.5, 5.5, 0), 'right', True) for i in range(3)])
         before, _ = draw(labs, False)
         after, _ = draw(labs, 'crossings')
         self.assertGreater(leader_crossings(before), 0)

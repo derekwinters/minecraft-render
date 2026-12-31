@@ -29,30 +29,30 @@ style = {label_size = 24, ao = 0.3}
 [[labels]]
 text = "Store wing on the far gable: hay, barrels, a sheep"
 at = [20.5, 2, 11]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Wing door under its own eave"
 at = [20.5, 0.5, 11]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Wing ridge 2 below the house ridge"
 at = [20.5, 6, 13.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Timber-framed walls: sill beam, posts, daub panels"
 at = [9.5, 1.5, 10]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Crossed horn finials"
 at = [18.5, 9.5, 12.5]
-side = "right"
+side = "left"
 views = ["iso"]
 

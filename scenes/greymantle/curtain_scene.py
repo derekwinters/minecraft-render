@@ -11,7 +11,7 @@ world X 2645..2672), it holds the lantern posts on X 2650, 2660 and 2670 (a
 buttress under each), the block posts on X 2645, 2655 and 2665 and a slit in
 every bay, and the corner tower at its west end is where the walk is reached.
 
-Writes (all world-true through castlekit/handed.py: west on the right from the
+Writes (all world-true, as the library draws the ward's frame: west on the right from the
 field side):
 
     out/curtain_iso_field.png   from the field side (north-west), full height
@@ -35,10 +35,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import World, Block, render, iso, ortho, Style   # noqa: E402
+from blockrender import World, Block, render, iso, ortho, L, Style   # noqa: E402
 from blockrender.export import export                            # noqa: E402
 from castlekit import Ward                                       # noqa: E402
-from castlekit import handed as H                                # noqa: E402
 from check_identity import RING_IDS                              # noqa: E402
 
 WARD = 'v10_ward'
@@ -138,7 +137,7 @@ def main():
     pad = GROUND_PAD
     shown = with_ground(sec, g, x0 - pad, x1 + pad, z0 - pad, z1 + pad)
     st = Style(label_size=LABEL_SIZE, label_gap=12, **STYLE)
-    rose = H.rose(wd.rose())
+    rose = wd.rose()
     d = rz0 - 1                          # the parapet plane (corbelled 1 out)
     lantern_y = walk + LANTERN_TOP
     lx = ', '.join(str(X(x)) for x in lit)
@@ -152,33 +151,33 @@ def main():
     # --- field-side iso (from the north-west: corner tower on the right, gatehouse on the left;
     # labels on the left point at the east (gate) half, on the right at the west half)
     labs = [
-        H.L('Gatehouse: flat stone-brick deck, railed top, no roof',
+        L('Gatehouse: flat stone-brick deck, railed top, no roof',
             (gxc + 3, g + gT + 1.5, rz0 + 2), 'left'),
-        H.L(f'Lantern post on X {X(lit[2])}: deepslate, two deepslate walls, lantern at walk + 4 '
+        L(f'Lantern post on X {X(lit[2])}: deepslate, two deepslate walls, lantern at walk + 4 '
             f'(Y {Y(lantern_y)})', (lit[2] + 0.5, lantern_y + 0.5, d + 0.5), 'left'),
-        H.L(f'Block post on X {X(blk[2])} (every 5): one deepslate brick in the rail',
+        L(f'Block post on X {X(blk[2])} (every 5): one deepslate brick in the rail',
             (blk[2] + 0.5, walk + 1.5, d), 'left'),
-        H.L('Parapet on two tiers of polished diorite corbels', (lit[1] + 3.5, walk - 1.5, d), 'left'),
-        H.L('Slit 1 x 3, 2 deep, chiseled stone head', (lit[1] + 5.5, g + 3.5, rz0), 'left'),
-        H.L('Diorite base course over the cobblestone plinth (no stair cap)',
+        L('Parapet on two tiers of polished diorite corbels', (lit[1] + 3.5, walk - 1.5, d), 'left'),
+        L('Slit 1 x 3, 2 deep, chiseled stone head', (lit[1] + 5.5, g + 3.5, rz0), 'left'),
+        L('Diorite base course over the cobblestone plinth (no stair cap)',
             (lit[1] + 2.5, g + 1.5, rz0), 'left'),
-        H.L('Deepslate brick wall rail, stone parapet row under it',
+        L('Deepslate brick wall rail, stone parapet row under it',
             (lit[0] + 2.5, walk + 1.6, d + 0.5), 'right'),
-        H.L(f'Deepslate buttress under the lantern post on X {X(lit[0])}: diorite where it '
+        L(f'Deepslate buttress under the lantern post on X {X(lit[0])}: diorite where it '
             f'meets the corbels', (lit[0] + 0.5, walk - 0.5, d), 'right'),
-        H.L('Long diorite quoin on the buttress, row 2', (lit[0] + 0.5, g + 2.5, d), 'right'),
-        H.L(f'Wall: ground Y {Y(g)} to walk Y {Y(walk)} ({p.wall_walk} high), 4 thick',
+        L('Long diorite quoin on the buttress, row 2', (lit[0] + 0.5, g + 2.5, d), 'right'),
+        L(f'Wall: ground Y {Y(g)} to walk Y {Y(walk)} ({p.wall_walk} high), 4 thick',
             (lit[0] + 3.5, g + 4.5, rz0), 'right'),
-        H.L('Corner tower: deepslate rail, lantern posts on deepslate feet at the corners',
+        L('Corner tower: deepslate rail, lantern posts on deepslate feet at the corners',
             (tx0 - 0.5, ttop + 5.4, tz0 - 0.5), 'right'),
-        H.L('Diorite corbel ring under a stone parapet', ((tx0 + tx1 + 1) / 2, ttop + 0.5, tz0 - 1),
+        L('Diorite corbel ring under a stone parapet', ((tx0 + tx1 + 1) / 2, ttop + 0.5, tz0 - 1),
             'right'),
-        H.L('Diorite band level with the wall\'s corbels, slits over diorite sills',
+        L('Diorite band level with the wall\'s corbels, slits over diorite sills',
             ((tx0 + tx1 + 1) / 2, g + 6.5, tz0), 'right'),
-        H.L('Smooth stone skirt', (tx0 + 2.5, g + 1.25, tz0 - 1), 'right'),
+        L('Smooth stone skirt', (tx0 + 2.5, g + 1.25, tz0 - 1), 'right'),
     ]
     path = f'{OUT}/{NAME}_iso_field.png'
-    render(H.world(shown), iso('front-right', yaw=ISO_YAW, pitch=ISO_PITCH), path, labels=labs,
+    render(shown, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), path, labels=labs,
            title=f'Curtain wall, field side: {title}', note=note, scale=ISO_SCALE, style=st,
            compass=rose)
     outs.append(path)
@@ -191,44 +190,44 @@ def main():
                               or sec.blocks[(x, y, z)].name == 'ladder'),
                          g, x0 - pad, x1 + pad, z0 - pad, z1 + pad)
     labs = [
-        H.L(f'Lantern posts every {LANTERN_GRID} (X {lx}), seen from behind',
+        L(f'Lantern posts every {LANTERN_GRID} (X {lx}), seen from behind',
             (lit[1] + 0.5, lantern_y + 0.5, d + 0.5), 'right'),
-        H.L(f'Block posts between them (X {bx}): a post every {BLOCK_GRID}',
+        L(f'Block posts between them (X {bx}): a post every {BLOCK_GRID}',
             (blk[1] + 0.5, walk + 1.5, d + 0.5), 'right'),
-        H.L(f'Walk on Y {Y(walk)}: 3 wide (the parapet corbelled out)', (lit[1] + 3.5, walk, rz0 + 1.5),
+        L(f'Walk on Y {Y(walk)}: 3 wide (the parapet corbelled out)', (lit[1] + 3.5, walk, rz0 + 1.5),
             'right'),
-        H.L('Inner railing: stone-brick wall on the walk\'s ward edge',
+        L('Inner railing: stone-brick wall on the walk\'s ward edge',
             (lit[1] + 6.5, walk + 0.8, rz0 + 3.5), 'right'),
-        H.L('Gatehouse deck: a second standing area', (gxc + 2, g + gT + 1, rz0 + 3), 'right'),
-        H.L('Ladder inside the tower: ground floor, walk and deck', (26.5, walk + 3, 21.2), 'left'),
-        H.L('Walk door through the tower at the walk level', (23.5, walk, rz0 + 1.5), 'left'),
-        H.L('Corner tower (south-east part cut away)', (20.5, walk + 2, 28), 'left'),
+        L('Gatehouse deck: a second standing area', (gxc + 2, g + gT + 1, rz0 + 3), 'right'),
+        L('Ladder inside the tower: ground floor, walk and deck', (26.5, walk + 3, 21.2), 'left'),
+        L('Walk door through the tower at the walk level', (23.5, walk, rz0 + 1.5), 'left'),
+        L('Corner tower (south-east part cut away)', (20.5, walk + 2, 28), 'left'),
     ]
     path = f'{OUT}/{NAME}_iso_ward.png'
-    render(H.world(ward_w), iso('back-left', yaw=ISO_YAW + 10, pitch=WARD_PITCH), path, labels=labs,
+    render(ward_w, iso('back-right', yaw=ISO_YAW + 10, pitch=WARD_PITCH), path, labels=labs,
            title=f'Curtain wall, ward side: {title}', note=note, scale=ISO_SCALE, style=st,
            compass=rose)
     outs.append(path)
 
     # --- front (field) elevation, orthographic, world rulers
-    DX = lambda v: X(-1 - v)             # noqa: E731  (mirrored block x -> world X)
+    DX = X                               # block x -> world X
     labs = [
-        H.L(f'Lantern posts on X {lx}: lantern Y {Y(lantern_y)}', (lit[2] + 0.5, lantern_y + 0.5, d),
+        L(f'Lantern posts on X {lx}: lantern Y {Y(lantern_y)}', (lit[2] + 0.5, lantern_y + 0.5, d),
             'left'),
-        H.L(f'Deepslate wall rail, Y {Y(walk + 1)}', (lit[1] + 2.5, walk + 1.5, d), 'left'),
-        H.L(f'Deepslate buttresses only under the lantern posts (every {LANTERN_GRID})',
+        L(f'Deepslate wall rail, Y {Y(walk + 1)}', (lit[1] + 2.5, walk + 1.5, d), 'left'),
+        L(f'Deepslate buttresses only under the lantern posts (every {LANTERN_GRID})',
             (lit[2] + 0.5, g + 3.5, rz0 - 1), 'left'),
-        H.L(f'Gatehouse deck Y {Y(g + gT + 1)}, its towers\' rail Y {Y(g + infos["gatehouse"]["TT"] + 2)}',
+        L(f'Gatehouse deck Y {Y(g + gT + 1)}, its towers\' rail Y {Y(g + infos["gatehouse"]["TT"] + 2)}',
             (gxc + 3, g + gT + 2.5, rz0 - 2), 'left'),
-        H.L(f'Block posts on X {bx}: one deepslate brick in the rail', (blk[0] + 0.5, walk + 1.5, d),
+        L(f'Block posts on X {bx}: one deepslate brick in the rail', (blk[0] + 0.5, walk + 1.5, d),
             'right'),
-        H.L(f'Walk top Y {Y(walk)}', (blk[0] + 0.5, walk - 0.5, d), 'right'),
-        H.L('A slit in every bay', (slit + 0.5, g + 3.5, rz0 - 1), 'right'),
-        H.L(f'Corner tower deck Y {Y(ttop + 1)}, rail Y {Y(ttop + 2)}', (tx0 + 2.5, ttop + 2.5, tz0 - 1),
+        L(f'Walk top Y {Y(walk)}', (blk[0] + 0.5, walk - 0.5, d), 'right'),
+        L('A slit in every bay', (slit + 0.5, g + 3.5, rz0 - 1), 'right'),
+        L(f'Corner tower deck Y {Y(ttop + 1)}, rail Y {Y(ttop + 2)}', (tx0 + 2.5, ttop + 2.5, tz0 - 1),
             'right'),
     ]
     path = f'{OUT}/{NAME}_front.png'
-    render(H.world(shown), ortho('front'), path, labels=labs,
+    render(shown, ortho('front'), path, labels=labs,
            title=f'Curtain wall, front (field) elevation: {title}',
            note=note + ' Rulers: world X and Y.', scale=ELEV_SCALE, style=st, ruler=True,
            ruler_hmap=DX, ruler_vmap=Y, ruler_htitle='X (world)', ruler_vtitle='Y (world)',
@@ -241,38 +240,38 @@ def main():
         cut = with_ground(crop(w, lambda x, y, z: x == cx and z0 <= z <= rz0 + p.wall_thick - 1
                                and y >= g - 1), g, cx, cx, z0 - pad, rz0 + p.wall_thick - 1 + pad)
         labs = [
-            H.L(f'Walk on Y {Y(walk)}: 3 wide', (cx + 0.5, walk, rz0 + 1.5), 'left'),
-            H.L('Inner railing (stone-brick wall)', (cx + 0.5, walk + 0.9, rz0 + 3.5), 'left'),
-            H.L(f'Wall 4 thick (Z {wd.xz(0, rz0)[1]}..{wd.xz(0, rz0 + 3)[1]})',
+            L(f'Walk on Y {Y(walk)}: 3 wide', (cx + 0.5, walk, rz0 + 1.5), 'left'),
+            L('Inner railing (stone-brick wall)', (cx + 0.5, walk + 0.9, rz0 + 3.5), 'left'),
+            L(f'Wall 4 thick (Z {wd.xz(0, rz0)[1]}..{wd.xz(0, rz0 + 3)[1]})',
                 (cx + 0.5, g + 3.5, rz0 + 2.5), 'left'),
-            H.L(f'Ground Y {Y(g)}, walk {p.wall_walk} above', (cx + 0.5, g, rz0 + 5.5), 'left'),
+            L(f'Ground Y {Y(g)}, walk {p.wall_walk} above', (cx + 0.5, g, rz0 + 5.5), 'left'),
         ]
         if kind == 'lantern':
             labs += [
-                H.L(f'Lantern, Y {Y(lantern_y)} (walk + 4)', (cx + 0.5, lantern_y + 0.4, d + 0.5), 'right'),
-                H.L('Two deepslate brick walls', (cx + 0.5, walk + 2.5, d + 0.5), 'right'),
-                H.L('Post body: two deepslate bricks (walk, walk + 1)', (cx + 0.5, walk + 1, d + 0.5),
+                L(f'Lantern, Y {Y(lantern_y)} (walk + 4)', (cx + 0.5, lantern_y + 0.4, d + 0.5), 'right'),
+                L('Two deepslate brick walls', (cx + 0.5, walk + 2.5, d + 0.5), 'right'),
+                L('Post body: two deepslate bricks (walk, walk + 1)', (cx + 0.5, walk + 1, d + 0.5),
                     'right'),
-                H.L('Diorite block where the buttress meets the corbels',
+                L('Diorite block where the buttress meets the corbels',
                     (cx + 0.5, walk - 0.5, d + 0.5), 'right'),
-                H.L('Deepslate buttress, 1 out up to the corbels', (cx + 0.5, g + 4.5, rz0 - 0.5), 'right'),
-                H.L('Long diorite quoin, row 2', (cx + 0.5, g + 2.5, rz0 - 0.5), 'right'),
-                H.L('Foot 2 out: deepslate stair on cobblestone', (cx + 0.5, g + 1, rz0 - 1.5), 'right'),
+                L('Deepslate buttress, 1 out up to the corbels', (cx + 0.5, g + 4.5, rz0 - 0.5), 'right'),
+                L('Long diorite quoin, row 2', (cx + 0.5, g + 2.5, rz0 - 0.5), 'right'),
+                L('Foot 2 out: deepslate stair on cobblestone', (cx + 0.5, g + 1, rz0 - 1.5), 'right'),
             ]
             t = f'Section through the lantern post on X {X(cx)}'
         else:
             labs += [
-                H.L('Block post: one deepslate brick in the rail line',
+                L('Block post: one deepslate brick in the rail line',
                     (cx + 0.5, walk + 1.5, d + 0.5), 'right'),
-                H.L('Stone parapet row on two diorite corbels', (cx + 0.5, walk - 0.5, d + 0.5), 'right'),
-                H.L('Chiseled stone head over the slit', (cx + 0.5, g + 5.5, rz0 + 0.5), 'right'),
-                H.L('Slit 1 x 3, 2 deep', (cx + 0.5, g + 3.5, rz0 + 1), 'right'),
-                H.L('Diorite base course on the cobblestone plinth', (cx + 0.5, g + 1.5, rz0 + 0.5),
+                L('Stone parapet row on two diorite corbels', (cx + 0.5, walk - 0.5, d + 0.5), 'right'),
+                L('Chiseled stone head over the slit', (cx + 0.5, g + 5.5, rz0 + 0.5), 'right'),
+                L('Slit 1 x 3, 2 deep', (cx + 0.5, g + 3.5, rz0 + 1), 'right'),
+                L('Diorite base course on the cobblestone plinth', (cx + 0.5, g + 1.5, rz0 + 0.5),
                     'right'),
             ]
             t = f'Section through the block post and the slit on X {X(cx)}'
         path = f'{OUT}/{NAME}_cut_{kind}.png'
-        render(H.world(cut), ortho('left'), path, labels=labs, title=t,
+        render(cut, ortho('right'), path, labels=labs, title=t,
                note=f'Slice at world X {X(cx)}, seen from the east: field (north) on the right, ward '
                     f'on the left; rulers world Z and Y',
                scale=CUT_SCALE, style=st, ruler=True, ruler_vmap=Y, ruler_vtitle='Y (world)',
@@ -290,18 +289,18 @@ def main():
     DZ = lambda v: wd.xz(0, v)[1]        # noqa: E731
     mid = slit + 2
     labs = [
-        H.L(f'Walk 3 wide (Z {DZ(rz0)}..{DZ(rz0 + 2)})', (mid + 0.5, walk, rz0 + 1.5), 'right'),
-        H.L('Inner railing', (mid + 3.5, walk + 1, rz0 + 3.5), 'right'),
-        H.L(f'Block post (X {X(blk[0])})', (blk[0] + 0.5, walk + 2, d + 0.15), 'right'),
-        H.L(f'Buttress below (2 out at the foot), X {X(lit[0])}', (lit[0] + 0.5, g + 1, rz0 - 2 + 0.5),
+        L(f'Walk 3 wide (Z {DZ(rz0)}..{DZ(rz0 + 2)})', (mid + 0.5, walk, rz0 + 1.5), 'right'),
+        L('Inner railing', (mid + 3.5, walk + 1, rz0 + 3.5), 'right'),
+        L(f'Block post (X {X(blk[0])})', (blk[0] + 0.5, walk + 2, d + 0.15), 'right'),
+        L(f'Buttress below (2 out at the foot), X {X(lit[0])}', (lit[0] + 0.5, g + 1, rz0 - 2 + 0.5),
             'right'),
-        H.L('Ladder shaft to the walk, inside the corner tower (cut at walk + 1)',
+        L('Ladder shaft to the walk, inside the corner tower (cut at walk + 1)',
             (26.5, walk + 1, 21.9), 'right'),
-        H.L('Gatehouse (cut at walk + 1)', (gxc + 3, walk + 1, rz0 + 2), 'left'),
-        H.L(f'Lantern post (X {X(lit[2])})', (lit[2] + 0.5, lantern_y + 1, d + 0.5), 'left'),
+        L('Gatehouse (cut at walk + 1)', (gxc + 3, walk + 1, rz0 + 2), 'left'),
+        L(f'Lantern post (X {X(lit[2])})', (lit[2] + 0.5, lantern_y + 1, d + 0.5), 'left'),
     ]
     path = f'{OUT}/{NAME}_plan.png'
-    render(H.world(pl), ortho('top'), path, labels=labs,
+    render(pl, ortho('top'), path, labels=labs,
            title=f'Curtain wall, plan: {title}',
            note=f'Top view, field (north) at the bottom, west on the right; towers cut at walk + '
                 f'{PLAN_CUT}. Rulers: world X and Z.', scale=PLAN_SCALE, style=st, ruler=True,

@@ -20,6 +20,7 @@ translated with their documented meaning in shapes.py / world.py:
     hanging sign facing (the side   ceiling hanging sign rotation 0 / 4 / 8 / 12
       the board's face looks to)      (south / west / north / east), not attached
     chest / furnace / beehive       facing = the front side (same)
+    leaves                          persistent = true (never decay once pasted)
     bed facing (foot -> head)       bed facing (same), part foot / head
     walls, panes, iron bars,        connections computed from neighbours with
       fences                          Minecraft's rules (Litematica pastes the
@@ -325,6 +326,10 @@ class Mapper:
                 p['moisture'] = '7'
             elif name.endswith(AXIS_SUFFIX) or name in AXIS_NAMES:
                 p['axis'] = b.get('axis', 'y')
+            elif '_leaves' in mid:
+                # placed by hand, so they never decay (a player-placed leaf is
+                # persistent; a pasted one without this would rot away from logs)
+                p['persistent'] = 'true'
         elif s == 'slab':
             t = b.get('type') or b.get('half', 'bottom')
             p['type'] = t if t in ('top', 'bottom', 'double') else 'bottom'

@@ -100,25 +100,25 @@ def check_roof_matches_e(w, we):
 def iso_labels(info):
     sb = info['spire_base']
     return [
-        L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'right'),
-        L("Octagonal deepslate-tile spire (E's)", (XM + 0.5, sb + 9, Z0 + 4), 'left'),
+        L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'left'),
+        L("Octagonal deepslate-tile spire (E's)", (XM + 0.5, sb + 9, Z0 + 4), 'right'),
         L('Purple glass lucarnes (bell chamber behind)', (XM + 0.5, info['lucarne'] + 1.5,
-                                                          Z0 + 1), 'right'),
-        L('Polished diorite corbel cornice', (X0 + 0.5, TOP + 0.6, Z0 + 3), 'left'),
-        L('Amethyst post caps', (X1 - CHAMFER + 0.5, TOP + 0.5, Z0 - 1), 'right'),
+                                                          Z0 + 1), 'left'),
+        L('Polished diorite corbel cornice', (X0 + 0.5, TOP + 0.6, Z0 + 3), 'right'),
+        L('Amethyst post caps', (X1 - CHAMFER + 0.5, TOP + 0.5, Z0 - 1), 'left'),
         L('Enchanting room (level 4): full-height glass blocks', (XM + 2, EY + 2.5, Z0),
-          'right'),
-        L('Polished diorite post (vertex)', (VX + 0.5, EY + 3, Z0), 'left'),
-        L('Purple glass blocks on the chamfer bays', (X0 + 2.5, EY + 1.5, Z0 + 1), 'left'),
-        L('Lower bays: 3 rows of purple panes, full width', (XM + 2, walk_y(2) + 2, Z0),
-          'right'),
-        L('Floor band: stone + diorite string course',
-          (X0, floor_y(2) + 1.5, Z0 + CHAMFER + 1.5), 'left'),
-        L('Diorite posts from the base course up', (X0, walk_y(1) + 1, ZM + 0.5), 'left'),
-        L('Door: diorite jambs, amethyst keystone', (XM + 0.5, walk_y(0) + 1, Z0), 'right'),
-        L('Cobblestone base course = ground-floor sill', (X0, GROUND + 2.5, Z0 + 4.5),
           'left'),
-        L('Cobblestone plinth (16 x 16)', (CELL - 1, GROUND + 1.5, 2), 'right'),
+        L('Polished diorite post (vertex)', (VX + 0.5, EY + 3, Z0), 'right'),
+        L('Purple glass blocks on the chamfer bays', (X0 + 2.5, EY + 1.5, Z0 + 1), 'right'),
+        L('Lower bays: 3 rows of purple panes, full width', (XM + 2, walk_y(2) + 2, Z0),
+          'left'),
+        L('Floor band: stone + diorite string course',
+          (X0, floor_y(2) + 1.5, Z0 + CHAMFER + 1.5), 'right'),
+        L('Diorite posts from the base course up', (X0, walk_y(1) + 1, ZM + 0.5), 'right'),
+        L('Door: diorite jambs, amethyst keystone', (XM + 0.5, walk_y(0) + 1, Z0), 'left'),
+        L('Cobblestone base course = ground-floor sill', (X0, GROUND + 2.5, Z0 + 4.5),
+          'right'),
+        L('Cobblestone plinth (16 x 16)', (CELL - 1, GROUND + 1.5, 2), 'left'),
     ]
 
 
@@ -127,27 +127,27 @@ def cut_labels(info):
     bx, by, bz = BELL
     return [
         L(f'Bell chamber inside the spire (y {CH_Y0}-{CH_Y1})', (XM - 3, CH_Y0 + 1, ZM + 2),
-          'left'),
+          'right'),
         L(f'Bell (y {by}) on a spruce beam, level with the lucarnes', (bx + 0.5, by + 0.5,
-                                                                        bz + 0.5), 'right'),
+                                                                        bz + 0.5), 'left'),
         L(f'Chamber floor: dark oak ceiling (y {CEIL}) + slate eaves (y {TOP + 1})',
-          (X1 - 2, TOP + 1, ZM + 1), 'right'),
+          (X1 - 2, TOP + 1, ZM + 1), 'left'),
         L(f'{STOREYS[3]} ({TOP_HEADROOM} rows headroom)', (X0 + 1.5, EY + 3.5, ZM + 1),
-          'left'),
-        L('Purple glass blocks, full height', (XM - 1.5, EY + 2, Z1), 'right'),
-        L('Enchanting table', (tx + 0.5, ty + 0.8, tz + 0.5), 'right'),
+          'right'),
+        L('Purple glass blocks, full height', (XM - 1.5, EY + 2, Z1), 'left'),
+        L('Enchanting table', (tx + 0.5, ty + 0.8, tz + 0.5), 'left'),
         L('Bookshelf ring: 15 in all (back half shown)', (tx - 1.5, ty + 2, tz + 1.5),
-          'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(3) + 1, ZM), 'left'),
-        L(STOREYS[2] + ' (bookcase)', (XM - 1.5, walk_y(2) + 1, Z1 - 1), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(2) + 1, ZM), 'left'),
-        L(STOREYS[1], (X0 + 2.5, walk_y(1) + 1.5, ZM + 1), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(1) + 1, ZM), 'left'),
-        L(STOREYS[0], (X0 + 3, walk_y(0) + 2, ZM + 2), 'left'),
-        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'left'),
+          'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(3) + 1, ZM), 'right'),
+        L(STOREYS[2] + ' (bookcase)', (XM - 1.5, walk_y(2) + 1, Z1 - 1), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(2) + 1, ZM), 'right'),
+        L(STOREYS[1], (X0 + 2.5, walk_y(1) + 1.5, ZM + 1), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(1) + 1, ZM), 'right'),
+        L(STOREYS[0], (X0 + 3, walk_y(0) + 2, ZM + 2), 'right'),
+        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'right'),
         L('Ladder: ground floor to the enchanting room', (LADDER[0] + 0.5, walk_y(2) + 2,
-                                                          LADDER[1] + 0.9), 'right'),
-        L('3 rows of purple panes per lower storey', (XM + 2, walk_y(1) + 1.5, Z1), 'right'),
+                                                          LADDER[1] + 0.9), 'left'),
+        L('3 rows of purple panes per lower storey', (XM + 2, walk_y(1) + 1.5, Z1), 'left'),
     ]
 
 
@@ -156,19 +156,19 @@ def elev_labels(info):
     for k, name in enumerate(STOREYS):
         h = TOP_HEADROOM if k == ENCH else HEADROOM
         labs.append(L(f'{name}: floor y {floor_y(k)}-{floor_y(k) + 1}, walk y {walk_y(k)}, '
-                      f'{h} rows headroom', (X1 + 0.5, walk_y(k) + 1.5, Z0), 'right'))
-    labs.append(L(f'Ceiling + top course: y {CEIL}', (X1 + 0.5, CEIL + 0.5, Z0), 'right'))
+                      f'{h} rows headroom', (X1 + 0.5, walk_y(k) + 1.5, Z0), 'left'))
+    labs.append(L(f'Ceiling + top course: y {CEIL}', (X1 + 0.5, CEIL + 0.5, Z0), 'left'))
     labs.append(L(f"E's roof: eaves y {TOP + 1}, spire y {info['spire_base']}-"
                   f"{info['spire_top'] - 3}, finial to y {info['spire_top']}",
-                  (XM + 1.5, TOP + 12, Z0), 'right'))
+                  (XM + 1.5, TOP + 12, Z0), 'left'))
     labs.append(L(f'Bell chamber y {CH_Y0}-{CH_Y1}, bell y {BELL[1]} behind the lucarne',
-                  (XM + 0.5, info['lucarne'] + 1.5, Z0), 'right'))
+                  (XM + 0.5, info['lucarne'] + 1.5, Z0), 'left'))
     labs.append(L(f'Storey = {FLOOR_T} floor + {HEADROOM} headroom = {STOREY}',
-                  (X0 + 0.5, floor_y(1) + 1, Z0), 'left'))
+                  (X0 + 0.5, floor_y(1) + 1, Z0), 'right'))
     labs.append(L(f'Top storey = {FLOOR_T} floor + {TOP_HEADROOM} headroom + '
-                  f'{CEILING_T} ceiling', (X0 + 0.5, floor_y(ENCH) + 1, Z0), 'left'))
+                  f'{CEILING_T} ceiling', (X0 + 0.5, floor_y(ENCH) + 1, Z0), 'right'))
     labs.append(L(f'Tower {ET.TOWER} x {ET.TOWER}, chamfer {CHAMFER}',
-                  (X0 + 0.5, walk_y(0) + 0.5, Z0 + 4), 'left'))
+                  (X0 + 0.5, walk_y(0) + 0.5, Z0 + 4), 'right'))
     return labs
 
 

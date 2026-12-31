@@ -2,12 +2,13 @@
 blocks) in 3D, seen from OUTSIDE the ward the way the player sees it in game:
 standing north of the gate, east on the LEFT.
 
-blockrender draws design +x to the right when seen from the front, but in
-Minecraft world X (east) is on your left when you face south. So this scene
-mirrors the built world across the gatehouse's own centre line before
-rendering (the gatehouse is symmetric, so only the curtain stubs, the
-weathering mix and the terrain actually change sides); the picture is then
-NOT mirrored relative to the game. Labels print world coordinates.
+The design frame is the world's (design +x is world X, east) and blockrender
+draws it as the game does (facing south, east is on your left), so the built
+world is drawn straight, from its front-right corner (iso 'front-right': at
+design +x, -z, the north-east); the picture is not mirrored relative to the
+game. The label points below are worked out in the frame mirrored across the
+gatehouse's centre line (x' = S - x, east tower on the low side, as the view
+reads left to right) and mapped back with P(). Labels print world coordinates.
 
 Blocks come from gatehouse_guide.build() (kit.foundation + kit.gatehouse +
 curtain stubs); world mapping from gatehouse_world.py.
@@ -25,7 +26,6 @@ import gatehouse_guide as GG                     # noqa: E402
 import gatehouse_world as GW                     # noqa: E402
 import kit as K                                  # noqa: E402
 from blockrender import World, render, iso, L, Style   # noqa: E402
-from blockrender.world import Block              # noqa: E402
 
 # ---------------------------------------------------------------- inputs
 OUT = os.environ.get('GATEHOUSE_ISO_OUT', 'out/gatehouse_v2_iso_north.png')
@@ -33,22 +33,14 @@ YAW = 15                    # ESTIMATE (view only): camera turn
 SCALE = 34                  # ESTIMATE (view only): px per block
 LABEL_SIZE = 30             # ESTIMATE (view only): label font px
 
-# ---------------------------------------------------------------- mirror
-S = GG.X0 + GG.X1           # design x -> mirrored x' = S - x (gatehouse maps onto itself)
-FLIP = {'+x': '-x', '-x': '+x'}
+# ---------------------------------------------------------------- label frame
+S = GG.X0 + GG.X1           # design column x <-> mirrored column x' = S - x (the gatehouse maps onto itself)
 
 
-def mirror(w):
-    out = World()
-    for (x, y, z), b in w.blocks.items():
-        p = dict(b.props)
-        for k in ('facing', 'wall'):
-            if k in p:
-                p[k] = FLIP.get(p[k], p[k])
-        if 'hinge' in p:
-            p['hinge'] = 'right' if p['hinge'] == 'left' else 'left'
-        out.blocks[(S - x, y, z)] = Block(b.name, p)
-    return out
+def P(q):
+    """A continuous point in the mirrored label frame -> the design (world) frame: column x'
+    spans [x', x' + 1], design column S - x' spans [S - x', S - x' + 1]."""
+    return (S + 1 - q[0], q[1], q[2])
 
 
 def WX(xm):
@@ -63,7 +55,6 @@ def main():
     both = World()
     both.blocks = dict(ter.blocks)
     both.blocks.update(full.blocks)
-    m = mirror(both)
     g, bz0, bz1, tz0 = GG.G, GG.BZ0, GG.BZ1, GG.TZ0
     # mirrored extents: x' runs the other way, the centre edge stays at XC
     ax0, ax1 = S - GG.AX1, S - GG.AX0
@@ -94,13 +85,14 @@ def main():
         L('Banner pair over the gate', (xc, g + 9.5, bz0 - 1), 'left'),
         L(f'Foundation top Y {GW.Y(g - 1)}', (x0 + 3.5, g - 0.5, tz0 + 1), 'left'),
     ]
-    guides = [((xc, g + 0.02, tz0 - 4), (xc, g + 0.02, bz1 + 2), (200, 30, 30))]
-    render(m, iso('front-left', yaw=YAW), OUT, labels=labels, scale=SCALE, guides=guides,
-           compass={'-z': 'N', '-x': 'E', '+z': 'S', '+x': 'W'},
+    labels = [L(lb.text, P(lb.at), lb.side) for lb in labels]
+    guides = [(P((xc, g + 0.02, tz0 - 4)), P((xc, g + 0.02, bz1 + 2)), (200, 30, 30))]
+    render(both, iso('front-right', yaw=YAW), OUT, labels=labels, scale=SCALE, guides=guides,
+           compass={'-z': 'N', '+x': 'E', '+z': 'S', '-x': 'W'},
            style=Style(label_size=LABEL_SIZE, label_gap=14),
            title=f'Gatehouse v2 from outside (north-east), as in game: east on the left. '
                  f'4-wide gate centred {clt}',
-           note='Drawn as seen in game (not mirrored). Red dashed line: the centre line on '
+           note='Drawn as seen in game. Red dashed line: the centre line on '
                 'the ground. Stone-brick mix is random.')
     print(OUT)
 

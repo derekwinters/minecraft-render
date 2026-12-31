@@ -23,7 +23,7 @@ mountain first, before any building). Built by `mountain.py` on the city's
 | `TREE_SPACING` | 5 | estimate |
 | `SEED` | 7 | the noise seed |
 | `RIDGES` | five, at -100, -20, 60, 150 and 215 degrees | estimate |
-| `SUBPEAKS` | west shoulder y 127, east subpeak y 116, north shoulder y 101 | estimate |
+| `SUBPEAKS` | west shoulder y 127, east subpeak y 116, south shoulder y 101 | estimate |
 | `LAKE` | x 46, z 44, radius 9; water at y 42 | estimate |
 | `CITY_SPAN` | 96 | estimate: the side of the glass frame in the headroom view |
 

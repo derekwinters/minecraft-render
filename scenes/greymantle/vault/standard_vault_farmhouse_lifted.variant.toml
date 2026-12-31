@@ -56,53 +56,53 @@ guides = [{box = {x = [4, 11], z = [6, 11]}, y = -3.8, colour = [40, 90, 200]}]
 [[labels]]
 text = "Arch: into the front hall"
 at = [5.5, -6, 1.5]
-side = "left"
+side = "right"
 views = ["vault"]
 
 [[labels]]
 text = "Iron door: beside the landing"
 at = [6.5, -4.5, 3.5]
-side = "right"
+side = "left"
 views = ["vault"]
 
 [[labels]]
 text = "Stair: the cottage's own, 7 treads"
 at = [5.5, -2, 7.5]
-side = "left"
+side = "right"
 views = ["vault"]
 
 [[labels]]
 text = "Copper chests: E, K and CD in the core walls, W in a spacer"
 at = [13.0, -4, 10.0]
-side = "right"
+side = "left"
 views = ["vault"]
 
 [[labels]]
 text = "Farmhouse: lifted off, drawn 12 rows up"
 at = [11.5, 17, 6.5]
-side = "right"
+side = "left"
 views = ["farmhouse_iso"]
 
 [[labels]]
 text = "Front hall: the arch into the landing"
 at = [5.5, -6, 0.5]
-side = "left"
+side = "right"
 views = ["farmhouse_iso"]
 
 [[labels]]
 text = "Stair: the cottage's own, 7 treads, solid under"
 at = [5.5, -1, 8.5]
-side = "left"
+side = "right"
 views = ["farmhouse_iso"]
 
 [[labels]]
 text = "Barrel lines: drop to copper chests in the walls"
 at = [13.5, -3.5, 9.5]
-side = "right"
+side = "left"
 views = ["farmhouse_iso"]
 
 [[labels]]
 text = "Chests: 36 double chests, 4 golems"
 at = [2.5, -4, 6.5]
-side = "left"
+side = "right"
 views = ["farmhouse_iso"]

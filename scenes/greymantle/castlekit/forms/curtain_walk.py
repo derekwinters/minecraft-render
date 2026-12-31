@@ -219,7 +219,7 @@ def texture(c, m, p, us):
                      f'on coordinate {along[u]} (every {bt["grid"]})')
             joined = ', joined to the post' if cp and bt.get('post_join') else ''
             acc.append((f'Buttress {every}: {len(hs)} steps, stair caps{joined}',
-                        (u + 0.5, 1.5, -len(hs)), 'left'))
+                        (u + 0.5, 1.5, -len(hs)), 'right'))
         qo = F.get('buttress_quoins')
         if qo:
             for cols, _ in bays:
@@ -234,7 +234,7 @@ def texture(c, m, p, us):
                             c.put(u + dx, y, -1, qo['role'])
             if u is not None and qo['long']:
                 acc.append(('Long quoin on the buttress front ({A})',
-                            (u + 0.5, qo['long'][0] + 0.5, -1), 'right'))
+                            (u + 0.5, qo['long'][0] + 0.5, -1), 'left'))
     if 'plinth' in F:
         o = F['plinth']
         g = o['end_gap']
@@ -243,7 +243,7 @@ def texture(c, m, p, us):
         P.plinth(c, cols, rows=o['rows'], cap=o['cap'])
         what = 'base + base stairs' if o['cap'] else 'base, no stair cap'
         acc.append((f'Battered plinth: {what}, 1 out', (s0[len(s0) // 7] + 0.5,
-                                                                    o['rows'] + 0.5, -1), 'left'))
+                                                                    o['rows'] + 0.5, -1), 'right'))
     if 'recessed_panels' in F and bt:
         o = F['recessed_panels']
         for cols, _ in bays:
@@ -251,7 +251,7 @@ def texture(c, m, p, us):
                 P.recess(c, range(a + bt['width'] + o['inset'], b - o['inset']), o['y0'], o['y1'])
         u = _mid(bays[:1], between=True)
         if u is not None:
-            acc.append(('Recessed panel, 1 deep', (u + 0.5, o['y1'] + 0.5, 0), 'right'))
+            acc.append(('Recessed panel, 1 deep', (u + 0.5, o['y1'] + 0.5, 0), 'left'))
     if 'arrow_slits' in F:
         o = F['arrow_slits']
         def slit_cols(bs):
@@ -274,13 +274,13 @@ def texture(c, m, p, us):
         first = slit_cols(bays[:1])
         if first:
             u = first[len(first) // 2]
-            acc.append((f'Arrow slit 1 x {o["h"]}', (u + 0.5, o['y'] + o['h'] / 2, 0), 'right'))
+            acc.append((f'Arrow slit 1 x {o["h"]}', (u + 0.5, o['y'] + o['h'] / 2, 0), 'left'))
     if 'string_course' in F:
         o = F['string_course']
         P.string_course(c, us, o['y'], o['mode'], o['role'], o['band_role'])
         acc.append((f'String course ({o["mode"]}) at g+{o["y"]}',
                     (s0[3 * len(s0) // 4] + 0.5, o['y'] + 0.5, -1 if o['mode'] != 'flush' else 0),
-                    'right'))
+                    'left'))
     if cp:
         if cp['backing'] == 'walk':
             for u in us:
@@ -300,9 +300,9 @@ def texture(c, m, p, us):
         P.parapet(c, us, walk, -1, phase)
         um = s0[len(s0) // 2]
         acc.append(('Parapet corbelled 1 out on upside-down stairs',
-                    (um + 0.5, walk - 0.5, -1), 'right'))
+                    (um + 0.5, walk - 0.5, -1), 'left'))
         if cp['backing'] == 'walk':
-            acc.append(('Walk 3 wide behind the overhang', (um + 0.5, walk, 0.5), 'left'))
+            acc.append(('Walk 3 wide behind the overhang', (um + 0.5, walk, 0.5), 'right'))
     if 'banners' in F:
         o = F['banners']
         y = o['y']
@@ -316,7 +316,7 @@ def texture(c, m, p, us):
                     hung[-1].append(u)
         if hung and hung[0]:
             acc.append(('Banner on every other buttress', (hung[0][0] + 0.5, y + 0.5,
-                                                           -out + 0.5), 'left'))
+                                                           -out + 0.5), 'right'))
     if 'wall_rail' in F:
         acc += _wall_rail(c, m, p, us, F['wall_rail'], -1 if cp else 0)
     return acc
@@ -358,19 +358,19 @@ def _wall_rail(c, m, p, us, o, d):
     free = [u for u in s0 if along[u] % o['block_grid'] in (2, 3)]   # midway between posts
     if free:
         u = free[len(free) // 3]
-        acc.append(('Stone-brick wall rail, no merlons', (u + 0.5, walk + 1.5, d + 0.5), 'left'))
+        acc.append(('Stone-brick wall rail, no merlons', (u + 0.5, walk + 1.5, d + 0.5), 'right'))
     if bs:
         u = bs[len(bs) // 2]
         what = 'stone bricks, slab cap' if o['cap'] else 'one stone block'
         acc.append((f'Block post every {o["block_grid"]} (coordinate {along[u]}): {what}',
                     (u + 0.5, walk + o['block_up'] + (1.25 if o['cap'] else 0.5), d + 0.5),
-                    'right'))
+                    'left'))
     first = [u for u in lit if u in s0]
     if first:
         u = first[len(first) // 2]
         walls = 'two wall blocks' if n == 2 else f'{n} wall block{"s" * (n != 1)}'
         acc.append((f'Lantern post every {o["grid"]} (coordinate {along[u]}): '
-                    f'{walls} on a block post', (u + 0.5, top + n + 1.4, d + 0.5), 'right'))
+                    f'{walls} on a block post', (u + 0.5, top + n + 1.4, d + 0.5), 'left'))
     return acc
 
 
@@ -398,9 +398,9 @@ def build(c, m, p):
                     accents=tex, features=sorted(features(m)))
     return dict(
         footprint=footprint(m, p), walk=walk, us=us, at=(um + 0.5, walk + 1, 0),
-        accents=[('Coping on merlons and crenels ({A})', (um + 0.5, walk + 2.3, 0), 'right'),
+        accents=[('Coping on merlons and crenels ({A})', (um + 0.5, walk + 2.3, 0), 'left'),
                  ('2-wide walk at g+6 (rows 1..2)', (um + 0.5, walk, p.walk_rows[1] + 0.5),
-                  'right'),
+                  'left'),
                  ('Inner railing: stone-brick wall on row 3',
-                  (um + 0.5, walk + 0.6, p.rail_row + 0.5), 'left'),
-                 ('Cobble foot + plinth (field face)', (um + 0.5, 0.5, 0), 'left')])
+                  (um + 0.5, walk + 0.6, p.rail_row + 0.5), 'right'),
+                 ('Cobble foot + plinth (field face)', (um + 0.5, 0.5, 0), 'right')])
