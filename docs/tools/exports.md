@@ -71,7 +71,9 @@ library's properties into block states:
 - wall torches, wall banners, ladders, levers and buttons (Minecraft facing
   points away from the wall), lanterns, beds, chests and trapdoors;
 - wall, pane, iron bar and fence connections computed from the neighbours,
-  because Litematica pastes states as they are stored.
+  because Litematica pastes states as they are stored;
+- leaves with `persistent=true` (Bedrock: `persistent_bit`), as if placed by
+  hand, so pasted leaves away from logs never decay.
 
 Entities (animals, armour stands, item frames) and library-only decor are
 left out of the `.litematic`, `.nbt`, `.obj` and block snapshot and listed in

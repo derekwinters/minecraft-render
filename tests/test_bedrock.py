@@ -210,6 +210,19 @@ class TestMapping(unittest.TestCase):
                          ('minecraft:campfire', {'extinguished': False,
                                                  'minecraft:cardinal_direction': 'east'}))
 
+    def test_leaves_never_decay(self):
+        for name in sorted(PALETTE):
+            if '_leaves' not in name:
+                continue
+            w = World()
+            w.put(0, 0, 0, name)
+            mid, p = Mapper(w).state((0, 0, 0))
+            self.assertEqual(p.get('persistent'), 'true', name)          # Java files too
+            c = BR.convert(mid, p)
+            self.assertIs(c.states.get('persistent_bit'), True, name)    # Bedrock
+        self.assertIs(conv('oak_leaves')[1]['persistent_bit'], True)    # given without a state
+        self.assertIs(conv('azalea_leaves', persistent='false')[1]['persistent_bit'], True)
+
     def test_liquids(self):
         self.assertEqual(conv('water', level='0'), ('minecraft:water', {'liquid_depth': 0}))
         self.assertEqual(conv('lava', level='0'), ('minecraft:lava', {'liquid_depth': 0}))

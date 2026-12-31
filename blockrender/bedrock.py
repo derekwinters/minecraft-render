@@ -155,6 +155,10 @@ def convert(mid, props=()):
             issue = f'{mid}: not in Bedrock, placed as {sub}'
         jid = sub
     name, states, unknown = apply_table(blocks[jid], jp)
+    if 'persistent_bit' in states:
+        # leaves never decay once pasted (states.py sets Java persistent=true;
+        # this also covers substitutes and blocks given without a state)
+        states['persistent_bit'] = True
     if unknown and issue is None:
         issue = f'{mid}: state {", ".join(unknown)} has no Bedrock equivalent (left at default)'
     return Converted(name, states, wet, issue)
