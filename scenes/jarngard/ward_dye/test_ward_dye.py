@@ -219,5 +219,39 @@ class TestWardDye(unittest.TestCase):
                    for st in m.states.values() if st[0].endswith('banner')}
         self.assertEqual(len(banners), 16)             # the banners are blocks: all 16 colours in the files
 
+    def test_apiary(self):
+        """The apiary on plot (1, 1) (USER), mirrored on the plot so the yard vault's hatch lands
+        on the keeper's walk: the hatch stays a closed trapdoor with headroom over it, nothing of
+        the apiary goes below the ground row or replaces a vault block, the gate faces north, and
+        in the world (the ward mirrored again) the apiary is its module as drawn."""
+        w, g, ap = RES['world'], RES['g'], RES['apiary']
+        hatch = sorted(p for p, b in w.blocks.items() if b.name == K.HATCH)
+        self.assertEqual([(x, z) for x, y, z in hatch], [(19, 23), (19, 24)])
+        self.assertEqual({p[1] for p in hatch}, {g - 1})
+        for x, y, z in hatch:                          # open above: 4 rows to the shelter's beam
+            self.assertTrue(all((x, g + k, z) not in w.blocks for k in range(4)), (x, z))
+        self.assertEqual(ap['below'], [])
+        self.assertEqual(sorted(ap['skipped']), hatch)   # only the hatch is left unstamped
+        gate = [p for p, b in w.blocks.items() if b.name == 'spruce_fence_gate'
+                and 16 <= p[0] <= 31 and 16 <= p[2] <= 31]
+        self.assertEqual([(x, z) for x, y, z in gate], [(24, 18)])   # the front (north) fence
+        self.assertEqual(sum(1 for b in w.blocks.values() if b.name == 'beehive'), 12)
+        import export_ward_dye as E
+        from blockrender.export import Model
+        from blockrender.mason import compile_file
+        fw, _ = E.files_world(RES)
+        m = Model(fw, E.placement(RES))
+        mod = Model(compile_file(K.APIARY_FILE).world)          # the module as drawn, unmirrored
+        x0, z0 = E.wx(K.APIARY_AT[0] + K.PLOT - 1), E.wz(K.APIARY_AT[1])   # its plot's north-west corner
+        hx = {(E.wx(x), E.wz(z)) for x, y, z in hatch}
+        n = 0
+        for (x, y, z), st in mod.states.items():
+            q = (x + x0, y + 93, z + z0)
+            if y < 0 or (q[0], q[2]) in hx:
+                continue
+            self.assertEqual(m.states.get(q), st, q)
+            n += 1
+        self.assertGreater(n, 250)
+
 if __name__ == '__main__':
     unittest.main()

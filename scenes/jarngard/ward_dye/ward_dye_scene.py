@@ -103,7 +103,7 @@ def main():
             return Lf(t, at, {'left': 'right', 'right': 'left'}[sd] if flip else sd)
         return [
             side('Kiln house (plot 0, 1): glass, terracotta, glazed, green dye; one standard vault', kpt, 'right'),
-            side('Yard (plot 1, 1): open, the Dyehouse\'s second vault below, its hatch', ypt, 'right'),
+            side('Apiary (plot 1, 1) over the Dyehouse\'s second vault; the hatch on its walk', ypt, 'right'),
             side('Dyehouse (plot 2, 1): dye room, textile room, loft; two vaults side by side', dpt, 'left'),
             side(f'Gate: wall gate in the right side, z {gz[0]}..{gz[1]}, on the lane', gpt, 'left'),
             side('Lane z 30..33: from the gate across the ward', (30, g, 31.5), 'left'),
@@ -176,7 +176,7 @@ def main():
         L('Dyehouse (plot 2, 1)', (39, g + 14, 24), 'left'),
         L(f'Kiln house east wall x {kb[0]}: x 2..3 open, curtain to x 1', (3, g, 21.5), 'right'),
         L(f'Kiln house x {kb[0]}..{kb[1]}, z {kb[2]}..{kb[3]} (10 x 8)', (9, g + 10, 22), 'right'),
-        L('Yard (plot 1, 1): the hatch to the second vault', (19.5, g, 23.5), 'right'),
+        L('Apiary (plot 1, 1): the hatch to the second vault on its walk', (19.5, g, 23.5), 'right'),
         L('Shared wall: inner face x 1', (0.5, g + 6, 27), 'right'),
     ]
     render(tw, ortho('top'), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,

@@ -8,7 +8,7 @@ Writes OUT_DIR/ward_dye_viewer.html, ward_dye_placement.txt, ward_dye.litematic 
 (default OUT_DIR out/ward_dye), and out/ward_dye_export_iso.png and out/ward_dye_export_vaults.png.
 The build is ward_dye_kit.build() as the ward renders draw it (layout v5): the curtain with the
 wall gate in its right side, the corner towers, the lanes, the dye garden, the sheep pens with
-their locks, the Kiln house, the yard and the Dyehouse with their standard chunk vaults.
+their locks, the Kiln house, the apiary and the Dyehouse with their standard chunk vaults.
 
 The site (USER): WEST of ward 1, sharing ward 1's west curtain (ward 1's plots are world
 X 2640..2703, Z -224..-161). The design's x 0 side is that wall, so the design frame is mirrored
@@ -102,6 +102,12 @@ def note_lines(res, model, unmapped, left_out):
     kiln = (kb[0], kb[0] + 9, kb[1], kb[1] + 7)
     dye = (db[0], db[0] + 9, db[1], db[1] + 11)
     y0, y1 = K.YARD[0], K.YARD[1]
+    aw = res['apiary']['world']
+    hives = [p for p, b in aw.blocks.items() if b.name == 'beehive']
+    hx = (min(p[0] for p in hives), max(p[0] for p in hives))
+    hz = (min(p[2] for p in hives), max(p[2] for p in hives))
+    hy = hives[0][1] + dy
+    ag = next((p[0], p[2]) for p, b in aw.blocks.items() if b.name == 'spruce_fence_gate')
     pg = res['info']['pens']
     strips = res['info']['strips']
     lo, hi = model.min, model.max
@@ -137,7 +143,13 @@ def note_lines(res, model, unmapped, left_out):
         f'    then {len(spare)} spare strips from {wxr(*spare[0]["x"])} to {wxr(*spare[-1]["x"])} (every 3 blocks);',
         f'    composters along Z {wz(K.COMPOSTERS[2])}, {wxr(K.COMPOSTERS[0], K.COMPOSTERS[1])}, behind the spares.',
         f'Kiln house: {wxr(kiln[0], kiln[1])}, {wzr(kiln[2], kiln[3])}, door on the north side.',
-        f'Yard (open, a vault below): {wxr(y0, y1)}, {wzr(K.YARD[2], K.YARD[3])}; vault hatch at X {wx(19)}, {wzr(23, 24)}.',
+        f'Apiary (the greymantle apiary module, over the second Dyehouse vault): its plot {wxr(16, 31)}, {wzr(16, 31)};',
+        f'    fence and lean-to {wxr(y0, y1)}, {wzr(K.YARD[2], K.YARD[3])}; gate in the north fence at X {wx(ag[0])}, Z {wz(ag[1])};',
+        f'    12 beehives in two rows {wxr(*hx)}, {wzr(*hz)} at Y {hy} (each on a yellow carpet on a lit',
+        f'    campfire at Y {hy - 2}), under the open shelter; the beekeeper\'s lean-to on the west, {wxr(26, 29)}, {wzr(27, 29)}.',
+        '    In game it is the apiary module exactly as its own pictures draw it (unmirrored).',
+        f'    Vault hatch (a spruce trapdoor at Y {WALK_Y - 1}, flush): X {wx(19)}, {wzr(23, 24)}, on the keeper\'s',
+        '    walk round the hives; keep it clear.',
         f'Dyehouse: {wxr(dye[0], dye[1])}, {wzr(dye[2], dye[3])} (banners hang 1 out on its east wall and north gable).',
         f'Sheep pens: fences {wxr(*K.PEN_X)}; north row {wzr(*K.FRONT_ROW)}, the 4-wide path {wzr(*K.WALK_Z)}',
         f'wall to wall, south row {wzr(*K.BACK_ROW)} (its back fence on the south curtain); the 2-wide cross path',
@@ -169,7 +181,7 @@ def check_views(res, w, out='out'):
     render(w, iso('front-right'), f'{out}/ward_dye_export_iso.png', scale=VIEW_SCALE, style=st,
            title='Färgargården as exported, at its site west of ward 1 (from the north-west)',
            note=(f'Everything in the files: the north, south and west curtains with the wall gate, the two new corner '
-                 f'towers, lanes, garden, pens, Kiln house, yard, Dyehouse and their vaults.\nLeft out: the shared east '
+                 f'towers, lanes, garden, pens, Kiln house, apiary, Dyehouse and their vaults.\nLeft out: the shared east '
                  f'wall and its two towers (ward 1\'s, already standing at {wxr(-4, 3)}). World X = {WORLD_X0} - design x, '
                  f'Z = {WORLD_Z0} + design z; walking level Y {WALK_Y}.'),
            compass=rose,
@@ -191,7 +203,7 @@ def check_views(res, w, out='out'):
                  f'({wxr(0, 15)}) and the Dyehouse\'s two side by side ({wxr(16, 47)}).\nTheir floor slab, '
                  f'Y {lo_y + WALK_Y - g}, is the lowest row; dig to it.'),
            labels=[L(f'Dyehouse vault {wxr(32, 47)}', (40, g - 4, 24), 'right'),
-                   L(f'Second Dyehouse vault, under the yard {wxr(16, 31)}', (24, g - 4, 24), 'right'),
+                   L(f'Second Dyehouse vault, under the apiary {wxr(16, 31)}', (24, g - 4, 24), 'right'),
                    L('Joined hall under the lane', (31.5, g - 6, 20), 'right'),
                    L(f'Kiln house vault {wxr(0, 15)}', (8, g - 4, 24), 'left')])
 
@@ -204,7 +216,7 @@ def main(out='out/' + NAME):
                        author=AUTHOR, title='Färgargården, the dye ward (whole ward, at its site)',
                        note=('Greymantle dye ward Färgargården, 3 x 4 plots (layout v5), at its site west of ward 1 '
                              f'(X {WORLD_X0} - design x, Z {WORLD_Z0} + design z, mirrored east-west): the Kiln house, the '
-                             'Dyehouse and their standard chunk vaults; the shared east wall and its towers are ward 1\'s '
+                             'Dyehouse and their standard chunk vaults, the apiary on the middle plot; the shared east wall and its towers are ward 1\'s '
                              'and left out. Walking level Y 93.'),
                        quiet=True)
     m = res_files['model']
