@@ -712,6 +712,37 @@ def state_boxes(mid, props):
     return [((0, 0, 0), (1, 1, 1))]
 
 
+# The viewer's Flip toggle draws the build mirrored east <-> west (world x),
+# in place: each block's state is mirrored as Minecraft's own mirror does it.
+_MX_KEY = {'east': 'west', 'west': 'east'}
+_MX_TOKEN = {'east': 'west', 'west': 'east', 'left': 'right', 'right': 'left',
+             '+x': '-x', '-x': '+x'}
+
+
+def mirror_x_props(props):
+    """A block's properties mirrored east <-> west (world x), for the viewer's
+    Flip toggle: facings and rail shapes east <-> west, stair corners
+    (inner_/outer_) left <-> right, door hinge and chest type left <-> right,
+    east / west connections (walls, panes, fences, vines) swapped, rotation
+    (signs, banners, heads: 0-15) r -> (16 - r) % 16; axes and everything
+    else unchanged. Library props of place-by-hand items mirror too (facing
+    or wall '+x' <-> '-x'). Takes and returns [(key, value)] in its order."""
+    p = dict(props)
+    out = []
+    for k, v in props:
+        if k in _MX_KEY:
+            if _MX_KEY[k] in p:
+                v = p[_MX_KEY[k]]
+            else:                       # a lone east / west key: the side moves
+                k = _MX_KEY[k]
+        if k == 'rotation' and str(v).isdigit():
+            v = str((16 - int(v)) % 16)
+        elif isinstance(v, str):
+            v = _MX_TOKEN.get(v) or '_'.join(_MX_TOKEN.get(t, t) for t in v.split('_'))
+        out.append((k, v))
+    return out
+
+
 def state_planes(mid, props):
     """Upright double-sided sprite planes [(lo, hi, texture key)] of a block
     state, for the viewer: each runs from its bottom corner `lo` to its top
@@ -969,6 +1000,7 @@ def _viewer_data(model: Model, title, note, looks=None):
         item, cnt = item_count(mid, dict(props))
         entries.append({
             'id': mid, 'props': ','.join(f'{k}={v}' for k, v in props),
+            'mprops': ','.join(f'{k}={v}' for k, v in mirror_x_props(props)),
             'item': item, 'count': cnt, 'top': top, 'side': side, 'alpha': alpha,
             'full': full, 'boxes': [[*lo, *hi] for lo, hi in boxes],
         })
@@ -1012,8 +1044,10 @@ def _viewer_data(model: Model, title, note, looks=None):
                 if t is not None:
                     bx.append(t)
                 boxes.append(bx)
-            e = {'id': lib, 'props': ','.join(f'{pk}={pv}' for pk, pv in sorted(b.props.items())
-                                              if isinstance(pv, (str, int, float, bool))),
+            hp = [(pk, pv) for pk, pv in sorted(b.props.items())
+                  if isinstance(pv, (str, int, float, bool))]
+            e = {'id': lib, 'props': ','.join(f'{pk}={pv}' for pk, pv in hp),
+                 'mprops': ','.join(f'{pk}={pv}' for pk, pv in mirror_x_props(hp)),
                  'item': lib, 'count': 0, 'hand': 'entity' if lib in ENTITIES else 'decor',
                  'top': top, 'side': side, 'alpha': alpha, 'full': False, 'boxes': boxes}
             tile = atlas.add(lib)
