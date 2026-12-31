@@ -31,7 +31,7 @@ at their feet.
 The tower (`11 wide, 11 deep`) stands where `at:` puts its shaft's front-left
 corner, y 0 its first stone course, the grass a row under it `4 round` (the
 plot round the build, turrets and leaves included). The same on all four
-faces, u counted across a face from its left as seen from outside: corner
+faces, u counted across a face from its right-hand end as seen from outside: corner
 `pilasters` from the ground to the belfry, the panel between them `set back`
 behind a `plinth` flush with the pilasters (its `openings` through the
 `walls` into the room under the first floor, from row 0) and a slab `ledge`;
@@ -423,8 +423,8 @@ def roles(walls, foot, trim, stairs, roof, floor, t, c=None):
 
 
 class Faces:
-    """A tower's faces: (x, z) of a cell u across a face from its left as
-    seen from outside, d deep into the wall (0 the pilasters' face)."""
+    """A tower's faces: (x, z) of a cell u across a face from its right-hand
+    end as seen from outside, d deep into the wall (0 the pilasters' face)."""
 
     def __init__(self, t, ox, oz):
         self.t, self.ox, self.oz = t, ox, oz
