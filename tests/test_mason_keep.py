@@ -72,6 +72,69 @@ class WardKeep(unittest.TestCase):
         self.assertIsNone(self.w.get(15, 76, 10))               # a belfry opening at 5 along the front
 
 
+class NewelStairs(unittest.TestCase):
+    """keep: newel stairs, stair railing: a stair round a newel in each
+    tier's back-left corner, the way crossing to the next tier's ring 2 in
+    along the diagonal, from the ground floor to the spire drum's floor."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_file(FILE)
+        cls.st = cls.b.keep['stairs']
+        cls.w = cls.b.world
+
+    def test_one_tread_a_row_from_the_ground_to_the_spire_floor(self):
+        tr = self.st['treads']
+        self.assertEqual([y for _, y, _, _ in tr], list(range(72)))
+        for (x0, _, z0, _), (x1, _, z1, _) in zip(tr, tr[1:]):
+            self.assertEqual(abs(x1 - x0) + abs(z1 - z0), 1)    # each tread beside the last
+        for x, y, z, f in tr:
+            self.assertEqual(name(self.w, x, y, z), 'spruce_stairs')
+            for h in (1, 2, 3):                                 # 3 clear rows over every tread
+                self.assertIsNone(self.w.get(x, y + h, z), (x, y, z, h))
+
+    def test_a_way_off_at_every_floor(self):
+        self.assertEqual(sorted(self.st['exits']), [12, 24, 36, 48, 60, 72])
+        for F, (x, z) in self.st['exits'].items():
+            self.assertIsNotNone(self.w.get(x, F - 1, z))       # a floor under it
+            self.assertIsNone(self.w.get(x, F, z))
+            self.assertIsNone(self.w.get(x, F + 1, z))
+        self.assertEqual(self.st['exits'][72], (12, 16))        # in the spire drum
+
+    def test_the_newels_step_in_with_the_tiers(self):
+        self.assertEqual([(x, z) for x, z, _, _ in self.st['newels']], [(8, 23), (10, 21), (12, 19)])
+
+    def test_railings_round_the_stairwells(self):
+        self.assertIn((10, 12, 23), self.st['rails'])
+        for x, y, z in self.st['rails']:
+            self.assertEqual(name(self.w, x, y, z), 'spruce_fence')
+
+    def test_cut_inside_the_walls_only(self):
+        for x, y, z in self.st['cut']:
+            t = min(y // 24, 2)
+            self.assertTrue(7 + 2 * t <= x <= 24 - 2 * t and 7 + 2 * t <= z <= 24 - 2 * t, (x, y, z))
+
+    def test_another_corner(self):
+        import tempfile
+        text = open(FILE).read().replace('corner: back left', 'corner: front right')
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'keep.mason.yaml')
+            open(p, 'w').write(text)
+            st = compile_file(p).keep['stairs']
+        self.assertEqual([(x, z) for x, z, _, _ in st['newels']], [(23, 8), (21, 10), (19, 12)])
+        self.assertEqual(len(st['treads']), 72)
+
+    def test_a_railing_needs_the_stairs(self):
+        import tempfile
+        from blockrender.mason.reading import MasonError
+        text = ''.join(ln for ln in open(FILE).read().splitlines(True) if 'newel stairs:' not in ln)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'keep.mason.yaml')
+            open(p, 'w').write(text)
+            with self.assertRaises(MasonError):
+                compile_file(p)
+
+
 class WardKeep75(unittest.TestCase):
     def test_two_tiers_under_a_bigger_spire(self):
         b = V.compile_variant(K75)
@@ -80,6 +143,7 @@ class WardKeep75(unittest.TestCase):
         self.assertEqual((s['drum'], s['base'], s['pyramid'], s['rings'], s['beacon']),
                          ((8, 23, 8, 23), 48, 61, 6, 74))
         self.assertEqual(b.keep['top'], 74)                     # 75 blocks to the top
+        self.assertIsNone(b.keep['stairs'])                     # its keep line says no stairs
 
 
 class Export(unittest.TestCase):
