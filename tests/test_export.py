@@ -309,6 +309,37 @@ class TestFiles(unittest.TestCase):
                 'http-equiv', ''))
             self.assertIn('2600', html)
 
+    def test_void_cells_kept_in_structure(self):
+        """`void` cells the build leaves empty are structure_void in the .nbt (a
+        structure block keeps what stands there), stay air in the .litematic,
+        are dropped outside the box or under a block, and the note says so."""
+        w = self.world()
+        off = (2600, 92, -230)
+        void = [(0, 0, 0),                 # holds a block: stays that block
+                (1, 2, 1), (4, 4, 3),      # empty, inside the box: void
+                (40, 0, 0)]                # outside the box: dropped
+        with tempfile.TemporaryDirectory() as d:
+            r = export(w, os.path.join(d, 'hut'), ('litematic', 'nbt'), quiet=True,
+                       placement=Placement(offset=off, mirror_x=True), void=void)
+            m = r['model']
+            pl = m.placement
+            self.assertTrue(w.get(0, 0, 0) is not None)
+            want_void = {pl.pos(*p) for p in void[1:3]}
+            self.assertEqual(m.void, want_void)
+            self.assertEqual(len(want_void), 2)
+            st, sroot = read_structure(os.path.join(d, 'hut.nbt'))
+            voids = {tuple(p[a] + m.min[a] for a in range(3)) for p, s in st.items()
+                     if s[0] == 'minecraft:structure_void'}
+            self.assertEqual(voids, m.void)
+            self.assertEqual(st[tuple(pl.pos(0, 0, 0)[a] - m.min[a] for a in range(3))],
+                             m.states[pl.pos(0, 0, 0)])
+            lit, _ = read_litematic(os.path.join(d, 'hut.litematic'))
+            self.assertNotIn('minecraft:structure_void', {s[0] for s in lit.values()})
+            with open(os.path.join(d, 'hut_placement.txt')) as f:
+                note = f.read()
+            self.assertIn(f'Kept cells: {len(m.void)}', note)
+            self.assertIn('structure_void', note)
+
     def test_viewer_grid_lines_toggle(self):
         """Grid lines on the blocks: off by default, a checkbox, a compact-layout
         button and the G key, drawn by the block shader, never in the pick pass."""

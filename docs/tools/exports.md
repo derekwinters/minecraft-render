@@ -27,7 +27,14 @@ export(w, 'out/hut', formats=('litematic', 'nbt', 'html'),
 `export(...)` returns a dict with the model, the written files and the
 structure tiles. Other arguments: `title=` (viewer title), `note=` (written
 into the schematic description and shown in the viewer), `author=`,
-`data_version=`, `fallback=` and `include_air=`.
+`data_version=`, `fallback=`, `include_air=` and `void=`.
+
+`void=` lists library-frame positions the build does not own, such as a
+neighbour's wall that falls inside the export box. The ones the build leaves
+empty are written as `structure_void` in the `.nbt`, so a structure block
+paste keeps what stands there instead of clearing it. A `.litematic` can only
+hold them as air, so the placement note tells Litematica users to paste with
+the replace behaviour set to "None".
 
 ## From the command line
 
