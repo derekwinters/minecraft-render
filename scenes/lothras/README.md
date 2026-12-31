@@ -31,7 +31,7 @@ The city's folder holds:
 ## The city
 
 A banded rock needle carries a corbelled cone of polished blackstone bricks.
-On it stand blackstone terraces with cyan glass arcades, quartz houses with
+On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, quartz houses with
 warped roofs, a cherry garden with chapels, turrets, and a keep under a warped
 spire. The same design repeats,
 smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
@@ -74,7 +74,7 @@ too. The constants at the top of `lothras.py` map each part to a role:
 |---|---|---|
 | House and keep walls | `wall_smooth` | smooth quartz |
 | House corners, bands, terrace stairs, bridge pillars and braces, stairwell column and lining | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
-| Terrace walls under each floor | `wall` | polished blackstone bricks |
+| Terrace walls under each floor | `trim`, bands every 7 up `wall` | quartz bricks, polished blackstone brick bands |
 | Corbel cones under the crowns | `wall`, `keystone` (bands) | polished blackstone bricks, chiseled polished blackstone |
 | Roofs; tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
 | Arcades and windows | `glass` as a full block | cyan stained glass |
@@ -82,10 +82,15 @@ too. The constants at the top of `lothras.py` map each part to a role:
 | Spiral stairs | `base_stairs` | blackstone stairs |
 | Doors, stair-house lantern | `door`, `light` | warped door, soul lantern |
 
-No role names a paving or a wall block, so the floors and bridge decks are
-polished blackstone and the parapets polished blackstone brick wall (chosen
-to match). The gardens keep their cherry trees for the pink. The needles'
-rock below the waist, the mountain, the terrain and the clouds stay natural.
+No role names a paving or a wall block, so these are chosen. The floors are a
+checker of calcite and quartz bricks inside a 2-wide ring of polished
+blackstone, which runs under and just inside the parapet; the bridge decks and
+landings are calcite. The parapets are polished blackstone brick wall. The first
+recolour paved every floor and walled every terrace in blackstone, and from
+above the city read too heavy ("I agree the floors are heavy when that dark",
+USER), so the floors and terraces went light and the black stayed only as edges
+and bands. The gardens keep their cherry trees for the pink. The needles' rock
+below the waist, the mountain, the terrain and the clouds stay natural.
 
 ### Needle stairs
 

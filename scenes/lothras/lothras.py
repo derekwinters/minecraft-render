@@ -115,8 +115,15 @@ PAL = style_roles.palette()
 STAIR = PAL['base_stairs']           # stairwell spiral: blackstone stairs
 WALL = PAL['wall_smooth']            # house and keep walls: smooth quartz
 TRIM = PAL['trim']                   # house corners, bands, columns, pillars: quartz bricks
-TERRACE = PAL['wall']                # terrace walls under each tier floor: polished blackstone bricks
-PAVE = 'polished_blackstone'         # floors and bridge decks: no role names a paving block (chosen)
+TERRACE = PAL['trim']                # terrace walls under each tier floor: quartz bricks (first: blackstone, too heavy)
+# Floors and bridge decks: no role names a paving block (chosen). The first pick, polished blackstone
+# everywhere, read too heavy from above (USER: "I agree the floors are heavy when that dark"), so the
+# floors are a light field with a dark ring inside the parapet, kept for definition.
+PAVE = 'calcite'                     # the field of every floor, the bridge decks, landings
+PAVE_ALT = 'quartz_bricks'           # checkered with PAVE for a paved texture (None: a plain field)
+PAVE_EDGE = 'polished_blackstone'    # the ring round each floor, under and inside the parapet
+PAVE_EDGE_W = 2                      # ring width in blocks, counted from the floor's rim
+TERRACE_BAND = PAL['wall']           # the band course in the terrace walls, every 7 up: blackstone bricks
 ROOF, ROOF_CAP = PAL['roof_stairs'], PAL['roof']   # warped stairs, warped planks (cones and caps)
 GLASS = PAL['glass'].replace('_pane', '')          # arcades are full blocks: cyan stained glass
 GOLD = PAL['gold']
@@ -125,6 +132,15 @@ CORBEL, CORBEL_BAND = PAL['wall'], PAL['keystone']  # the flare: polished blacks
 DOOR, LIGHT = PAL['door'], PAL['light']             # warped doors, soul lanterns
 GROVE_LOG, GROVE_LEAVES = 'cherry_log', 'cherry_leaves'  # kept: the gardens' pink (chosen)
 ROCK = ('stone', 'andesite', 'stone', 'deepslate')       # natural: the mountain's own rock
+
+
+def pave_block(x, z, edge):
+    """The floor block at (x, z), `edge` steps in from the floor's rim (rim = 1)."""
+    if edge <= PAVE_EDGE_W:
+        return PAVE_EDGE
+    if PAVE_ALT and (x + z) % 2:
+        return PAVE_ALT
+    return PAVE
 
 
 # ------------------------------------------------------------------ one needle city (central or on a peak)
@@ -184,14 +200,15 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
     # floors, walls between tiers with cyan glass arcades, parapets, front stairs
     for i, (fy, r, _) in enumerate(tiers):
         cells = K.disc(cx, cz, r)
+        ed = K.edge_distance(cells)
         for x, z in cells:
-            w.put(x, fy - 1, z, PAVE)
+            w.put(x, fy - 1, z, pave_block(x, z, ed[(x, z)]))
         if i > 0:
             prev = tiers[i - 1][0]
             for x, z in K.perimeter(cells):
                 for yy in range(prev, fy - 1):
                     arch = (yy - prev) % 7 in (2, 3, 4) and (x * 3 + z) % 4 == 0
-                    w.put(x, yy, z, GLASS if arch else (TRIM if (yy - prev) % 7 == 0 else TERRACE))
+                    w.put(x, yy, z, GLASS if arch else (TERRACE_BAND if (yy - prev) % 7 == 0 else TERRACE))
         for x, z in K.perimeter(cells):
             w.put(x, fy, z, PARAPET)
         if stairs and i + 1 < len(tiers):
@@ -626,7 +643,7 @@ def main():
         L('Ring of turrets', a['turrets'], side='right'),
         L('Cherry garden with chapels', a['garden'], side='right'),
         L('Market tier: houses and turrets', a['market'], side='right'),
-        L('Cyan glass arcades in blackstone terrace walls', a['tier1']),
+        L('Cyan glass arcades in quartz brick terrace walls', a['tier1']),
         L('Lowest ring: quartz houses, warped roofs', a['houses']),
     ]
     for name, (p, spec, ta) in towers.items():
