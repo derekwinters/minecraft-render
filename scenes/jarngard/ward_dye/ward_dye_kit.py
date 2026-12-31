@@ -3,7 +3,7 @@
 A 3 x 4 plot ward for everything made with dye (USER, Dec 2026: wool, banners, carpets,
 beds, stained glass, terracotta), the first ward added to Järngård (USER). Layout v5 (USER):
 the dye garden across the front row, the middle row with the Kiln house on plot (0, 1), an
-open yard on plot (1, 1) and the Dyehouse on plot (2, 1) (its two vaults under (1, 1) and
+apiary (the style's module, USER) on plot (1, 1) and the Dyehouse on plot (2, 1) (its two vaults under (1, 1) and
 (2, 1)), and the 16 sheep pens across the back two rows as built in game: two rows the full
 width, a 4-wide path between them wall to wall and a 2-wide cross path through the middle.
 The ward gate is a wall gate in the right (x 48) side, centred on z 32, at the lane between
@@ -50,6 +50,7 @@ from blockrender.mason import compile_file           # noqa: E402
 from castlekit import Ward                            # noqa: E402
 DYEHOUSE_FILE = os.path.join(CASTLE, 'dyehouse', 'dyehouse.mason.yaml')   # FILE: the Dyehouse (Mason)
 KILN_FILE = os.path.join(CASTLE, 'kiln_house', 'kiln_house.mason.yaml')   # FILE: the Kiln house (Mason)
+APIARY_FILE = os.path.join(CASTLE, 'apiary', 'apiary.mason.yaml')         # FILE: the apiary (Mason, one plot)
 
 # ---------------------------------------------------------------- grid
 WARD = 'v10_ward'           # FILE: ward 1's ward file: plot size, curtain spec and variant, towers
@@ -121,7 +122,14 @@ PEN_SHEEP = 2               # ESTIMATE: sheep drawn per pen (USER: 2 to 8 per co
 
 # ---------------------------------------------------------------- the middle row (PLAN v5, cleared)
 KILN_AT = (4, 18)           # PLAN (v5): x 4..13, z 18..25 on plot (0, 1), 2 clear of the shared (east) curtain
-YARD = (18, 29, 18, 29)     # PLAN (v5): plot (1, 1), an open grass yard over the Dyehouse's second vault
+YARD = (18, 29, 18, 29)     # PLAN (v5): plot (1, 1), over the Dyehouse's second vault: now the apiary's
+APIARY_AT = (16, 16)        # USER: the apiary on plot (1, 1); its plot frame's corner (the chunk's) in the ward
+APIARY_MIRROR = True        # ESTIMATE: the module mirrored left-right on the plot, its gate still north, so the
+#                             yard vault's hatch (x 19, z 23..24) lands on the keeper's walk round the hives, not
+#                             in a flower bed; with the ward's own east-west mirror into the world the apiary
+#                             is built in game exactly as its module draws it
+HATCH = 'spruce_trapdoor'   # FILE (dyehouse.mason.yaml): the yard vault's hatch
+GROUND_BLOCKS = ('grass_block', 'gravel', 'dirt_path')   # CODE: the ground row (g-1) a plot module may relay
 DYEHOUSE_AT = (34, 18)      # PLAN (v5): x 34..43, z 18..29 on plot (2, 1); its vaults fill (1, 1) + (2, 1);
 #                             2 clear of the gate-side (west) curtain and of the gate (x 46, z 30..33)
 MIDDLE_PLOTS = ((2, 13), (18, 29), (34, 45))   # COUNT: the three plots' x inside their lanes, z 18..29
@@ -252,6 +260,38 @@ def place(w, src, at, dy, keep=()):
         p = (x + x0, y + dy, z + z0)
         if p not in keep:
             w.blocks[p] = b
+
+
+def apiary_module(g):
+    """The apiary's Mason file -> its World on plot (1, 1) in the ward's frame (y 0 of the
+    module at g), mirrored left-right on the plot when APIARY_MIRROR (facings with it)."""
+    from blockrender.export import Placement
+    b = compile_file(APIARY_FILE)
+    x0, z0 = APIARY_AT
+    if APIARY_MIRROR:
+        return Placement(offset=(x0 + PLOT, g, z0), mirror_x=True).apply(b.world)
+    return Placement(offset=(x0, g, z0)).apply(b.world)
+
+
+def place_apiary(w, g, keep=()):
+    """Stamp the apiary on plot (1, 1), over the yard vault. Above ground every block goes in;
+    on the ground row (g-1) it only relays ground blocks (grass, gravel, path) and leaves the
+    vault's hatch; nothing goes below g-1. Returns dict(world, skipped (cells not stamped),
+    below (module cells under g-1, none expected))."""
+    src = apiary_module(g)
+    keep = set(keep)
+    skipped, below = [], [p for p in src.blocks if p[1] < g - 1]
+    for p, b in src.blocks.items():
+        if p in keep or p[1] < g - 1:
+            skipped.append(p)
+            continue
+        if p[1] == g - 1:
+            old = w.blocks.get(p)
+            if old is None or old.name not in GROUND_BLOCKS:
+                skipped.append(p)
+                continue
+        w.blocks[p] = b
+    return dict(world=src, skipped=skipped, below=below)
 
 
 def ground(w, g, keep=()):
@@ -386,6 +426,7 @@ def build(modules=True):
         place(w, dw, DYEHOUSE_AT, dy, keep)
         place(w, kw, KILN_AT, dy, keep)
         res.update(dye=(dw, dinfo), kiln=(kw, kinfo))
+        res['apiary'] = place_apiary(w, g, keep)
     return res
 
 

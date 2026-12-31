@@ -6,8 +6,8 @@ The design grew out of the cloud-city concepts (kept in git history): the user p
 needle grown from the summit ("I still like that design the most", USER), asked for it
 bigger with more towers and then "Let's make the tops bigger" (USER), and named it Lothras,
 a city in the Highneedle style (USER). A wide needle of the mountain's banded rock grows from
-the summit through the clouds and flares in a corbelled stone brick cone into five tiers: a
-broad ring of houses, a market tier with turrets, a cherry garden with chapels, a ring of
+the summit through the clouds and flares in a corbelled cone of dark blackstone bricks into
+five tiers: a broad ring of houses, a market tier with turrets, a cherry garden with chapels, a ring of
 turrets, and the keep with its spire. Terrace walls carry glass arcades; stairs climb the
 front.
 
@@ -22,8 +22,10 @@ Inside every needle a stairwell ("a spiral staircase around a ladder to each pil
 a ladder up a central column with a spiral stair round it, from a foot door on the hillside to
 a stair house on the lowest crown floor.
 
-Massing level (ESTIMATE throughout); the materials are the concept's purple and grey, not yet
-the Highneedle palette. y is world Y; the mountain is mountain/mountain.py unchanged (summit
+Massing level (ESTIMATE throughout). The materials are the Highneedle style's roles in its
+palette (Nightstone Moon, USER: scenes/highneedle/roles.py): the city takes its blocks from
+roles.palette(), so a change of the style's palette recolours the city in one edit. The
+needle's rock below the waist, the mountain, the terrain and the clouds stay natural. y is world Y; the mountain is mountain/mountain.py unchanged (summit
 y 164; peaks y 127, 116, 101).
 
 Writes out/lothras_{iso,iso_back,front,close,section_needle,cutaway_needles}.png.
@@ -35,8 +37,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
+
 import citykit as K                     # noqa: E402
 import peaktowers as P                  # noqa: E402
+import roles as style_roles             # noqa: E402  (the Highneedle style's role palettes)
 from blockrender import World, L        # noqa: E402
 
 NAME = 'Lothras (Highneedle style)'
@@ -59,7 +64,7 @@ CRAG = 0.16
 # USER: "Let's make the tops bigger": first enlarged version (230, 37), (243, 27), (255, 19), (266, 14), (277, 9)
 TIERS = [(230, 50, 'houses'), (243, 37, 'market'), (255, 26, 'garden'), (266, 17, 'turrets'),
          (277, 11, 'keep')]
-KEEP = (6, 17, 19)       # the central keep: radius, wall height, amethyst cone (top about y 314)
+KEEP = (6, 17, 19)       # the central keep: radius, wall height, warped cone (top about y 314)
 HOUSES = (70, 36)        # houses attempted on the lowest ring and on the market tier
 SMALL_HOUSES = 5         # tiny houses on a peak needle's tier
 HOUSE_SIZES = {'houses': [(4, 5), (5, 5), (4, 6), (5, 6)], 'market': [(3, 4), (4, 4), (3, 5)]}
@@ -93,7 +98,7 @@ CORRIDOR = 3             # houses and trees keep this far from a bridge's line
 
 # ------------------------------------------------------------------ the needle stairs (ESTIMATES)
 # USER: "a spiral staircase around a ladder to each pillar". In every needle a lined stairwell: a
-# ladder up one face of a central stone brick column, and a spiral of stairs round it.
+# ladder up one face of a central quartz brick column ('trim'), and a spiral of stairs round it.
 WELL_R = 3.5             # the stairwell's open radius; its lining stands at 4 (9 across outside)
 SPIRAL_IN = 1.5          # the spiral's inner edge: 2 blocks wide (1.5 to 3.5 from the axis)
 STEPS_PER_TURN = 16      # one block of rise per step: 16 blocks of headroom per turn
@@ -102,13 +107,40 @@ LANDING_END = 90         # the top landing runs from this angle (degrees, 0 = +x
 DOOR_ANGLE = 270         # foot corridor and crown door face -z (toward the viewer's side)
 FOOT_ABOVE = 3           # the foot door sits where the hillside is this far above the needle's foot
 SLIT_EVERY = 4           # a window slit beside every 4th step, between the peak top and the waist
-STAIR = 'stone_brick_stairs'
 
-WALL, TRIM, PAVE = 'polished_andesite', 'stone_bricks', 'smooth_stone'
-ROOF, ROOF_CAP = 'purple_concrete_stairs', 'amethyst_block'
-GLASS, GOLD, PARAPET = 'purple_stained_glass', 'gold_block', 'stone_brick_wall'
-CORBEL, CORBEL_BAND = 'stone_bricks', 'chiseled_stone_bricks'
-ROCK = ('stone', 'andesite', 'stone', 'deepslate')
+# ------------------------------------------------------------------ materials: the style's roles
+# Every block below comes from the Highneedle palette (roles.DEFAULT, Nightstone Moon), so the city
+# follows the style. Where the city needs a block no role names, the choice is noted (ESTIMATE).
+PAL = style_roles.palette()
+STAIR = PAL['base_stairs']           # stairwell spiral: blackstone stairs
+WALL = PAL['wall_smooth']            # house and keep walls: smooth quartz
+TRIM = PAL['trim']                   # house corners, bands, columns, pillars: quartz bricks
+TERRACE = PAL['trim']                # terrace walls under each tier floor: quartz bricks (first: blackstone, too heavy)
+# Floors and bridge decks: no role names a paving block (chosen). The first pick, polished blackstone
+# everywhere, read too heavy from above (USER: "I agree the floors are heavy when that dark"), so the
+# floors are a light field with a dark ring inside the parapet, kept for definition.
+PAVE = 'calcite'                     # the field of every floor, the bridge decks, landings
+PAVE_ALT = 'quartz_bricks'           # checkered with PAVE for a paved texture (None: a plain field)
+PAVE_EDGE = 'polished_blackstone'    # the ring round each floor, under and inside the parapet
+PAVE_EDGE_W = 2                      # ring width in blocks, counted from the floor's rim
+TERRACE_BAND = PAL['wall']           # the band course in the terrace walls, every 7 up: blackstone bricks
+ROOF, ROOF_CAP = PAL['roof_stairs'], PAL['roof']   # warped stairs, warped planks (cones and caps)
+GLASS = PAL['glass'].replace('_pane', '')          # arcades are full blocks: cyan stained glass
+GOLD = PAL['gold']
+PARAPET = 'polished_blackstone_brick_wall'         # no role names a wall block (chosen)
+CORBEL, CORBEL_BAND = PAL['wall'], PAL['keystone']  # the flare: polished blackstone bricks, chiseled bands
+DOOR, LIGHT = PAL['door'], PAL['light']             # warped doors, soul lanterns
+GROVE_LOG, GROVE_LEAVES = 'cherry_log', 'cherry_leaves'  # kept: the gardens' pink (chosen)
+ROCK = ('stone', 'andesite', 'stone', 'deepslate')       # natural: the mountain's own rock
+
+
+def pave_block(x, z, edge):
+    """The floor block at (x, z), `edge` steps in from the floor's rim (rim = 1)."""
+    if edge <= PAVE_EDGE_W:
+        return PAVE_EDGE
+    if PAVE_ALT and (x + z) % 2:
+        return PAVE_ALT
+    return PAVE
 
 
 # ------------------------------------------------------------------ one needle city (central or on a peak)
@@ -165,17 +197,18 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                                 and math.hypot(x - cx, z - cz) < r0 + 1)
     a['rad'] = rad
 
-    # floors, walls between tiers with purple glass arcades, parapets, front stairs
+    # floors, walls between tiers with cyan glass arcades, parapets, front stairs
     for i, (fy, r, _) in enumerate(tiers):
         cells = K.disc(cx, cz, r)
+        ed = K.edge_distance(cells)
         for x, z in cells:
-            w.put(x, fy - 1, z, PAVE)
+            w.put(x, fy - 1, z, pave_block(x, z, ed[(x, z)]))
         if i > 0:
             prev = tiers[i - 1][0]
             for x, z in K.perimeter(cells):
                 for yy in range(prev, fy - 1):
                     arch = (yy - prev) % 7 in (2, 3, 4) and (x * 3 + z) % 4 == 0
-                    w.put(x, yy, z, GLASS if arch else (TRIM if (yy - prev) % 7 == 0 else WALL))
+                    w.put(x, yy, z, GLASS if arch else (TERRACE_BAND if (yy - prev) % 7 == 0 else TERRACE))
         for x, z in K.perimeter(cells):
             w.put(x, fy, z, PARAPET)
         if stairs and i + 1 < len(tiers):
@@ -223,7 +256,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     K.house(w, hx, hz, 3, 3, fy, 4, WALL if j % 2 else TRIM, flat=TRIM, window=None)
                     w.put(hx + 1, fy + 4, hz + 1, ROOF_CAP)
                     taken |= K.rect(hx - 1, hz - 1, hx + 3, hz + 3)
-            K.grove(w, ring - taken, fy, seed + 50 + i, density=0.04 if r > 14 else 0.0, log='cherry_log', leaves='cherry_leaves')
+            K.grove(w, ring - taken, fy, seed + 50 + i, density=0.04 if r > 14 else 0.0, log=GROVE_LOG, leaves=GROVE_LEAVES)
             if 'houses' not in a and r > 14:
                 a['houses'] = K.front_point(w, lambda x, y, z, fy=fy, ring=ring: y == fy + 4 and (x, z) in ring)
         elif kind == 'garden':
@@ -242,7 +275,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                 K.house(w, hx, hz, 4, 4, fy, 6, TRIM, ROOF, ROOF_CAP, window=GLASS, corner=WALL)
                 w.put(hx + 1, fy + 8, hz + 1, GOLD)
                 tk |= K.rect(hx - 2, hz - 2, hx + 5, hz + 5)
-            K.grove(w, garden - tk, fy, seed + 70, density=0.08, log='cherry_log', leaves='cherry_leaves')
+            K.grove(w, garden - tk, fy, seed + 70, density=0.08, log=GROVE_LOG, leaves=GROVE_LEAVES)
             a['garden'] = K.front_point(w, lambda x, y, z, fy=fy, g=garden: y == fy + 3 and (x, z) in g)
         elif kind == 'turrets':
             nt = 8 if r >= 16 else 6
@@ -261,7 +294,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                 w.put(x, fy + kh - 1, z, TRIM)
                 if (x + z) % 2 == 0:
                     w.put(x, fy + kh, z, TRIM)
-            K.cone(w, cx, cz, fy + kh, kc, kr, 'amethyst_block', tip=GOLD)
+            K.cone(w, cx, cz, fy + kh, kc, kr, ROOF_CAP, tip=GOLD)
             a['spire'] = (cx + 0.5, fy + kh + kc + 1.5, cz + 0.5)
             nk = 6 if r >= 11 else (4 if r >= 8 else 2)
             for k in range(nk):
@@ -372,9 +405,9 @@ def stairwell(w, t, n):
                 if (x, y, z) in w.blocks and (x, z) != (cx, cz) and (x, z) != (cx - 1, cz):
                     w.remove(x, y, z)
     cdx, cdz = cx + ux * 4, cz + uz * 4
-    w.put(cdx, fy, cdz, 'spruce_door', facing=cardinal(ux, uz), half='lower')
-    w.put(cdx, fy + 1, cdz, 'spruce_door', facing=cardinal(ux, uz), half='upper')
-    w.put(cx + 1, fy + 1, cz, 'lantern', hanging=False)
+    w.put(cdx, fy, cdz, DOOR, facing=cardinal(ux, uz), half='lower')
+    w.put(cdx, fy + 1, cdz, DOOR, facing=cardinal(ux, uz), half='upper')
+    w.put(cx + 1, fy + 1, cz, LIGHT, hanging=False)
     s['crown_door'] = (cdx + 0.5, fy + 1, cdz + 0.5)
     # the foot corridor and door
     for k in range(4, dd + 1):
@@ -389,8 +422,8 @@ def stairwell(w, t, n):
                     w.put(sx_, y, sz_, TRIM)
         if rock(x, door_y + 2, z) or k == dd:
             w.put(x, door_y + 2, z, CORBEL_BAND if k == dd else TRIM)
-    w.put(cx + ux * dd, door_y, cz + uz * dd, 'spruce_door', facing=cardinal(ux, uz), half='lower')
-    w.put(cx + ux * dd, door_y + 1, cz + uz * dd, 'spruce_door', facing=cardinal(ux, uz), half='upper')
+    w.put(cx + ux * dd, door_y, cz + uz * dd, DOOR, facing=cardinal(ux, uz), half='lower')
+    w.put(cx + ux * dd, door_y + 1, cz + uz * dd, DOOR, facing=cardinal(ux, uz), half='upper')
     air -= {(cx + ux * dd, door_y, cz + uz * dd), (cx + ux * dd, door_y + 1, cz + uz * dd)}
     # window slits beside the spiral where the needle stands free of the mountain
     s['slits'] = []
@@ -579,12 +612,12 @@ def main():
                f'top y {tops}', tops
     tops = {n: tower_text(n)[1] for n in towers}
     iso_labels = [
-        L(f'Keep and amethyst spire, top y {top}', a['spire'], side='left'),
+        L(f'Keep and warped spire, top y {top}', a['spire'], side='left'),
         L(f'Keep terrace y {fys[4]}, turret ring y {fys[3]}', a['turrets'], side='left'),
         L(f'Cherry garden and chapels, y {fys[2]}', a['garden'], side='left'),
         L(f'Market tier with turrets, y {fys[1]}', a['market'], side='left'),
         L(f'Lowest ring of houses, y {fys[0]}, {TIERS[0][1] * 2 + 1} across', a['houses']),
-        L('Corbelled stone brick cone', a['corbel']),
+        L('Corbelled blackstone brick cone', a['corbel']),
         L(f'Needle of banded rock, {NEEDLE_WAIST_R * 2 + 1} across at its waist', a['needle']),
     ]
     for name, (p, spec, ta) in towers.items():
@@ -606,12 +639,12 @@ def main():
                      L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='left'),
                      L('Foot of the mountain, y 40', (2, 41, 0), side='right')]
     close_labels = [
-        L(f'Keep, amethyst spire, top y {top}', a['spire'], side='left'),
+        L(f'Keep, warped spire, top y {top}', a['spire'], side='left'),
         L('Ring of turrets', a['turrets'], side='left'),
         L('Cherry garden with chapels', a['garden'], side='left'),
         L('Market tier: houses and turrets', a['market'], side='left'),
-        L('Purple glass arcades in the terrace walls', a['tier1']),
-        L('Lowest ring: stone houses, purple roofs', a['houses']),
+        L('Cyan glass arcades in quartz brick terrace walls', a['tier1']),
+        L('Lowest ring: quartz houses, warped roofs', a['houses']),
     ]
     for name, (p, spec, ta) in towers.items():
         close_labels.append(L(f'{name} needle crown', ta['spire'], side=side[name]))
@@ -660,7 +693,7 @@ def needle_views(t, full, city_w, a, towers):
     labels = [L(f'Crown door, y {a["fy"]}: into the hall under the market tier', st['crown_door'], side='left'),
               L(f'Top landing on the lowest ring\'s floor, y {a["fy"] - 1}', (sx - 0.5, a['fy'], sz + 2.5),
                 side='left'),
-              L(f'Ladder shaft, y {st["door_y"]} to {a["fy"] - 1}, on a stone brick column', st['ladder']),
+              L(f'Ladder shaft, y {st["door_y"]} to {a["fy"] - 1}, on a quartz brick column', st['ladder']),
               L(f'Spiral stair, 2 wide, {st["H"]} steps ({st["turns"]:.1f} turns)',
                 min(((x - 0.5, y + 0.5, z + 0.5) for (x, y, z), b in sec.blocks.items()
                      if b.name == STAIR and x == sx - 1 and abs(y - (st['door_y'] + a['fy']) // 2) < 10),

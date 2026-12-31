@@ -106,11 +106,21 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
 - **Glow**: lanterns and the covered campfires at the render's subtle glow
   (`glow=0.40`).
 
-## Site (not chosen yet)
+## Site: Färgargården
 
-No site is chosen yet (USER, Dec 2026: module only). The module fits any
-16 x 16 ward plot: ground Y 92, walking level Y 93, the entrance on the plot's
-north (lane) side. The 3D files are in the plot frame, with the plot's
+**Placed in Färgargården** (USER, Dec 2026), Järngård's dye ward, on its
+middle plot (1, 1) between the Kiln house and the Dyehouse, over the
+Dyehouse's second vault (`scenes/jarngard/ward_dye/`): world plot
+X 2608..2623, Z -208..-193, the gate north at X 2615, Z -206, the hives at
+X 2614..2619, Z -202..-201, Y 95. It is built there exactly as this module
+draws it (the ward's design frame mirrors it on the plot and the ward's
+own east-west mirror into the world mirrors it back), so the vault's hatch
+(X 2620, Z -201..-200) lands on the keeper's walk round the hives. The ward
+stamps this file; nothing of it goes below the ground row, so it never cuts
+into the vault.
+
+The module itself fits any 16 x 16 ward plot: ground Y 92, walking level
+Y 93, the entrance on the plot's north (lane) side. The 3D files are in the plot frame, with the plot's
 north-west corner at local (0, 0, 0); once a site is picked, set the
 placement offset in `apiary.mason.toml` to that corner's world X, Z and paste at
 plot corner X, Y 92, plot corner Z (rotation none). The ward JSON is
