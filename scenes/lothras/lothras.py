@@ -7,7 +7,7 @@ needle grown from the summit ("I still like that design the most", USER), asked 
 bigger with more towers and then "Let's make the tops bigger" (USER), and named it Lothras,
 a city in the Highneedle style (USER). A wide needle of the mountain's banded rock grows from
 the summit through the clouds and flares in a corbelled cone of dark blackstone bricks into
-five tiers: a broad ring of houses, a market tier with turrets, a cherry garden with chapels, a ring of
+five tiers: a broad ring of houses, a market tier with turrets, a cherry garden, a ring of
 turrets, and the keep with its spire. Terrace walls carry glass arcades; flights of stairs climb
 between the tiers.
 
@@ -33,6 +33,13 @@ Every building has a door where the walk reaches it (USER: "none of the building
 sea lanterns set into the stairwell linings, the foot corridors' ceilings and the hall floors light every
 enclosed walk (USER: "the staircase towers need lighting"; checked with blockrender.light).
 
+Every building is furnished (USER: "I want to add interiors to all the buildings"): lothras_interiors.py furnishes
+houses as dwellings, market houses as shops, keeps, turrets and small houses; lothras_arcanum.py builds the Arcanum
+(enchanting, alchemy, library) in the hall under the garden, lothras_armory.py the armory, smithy, archery range and
+lounge in the west crown's halls, lothras_chapel.py the chapel in the hall under the turret ring. Every interior
+keeps 2-wide walks and is lit to level 8 or more with themed lights (tests/test_lothras_interiors.py);
+interiors_render.py draws them.
+
 Massing level (ESTIMATE throughout). The materials are the Highneedle style's roles in its
 palette (Nightstone Moon, USER: scenes/highneedle/roles.py): the city takes its blocks from
 roles.palette(), so a change of the style's palette recolours the city in one edit. The
@@ -52,6 +59,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
 
 import citykit as K                     # noqa: E402
 import peaktowers as P                  # noqa: E402
+import lothras_interiors as I                   # noqa: E402  (furnishing, light and walk checks of every building)
+import lothras_arcanum as arcanum                        # noqa: E402  (the enchanting and potions hall)
+import lothras_armory as armory                         # noqa: E402  (the armory, smithy, archery range and lounge)
+import lothras_chapel as chapel                         # noqa: E402  (the chapel in the hall under the turret ring)
 import roles as style_roles             # noqa: E402  (the Highneedle style's role palettes)
 from blockrender import World, L        # noqa: E402
 
@@ -78,7 +89,16 @@ TIERS = [(230, 50, 'houses'), (243, 37, 'market'), (255, 26, 'garden'), (266, 17
 KEEP = (6, 17, 19)       # the central keep: radius, wall height, warped cone (top about y 314)
 HOUSES = (70, 36)        # houses attempted on the lowest ring and on the market tier
 SMALL_HOUSES = 5         # tiny houses on a peak needle's tier
-HOUSE_SIZES = {'houses': [(4, 5), (5, 5), (4, 6), (5, 6)], 'market': [(3, 4), (4, 4), (3, 5)]}
+# Lots, outside walls included. USER: "Small houses would be dwellings" and "leave walking paths through the areas":
+# a dwelling is at least 6 x 7 (4 x 5 clear inside, room for a 2-wide walk past its furniture), a few family houses
+# 8 x 9; a shop at least 5 x 7 (3 x 5 inside: a counter and a 2-wide aisle). First: houses 4 x 5 to 5 x 6, market
+# houses 3 x 4 to 4 x 4 (2 x 3 inside at the least, too small to furnish). Fewer fit, as agreed.
+HOUSE_SIZES = {'houses': [(6, 7), (6, 7), (6, 7), (7, 7), (6, 8), (7, 8), (8, 9)],
+               'market': [(5, 7), (5, 7), (5, 8), (6, 8)]}
+LOT_TRIES = 20000        # random lot positions tried per tier (first: 3000; the bigger lots need more tries to pack)
+HOUSE_IN = 1             # house lots keep this far from the terrace wall of the tier above (first: 2, as the trees)
+LOT_RIM = 2              # a house lot keeps this many blocks clear of its tier's parapet every way (diagonals too),
+                         # so the walk inside the parapet stays 2 wide where the rim runs diagonally
 
 # ------------------------------------------------------------------ the peak needles (ESTIMATES)
 # Each a small copy of the central design: needle radius at its foot (24 below the peak top, the peak's own width
@@ -158,6 +178,7 @@ LAMP_ANGLES = (45, 135, 225, 315)   # in the stairwell lining, at head height ov
 CORRIDOR_LAMP_EVERY = 4  # a lamp in the foot corridor's ceiling every 4 blocks
 HALL_LAMP_EVERY = 5      # a lamp in the hall floor every 5 blocks each way (block light 10 or more between them)
 MIN_LIGHT = 8            # the least block light on any enclosed walk (no hostile mobs spawn at 8 or more)
+ARMORY_NEEDLE = 'West shoulder'   # the armory fills this crown's hall (its interiors light it: no floor lamps)
 
 # ------------------------------------------------------------------ materials: the style's roles
 # Every block below comes from the Highneedle palette (roles.DEFAULT, Nightstone Moon), so the city
@@ -237,10 +258,11 @@ def on_rim(w, cells, inside, floor, fy):
             w.put(x, fy - 1, z, PAVE_EDGE)
 
 
-def building(a, kind, fy, box=None, rnd=None):
-    """Record a building in needle anchors a['buildings'] for the door pass (doors()): its kind, floor
-    top fy and footprint, a box (x0, z0, x1, z1) of walls or a round tower (cx, cz, r)."""
-    a.setdefault('buildings', []).append(dict(kind=kind, fy=fy, box=box, round=rnd))
+def building(a, kind, fy, box=None, rnd=None, h=None, prefer=None):
+    """Record a building in needle anchors a['buildings'] for the door pass (doors()) and the interiors
+    (interiors.furnish_city): its kind, floor top fy and footprint, a box (x0, z0, x1, z1) of walls or a
+    round tower (cx, cz, r), its wall height h, and the sides its door should face first (prefer)."""
+    a.setdefault('buildings', []).append(dict(kind=kind, fy=fy, box=box, round=rnd, h=h, prefer=prefer))
 
 
 def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, seed, blocked, stairs='-z'):
@@ -298,6 +320,14 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
         edge = 1 + PROMENADE                 # a walk round the tier inside its parapet (first: houses from 1 or 2 in)
         ring = {c for c, e in K.edge_distance(K.disc(cx, cz, r)).items() if e > edge} - K.disc(cx, cz, inner_r)
         ring -= blocked
+        inner_floor = K.disc(cx, cz, r) - K.perimeter(K.disc(cx, cz, r))
+        if kind in ('houses', 'market') and i + 1 < len(tiers):     # lots may stand nearer the wall above
+            ring_l = {c for c, e in K.edge_distance(K.disc(cx, cz, r)).items() if e > edge} \
+                - K.disc(cx, cz, tiers[i + 1][1] + HOUSE_IN) - blocked
+        else:
+            ring_l = ring
+        lot_ring = {(x, z) for x, z in ring_l if all((x + i, z + j) in inner_floor for i in range(-LOT_RIM, LOT_RIM + 1)
+                                                    for j in range(-LOT_RIM, LOT_RIM + 1))}
         if kind in ('houses', 'market'):
             n = HOUSES[0] if kind == 'houses' else HOUSES[1]
             taken = set(blocked)
@@ -313,12 +343,14 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                 a['market'] = K.front_point(w, lambda x, y, z, fy=fy: y == fy + 10
                                             and math.hypot(x - cx, z - cz) <= r)
             if r > 14:
-                lots = K.place_lots(ring, seed + i, n, HOUSE_SIZES[kind], taken, tries=3000) \
+                lots = K.place_lots(lot_ring, seed + i, n, HOUSE_SIZES[kind], taken, tries=LOT_TRIES) \
                     if ring else []
                 for j, (hx, hz, wx, wz) in enumerate(lots):
-                    K.house(w, hx, hz, wx, wz, fy, 5 + int(K.rnd(seed, i, j) * 3), WALL if j % 2 else TRIM, ROOF,
+                    hh = 5 + int(K.rnd(seed, i, j) * 3)
+                    K.house(w, hx, hz, wx, wz, fy, hh, WALL if j % 2 else TRIM, ROOF,
                             ROOF_CAP, window=GLASS, corner=TRIM)
-                    building(a, 'market house' if kind == 'market' else 'house', fy, box=(hx, hz, hx + wx - 1, hz + wz - 1))
+                    building(a, 'market house' if kind == 'market' else 'house', fy,
+                             box=(hx, hz, hx + wx - 1, hz + wz - 1), h=hh)
             else:                            # a small tier: tiny flat-roofed houses between its rim and the wall above
                 d = (r + inner_r - 2) / 2 + 0.3
                 for j in range(SMALL_HOUSES):
@@ -329,7 +361,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                         continue
                     K.house(w, hx, hz, 3, 3, fy, 4, WALL if j % 2 else TRIM, flat=TRIM, window=None)
                     w.put(hx + 1, fy + 4, hz + 1, ROOF_CAP)
-                    building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2))
+                    building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2), h=4)
                     taken |= K.rect(hx - 1, hz - 1, hx + 3, hz + 3)
             K.grove(w, ring - taken, fy, seed + 50 + i, density=0.04 if r > 14 else 0.0, log=GROVE_LOG, leaves=GROVE_LEAVES)
             if 'houses' not in a and r > 14:
@@ -338,19 +370,9 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             garden = {c for c, e in K.edge_distance(K.disc(cx, cz, r)).items() if e > 1} - K.disc(cx, cz, inner_r - 1)
             for x, z in garden:
                 w.put(x, fy - 1, z, 'grass_block')
-            tk = set(blocked)
-            nc = 8 if r >= 24 else 6
-            for k in range(nc):
-                th = math.pi / nc + k * 2 * math.pi / nc
-                d = (r + tiers[i + 1][1]) / 2                   # between this rim and the wall above
-                hx = int(round(cx + d * math.cos(th))) - 2
-                hz = int(round(cz + d * math.sin(th))) - 2
-                if K.rect(hx, hz, hx + 3, hz + 3) & blocked:
-                    continue
-                K.house(w, hx, hz, 4, 4, fy, 6, TRIM, ROOF, ROOF_CAP, window=GLASS, corner=WALL)
-                building(a, 'chapel', fy, box=(hx, hz, hx + 3, hz + 3))
-                w.put(hx + 1, fy + 8, hz + 1, GOLD)
-                tk |= K.rect(hx - 2, hz - 2, hx + 5, hz + 5)
+            tk = set(blocked) | K.disc(cx, cz, tiers[i + 1][1] + 1)
+            # the chapel stands in the hall under the next tier (lothras_chapel.py): the ring here is too shallow for a nave
+            # with pews either side of a 2-wide aisle (first: 4 x 4 chapels round the garden, 2 x 2 inside)
             K.grove(w, garden - tk, fy, seed + 70, density=0.08, log=GROVE_LOG, leaves=GROVE_LEAVES)
             a['garden'] = K.front_point(w, lambda x, y, z, fy=fy, g=garden: y == fy + 3 and (x, z) in g)
         elif kind == 'turrets':
@@ -411,7 +433,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     K.house(w, hx, hz, 3, 3, fy, 4, WALL if j % 2 else TRIM, flat=TRIM, window=None)
                     w.put(hx + 1, fy + 4, hz + 1, ROOF_CAP)
                     on_rim(w, K.rect(hx, hz, hx + 2, hz + 2), {(hx + 1, hz + 1)}, K.disc(cx, cz, r), fy)
-                    building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2))
+                    building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2), h=4)
         a[f'tier{i}'] = K.front_point(w, lambda x, y, z, fy=fy, r=r: y == fy and math.hypot(x - cx, z - cz) <= r + 0.6)
     return a
 
@@ -700,15 +722,16 @@ def stairwell(w, t, n):
     return s
 
 
-def hall_lamps(w, n):
+def hall_lamps(w, n, lamps=True):
     """Lamps set into the floor of the hall round needle n's stair house (under its second tier, inside that
-    tier's terrace wall), HALL_LAMP_EVERY apart; adds the hall to n['enclosed']."""
+    tier's terrace wall), HALL_LAMP_EVERY apart; adds the hall to n['enclosed']. lamps=False: a hall the
+    interiors light themselves (the west crown's, the armory)."""
     cx, cz, fy = n['cx'], n['cz'], n['fy']
     nfy, nr, _ = n['tiers'][1]
     hall = K.disc(cx, cz, nr - 1)
     n['enclosed'] |= {(x, y, z) for x, z in hall for y in range(fy, fy + 2)}
     n['hall_lamps'] = []
-    for x, z in sorted(hall):
+    for x, z in sorted(hall) if lamps else ():
         if (x - cx) % HALL_LAMP_EVERY or (z - cz) % HALL_LAMP_EVERY or math.hypot(x - cx, z - cz) <= WELL_R + 2:
             continue
         b = w.get(x, fy - 1, z)
@@ -743,7 +766,9 @@ def door_candidates(b, cx, cz):
             out.append(((tx + ux * r, tz + uz * r), (tx + ux * (r - 1), tz + uz * (r - 1)), side, (ux, uz), 0))
     L_ = math.hypot(mx - cx, mz - cz) or 1
     ox, oz = (mx - cx) / L_, (mz - cz) / L_
-    out.sort(key=lambda c: (-round(c[3][0] * ox + c[3][1] * oz, 3), c[4]))
+    prefer = b.get('prefer') or ()
+    out.sort(key=lambda c: (prefer.index(c[2]) if c[2] in prefer else len(prefer),
+                            -round(c[3][0] * ox + c[3][1] * oz, 3), c[4]))
     return [(c[0], c[1], c[2]) for c in out]
 
 
@@ -803,6 +828,7 @@ def build_city(M, t):
 
     for name, p in peaks.items():                        # no central houses under or in a peak crown
         blocked_c |= K.disc(p['x'], p['z'], PEAK_NEEDLES[name]['tiers'][0][1] + 2)
+    blocked_c |= arcanum.plaza(sx, sz)                   # the Arcanum's portal and its plaza on the market tier
     for name, pi, ci in MERGES:
         p = peaks[name]
         d = math.dist((sx, sz), (p['x'], p['z']))
@@ -880,11 +906,20 @@ def build_city(M, t):
         w.carve |= ta['air']
     needles = [a] + [ta for p, spec, ta in towers.values()]
     for n in needles:
-        hall_lamps(w, n)
+        hall_lamps(w, n, lamps=n is not towers[ARMORY_NEEDLE][2])
     for name, n in [('central', a)] + [(name, ta) for name, (p, spec, ta) in towers.items()]:
+        n['name'] = name
         for b in n['buildings']:
             b['needle'] = name
+    armory.prepare(w, towers[ARMORY_NEEDLE][2])      # the lounge's door is found with the others
+    chapel.prepare(w, a)                             # and the chapel's
     doors(w, needles)
+    # the interiors (USER: "I want to add interiors to all the buildings"): the Arcanum in the hall under the
+    # cherry garden, the armory in the west crown's hall, and every other building furnished and lit
+    a['interiors'] = I.furnish_city(w, needles, extra=[
+        lambda w_, ns, idx: arcanum.build(w_, a, idx),
+        lambda w_, ns, idx: armory.build(w_, towers[ARMORY_NEEDLE][2], idx),
+        lambda w_, ns, idx: chapel.build(w_, a, idx)])
     return w, a, towers
 
 
@@ -934,9 +969,9 @@ def main():
     iso_labels = [
         L(f'Keep and warped spire, top y {top}', a['spire'], side='left'),
         L(f'Keep terrace y {fys[4]}, turret ring y {fys[3]}', a['turrets'], side='left'),
-        L(f'Cherry garden and chapels, y {fys[2]}', a['garden'], side='left'),
-        L(f'Market tier with turrets, y {fys[1]}', a['market'], side='left'),
-        L(f'Lowest ring of houses, y {fys[0]}, {TIERS[0][1] * 2 + 1} across', a['houses']),
+        L(f'Cherry garden, the chapel door off it, y {fys[2]}', a['garden'], side='left'),
+        L(f'Market tier: shops, turrets, Arcanum portal, y {fys[1]}', a['market'], side='left'),
+        L(f'Lowest ring of dwellings, y {fys[0]}, {TIERS[0][1] * 2 + 1} across', a['houses']),
         L('Corbelled blackstone brick cone', a['corbel']),
         L(f'Needle of banded rock, {NEEDLE_WAIST_R * 2 + 1} across at its waist', a['needle']),
     ]
@@ -961,10 +996,10 @@ def main():
     close_labels = [
         L(f'Keep, warped spire, top y {top}', a['spire'], side='left'),
         L('Ring of turrets', a['turrets'], side='left'),
-        L('Cherry garden with chapels', a['garden'], side='left'),
-        L('Market tier: houses and turrets', a['market'], side='left'),
+        L('Cherry garden; the chapel opens off it', a['garden'], side='left'),
+        L('Market tier: shops and turrets', a['market'], side='left'),
         L('Cyan glass arcades in quartz brick terrace walls', a['tier1']),
-        L('Lowest ring: quartz houses, warped roofs', a['houses']),
+        L('Lowest ring: quartz dwellings, warped roofs', a['houses']),
     ]
     for name, (p, spec, ta) in towers.items():
         close_labels.append(L(f'{name} needle crown', ta['spire'], side=side[name]))

@@ -4531,3 +4531,29 @@ def chiseled_polished_blackstone():
     t[(d > 3.5) & (d < 5.0), :3] += 22
     t[d < 2.0, :3] -= 12
     return done(calibrate(t, 'polished_blackstone'))
+
+
+def target_face():
+    """Target block (archery): concentric red and white rings on a pale straw ground, a red bullseye."""
+    rng = rng_for('target_face')
+    t = solid((226, 214, 190))
+    yy, xx = np.mgrid[0:N, 0:N]
+    r = np.hypot(xx - 7.5, yy - 7.5)
+    red, white = (186, 40, 40), (238, 232, 222)
+    for lo, hi, c in ((0, 1.9, red), (1.9, 3.6, white), (3.6, 5.3, red), (5.3, 7.0, white), (7.0, 8.0, red)):
+        m = (r >= lo) & (r < hi)
+        t[m, :3] = c
+    noise(t, rng, 8)
+    return done(t)
+
+
+def target_top():
+    """Target block top: straw with a faint ring."""
+    rng = rng_for('target_top')
+    t = solid((220, 190, 120))
+    noise(t, rng, 12)
+    yy, xx = np.mgrid[0:N, 0:N]
+    r = np.hypot(xx - 7.5, yy - 7.5)
+    t[(r >= 5.0) & (r < 6.4), :3] = (186, 40, 40)
+    t[r < 1.6, :3] = (186, 40, 40)
+    return done(t)
