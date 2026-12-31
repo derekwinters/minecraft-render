@@ -46,6 +46,29 @@ outputs = [
   { glob = "out/lothras_greens_plan.png", caption = "The green spaces from above: the cherry garden and the four lawns made in its look, with their sizes" },
 ]
 
+# ------------------------------------------------------------------ the covered bazaar
+# USER: "What could we fill the bottom floor of the large central building with? Like y230 or 229. Feels like a large
+# market or little shops could be interesting."
+[[render]]
+id = "bazaar"
+title = "The covered bazaar"
+summary = "The hall under the market tier of the central needle (floor y 230, 73 across, 12 high) filled with a covered bazaar, laid out round its walks (USER: \"leave walking paths\"): 16 open-front booths 5 x 5 in two rings round the stair house, each with a counter, a striped wool awning, a lantern and candles, item frames showing its wares and its trade's Bedrock villager job block (butcher, poulterer, spice and tea merchant, chandler and charms, scribe, cartographer, dyer, curio dealer; stonemason, toolsmith, armourer, cutler, fletcher, leatherworker, saddler, provisioner), 2 rows clear in front of every counter; a plaza round the stair house, a loop aisle 4 wide, straight aisles 5 wide to four gateways (the old one and three new, each with three warped doors); a balcony at y 236 round the wall on quartz brick pillars, reached by two straight flights, with a tea house (kitchen of smokers and kettles, a quartz counter, two cooks, tea tables along the railing). Lit by lanterns on long chains, lanterns under the balcony and the booths' lanterns and candles: block light 8 or more wherever a player stands (tests/test_lothras_bazaar.py)."
+scene = "bazaar_render.py"
+outputs = [
+  { glob = "out/lothras_bazaar_iso.png", caption = "Cut open from the front-left: the market floor, the near half of the terrace wall and the near stretch of the balcony taken away" },
+  { glob = "out/lothras_bazaar_plan.png", caption = "Plan at the floor (y 230), cut over the counters: the booths by trade, the plaza, the gateways and the flights" },
+  { glob = "out/lothras_bazaar_balcony_plan.png", caption = "Plan at the balcony (y 236): the gallery and the tea house over the booths' awnings" },
+  { glob = "out/lothras_bazaar_section.png", caption = "Section through the hall's axis from the front: hall floor, booths, stair house, balcony, tea house, market floor over it" },
+  { glob = "out/lothras_bazaar_lanes.png", caption = "The walking lanes: green floor on a walk 4 wide or more, yellow on one 2 wide only" },
+]
+exports = [
+  { glob = "out/lothras_bazaar_3d/lothras_bazaar_tile_*.mcstructure", caption = "The bazaar: Bedrock structure tiles" },
+  { glob = "out/lothras_bazaar_3d/lothras_bazaar_bedrock.mcpack", caption = "The bazaar: Bedrock behaviour pack (import it, then /structure load; see the placement notes)" },
+  { glob = "out/lothras_bazaar_3d/lothras_bazaar.litematic", caption = "The bazaar: Litematica schematic" },
+  { glob = "out/lothras_bazaar_3d/lothras_bazaar_viewer.html", caption = "The bazaar: 3D viewer" },
+  { glob = "out/lothras_bazaar_3d/lothras_bazaar_placement.txt", caption = "The bazaar: placement notes, with every vendor and item frame to place by hand" },
+]
+
 # ------------------------------------------------------------------ the street life
 # USER: "The city walkways need more on them. Flowers, benches, street lamps, etc. it needs to feel more loved in and busy."
 [[render]]
