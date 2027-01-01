@@ -12,6 +12,9 @@
 //   {type: 'render', text, file, theme, title, themeText}
 //                                                     the house-style PNG (loads
 //                                                     numpy and Pillow first time)
+//   {type: 'read', file}                             {text}: a Mason file under scenes/
+//                                                     from the unpacked bundle (the
+//                                                     Style building picker)
 // Messages out: {id, ok: true, ...result} or {id, ok: false, error}.
 // The page runs a second copy of this worker for 'render', so a picture that
 // takes seconds never holds up the live view.
@@ -59,6 +62,10 @@ self.onmessage = async (e) => {
       const out = JSON.parse(live.build(m.text, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined));
       out.ms.worker = Math.round(performance.now() - t0);
       self.postMessage({ id: m.id, ok: true, ...out });
+    } else if (m.type === 'read') {
+      const f = String(m.file || '');
+      if (!/^scenes\/[\w./-]+\.mason\.ya?ml$/.test(f) || f.split('/').includes('..')) throw new Error('not a Mason file in the bundle: ' + f);
+      self.postMessage({ id: m.id, ok: true, text: py.FS.readFile(ROOT + '/' + f, { encoding: 'utf8' }) });
     } else if (m.type === 'mapping') {
       self.postMessage({ id: m.id, ok: true, text: live.as_mapping(m.word, m.text) });
     } else if (m.type === 'render') {

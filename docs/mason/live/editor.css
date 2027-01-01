@@ -317,3 +317,34 @@
 .ml-touch .md-typeset .ml-ditem, .md-typeset .ml-touch .ml-ditem { grid-template-columns: 140px minmax(0, 1fr); }
 .ml-touch .ml-toast { font-size: .85rem; }
 .ml-portrait .ml-dpanel { width: 100%; }
+
+/* ---- the Style building picker (editor.js): a select-like button and a list to filter, by style */
+.ml-pick { display: inline-flex; gap: .4em; align-items: center; }
+.ml-pickbtn { display: inline-flex; align-items: center; gap: .5em; max-width: 13em; font: inherit; padding: .2em .4em .2em .5em; cursor: pointer;
+              border: 1px solid var(--md-default-fg-color--lighter); border-radius: 4px; background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.ml-pickbtn:hover, .ml-pickbtn[aria-expanded="true"] { border-color: var(--md-accent-fg-color); }
+.ml-pickbtn::after { content: "\25BE"; opacity: .6; }
+.ml-bname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ml-bname:empty::before { content: "Choose\2026"; color: var(--md-default-fg-color--light); }
+.ml-touch .ml-bname:empty::before { content: "Style building\2026"; }
+.ml-touch .ml-pickbtn { min-height: 44px; max-width: 14em; }
+.ml-app.ml-portrait .ml-pickbtn { max-width: 10em; }
+:is(.ml-short, .ml-kb) .ml-pickbtn { min-height: 38px; max-width: 12em; }
+.ml-bpanel { position: absolute; z-index: 21; display: flex; flex-direction: column; width: min(440px, 100%); max-height: min(70vh, 560px);
+             box-sizing: border-box; padding: .5em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 10px;
+             background: var(--md-default-bg-color); box-shadow: 0 8px 32px rgba(0, 0, 0, .25); font-size: .72rem; }
+.ml-bpanel[hidden] { display: none; }
+.ml-bfind { flex: none; font: inherit; padding: .4em .6em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 6px;
+            background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.ml-blist { flex: 1; min-height: 0; overflow-y: auto; margin-top: .4em; overscroll-behavior: contain; }
+.ml-bgroup { position: sticky; top: 0; display: flex; justify-content: space-between; padding: .5em .5em .25em; background: var(--md-default-bg-color);
+             font-size: .85em; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--md-default-fg-color--light); }
+.ml-bopt { padding: .3em .5em .3em 1em; border-radius: 4px; cursor: pointer; }
+.ml-bopt:hover { background: var(--md-default-fg-color--lightest); }
+.ml-bopt.ml-act { background: var(--md-accent-fg-color--transparent); outline: 1px solid var(--md-accent-fg-color); }
+.ml-bopt[aria-selected="true"] { font-weight: 700; color: var(--md-primary-fg-color); }
+.ml-bopt[aria-selected="true"]::after { content: " \2713"; }
+.md-typeset .ml-bnone { margin: .6em .5em; color: var(--md-default-fg-color--light); }
+.ml-touch .ml-bpanel { font-size: .8rem; }
+.ml-touch .ml-bfind { min-height: 44px; }
+.ml-touch .ml-bopt { padding: .65em .5em .65em 1em; }
