@@ -48,20 +48,16 @@ animal could jump on stands by a fence inside it, that each path gate opens
 into a closed airlock, that the path is clear from the entrance to the byre
 door, and the light on every walked cell.
 
-## Where it could go in the village
+## In the village
 
-Not in the village concept yet (`village/village.py` is unchanged). Inside the
-palisade no free ground takes 33 x 30: the open ground west of the gate path,
-across from the smithy, is about 25 across between the path, the watchtower,
-the porch dwelling's kitchen garden and the ring's curve, and the enchanting
-house took the open ground behind the hall. The suggested spot is just
-outside the ring on the east, south-east of the smithy and downwind of the
-houses like it: the byre's front-left corner at village x 58, z -22, so the
-pens fill x 45 to 77, z -42 to -13, the entrance facing the water at z -42,
-and a spur path along z -43 (between the ring and the beach) from the gate
-path to the pens' path at x 61 to 63. It clears the ring (radius 40) by 5 or
-more and the spruce at (42, -24). Without the turn of the spur the pens could
-as well stand mirrored on the west.
+The user wanted the pens in the village, not outside the wall ("get rid of
+the wall or expand it"), so the village's palisade is drawn out 62 east of
+its ring (`palisade_ring.mason.yaml`, `extended 62 east`) and the pens stand
+inside it with the farm and the granary (village README). They are turned
+half round so the entrance between the lantern poles opens north onto the
+farmstead lane at z 3 (fences x 66 to 96, z -24 to 2, the byre at the south
+end), beside the farm's east fence. The spot outside the ring this README
+first suggested (south-east of the smithy) is dropped.
 
 ## Open questions
 
@@ -69,5 +65,5 @@ as well stand mirrored on the west.
   byre.
 - Whether the user wants a cow or chicken pen added on the same path (the
   path can run on past the byre).
-- The spot outside the palisade is a proposal; the village's ground is drawn
-  only out to 45, so the pens are not in its renders.
+- Their place in the village (inside the drawn-out palisade, beside the
+  farm) is a layout proposal.

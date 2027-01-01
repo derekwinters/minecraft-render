@@ -4,7 +4,10 @@ One straight run of the village defence, written in Mason
 (`palisade.mason.yaml`: the `palisade:` run with its gate gap and buttresses,
 `palisade gate:` and `watchtower:`). The village's ring is the same words
 round a circle (`palisade_ring.mason.yaml`, `palisade: ring 81 across`), which
-the village stamps. Every number is an ESTIMATE (design concept). Rows (y) count from the footing course, y 0, as in the Mason file; the yard's grass is row -1.
+the village stamps; it is drawn out 62 east of the ring into a D
+(`extended 62 east, corners rounded 12`: the ring's west half, straight runs
+on to an east wall at x 102, its corners rounded) so the farm, the granary
+and the animal pens stand inside the wall (see the village README). Every number is an ESTIMATE (design concept). Rows (y) count from the footing course, y 0, as in the Mason file; the yard's grass is row -1.
 
 | What | Value |
 |---|---|
