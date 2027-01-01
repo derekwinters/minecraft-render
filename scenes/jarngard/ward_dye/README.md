@@ -32,8 +32,8 @@ Layout v5 (USER, the layout as built in game):
   and g + 12, the smooth stone skirt, a tall lantern post on each corner).
   It replaces ward 1's earlier ring the ward was first laid out against
   (the stone-rail curtain variant `buttressed_wallrail`, walk at g + 6, plain
-  crenellated corner towers in two colourways; USER, Jan 2027: "the walls are
-  the old style still"). It is written in Mason: `ward_dye_curtain.mason.yaml`
+  crenellated corner towers in two colourways; USER, Jan 2027: "walls are the
+  old style still"). It is written in Mason: `ward_dye_curtain.mason.yaml`
   (the curtain, its four towers and the gate's passage); `ward()` in the kit
   has the castle kit's Ward stamp it (`RING_FILE`). No seam towers are drawn
   (ESTIMATE: none were asked for).
