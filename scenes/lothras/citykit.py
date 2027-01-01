@@ -416,8 +416,9 @@ def cloud_keep(t, clear=34):
 
 
 def render_city(slug, name, t, city, iso_labels, front_labels, close_labels, close_clip,
-                levels, tagline, close_note=None, seed=3):
-    """Write out/<slug>_{iso,front,close}.png for the city.
+                levels, tagline, close_note=None, seed=3, views=('iso', 'front', 'close')):
+    """Write out/<slug>_{iso,front,close}.png for the city (those in views) and return the full world
+    (terrain and city, stairwells carved).
 
     levels: [(y, text)] dashed guides on the front elevation (the city's
     floors); the cloud layer and the summit are added here."""
@@ -432,20 +433,23 @@ def render_city(slug, name, t, city, iso_labels, front_labels, close_labels, clo
     clouds(sky, CLOUD_Y, seed, CLOUD_PUFFS, t.y.shape[0], cloud_keep(t))
     sx, sy, sz = summit_point(t)
     out = f'out/{slug}'
-    render(sky, iso('front-left'), f'{out}_iso.png',
-           title=f'{name}, from the front-left',
-           note=f'{tagline} White puffs: the cloud layer at y {CLOUD_Y}.',
-           labels=iso_labels, min_long_side=2800, refine=True)
+    if 'iso' in views:
+        render(sky, iso('front-left'), f'{out}_iso.png',
+               title=f'{name}, from the front-left',
+               note=f'{tagline} White puffs: the cloud layer at y {CLOUD_Y}.',
+               labels=iso_labels, min_long_side=2800, refine=True)
     size = t.y.shape[0]
     guides = [((0, CLOUD_Y, -1), (size, CLOUD_Y, -1)), ((0, sy + 1, -1), (size, sy + 1, -1))]
     guides += [((0, y, -1), (size, y, -1)) for y, _ in levels]
-    render(sky, ortho('front'), f'{out}_front.png', ruler=True, ruler_vtitle='world Y',
-           title=f'{name}, front elevation, world Y on the ruler',
-           note='Dashed: the summit, the cloud layer and the city levels.',
-           labels=front_labels, guides=guides, min_long_side=2400)
-    render(full, iso('front-left'), f'{out}_close.png', clip=close_clip,
-           title=f'{name}, the city close up',
-           note=close_note, labels=close_labels, min_long_side=2600, refine=True)
+    if 'front' in views:
+        render(sky, ortho('front'), f'{out}_front.png', ruler=True, ruler_vtitle='world Y',
+               title=f'{name}, front elevation, world Y on the ruler',
+               note='Dashed: the summit, the cloud layer and the city levels.',
+               labels=front_labels, guides=guides, min_long_side=2400)
+    if 'close' in views:
+        render(full, iso('front-left'), f'{out}_close.png', clip=close_clip,
+               title=f'{name}, the city close up',
+               note=close_note, labels=close_labels, min_long_side=2600, refine=True)
     print(f'{name}: {len(city.blocks)} city blocks, top y {top}, rendered in {time.time() - t0:.1f} s')
     return full
 

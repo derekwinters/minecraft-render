@@ -61,6 +61,7 @@ y 164; peaks y 127, 116, 101).
 
 Writes out/lothras_{iso,iso_back,front,close,greens_plan,section_needle,cutaway_needles}.png.
 """
+import functools
 import math
 import os
 import sys
@@ -387,8 +388,8 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
     t1 = tiers[0][0] - 1
     r0 = tiers[0][1]
 
-    def rad(y, th):
-        return needle_radius(y, th, from_y, base_r, top_y, top_r, waist_y, waist_r, t1, r0)
+    rad = functools.partial(needle_radius, from_y=from_y, base_r=base_r, top_y=top_y, top_r=top_r, waist_y=waist_y,
+                            waist_r=waist_r, t1=t1, r_tier=r0)   # rad(y, th); a partial, not a closure: pickled
     solid = K.solid_of_revolution(cx, cz, from_y, t1, rad, r0 + 2)
 
     def pick(x, y, z):
@@ -1157,13 +1158,18 @@ def fill_cut(world, t, n, cells):
 
 
 CLOSE_CUT = 200          # the close-up's cut: the central city and the peak needles' crowns
+VIEWS = ('iso', 'front', 'close', 'back', 'greens', 'section', 'cutaway')   # one image each (main)
 
 
-def main():
-    import time
-    from blockrender import render, iso
-    M, t = K.load_mountain()
-    city_w, a, towers = build_city(M, t)
+def main(views=None):
+    """Render the given views (VIEWS; default: the command-line arguments, or every view). The manifest runs the
+    views as a few scenes side by side, each loading the city that citycache.py built once."""
+    import citycache
+    views = tuple(views if views is not None else sys.argv[1:] or VIEWS)
+    unknown = [v for v in views if v not in VIEWS]
+    if unknown:
+        sys.exit(f'lothras.py: unknown view(s) {", ".join(unknown)}; choose from {", ".join(VIEWS)}')
+    t, city_w, a, towers = citycache.load_city()
     sx, sy, sz = K.summit_point(t)
     top = max(y for _, y, _ in city_w.blocks)
     fys = [fy for fy, _, _ in TIERS]
@@ -1230,8 +1236,21 @@ def main():
                             {'y': (CLOSE_CUT, None)}, [(fy, '') for fy in fys],
                             f'Five tiers from y {fys[0]} to {fys[4]} on a needle from the summit, '
                             'and a crowned needle on each lesser peak, two joined to the city as districts.',
-                            close_note=f'Cut at y {CLOSE_CUT}: the needles go on down to the summit and the peaks.')
-    # the back view
+                            close_note=f'Cut at y {CLOSE_CUT}: the needles go on down to the summit and the peaks.',
+                            views=views)
+    if 'back' in views:
+        back_view(t, full, city_w, a, towers, top, tops, lawns)
+    if 'greens' in views:
+        greens_plan(full, a, lawns)
+    needle_views(t, full, city_w, a, towers, views)
+
+
+def back_view(t, full, city_w, a, towers, top, tops, lawns):
+    """The city from the back-right, with the clouds: the south shoulder needle and its bridge."""
+    import time
+    from blockrender import render, iso
+    sx, sy, sz = K.summit_point(t)
+    fys = [fy for fy, _, _ in TIERS]
     t0 = time.time()
     sky = K.copy(full)
     K.clouds(sky, K.CLOUD_Y, 3, K.CLOUD_PUFFS, t.y.shape[0], K.cloud_keep(t))
@@ -1252,8 +1271,6 @@ def main():
            note='The south shoulder needle and its bridge, hidden behind the city from the front.',
            labels=back_labels, min_long_side=2800, refine=True)
     print(f'back view in {time.time() - t0:.1f} s')
-    greens_plan(full, a, lawns)
-    needle_views(t, full, city_w, a, towers)
 
 
 GREENS_PLAN_FROM = TIERS[0][0] - 3   # the green spaces plan shows the city from just under its lowest floor up
@@ -1285,11 +1302,19 @@ CUT_FACE = 'deepslate'   # cut rock is drawn dark, so the lit stairwells stand o
 SECTION_PAD = 6          # the section frames the central stairwell this far beyond its foot and head
 
 
-def needle_views(t, full, city_w, a, towers):
-    """The section through the central needle's stairwell and a cutaway of all four stairwells."""
-    from blockrender import render, iso, ortho
+def needle_views(t, full, city_w, a, towers, views=('section', 'cutaway')):
+    """The section through the central needle's stairwell and a cutaway of all four stairwells (those in views)."""
     sx, sy, sz = K.summit_point(t)
     st = a['stairs']
+    if 'section' in views:
+        needle_section(t, full, a, sx, sy, sz, st)
+    if 'cutaway' in views:
+        needle_cutaway(t, full, a, towers, sx, sz, st)
+
+
+def needle_section(t, full, a, sx, sy, sz, st):
+    """The section: a 2-block slice through the central needle's stairwell."""
+    from blockrender import render, ortho
     # ---- section: a 2-block slice through the axis (the ladder's and the core's columns), from -x
     sec = K.copy(full)
     R = max(int(math.hypot(x - sx, z - sz)) for x, y, z in a['solid'] if y == a['fy'] - 1) + 2
@@ -1314,7 +1339,11 @@ def needle_views(t, full, city_w, a, towers):
            note='Seen from -x, a 2-block slice through the axis; the cut rock is drawn dark. The needle\'s foot '
                 'door opens on the summit\'s hillside; the spiral and the ladder climb to the lowest ring.',
            labels=labels, min_long_side=2400, ruler=True, ruler_vtitle='world Y')
-    # ---- cutaway: every needle's front half taken away (the side toward the camera), crowns cut off
+
+
+def needle_cutaway(t, full, a, towers, sx, sz, st):
+    """The cutaway: every needle's front half taken away (the side toward the camera), crowns cut off."""
+    from blockrender import render, iso
     needles = [('Central', a)] + [(name, ta) for name, (p, spec, ta) in towers.items()]
     cut = K.copy(full)
 
