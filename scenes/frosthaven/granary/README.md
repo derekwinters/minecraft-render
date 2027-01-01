@@ -33,12 +33,16 @@ steps) and a plan of the granary's floor.
 Item frames (the fish and meat on the racks, the wheat and food signs) are
 entities: the 3D files leave them out and the placement note lists them.
 
-Not in the village yet (`village/village.py` is unchanged): see the open
-questions.
+In the village (`village/village.py`) it stands inside the palisade, in
+the farmstead ground the ring was drawn out east for: north of the farmstead
+lane, facing it across its fish-rack yard, opposite the farm's gate (granary
+x 46 to 56 from z 18, store house x 64 to 76; the yard's two paths joined
+to the lane; village README).
 
 ## Open questions
 
 - Every size: the granary's height off the ground (3 now), its length, the
   store house's size.
 - Whether the food store should have a root cellar under it.
-- Its place: outside the palisade by the farm, or by the gate.
+- Its place in the village (inside the drawn-out palisade, across the lane
+  from the farm) is a layout proposal.
