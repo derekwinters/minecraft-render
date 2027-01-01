@@ -91,6 +91,59 @@ class TestBuild(unittest.TestCase):
         self.assertIn('harbour', ft['scenes/examples/mason'])
         self.assertNotIn('scenes/greymantle', ft)                 # a style's own: in theme_texts
 
+    def test_style_buildings(self):
+        """manifest.buildings, the Style building picker's list: each Styles
+        manifest's buildings a module page links to, by the name and file
+        that page's link gives (site.mason_titles), in the Styles order and
+        alphabetical (step 2 before step 10) within each; no text (the worker
+        reads it from the bundle), and every file in the bundle, at a path the
+        worker's 'read' message takes."""
+        from blockrender import style as B
+        from blockrender.tools.site import mason_titles
+        groups = self.manifest['buildings']
+        self.assertEqual(groups, site_live.style_buildings(REPO))
+        found = B.discover(REPO)
+        linked = {p: n for b in found for g in b.modules for p, n in mason_titles(g) if p.endswith(site_live.LINKABLE)}
+        got = {e['file']: e['label'] for g in groups for e in g['buildings']}
+        self.assertEqual(got, linked)
+        self.assertEqual(sum(len(g['buildings']) for g in groups), len(got))          # each once
+        order = [b.slug for b in found]
+        self.assertEqual([g['style'] for g in groups], [s for s in order if s in {g['style'] for g in groups}])
+        self.assertEqual({g['style']: g['title'] for g in groups}, {b.slug: b.title for b in found if b.slug in
+                                                                   {g['style'] for g in groups}})
+        self.assertEqual(groups[0]['style'], 'greymantle')
+        names = set(self.zip.namelist())
+        with open(os.path.join(REPO, 'docs', 'mason', 'live', 'worker.js'), encoding='utf-8') as f:
+            readable = re.search(r"if \(!/(.+?)/\.test\(f\)", f.read())[1].replace('\\/', '/').replace('\\.', r'\.')
+        for g in groups:
+            self.assertEqual(g['buildings'], sorted(g['buildings'], key=lambda e: site_live._natural(e['label'])))
+            for e in g['buildings']:
+                self.assertEqual(set(e), {'label', 'file'})
+                self.assertIn(e['file'], names)
+                self.assertRegex(e['file'], '^' + readable + '$')
+        grey = next(g for g in groups if g['style'] == 'greymantle')['buildings']
+        self.assertIn({'label': 'Bakery', 'file': 'scenes/greymantle/bakery/bakery.mason.yaml'}, grey)
+        steps = [e['label'] for e in next(g for g in groups if g['style'] == 'examples')['buildings']
+                 if e['label'].startswith('Mason step ')]
+        self.assertLess(steps.index('Mason step 2: a gable roof'), steps.index('Mason step 10: stairs inside'))
+
+    def test_style_buildings_of_a_city(self):
+        """A city's own Mason module is listed under the city, named as a city
+        of its style; a manifest with no Mason building is left out."""
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(os.path.join(REPO, 'tests', 'fixtures', 'styles'), tmp, dirs_exist_ok=True)
+            town = os.path.join(tmp, 'scenes', 'fixture-town')
+            shutil.copy(os.path.join(tmp, 'scenes', 'fixture-tiny', 'wood_hut.mason.yaml'), os.path.join(town, 'well.mason.yaml'))
+            with open(os.path.join(town, 'style.toml'), 'a', encoding='utf-8') as f:
+                f.write('\n[[module]]\nid = "well"\ntitle = "Town well"\nsummary = "A well."\n'
+                        'scene = "well.mason.yaml"\noutputs = ["out/fixture_town_well_*.png"]\n')
+            groups = site_live.style_buildings(tmp)
+        self.assertEqual([(g['style'], g['title']) for g in groups],
+                         [('fixture-tiny', 'Fixture: tiny yard'), ('fixture-town', 'Fixture: tiny town (Fixture: tiny yard city)')])
+        self.assertEqual(groups[1]['buildings'], [{'label': 'Town well', 'file': 'scenes/fixture-town/well.mason.yaml'}])
+        self.assertIn('scenes/fixture-tiny/wood_hut.mason.yaml', [e['file'] for e in groups[0]['buildings']])
+
     def test_same_files_same_bytes(self):
         again = site_live.build(REPO, EXAMPLES)
         self.assertEqual(sorted(again), sorted(self.files))

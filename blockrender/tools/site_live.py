@@ -14,6 +14,11 @@ specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
                          every shared theme's text, for the Theme tab, and
                          the themes of each folder below a style's
                          (folder_themes), for a building opened by link
+                         or from the Style building picker, and that
+                         picker's list (buildings: each Styles manifest's
+                         module buildings, the name and file its module
+                         page's link gives each; the text stays in the
+                         bundle, where the worker reads it)
     blockrender-<h>.zip  the library's .py files and Mason's themes (the
                          library's and each style's), every Mason, theme and
                          variant file under scenes/ (so a building a module page
@@ -56,6 +61,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import zipfile
 import zlib
@@ -175,6 +181,40 @@ def examples_of(root, examples):
     return out
 
 
+def _natural(text):
+    """A sort key that puts 'step 2' before 'step 10'."""
+    return [int(t) if t.isdigit() else t.casefold() for t in re.split(r'(\d+)', text)]
+
+
+def style_buildings(root=REPO):
+    """[{'style', 'title', 'buildings': [{'label', 'file'}]}]: every Mason
+    building the editor can open (the YAML form) that a module page links to,
+    under the Styles manifest it belongs to, for the editor's Style building
+    picker. Each gets the name and file its module page's "Open in the live
+    editor" link gives it (site.mason_titles, share_code), so picking it opens
+    the same design; its text is in the bundle, not here. Groups in the
+    Styles order (a city's shown as a city of its style), each building
+    alphabetical (step 2 before step 10) within its group; a manifest with
+    no such building is left out."""
+    from blockrender import style as B
+    from blockrender.tools.site import mason_titles
+    found = B.discover(root)
+    titles = {b.slug: b.title for b in found}
+    out, seen = [], set()
+    for b in found:
+        items = []
+        for g in b.modules:
+            for file, label in mason_titles(g):
+                if file.endswith(LINKABLE) and file not in seen and os.path.isfile(os.path.join(root, file)):
+                    seen.add(file)
+                    items.append({'label': label, 'file': file.replace(os.sep, '/')})
+        if items:
+            title = f'{b.title} ({titles.get(b.style, b.style)} city)' if b.is_city else b.title
+            out.append({'style': b.slug, 'title': title,
+                        'buildings': sorted(items, key=lambda e: (_natural(e['label']), e['file']))})
+    return out
+
+
 def _read(path):
     with open(path, encoding='utf-8') as f:
         return f.read()
@@ -263,7 +303,7 @@ def build(root=REPO, examples=(), site_dir=None):
             '</head>', VIEWER_PIP + '</head>', 1).encode()
     texts = themes_of(files)
     manifest = {**names, 'examples': examples_of(root, examples), 'themes': list(texts), 'theme_texts': texts,
-                'folder_themes': folder_themes(files)}
+                'folder_themes': folder_themes(files), 'buildings': style_buildings(root)}
     out['manifest.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
     return out
 
