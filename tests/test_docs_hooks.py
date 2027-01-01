@@ -36,21 +36,21 @@ def page(src_uri):
 
 @unittest.skipUnless(HAVE_MKDOCS, 'mkdocs is not installed')
 class RenderImages(unittest.TestCase):
-    MD = ('Intro\n\n![Step 113](../styles/examples/s113/s113_iso.png){ loading=lazy }\n\n'
-          '![](../styles/greymantle/gone/gone_iso.png)\n\n![Logo](logo.png)\n')
+    MD = ('Intro\n\n![Step 113](../styles/examples/s113/s113_iso.webp){ loading=lazy }\n\n'
+          '![](../styles/greymantle/gone/gone_iso.webp)\n\n![Logo](logo.png)\n')
 
     def setUp(self):
         self.hooks = load_hooks()
 
     def test_kept_when_the_build_has_the_file(self):
         out = self.hooks.on_page_markdown(self.MD, page('mason/index.md'), {},
-                                          Files({'styles/examples/s113/s113_iso.png'}))
-        self.assertIn('![Step 113](../styles/examples/s113/s113_iso.png){ loading=lazy }', out)
+                                          Files({'styles/examples/s113/s113_iso.webp'}))
+        self.assertIn('![Step 113](../styles/examples/s113/s113_iso.webp){ loading=lazy }', out)
 
     def test_note_when_it_does_not(self):
         out = self.hooks.on_page_markdown(self.MD, page('mason/index.md'), {}, Files(()))
         self.assertIn('*Not rendered in this build: Step 113.*', out)
-        self.assertIn('*Not rendered in this build: gone_iso.png.*', out)
+        self.assertIn('*Not rendered in this build: gone_iso.webp.*', out)
         self.assertNotIn('loading=lazy', out)
 
     def test_other_images_untouched(self):
