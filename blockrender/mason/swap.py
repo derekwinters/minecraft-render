@@ -163,7 +163,7 @@ def swap_world(w, swaps, lacking=None, aged=None):
             raise MasonError(lacks(name, missing))
         if name in to:
             new = to[name][0]
-            w.blocks[pos] = Block(_weather(new, *was[2]) if weathered else new, dict(blk.props))
+            w.blocks[pos] = Block(_weather(new, *was[2]) if weathered else new, dict(blk.props), blk.site)
 
 
 def swap_blocks(src, value, swaps, needs=(), lacking=None):

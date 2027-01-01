@@ -62,7 +62,7 @@ yard). The places on these lines are the house's own (vault_house.py).
 import math
 from dataclasses import dataclass, field
 
-from ..world import World
+from ..world import World, site_ground
 
 CHUNK = 16
 N = CHUNK - 1
@@ -361,7 +361,11 @@ def vault(slots=(), core='corner', golems=None, coppers=(), own=None):
                 w.put(x, CEIL[0], z, PAL['slab'])
             inside = (floor_box[0] <= x <= floor_box[1] and floor_box[2] <= z <= floor_box[3]
                       if floor_box else _is_usable(x, z))
-            w.put(x, CEIL[1], z, BLDG_FLOOR_BLOCK if inside else LANE_TOP)
+            if inside:
+                w.put(x, CEIL[1], z, BLDG_FLOOR_BLOCK)
+            else:                                       # the lane over the vault: the site's ground
+                with site_ground():
+                    w.put(x, CEIL[1], z, LANE_TOP)
     for x, z in corew:
         for y in range(B, CEIL[0] + 1):
             w.put(x, y, z, PAL['wall_base'] if y == B else PAL['wall'])

@@ -52,8 +52,10 @@ import math
 import os
 import re
 import zlib
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 
+from ..world import site_ground
 from .reading import _block, _err, _phrases
 
 EXAMPLE = 'ship: 26 long, beam 7, draught 3, deck 1, gunwale 2, stern at 21 -8, corner at -14 63 -16'
@@ -445,7 +447,7 @@ def berth(w, b, folder, seed=7):
     bx, by, bz = b.at
     g = World()
     for (x, y, z), blk in bw.items():
-        g.put(x + bx, y + by, z + bz, blk.name, **blk.props)
+        g.put_block(x + bx, y + by, z + bz, blk)
     d = bb.cliff_dock if getattr(bb, 'cliff_dock', None) else None
     if d is None:
         raise ValueError(f"{b.file}: a berth is a cliff dock's file so far")
@@ -455,32 +457,35 @@ def berth(w, b, folder, seed=7):
     cliff_back = max(z for (x, y, z), blk in g.items() if blk.name == 'grass_block') + 1
     bed = min(y for (x, y, z), blk in g.items() if blk.name == 'gravel' and z < face)
     ws = max(y for (x, y, z), blk in g.items() if blk.name == 'water') + 1
-    if b.west is not None:
-        for x in range(b.west, x0):
-            for z in range(face, cliff_back):
-                for y in range(bed, top):
-                    if y == top - 1:
-                        g.put(x, y, z, 'grass_block')
-                    elif y >= top - 2:
-                        g.put(x, y, z, 'dirt')
-                    else:
-                        r = (zlib.crc32(f'{(x, y, z)}{""}{seed}'.encode()) % 10000) / 10000.0
-                        g.put(x, y, z, 'stone' if r < .66 else 'andesite' if r < .86 else 'cobblestone')
-            for z in range(z0, face):
-                g.put(x, bed, z, 'gravel')
-                for y in range(bed + 1, ws):
-                    g.put(x, y, z, 'water')
+    with site_ground():
+        if b.west is not None:
+            for x in range(b.west, x0):
+                for z in range(face, cliff_back):
+                    for y in range(bed, top):
+                        if y == top - 1:
+                            g.put(x, y, z, 'grass_block')
+                        elif y >= top - 2:
+                            g.put(x, y, z, 'dirt')
+                        else:
+                            r = (zlib.crc32(f'{(x, y, z)}{""}{seed}'.encode()) % 10000) / 10000.0
+                            g.put(x, y, z, 'stone' if r < .66 else 'andesite' if r < .86 else 'cobblestone')
+                for z in range(z0, face):
+                    g.put(x, bed, z, 'gravel')
+                    for y in range(bed + 1, ws):
+                        g.put(x, y, z, 'water')
     if b.deep:
         new = ws - b.deep - 1
         cols = [(x, z) for (x, y, z), blk in g.items() if y == bed and z < face and blk.name == 'gravel']
         for x, z in cols:
             above = g.get(x, bed + 1, z)
             fill = 'spruce_log' if above is not None and above.name == 'spruce_log' else 'water'
-            for y in range(new + 1, bed + 1):
-                g.put(x, y, z, fill)
-            g.put(x, new, z, 'gravel')
+            with site_ground() if fill == 'water' else nullcontext():   # the water and its bed: the site's
+                for y in range(new + 1, bed + 1):
+                    g.put(x, y, z, fill)
+            with site_ground():
+                g.put(x, new, z, 'gravel')
     for p, blk in g.items():
-        w.put(*p, blk.name, **blk.props)
+        w.put_block(*p, blk)
     return dict(bed=bed, surface=ws, face=face)
 
 

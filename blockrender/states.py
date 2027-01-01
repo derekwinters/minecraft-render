@@ -76,7 +76,7 @@ _NAME_SHAPES = [
     (('lantern',), 'lantern'), (('_banner',), 'banner'), (('ladder',), 'ladder'),
     (('_carpet',), 'carpet'), (('_bed',), 'bed'), (('candle',), 'candle'),
     (('campfire',), 'campfire'), (('_button',), 'button'), (('chest',), 'chest'),
-    (('_hanging_sign',), 'hanging_sign'),
+    (('_hanging_sign',), 'hanging_sign'), (('_wall_sign',), 'wall_sign'),
 ]
 
 
@@ -461,6 +461,10 @@ class Mapper:
             p['level'] = str(max(0, min(8, int(round(float(b.get('level', .8)) * 7)))))
         elif s == 'chain':
             p['axis'] = 'y'
+        elif s == 'wall_sign':
+            # a wall sign's facing is the way its face looks, away from its wall
+            p['facing'] = MC_DIR[OPP[wall or '+z']]
+            p['waterlogged'] = 'false'
         elif s == 'hanging_sign':
             # ceiling hanging sign: rotation 0 faces south, 4 west, 8 north, 12 east
             p['rotation'] = {'+z': '0', '-x': '4', '-z': '8', '+x': '12'}[facing or '+z']

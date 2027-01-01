@@ -275,7 +275,8 @@ def run_job(args):
             world = earthless
         export(world, os.path.join(out, export_folder(s), s.name), formats=formats(s), placement=place,
                name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
-               quiet=True, bedrock=False)                # formats(s) has already added the Bedrock pair
+               quiet=True, bedrock=False,                # formats(s) has already added the Bedrock pair
+               site=False)                               # the viewer's materials: the building, not its site's ground
         if p.get('note'):                             # the sidecar's words on where it goes, at the note's top
             txt = os.path.join(out, export_folder(s), f'{s.name}_placement.txt')
             with open(txt, encoding='utf-8') as f:

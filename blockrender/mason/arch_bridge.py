@@ -55,6 +55,7 @@ Places are the site's; the bridge is one per site so far."""
 import re
 from dataclasses import dataclass
 
+from ..world import site_ground
 from .reading import _block, _err, _phrases
 
 EXAMPLE = 'arch bridge: 81 long, 5 wide, walk 8 over the water, abutments 12 long'
@@ -283,20 +284,21 @@ def build(w, ox, oz, t, a, c, bt, p, k, roles):
 
     # --- the river and its banks
     app = walk
-    x0, x1 = -t.abut - k.land, span + t.abut + k.land - 1
-    for x in range(x0, x1 + 1):
-        d = -1 - x if x < 0 else x - span if x >= span else None
-        for z in range(-k.reach, W + k.reach):
-            if d is None:
-                put(x, bed, z, k.bed)
-                for y in range(bed + 1, 0):
-                    put(x, y, z, 'water')
-                continue
-            top = min(-1 + d, walk - 1)
-            for y in range(bed, top + 1):
-                put(x, y, z, 'grass_block' if y == top else 'dirt' if y >= top - 2 else 'stone')
-            if (x < -app or x >= span + app) and 1 <= z <= W - 2 and top == walk - 1:
-                put(x, top, z, 'dirt_path')
+    with site_ground():
+        x0, x1 = -t.abut - k.land, span + t.abut + k.land - 1
+        for x in range(x0, x1 + 1):
+            d = -1 - x if x < 0 else x - span if x >= span else None
+            for z in range(-k.reach, W + k.reach):
+                if d is None:
+                    put(x, bed, z, k.bed)
+                    for y in range(bed + 1, 0):
+                        put(x, y, z, 'water')
+                    continue
+                top = min(-1 + d, walk - 1)
+                for y in range(bed, top + 1):
+                    put(x, y, z, 'grass_block' if y == top else 'dirt' if y >= top - 2 else 'stone')
+                if (x < -app or x >= span + app) and 1 <= z <= W - 2 and top == walk - 1:
+                    put(x, top, z, 'dirt_path')
 
     # --- the arches: each column's first solid row
     top, springs = {}, []

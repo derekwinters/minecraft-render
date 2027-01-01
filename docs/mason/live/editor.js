@@ -282,6 +282,105 @@ async function main() {
   const th = $('ml-theme');
   manifest.themes.forEach(t => th.add(new Option(t, t)));
 
+  // the Style building picker: every building a module page links to, by style (manifest.buildings).
+  // Its text comes from the bundle the worker unpacked; it then opens as that page's link opens it.
+  const B = { groups: manifest.buildings || [], byFile: new Map(), opts: [], act: null, token: 0 };
+  const bBtn = $('ml-building'), bPanel = $('ml-bpanel'), bFind = $('ml-bfind'), bList = $('ml-blist');
+  const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  B.groups.forEach((g, gi) => {
+    const box = document.createElement('div'), head = document.createElement('div'), n = document.createElement('span');
+    box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', `ml-bg-${gi}`);
+    head.className = 'ml-bgroup'; head.id = `ml-bg-${gi}`; head.textContent = g.title; head.append(n);
+    box.append(head);
+    const opts = g.buildings.map((b, i) => {
+      const li = document.createElement('div');
+      li.className = 'ml-bopt'; li.id = `ml-b-${gi}-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      li.textContent = b.label; li.title = b.file;
+      li.addEventListener('click', () => openBuilding(b.file));
+      B.byFile.set(b.file, { ...b, group: g.title, li });
+      return { li, box, n, file: b.file, key: fold(`${b.label} ${g.title} ${b.file}`) };
+    });
+    box.append(...opts.map(o => o.li));
+    B.opts.push(...opts);
+    bList.append(box);
+  });
+  const shown = () => B.opts.filter(o => !o.li.hidden);
+  function bActive(o) {
+    if (B.act) B.act.li.classList.remove('ml-act');
+    B.act = o || null;
+    if (B.act) { B.act.li.classList.add('ml-act'); B.act.li.scrollIntoView({ block: 'nearest' }); bFind.setAttribute('aria-activedescendant', B.act.li.id); }
+    else bFind.removeAttribute('aria-activedescendant');
+  }
+  function bFilter() {
+    const terms = fold(bFind.value).split(/\s+/).filter(Boolean);
+    const counts = new Map();
+    for (const o of B.opts) {
+      o.li.hidden = !terms.every(t => o.key.includes(t));
+      if (!o.li.hidden) counts.set(o.box, (counts.get(o.box) || 0) + 1);
+    }
+    for (const o of B.opts) { o.box.hidden = !counts.get(o.box); o.n.textContent = counts.get(o.box) || ''; }
+    $('ml-bnone').hidden = counts.size > 0;
+    bActive(terms.length ? shown()[0] : null);
+  }
+  function bShow() {
+    const app = $('ml-app');
+    bPanel.hidden = false; bBtn.setAttribute('aria-expanded', 'true');
+    const a = app.getBoundingClientRect(), r = bBtn.getBoundingClientRect();
+    const top = r.bottom - a.top + 4;
+    bPanel.style.top = top + 'px';
+    bPanel.style.left = Math.max(0, Math.min(r.left - a.left, a.width - bPanel.offsetWidth)) + 'px';
+    // pinned (full screen, the keyboard up), the app clips what overflows it: the list stays inside
+    bPanel.style.maxHeight = app.classList.contains('ml-pinned') ? Math.max(160, a.height - top - 8) + 'px' : '';
+    bFind.value = ''; bFilter();
+    const cur = B.byFile.get(S.file);
+    if (cur) cur.li.scrollIntoView({ block: 'center' }); else bList.scrollTop = 0;
+    if (!$('ml-app').classList.contains('ml-touch')) bFind.focus();   // no keyboard popping up over the list on a phone
+  }
+  function bClose(focus) {
+    if (bPanel.hidden) return;
+    bPanel.hidden = true; bBtn.setAttribute('aria-expanded', 'false'); bActive(null);
+    if (focus) bBtn.focus();
+  }
+  bBtn.addEventListener('click', () => bPanel.hidden ? bShow() : bClose());
+  bFind.addEventListener('input', bFilter);
+  bFind.addEventListener('keydown', e => {
+    const list = shown(), i = list.indexOf(B.act);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      bActive(list[e.key === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1)]);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const o = B.act || list[0];
+      if (o) openBuilding(o.file);
+    } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bClose(true); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') bClose(true); });
+  document.addEventListener('pointerdown', e => { if (!bPanel.hidden && !bPanel.contains(e.target) && !bBtn.contains(e.target)) bClose(); });
+  // the picker shows the building open now (a style building's name; blank for the visitor's own)
+  function markBuilding() {
+    const cur = B.byFile.get(S.file);
+    $('ml-building-name').textContent = cur ? cur.label : '';
+    bBtn.title = cur ? `${cur.group}: ${cur.label} (${cur.file})` : 'Open a building from a style';
+    for (const b of B.byFile.values()) b.li.setAttribute('aria-selected', String(b === cur));
+  }
+  let pyReady = null;
+  const pyStarted = new Promise(res => { pyReady = res; });
+  async function openBuilding(file) {
+    const b = B.byFile.get(file);
+    bClose(true);
+    if (!b) return;
+    const token = ++B.token;                      // a second pick while the first loads wins
+    if (!S.ready) status(`Opening ${b.label} once Python has started…`, 'busy');
+    await pyStarted;
+    const r = await send({ type: 'read', file });
+    if (token !== B.token) return;
+    if (!r.ok) { status(`${b.label} could not be opened: ${r.error}`, 'error'); return; }
+    // what the module page's "Open in the live editor" link holds (site_live.share_code), opened
+    // as an example is: unsaved changes to what was open are put aside, with a button to bring them back
+    designs.open({ building: r.text, file, title: '', theme: '', themeName: '', themeText: null }, { name: b.label }, '');
+  }
+  stats.openBuilding = openBuilding;              // for tests
+
   let designs = null;                             // designs.js, once the editors are up
   const changed = () => { S.edited = performance.now(); schedule(DEBOUNCE_MS); if (designs) designs.changed(); };
   const themeChanged = () => {
@@ -483,7 +582,10 @@ async function main() {
       const i = S.file ? manifest.examples.findIndex(e => e.file === S.file) : -1;
       S.example = i >= 0 ? manifest.examples[i] : null;
       if (i < 0 && !ex.querySelector('option[value=""]')) ex.add(new Option('Your own building', ''));
+      const none = ex.querySelector('option[value=""]');
+      if (none) none.text = B.byFile.has(S.file) ? '—' : 'Your own building';   // a style building: its picker names it
       ex.value = i >= 0 ? String(i) : '';         // a building of the visitor's own: no example's name
+      markBuilding();
       S.theme = manifest.themes.includes(c.theme) ? c.theme : '';
       th.value = S.theme;
       ed.set(c.building);
@@ -542,6 +644,7 @@ async function main() {
   if (!r.ok) { status('Python could not start: ' + r.error, 'error'); return; }
   stats.boot = { ...r.ms, total: Math.round(performance.now() - t0) };
   S.ready = true;
+  pyReady();                                      // a style building picked meanwhile opens now
   S.edited = performance.now(); schedule(0);      // what designs.start() put in the editor
 
   function schedule(ms) {

@@ -412,7 +412,7 @@ export function setupDesigns(app, page) {
       autocapitalize: 'off', autocomplete: 'off', enterkeyhint: 'done',
       onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); save({ name: input.value }); } } });
     const state = cur.id ? (d ? 'Unsaved changes' : 'Saved ' + when(cur.saved || store.get(cur.id)?.changed || Date.now()))
-                         : (d ? 'Not saved yet' : 'An example: save it to keep your own copy');
+                         : (d ? 'Not saved yet' : 'An example or a style building: save it to keep your own copy');
     head.append(
       el('label', { class: 'ml-dlabel', for: 'ml-d-name', text: 'This design' }),
       el('div', { class: 'ml-row' }, input,

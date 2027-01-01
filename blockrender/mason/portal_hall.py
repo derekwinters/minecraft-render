@@ -442,7 +442,7 @@ def build_portal_hall(w, site, box, h, y, p, u, a, d, walls, foot, floor, roof, 
         w.put(px, vtop, pz, u.cap)
     for x, z in _rim(0, W - 1, 0, D - 1):                # the ring's top row goes back under the ground round the hall
         if not ((HX0 <= x <= HX1 and HZ0 <= z <= HZ1) or in_bay(x, z)):
-            w.put(x, -1, z, ground[(x, z)].name)
+            w.put_block(x, -1, z, ground[(x, z)])
 
     # ---- walls: the bay's, then the hall's (the shared wall is the hall's back wall)
     def shell(x0, x1, z0, z1, t, band):

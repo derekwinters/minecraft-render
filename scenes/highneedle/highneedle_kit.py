@@ -13,7 +13,7 @@ z into the build, z = 0 the front face plane; box ranges inclusive.
 """
 import math
 
-from blockrender.world import ring
+from blockrender.world import ring, site_ground
 
 
 def disc(d, cx, cz):
@@ -328,11 +328,13 @@ def table(w, P, x, y, z):
 
 # ------------------------------------------------------------------ setting and pictures
 def ground(w, P, x0, x1, z0, z1, y=-1):
-    """A grass pad at y (the ground surface y + 1) under and round a building."""
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            if (x, y, z) not in w:
-                w.put(x, y, z, P['ground'])
+    """A grass pad at y (the ground surface y + 1) under and round a building:
+    the site's ground (site_ground), drawn but left off the module's materials."""
+    with site_ground():
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if (x, y, z) not in w:
+                    w.put(x, y, z, P['ground'])
 
 
 def render_views(w, name, title, views, out='out'):
@@ -356,10 +358,11 @@ def render_views(w, name, title, views, out='out'):
 
 def export_module(w, name, title, note, offset=(0, 64, 0), out='out'):
     """The module's 3D files: out/<name>_3d/<name>.litematic, .nbt and the
-    browser viewer, with the placement note."""
+    browser viewer, with the placement note; the viewer draws the grass pad
+    (the site's ground) but leaves it off its materials list."""
     import os
     from blockrender.export import export, Placement
     folder = os.path.join(out, f'{name}_3d')
     os.makedirs(folder, exist_ok=True)
     return export(w, os.path.join(folder, name), formats=('litematic', 'nbt', 'html'),
-                  placement=Placement(offset=offset), name=name, title=title, note=note)
+                  placement=Placement(offset=offset), name=name, title=title, note=note, site=False)
