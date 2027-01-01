@@ -81,25 +81,28 @@ the granary and the animal pens came later and were written in Mason from the st
 - **Farm** (`farm/farm.mason.yaml`): a fenced farmstead plot of four crop
   beds, each watered by a channel and lit by lanterns in it so the crops
   grow at night, paths between them, a scarecrow and a field barn with a
-  porch. Not in the village yet.
+  porch. The village stands it inside the drawn-out palisade, east of the
+  smithy.
 - **Granary and food store** (`granary/granary.mason.yaml`): a timber
   granary raised on stilts (`raised 3 on stilts`) with steps up to its door
   and a clear aisle between its bins, beside a store house of barrels and
-  chests round a smoking hearth. Not in the village yet.
+  chests round a smoking hearth. In the village across the farmstead lane
+  from the farm.
 - **Animal pens** (`animal_pens/animal_pens.mason.yaml`): a pig pen and a
   sheep fold either side of a lantern-lit walking path, each entered through
   a 3 x 3 airlock between two fence gates (the sheep's doubles as the
   shearing stall), each with a lean-to shelter, a trough and hay; a small
-  feed byre at the path's head. Not in the village yet: its README suggests
-  a spot just outside the palisade, east of the gate.
+  feed byre at the path's head. In the village beside the farm.
 - **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
-  straight run; `palisade_ring.mason.yaml` is the village's ring (no
-  pictures of its own).
+  straight run; `palisade_ring.mason.yaml` is the village's palisade, a
+  ring 81 across drawn out 62 east into a D (`extended 62 east`) round the
+  farmstead (no pictures of its own).
 - **Jetty and longship** (`jetty/jetty.mason.yaml`).
 - **Village concept** (`village/village.py`, a whole-style render): the
-  modules' Mason files stamped inside the ring by the water
+  modules' Mason files stamped inside the palisade by the water
   (`blockrender/mason/stamp.py`), the western dwellings mirrored, the
-  enchanting house at the head of the village behind the hall, the ground
+  enchanting house at the head of the village behind the hall, the farm,
+  granary and animal pens in the farmstead ground east of the old ring, the ground
   between them dressed with the Norse builders; an iso from each side, a
   labelled site plan, and a 3D viewer and schematic of the whole village.
 

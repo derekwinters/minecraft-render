@@ -19,12 +19,12 @@ readme = "README.md"
 [[render]]
 id = "village"
 title = "Village concept"
-summary = "The longhouse at the centre of an 81-across ring palisade, four dwellings (two with porches, two with store wings) and the smithy round it, the seer's enchanting house with its rune stones at the head of the village behind the hall, the gate toward the water with a gravel-edged path running on up the axis to the enchanting house's porch, fish racks on the beach and the jetty with the longship below it."
+summary = "The longhouse at the centre of an 81-across ring palisade drawn out 62 east round a farmstead (the farm, the granary and its store house, the animal pens along a lane of their own), four dwellings (two with porches, two with store wings) and the smithy round it, the seer's enchanting house with its rune stones at the head of the village behind the hall, the gate toward the water with a gravel-edged path running on up the axis to the enchanting house's porch, fish racks on the beach and the jetty with the longship below it."
 scene = ["village/village.py"]
 outputs = [
-  { glob = "out/frosthaven_village_iso.png", caption = "The whole village from the water side (front-left): the enchanting house's lantern rising behind the longhouse" },
-  { glob = "out/frosthaven_village_iso_back.png", caption = "From the landward side (back-right): the enchanting house and its rune stones nearest, the hall's back slope, the dwellings behind it, the woods" },
-  { glob = "out/frosthaven_village_plan.png", caption = "Site plan from above, water at the bottom, every building labelled, the enchanting house and its rune stones among them" },
+  { glob = "out/frosthaven_village_iso.png", caption = "The whole village from the water side (front-left): the enchanting house's lantern rising behind the longhouse, the farmstead inside the drawn-out palisade on the east" },
+  { glob = "out/frosthaven_village_iso_back.png", caption = "From the landward side (back-right): the enchanting house and its rune stones nearest, the hall's back slope, the dwellings behind it, the farm, granary and pens on the east, the woods" },
+  { glob = "out/frosthaven_village_plan.png", caption = "Site plan from above, water at the bottom, every building labelled: the ring palisade drawn out east round the farm, the granary and store house and the animal pens" },
 ]
 exports = [
   { glob = "out/frosthaven_village_3d/frosthaven_village_viewer.html", caption = "Layer-by-layer 3D viewer of the whole village" },

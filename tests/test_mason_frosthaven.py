@@ -32,7 +32,8 @@ FROSTHAVEN = os.path.join(ROOT, 'scenes', 'frosthaven')
 # digests are of that, every other block unchanged. The longhouse's digest is since of its
 # feasting tables (two tables in line with the fire off both ends of its kerb, stools, props,
 # a keg; the old 2-long slab tables gone), and the longhouse's and the jetty's of the dragon
-# tongues in red nether brick stairs (red terracotta has no stairs).
+# tongues in red nether brick stairs (red terracotta has no stairs). The ring's digest is since of
+# its drawing out 62 to the east (`extended 62 east, corners rounded 12`) round the farmstead.
 DESIGN = {
     'longhouse/longhouse': (2431, 'cd0341a2a28a067a6e0505c06da40e4711f4c9b9c44e73ff9765d9e95111d304'),
     'dwelling/dwelling': (1066, '2475936ef9b30b3956053c4fa45fa1848f81cd47ce16a52b403e42bcd03be39a'),
@@ -41,7 +42,7 @@ DESIGN = {
     'smithy/smithy': (633, '7f6b99d5f1191c58a2982c493a87d9fd258836b87119d79467aff2f6b9dd09c1'),
     'palisade/palisade': (1118, '01bc75bd0949a12302c65bd3dab684d56fff2ea704e533d3939eeea9d77bc973'),
     'jetty/jetty': (4238, '0a7033596e11742f71ff713020e876d767984235f01483ffbdc0d837ff8b82d2'),
-    'palisade/palisade_ring': (9003, '800ddcaa51e106c78e2ee83c329cfa3c9190a38544cdd2877f383fef95846a50'),
+    'palisade/palisade_ring': (15403, '53c659631121861fe7ee1c0fda0b7c3994e964f32dcfd330687e25ec8d18f170'),
 }
 
 
@@ -110,13 +111,49 @@ class Words(unittest.TestCase):
         self.assertEqual(b.norse['gate']['z'], min(z for x, z in cells if x == 0))
         self.assertEqual(b.norse['gate']['z'], -40)
 
+    RING = '''theme: frosthaven
+site: 40x24 blocks
+buildings:
+  - name: house
+    at: {left: 11, front: 11}
+    palisade: {ring: 21, centred at: 0 0, extended: 15, corners rounded: 4, gate gap: 4}
+'''
+
+    def test_a_ring_extended_east_is_a_closed_d(self):
+        from blockrender.world import disc
+        b = self.build(self.RING)
+        cells = set(b.norse['palisade']['cells'])
+        rows = [z for x, z in disc(21, 0, 0) if x == 0]
+        self.assertEqual(max(x for x, z in cells), 25)                    # 10.5 + 15 past the centre
+        self.assertEqual({z for x, z in cells if x == 15}, {min(rows), max(rows)})   # straight runs on the ring's rows
+        self.assertEqual({x for x, z in cells if x < 0}, {x for x, z in disc(21, 0, 0) if x < 0})   # the west half
+        self.assertNotIn((25, min(rows)), cells)                          # the far corners rounded
+        from collections import deque                                     # closed: nothing inside leads out
+        seen, todo = {(12, 0)}, deque([(12, 0)])
+        while todo:
+            x, z = todo.popleft()
+            for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if n not in seen and n not in cells and -14 <= n[0] <= 28 and abs(n[1]) <= 14:
+                    seen.add(n)
+                    todo.append(n)
+        self.assertNotIn((27, 0), seen)
+        self.assertNotIn((0, -13), seen)
+
+    def test_only_a_ring_is_extended(self):
+        with self.assertRaises(MasonError):
+            self.build(self.RING.replace('    palisade: {ring: 21, centred at: 0 0, extended: 15, corners rounded: 4, gate gap: 4}',
+                                         '    palisade:\n      run: {from: -5, to: 5}\n      extended: 15'))
+        with self.assertRaises(MasonError):
+            self.build(self.RING.replace('corners rounded: 4', 'corners rounded: 11'))
+
 
 class Village(unittest.TestCase):
     def test_the_village_stamps_the_modules(self):
         sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
         import importlib
         v = importlib.import_module('village')
-        self.assertEqual(len(v.world.blocks), 28623)   # 27659 before the longhouse's feasting tables, 27684 before the enchanting house
+        self.assertEqual(len(v.world.blocks), 47883)   # 27659 before the longhouse's feasting tables, 27684 before the
+        #                                                enchanting house, 28623 before the farmstead and the drawn-out palisade
         lh = v.info['lh']
         self.assertEqual((lh['x0'], lh['z0'], lh['x1']), (-14, -5, 14))
         # the western dwellings are mirrored: the door in the east gable
@@ -133,7 +170,8 @@ class Village(unittest.TestCase):
         return importlib.import_module('village')
 
     def through(self, b):
-        return (b is None or b.name in self.THROUGH or b.name.endswith(('_door', '_carpet', '_pressure_plate'))
+        return (b is None or b.name in self.THROUGH
+                or b.name.endswith(('_door', '_fence_gate', '_carpet', '_pressure_plate'))   # a gate a player opens
                 or b.name.endswith('_trapdoor') and str(b.props.get('open')).lower() == 'true')
 
     def reach(self, w, start, on=None):
@@ -150,7 +188,7 @@ class Village(unittest.TestCase):
         while todo:
             x, z = todo.popleft()
             for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
-                if n not in seen and max(abs(n[0]), abs(n[1])) <= 80 and ok(*n):
+                if n not in seen and -80 <= n[0] <= 120 and abs(n[1]) <= 80 and ok(*n):
                     seen.add(n)
                     todo.append(n)
         return seen
@@ -207,6 +245,76 @@ class Village(unittest.TestCase):
         for z in range(lh['zc'] + 12, porch[1] + 1):
             self.assertEqual((w.get(eh['door_x'] - 2, 0, z).name, w.get(eh['door_x'] + 2, 0, z).name),
                              ('gravel', 'gravel'), z)
+
+    def closed(self):
+        """(the village, the cells inside its palisade with the gate shut), checking the
+        palisade is closed but for its gate."""
+        v = self.village()
+        ring = dict(v.STAMPS)['palisade_ring.mason.yaml']
+        logs = {(x, z) for (x, y, z), b in ring.world.items() if y == 2 and b.name.endswith('_log')}
+        zg = v.info['zg']
+
+        def flood(start, shut):
+            from collections import deque
+            seen, todo = {start}, deque([start])
+            while todo:
+                x, z = todo.popleft()
+                for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                    if n not in seen and -46 <= n[0] <= 106 and abs(n[1]) <= 46 and n not in logs | shut:
+                        seen.add(n)
+                        todo.append(n)
+            return seen
+        gate = {(x, zg) for x in range(-4, 5)}
+        inside = flood((0, 0), gate)                             # the gate shut: nothing leads out
+        self.assertNotIn((-44, 0), inside)
+        self.assertIn((-44, 0), flood((0, 0), set()))            # open, it does
+        self.assertTrue({(80, 0), (101, 20), (101, -20), (80, 38), (80, -39)} <= inside)
+        self.assertEqual(max(x for x, z in logs), 102)           # the east wall
+        return v, inside
+
+    def test_the_drawn_out_palisade_is_closed_but_for_its_gate(self):
+        self.closed()
+
+    def test_the_farm_granary_and_pens_stand_inside_the_palisade_in_nobodys_way(self):
+        v, inside = self.closed()
+        stamps = dict(v.STAMPS)
+        walk = dict(v.STAMPS)['palisade_ring.mason.yaml'].build.norse['palisade']['walk']
+        for name in ('farm.mason.yaml', 'granary.mason.yaml', 'animal_pens.mason.yaml'):
+            st = stamps[name]
+            with self.subTest(name):
+                cells = {(x, y, z) for (x, y, z), _ in st.world.items() if y >= 1}
+                self.assertGreater(len(cells), 500)
+                cols = {(x, z) for x, _, z in cells}
+                self.assertEqual(sorted(cols - inside), [])       # inside the wall
+                self.assertFalse(cols & set(walk))                # and off its fighting walk
+                for (x, y, z), blk in st.world.items():           # nothing laid over it afterwards
+                    self.assertEqual(v.world.get(x, y, z).name, blk.name, (x, y, z))
+                for other, st2 in v.STAMPS:                       # nor over anything else
+                    if st2 is not st:
+                        self.assertFalse({c for c, _ in st2.world.items() if c[1] >= 1} & cells, other)
+
+    def test_the_farmstead_doors_and_gates_are_on_the_paths(self):
+        v = self.village()
+        w, zg = v.world, v.info['zg']
+        paths = self.reach(w, (0, zg), on=('dirt_path', 'spruce_planks'))   # the paths and the porches' floors
+        near = lambda x, z: any((x + dx, z + dz) in paths for dx in range(-3, 4) for dz in range(-3, 4)
+                                if abs(dx) + abs(dz) <= 3)      # noqa: E731
+        stamps = dict(v.STAMPS)
+        for name in ('farm.mason.yaml', 'granary.mason.yaml', 'animal_pens.mason.yaml'):
+            st = stamps[name]
+            ways = [(x, z) for (x, y, z), b in st.world.items()     # its doors, and the farm's field gate
+                    if y == 1 and (b.name.endswith('_door') or name == 'farm.mason.yaml' and b.name.endswith('_gate'))]
+            self.assertTrue(ways, name)
+            for x, z in ways:
+                self.assertTrue(near(x, z), (name, x, z))
+        pens = stamps['animal_pens.mason.yaml']                   # the pens' entrance path, off the lane
+        self.assertTrue(tuple(int(c // 1) for c in pens.point(4.5, 0, -19.5))[::2] in paths)
+        g = stamps['granary.mason.yaml']                          # the raised granary's door, up its steps
+        door = tuple(int(c // 1) for c in g.point(0.5, 3.5, 3.5))
+        self.assertEqual(w.get(*door).name, 'spruce_door')
+        foot = tuple(int(c // 1) for c in g.point(-2.5, 0.5, 3.5))
+        self.assertEqual(w.get(*foot).name, 'spruce_stairs')
+        self.assertTrue(near(foot[0], foot[2]), foot)
 
     def test_every_frosthaven_block_is_vanilla(self):
         sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))

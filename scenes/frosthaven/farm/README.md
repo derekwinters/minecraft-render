@@ -36,12 +36,16 @@ The crops are pasted fully grown. The item frames (the tools and the seed
 sign) are entities: the 3D files leave them out and the placement note lists
 them. No animal pens: those are a separate design.
 
-Not in the village yet (`village/village.py` is unchanged): see the open
-questions.
+In the village (`village/village.py`) it stands inside the palisade, in
+the farmstead ground the ring was drawn out east for: turned half round so
+its gate opens north onto the farmstead lane (fence x 38 to 62, z -37 to 2,
+the barn at its south end), the animal pens beside it to the east and the
+granary across the lane (village README).
 
 ## Open questions
 
 - Every size: the beds (9 x 9 suits one channel each), the number of beds,
   the barn.
 - Pumpkins, melons or flax beds as well, or more wheat.
-- Its place: outside the palisade on the landward side, by the gate.
+- Its place in the village (inside the drawn-out palisade, east of the
+  smithy) is a layout proposal.
