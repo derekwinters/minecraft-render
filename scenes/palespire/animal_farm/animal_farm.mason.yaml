@@ -1,0 +1,212 @@
+# The Palespire animal farm: a small village livestock farm for the town round
+# the castle. At its head a tall stone byre-barn with its 45-degree deepslate
+# brick gable to the street: cow stalls down both side walls of the ground
+# floor either side of a 3-wide aisle, a hay loft above reached by a ladder at
+# the aisle's end, a pair of pointed barn doors below and a pointed hay door
+# over them opening onto a ledge under a hoist beam, stone brick corner
+# pilasters, pointed windows (the style's open holes in the loft, no glass;
+# iron bars in the byre's, so no cow steps out of a hole a block up) and a
+# 3 x 3 turret corbelled out of the front-right corner under a deepslate
+# brick spire, so it reads as Palespire, not a greymantle barn.
+# In front of it a 3-wide dirt path runs from the street to the barn doors
+# between four fenced pens, two a side, each with a gate onto the path:
+# cows front-left (a hay rack and a water trough), pigs front-right (a mud
+# wallow, a composter and a trough), sheep back-left (on grass, which they
+# eat to grow their wool back) and chickens back-right round a little stone
+# and timber coop with a pointed deepslate brick roof and a spire finial.
+# Feed barrels and a composter by the barn doors, lanterns on the pen corner
+# posts and a lantern post either side of the way in.
+# Fences are single spruce fences (no farm animal jumps a fence or a gate),
+# each ring closed at every corner; troughs and feed stand a block in from the
+# fence so nothing can jump out off them.
+#
+# Named sizes (Sources: USER = stated by the user, ESTIMATE = proposed here;
+# no build yet, so every size is a proposal):
+#   BARN_WIDE          11  ESTIMATE  across the front, corner to corner (the pilasters 1 more each side)
+#   BARN_DEEP           9  ESTIMATE  room for two stalls a side, 3 deep each, and the aisle
+#   STOREY_ROWS         4  USER      4 rows of air over each floor, the next floor on row 5 (the tower hall's)
+#   BARN_STOREYS        2  ESTIMATE  the byre below, the hay loft above
+#   ROOF_PITCH         45  USER      degrees: the tower hall's accepted pitch
+#   TURRET_WIDE         3  ESTIMATE  corbelled a block out of the front and the right wall
+#   TURRET_TALL        10  ESTIMATE  rows of wall, from 3 under the walls' top past the ridge
+#   WINDOW_TALL         3  ESTIMATE  2 wide, open, the top row a pointed arch
+#   AISLE               x 4 to 6     ESTIMATE  3 wide, from the barn doors to the back wall, the ladder at x 4
+#   STALL               2 x 3        ESTIMATE  inside each stall's fence: x 1-2 / 8-9, z 1-3 and 5-7
+#   PATH                x 4 to 6, z -20 to -1   ESTIMATE  3 wide, coarse dirt edges at x 3 and 7
+#   PEN_RING_LEFT       x -9 to 2    ESTIMATE  10 inside across
+#   PEN_RING_RIGHT      x 8 to 19    ESTIMATE  10 inside across
+#   PEN_FRONT_ROWS      z -19 to -11 ESTIMATE  7 inside deep (cows, pigs)
+#   PEN_BACK_ROWS       z -11 to -3  ESTIMATE  7 inside deep (sheep, chickens), sharing row z -11
+#   COOP                x 14 to 18, z -9 to -7   ESTIMATE  5 x 3, walls 3 rows, ridge y 5, finial y 7
+#   HERD               cows 4 + 3 stalled, pigs 4, sheep 5, chickens 6   ESTIMATE
+# Places are counted from the barn's front-left corner (x across the front, y up
+# from the floor course, z into the barn; the pens at negative z, in front of
+# it); the barn's walking level is y 1, the yard's grass y -1, so things in the
+# pens stand at y 0.
+theme: palespire                      # scenes/palespire/palespire.theme
+site: 31x30 blocks                    # ESTIMATE: the pens 29 across, the path to the barn's back 29 deep
+
+buildings:
+  - name: house
+    at: {left: 10, front: 20}         # ESTIMATE: the pens and the path in front of the barn
+    box: {wide: 11, deep: 9, tall: 4} # BARN_WIDE, BARN_DEEP, STOREY_ROWS
+    storeys: 2                        # BARN_STOREYS: byre and hay loft
+    corners: {block: stone bricks, standing out: yes}   # the style's 2 x 2 corner pilasters
+    doors: {wall: front and front upstairs, wide: 2, arched: yes}   # barn doors, and the hay door over them onto a ledge
+    windows:
+      tall: 3                         # WINDOW_TALL
+      wide: 2
+      open: yes                       # the style's open holes: a byre wants air, not glass
+      arched: yes                     # pointed heads
+      front: 0                        # the front is the doors, the hay door and the turret
+      left: 2
+      right: 2
+      back: 1
+    trim: yes                         # stone brick lintels and sills (theme)
+    roof: {style: gable, ridge: front to back, steep: no, solid: yes}   # ROOF_PITCH; solid: no dark void over the loft
+    tower: {where: front right, wide: 3, tall: 10, corbelled: yes, spire: yes}   # TURRET_WIDE, TURRET_TALL
+    blocks:
+      # ---- the byre: two stalls a side, each a 2 x 3 pen behind a fence with a gate onto the aisle
+      - spruce fence at 3 0 1 to 3 0 7              # the left stalls' front fence ...
+      - spruce fence gate at 3 0 2, facing right    # ... a gate into each
+      - spruce fence gate at 3 0 6, facing right
+      - spruce fence at 1 0 4 to 2 0 4              # the divider between them
+      - spruce fence at 7 0 1 to 7 0 7              # the right stalls, mirrored
+      - spruce fence gate at 7 0 2, facing left
+      - spruce fence gate at 7 0 6, facing left
+      - spruce fence at 8 0 4 to 9 0 4
+      - hay block at 1 0 1                          # a hay rack and a water trough in each stall
+      - water cauldron at 1 0 3
+      - hay block at 1 0 7
+      - water cauldron at 1 0 5
+      - hay block at 9 0 1
+      - water cauldron at 9 0 3
+      - hay block at 9 0 7
+      - water cauldron at 9 0 5
+      - cow at 2 0 2, facing right                  # two cows stalled for milking
+      - cow at 2 0 6, facing right
+      - cow at 8 0 6, facing left                   # a third in the right back stall, the front one free
+      - lantern at 5 3 2, hanging                   # lanterns hung from the loft floor over the aisle
+      - lantern at 5 3 5, hanging
+      - lantern at 2 3 5, hanging
+      - lantern at 8 3 2, hanging
+      # ---- iron bars in the ground-floor windows: air and light for the byre, and no cow steps out
+      - iron bars at 0 1 2 to 0 2 3
+      - iron bars at 0 1 5 to 0 2 6
+      - iron bars at 10 1 2 to 10 2 3
+      - iron bars at 10 1 5 to 10 2 6
+      - iron bars at 5 1 8 to 6 2 8
+      # ---- the ladder to the loft at the aisle's end, beside the back window, through a hole in the loft floor
+      - ladder at 4 0 7 to 4 5 7, facing front
+      # ---- the hay loft: hay stacked along both sides, the middle clear from the hay door to the ladder
+      - hay block at 1 5 1 to 3 6 7
+      - hay block at 1 7 3 to 2 7 6
+      - hay block at 7 5 1 to 9 6 7
+      - hay block at 8 7 3 to 9 7 6
+      - hay block at 6 5 1                          # a bale just in from the hay door
+      - lantern at 5 5 4
+      # ---- the hoist over the hay door: a spruce beam out of the gable, a chain and a bale on it
+      - spruce log at 5 9 -2 to 5 9 0, axis z
+      - chain at 5 7 -2 to 5 8 -2
+      - hay block at 5 6 -2
+      # ---- by the barn doors: feed barrels and a composter, a block off the path
+      - barrel at 1 0 -2, facing up                 # wheat
+      - barrel at 2 0 -2, facing up                 # carrots and potatoes
+      - composter at 8 0 -2
+      - barrel at 9 0 -2, facing up                 # seeds
+      # ---- the path: dirt path 3 wide between coarse dirt edges, the street to the barn doors
+      - coarse dirt at 3 -1 -20 to 7 -1 -1
+      - dirt path at 4 -1 -20 to 6 -1 -1
+      - spruce fence at 3 0 -20 to 3 1 -20          # a lantern post either side of the way in
+      - lantern at 3 2 -20
+      - spruce fence at 7 0 -20 to 7 1 -20
+      - lantern at 7 2 -20
+      # ---- the cow pen, front-left: fence ring x -9 to 2, z -19 to -11
+      - spruce fence at -9 0 -19 to 2 0 -19
+      - spruce fence at -9 0 -11 to 2 0 -11
+      - spruce fence at -9 0 -18 to -9 0 -12
+      - spruce fence at 2 0 -18 to 2 0 -12
+      - spruce fence gate at 2 0 -15, facing right
+      - coarse dirt at -1 -1 -17 to 1 -1 -13        # trodden bare inside the gate
+      - hay block at -7 0 -18 to -6 0 -18           # the hay rack
+      - water cauldron at -6 0 -14 to -5 0 -14      # the trough, a block in from the fence
+      - cow at -3 0 -16, facing left
+      - cow at -7 0 -15, facing right
+      - cow at -4 0 -13, facing front
+      - cow at -1 0 -17, facing back
+      # ---- the pig pen, front-right: fence ring x 8 to 19, z -19 to -11
+      - spruce fence at 8 0 -19 to 19 0 -19
+      - spruce fence at 8 0 -11 to 19 0 -11
+      - spruce fence at 8 0 -18 to 8 0 -12
+      - spruce fence at 19 0 -18 to 19 0 -12
+      - spruce fence gate at 8 0 -15, facing left
+      - coarse dirt at 9 -1 -18 to 18 -1 -12        # rooted up
+      - mud at 14 -1 -17 to 17 -1 -15               # the wallow
+      - composter at 10 0 -18                       # the swill
+      - water cauldron at 11 0 -13 to 12 0 -13      # the trough
+      - pig at 12 0 -16, facing left
+      - pig at 15 0 -16, facing front
+      - pig at 16 0 -13, facing right
+      - pig at 10 0 -15, facing back
+      # ---- the sheep pen, back-left: fence ring x -9 to 2, z -11 to -3 (its front row the cow pen's back)
+      - spruce fence at -9 0 -3 to 2 0 -3
+      - spruce fence at -9 0 -10 to -9 0 -4
+      - spruce fence at 2 0 -10 to 2 0 -4
+      - spruce fence gate at 2 0 -7, facing right
+      - water cauldron at -6 0 -5 to -5 0 -5        # the trough
+      - sheep at -6 0 -8, facing left
+      - sheep at -3 0 -9, facing front
+      - black sheep at -7 0 -6, facing right
+      - sheep at -1 0 -6, facing back
+      - sheep at -4 0 -5, facing left
+      # ---- the chicken run, back-right: fence ring x 8 to 19, z -11 to -3
+      - spruce fence at 8 0 -3 to 19 0 -3
+      - spruce fence at 8 0 -10 to 8 0 -4
+      - spruce fence at 19 0 -10 to 19 0 -4
+      - spruce fence gate at 8 0 -7, facing left
+      - coarse dirt at 9 -1 -6 to 13 -1 -4          # scratched bare
+      - composter at 10 0 -9                        # the grain bin
+      - water cauldron at 11 0 -5                   # the drinker
+      # the coop: a stone brick foot, spruce walls, a pointed deepslate brick roof and a spire finial
+      - stone bricks at 14 0 -9 to 18 0 -7
+      - spruce planks at 14 1 -9 to 18 2 -7
+      - stripped spruce log at 14 0 -9 to 14 2 -9   # corner posts
+      - stripped spruce log at 18 0 -9 to 18 2 -9
+      - stripped spruce log at 14 0 -7 to 14 2 -7
+      - stripped spruce log at 18 0 -7 to 18 2 -7
+      - air at 15 1 -8 to 17 2 -8                   # the inside
+      - hay block at 15 1 -8                        # nests
+      - hay block at 17 1 -8
+      - air at 16 0 -9 to 16 1 -9                   # the hens' door ...
+      - spruce slab at 16 0 -10                     # ... and its step
+      - deepslate brick stairs at 13 3 -10 to 19 3 -10, facing back   # the roof, ridge along x
+      - deepslate brick stairs at 13 3 -6 to 19 3 -6, facing front
+      - deepslate brick stairs at 13 4 -9 to 19 4 -9, facing back
+      - deepslate brick stairs at 13 4 -7 to 19 4 -7, facing front
+      - deepslate brick slab at 13 5 -8 to 19 5 -8
+      - spruce planks at 14 3 -9 to 14 3 -7         # the gable ends
+      - spruce planks at 18 3 -9 to 18 3 -7
+      - spruce planks at 14 4 -8
+      - spruce planks at 18 4 -8
+      - deepslate bricks at 16 5 -8                 # the spire finial on the ridge
+      - deepslate brick wall at 16 6 -8
+      - chain at 16 7 -8
+      - chicken at 11 0 -8
+      - chicken at 12 0 -5
+      - chicken at 10 0 -6
+      - chicken at 13 0 -8
+      - chicken at 16 0 -5
+      - chicken at 17 0 -4
+      # ---- lanterns on the pens' corner posts
+      - lantern at -9 1 -19
+      - lantern at 2 1 -19
+      - lantern at -9 1 -11
+      - lantern at 2 1 -11
+      - lantern at -9 1 -3
+      - lantern at 2 1 -3
+      - lantern at 8 1 -19
+      - lantern at 19 1 -19
+      - lantern at 8 1 -11
+      - lantern at 19 1 -11
+      - lantern at 8 1 -3
+      - lantern at 19 1 -3
