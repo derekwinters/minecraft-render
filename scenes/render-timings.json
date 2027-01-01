@@ -1,7 +1,14 @@
 {
   "schema": 1,
   "note": "Seconds each scene took to render, for render --shard I/N (docs/tools/render-cli.md). Regenerate with: python -m blockrender.tools render --all --clean, then python -m blockrender.tools render-timings. \"together\" lists scene path patterns that must render on one shard (they share an on-disk cache).",
-  "together": [],
+  "together": [
+    [
+      "scenes/lothras/lothras.py",
+      "scenes/lothras/interiors_render.py",
+      "scenes/lothras/bazaar_render.py",
+      "scenes/lothras/streets_render.py"
+    ]
+  ],
   "seconds": {
     "scenes/colour-themes/boards.py": 82.4,
     "scenes/dwarven/bridge/bridge_renders.py": 18.6,

@@ -292,7 +292,9 @@ holds the seconds each scene took, which the split (R13) and the start order
 `together` is a list of lists of scene path patterns (`fnmatch`, relative to
 the root); the scenes one entry matches always run on one shard. It is
 edited by hand, for scenes that share an on-disk cache under `out/_<name>/`,
-so the cache is built once instead of on every shard.
+so the cache is built once instead of on every shard. The repository's file
+keeps the Lothras scenes together: they share the city that
+`scenes/lothras/citycache.py` builds once into `out/_lothras/`.
 
 The times need only be roughly right: a new scene counts as the median
 until the file is updated, and a stale time only makes the shards less even.
