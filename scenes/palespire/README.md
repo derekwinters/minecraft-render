@@ -76,6 +76,15 @@ On `main` the style holds these modules:
   a two-storey enchanting chamber lit by twin lancets under a stepped
   quatrefoil on three faces, its table in a ring of all 15 bookshelves
   (level 30). See `enchanting_house/README.md`.
+- **Mill and granary** (`mill/`): food processing and storage. A slender
+  square stone windmill tower (corner pilasters, string courses, open slits,
+  a deepslate brick pyramid cap, four sails on its front) with five floors
+  joined by a ladder and a grindstone millstone driven by an upright shaft,
+  against a granary hall (a workshop hall written in Mason,
+  `mill/granary.mason.yaml`) with a bake oven corner, a composter for a
+  farmer, a grain loft under the roof and a cool storage cellar, each reached
+  by a stair; every room lit. Stamped into the scene `mill/mill.py`. See
+  `mill/README.md`.
 
 Mason buildings take their blocks from the style's theme,
 `palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
@@ -94,6 +103,7 @@ python -m blockrender.mason build scenes/palespire/homes/
 python -m blockrender scenes/palespire/homes/homes_street.py
 python -m blockrender.mason build scenes/palespire/animal_farm/animal_farm.mason.yaml
 python -m blockrender.mason build scenes/palespire/enchanting_house/enchanting_house.mason.yaml
+python -m blockrender scenes/palespire/mill/mill.py
 ```
 
 ## What makes it Palespire
