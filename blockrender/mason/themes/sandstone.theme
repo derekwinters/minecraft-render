@@ -13,5 +13,5 @@ patio: acacia
 balcony: acacia
 windows: glass panes
 trim: polished granite
-roof: polished granite, steep
+roof: polished granite, pitch steep
 chimney: sandstone

@@ -46,7 +46,7 @@ buildings:
       front: [2, 7]
       each side: [4]
     # 45 degrees, the ridge along x on the centre row at y 10; no eaves
-    roof: {style: gable, steep: no, flush: yes, full ridge: yes}
+    roof: {style: gable, pitch: normal, flush: yes, full ridge: yes}
     # the forge's stack over the hood, x 6..9 (flue_x 7..8 and a block either side), 3 deep;
     # stack_over 1, then the slab cap, open over the flue
     chimney:

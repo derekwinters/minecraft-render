@@ -15,4 +15,4 @@ buildings:
     windows: {per wall: 3, tall: 3, wide: 2, arched: yes}
     trim: yes
     patio: front, 3 deep, 15 wide, on the ground, roofed flat with quartz block, 2 storeys tall, 6 quartz pillar columns
-    roof: {style: gable, ridge: front to back, low pitched: yes}
+    roof: {style: gable, ridge: front to back, pitch: low}

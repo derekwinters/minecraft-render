@@ -10,7 +10,7 @@ title = "Armory and smithy, textured walls"
 name = "armory_textured"
 
 [house]                        # the house's lines, said again
-roof = "gable, not steep, flush at the sides, full ridge, eaves on stone brick corbels"
+roof = "gable, pitch normal, flush at the sides, full ridge, eaves on stone brick corbels"
 plinth = "cobblestone, at the back and sides"
 buttresses = "2 high, at 2 and 6 from the front, on the sides"
 

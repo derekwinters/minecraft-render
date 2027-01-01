@@ -72,7 +72,7 @@ class PalespireTowerHall(unittest.TestCase):
     def test_the_palespire_blocks(self):
         x, r = self.b.box, self.b.roof
         self.assertEqual((x.walls, x.foot, x.floor), ('stone', 'stone_bricks', 'spruce_planks'))
-        self.assertFalse(r.steep)                       # USER: "more shallow roof pitch": the tower hall turns the theme's steep off
+        self.assertEqual(r.pitch, 'normal')             # USER: "more shallow roof pitch": the tower hall's over the theme's steep
         self.assertIn('deepslate_brick_stairs', self.blocks)
         self.assertFalse(x.weathered)                    # palespire weathers low down only, Mason up the whole wall
 

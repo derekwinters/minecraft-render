@@ -13,5 +13,5 @@ patio: mangrove
 balcony: mangrove
 windows: glass panes
 trim: mangrove planks
-roof: mangrove, steep
+roof: mangrove, pitch steep
 chimney: mud bricks

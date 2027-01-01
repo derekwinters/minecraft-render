@@ -14,10 +14,13 @@ block the house's file names wins over the theme's, part by part
 theme leaves out is plain's, and a file without `theme:` is built in plain
 (themes/plain.theme), Mason's own blocks.
 
-A theme line may also carry a mark for how its part looks: `weathered` on
-the walls line, `steep` on the roof line (MARKS). The house's own line
-wins here too: `walls: not weathered` and `roof: gable, not steep` turn a
-theme's mark off.
+A theme line may also say how its part looks: the mark `weathered` on the
+walls line (MARKS), and a pitch on the roof line (`roof: deepslate tiles,
+pitch steep`: low, normal or steep, as roof.py reads it), every sloping
+roof's pitch where the house's line says none (a `pitch low` only on a hip
+or gable; a shed keeps the normal pitch). The house's own line wins here
+too: `walls: not weathered` turns a theme's mark off, and `roof: gable,
+pitch normal` is the normal pitch under a steep theme.
 
 Mason looks for <name>.theme in the house file's own folder, then in each
 style's folder (scenes/<style>/), then in themes/ here.
@@ -35,7 +38,7 @@ import re
 from .doors import door_block
 from .foundation import read_theme_foundation
 from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
-from .roof import STEEP, roof_block
+from .roof import read_pitch, roof_block
 from .swap import read_swap, swap_blocks, swapped_text
 from .walls import STANDING_OUT, WEATHERED, read_floor, read_walls
 from .windows import window_block
@@ -60,8 +63,9 @@ LOOKS = {                 # the words a theme can set, in the order of the word 
 EXAMPLE = {'foundation': 'cobblestone', 'corners': 'oak logs', 'stairs': 'spruce', 'door': 'dark oak',
            'patio': 'spruce', 'balcony': 'spruce', 'windows': 'glass panes', 'trim': 'polished diorite',
            'roof': 'deepslate tiles', 'chimney': 'cobblestone'}   # a block for each, for messages
-MARKS = {'walls': ('weathered', WEATHERED), 'roof': ('steep', STEEP)}   # how a part looks, the
-                          # one mark a theme may carry on a line; the rest of a line's marks are parts
+MARKS = {'walls': ('weathered', WEATHERED)}   # how a part looks, the one mark a theme may carry on a
+                          # line; the rest of a line's marks are parts
+PITCH = 'pitch'           # the theme's roof pitch: (the pitch, 'pitch steep' as written), under this key
 LACKING = 'lacking'    # {block: message}: what the theme's swaps couldn't make (swap.py), a mistake if built
 SPLIT = ('walls', 'floor')    # lines read part by part: the theme's upstairs stays under the file's block
 
@@ -140,20 +144,27 @@ def load_theme(path, within=(), later=frozenset()):
         if value == 'yes':
             _err(src, n, f"a theme names the block itself, like '{word}: {EXAMPLE.get(word, 'stone bricks')}'")
         said[word] = n
-        if word in MARKS:                               # 'roof: deepslate tiles, steep'
+        if word in MARKS:                               # 'walls: stone bricks, weathered'
             mark, names = MARKS[word]
             on, value = _flag(src, n, value, names)
             if on is not None:
                 got[mark] = (on, mark if on else 'not ' + mark)
             if not value:                               # 'walls: weathered': plain's blocks, weathered
                 continue
+        if word == 'roof':                              # 'roof: deepslate tiles, pitch steep'
+            pitch, value = read_pitch(src, n, value, 'roof: deepslate tiles, pitch steep')
+            if pitch is not None:
+                got[PITCH] = (pitch, f'pitch {pitch}')
+            if not value:                               # 'roof: pitch steep': plain's block, steep
+                continue
         if word == 'corners' and _flag(src, n, value, STANDING_OUT)[0] is not None:
             _err(src, n, "a theme gives the corners' block, and the house says what it has: "
                          "'standing out' goes in the house's own 'corners:' line")
         if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
-            mark = f" and may add '{MARKS[word][0]}'" if word in MARKS else ''
+            more = MARKS[word][0] if word in MARKS else 'pitch steep' if word == 'roof' else ''
+            mark = f" and may add '{more}'" if more else ''
             _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
-                         f"{', ' + MARKS[word][0] if mark else ''}'; the rest goes in the house's own '{word}:' line")
+                         f"{', ' + more if more else ''}'; the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
         if word == 'walls' and look[6]:
             _err(src, n, "a theme gives the walls' blocks, and the house says what it has: 'open' goes in "

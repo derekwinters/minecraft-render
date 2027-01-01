@@ -1,0 +1,39 @@
+# Step 137: a roof's pitch. Three of the step 136 cottage's houses side
+# by side, the same gable of spruce on each, at each of the three pitches:
+# pitch: low (a block up for every two in, slabs and then full blocks, a
+# hip or gable only), pitch: normal (a block up for every one, all stairs:
+# the default, as every roof before this step) and pitch: steep (two up
+# for every one, a full block under each stair). The rise names each too:
+# pitch: 1/2, pitch: 1 and pitch: 2. On a Mason line it is a part of the
+# roof line, like 'roof: gable, spruce, pitch steep'. The ridges run front to
+# back so the front elevation shows each gable's profile.
+site: 3x1 chunks
+yard: grass
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 9, deep: 7, tall: 4}
+    walls: {block: oak planks, foot: cobblestone}
+    corners: oak logs
+    door: {wall: front, block: spruce}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: spruce, ridge: front to back, pitch: low}
+
+  - name: middle
+    at: {left: 19, front: 4}
+    box: {wide: 9, deep: 7, tall: 4}
+    walls: {block: oak planks, foot: cobblestone}
+    corners: oak logs
+    door: {wall: front, block: spruce}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: spruce, ridge: front to back, pitch: normal}
+
+  - name: far
+    at: {left: 34, front: 4}
+    box: {wide: 9, deep: 7, tall: 4}
+    walls: {block: oak planks, foot: cobblestone}
+    corners: oak logs
+    door: {wall: front, block: spruce}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: spruce, ridge: front to back, pitch: steep}

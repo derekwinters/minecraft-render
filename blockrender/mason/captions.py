@@ -38,7 +38,7 @@ PLACING = re.compile(r'^(?:\d+ from (?:left|front|right|back)|at [\d, and]+ from
                      r'|on storey \d+|\d+ times|\d+ apart|front|back|left|right|in the (?:front|back) \w+'
                      r'|at the (?:front|back) (?:left|right)|at y = .*)$')
 STACK = re.compile(r'^\d+ (?:deep|long|high|wide)$')   # a thing's stack: the picture shows it
-FLAGS = {'flush', 'not steep', 'solid', 'no beam', 'no foot', 'yes'}
+FLAGS = {'flush', 'pitch normal', 'solid', 'no beam', 'no foot', 'yes'}
 THINGS = ('things', 'furniture', 'flowers')            # a line naming a thing first: the thing's caption
 NAMES = {'box': 'Building', 'site': 'Site', 'at': '', 'walk': 'Walkway', 'ground': 'Ground'}
 

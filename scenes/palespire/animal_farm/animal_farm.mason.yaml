@@ -63,7 +63,7 @@ buildings:
       right: 2
       back: 1
     trim: yes                         # stone brick lintels and sills (theme)
-    roof: {style: gable, ridge: front to back, steep: no, solid: yes}   # ROOF_PITCH; solid: no dark void over the loft
+    roof: {style: gable, ridge: front to back, pitch: normal, solid: yes}   # ROOF_PITCH; solid: no dark void over the loft
     tower: {where: front right, wide: 3, tall: 10, corbelled: yes, spire: yes}   # TURRET_WIDE, TURRET_TALL
     blocks:
       # ---- the byre: two stalls a side, each a 2 x 3 pen behind a fence with a gate onto the aisle

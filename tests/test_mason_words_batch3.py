@@ -147,7 +147,7 @@ class House(unittest.TestCase):
         self.assertIn('oak_slab', n)
 
     def test_dormers_standing_out(self):
-        base = TWO.replace('4 tall', '4 tall, 2 tall upstairs') + 'roof: gable, oak, not steep\n'
+        base = TWO.replace('4 tall', '4 tall, 2 tall upstairs') + 'roof: gable, oak, pitch normal\n'
         flat = compile_text(base + 'dormers: 2 at the front\n')
         out = compile_text(base + 'dormers: 2 at the front, standing out\n')
         self.assertLess(min(z for (_, y, z) in out.world.blocks if y > 4),

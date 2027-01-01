@@ -17,4 +17,4 @@ buildings:
     walls: end stone bricks, end stone at the foot, warped planks posts every 3
     door: front
     windows: {per wall: 3, tall: 2}
-    roof: {style: hip, low pitched: yes, eaves on corbels: warped planks}
+    roof: {style: hip, pitch: low, eaves on corbels: warped planks}

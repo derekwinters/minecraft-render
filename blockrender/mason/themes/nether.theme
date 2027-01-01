@@ -13,5 +13,5 @@ patio: crimson
 balcony: crimson
 windows: glass panes
 trim: red nether bricks
-roof: crimson, steep
+roof: crimson, pitch steep
 chimney: nether bricks
