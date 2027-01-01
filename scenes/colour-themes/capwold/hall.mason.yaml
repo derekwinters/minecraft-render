@@ -10,7 +10,10 @@ buildings:
   - name: house
     at: {left: 4, front: 6}
     box: {wide: 17, deep: 7, tall: 4}
-    raised: 2 blocks on warped planks
+    foundation:
+      type: raised
+      height: 2
+      block: warped planks
     walls: end stone bricks, end stone at the foot, warped planks posts every 3
     door: front
     windows: {per wall: 3, tall: 2}

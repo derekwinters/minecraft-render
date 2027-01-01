@@ -11,7 +11,10 @@ buildings:
     box: {wide: 9, deep: 9, tall: 4}
     plan: round
     storeys: 3
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
     floor: spruce
     door: {wall: front, block: oak}

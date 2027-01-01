@@ -10,7 +10,9 @@ buildings:
     at: {left: 3, front: 4}
     box: {wide: 9, deep: 9, tall: 4}
     plan: round
-    raised: 2 blocks
+    foundation:
+      type: raised
+      height: 2
     door: front
     windows: {per wall: 1}
     roof: {style: spire, rows a ring: 2}

@@ -7,7 +7,7 @@
 # slate roofs are (two rows up for each one in). A house turns either off
 # with 'walls: not weathered' or 'roof: gable, not steep'.
 stairs: spruce                                 # role bench
-raised: on cobblestone                         # role base
+foundation: cobblestone                        # role base
 walls: stone bricks, cobblestone at the foot, weathered   # roles wall and base; weathering
 corners: dark oak logs                         # role beam
 floor: smooth stone, spruce upstairs           # roles ground_floor and timber_planks

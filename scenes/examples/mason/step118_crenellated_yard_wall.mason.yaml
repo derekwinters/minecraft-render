@@ -17,7 +17,10 @@ yard:
 buildings:
   - name: house
     box: {wide: 7, deep: 5, tall: 4}
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: {block: stone bricks, foot: cobblestone, weathered: yes}
     corners: oak logs
     door: {wall: front, block: oak}
