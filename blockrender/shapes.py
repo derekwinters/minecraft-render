@@ -1080,6 +1080,21 @@ def s_hanging_sign(world, pos, b, mat, cam):
     return q
 
 
+def s_wall_sign(world, pos, b, mat, cam):
+    """Wall sign: a board 2/16 thick flat on the `wall` side of its cell
+    (default '+z'), full width, from 4.5/16 to 12.5/16 up, as the game's;
+    its face looks away from the wall."""
+    w = b.get('wall', '+z')
+    th, y0, y1 = 2 / 16, 4.5 / 16, 12.5 / 16
+    if w in ('+z', '-z'):
+        z0, z1 = (1 - th, 1) if w == '+z' else (0, th)
+        lo, hi = (0, y0, z0), (1, y1, z1)
+    else:
+        x0, x1 = (1 - th, 1) if w == '+x' else (0, th)
+        lo, hi = (x0, y0, 0), (x1, y1, 1)
+    return box(world, pos, mat, b, lo, hi, cull=False)
+
+
 SHAPES = {
     'full': s_full, 'lava': s_full, 'slab': s_slab, 'stairs': s_stairs, 'door': s_door,
     'candle': s_candle, 'torch': s_torch, 'lantern': s_lantern, 'campfire': s_campfire,
@@ -1094,6 +1109,7 @@ SHAPES = {
     'oriented': s_oriented, 'brewing_stand': s_brewing_stand, 'item_frame': s_item_frame,
     'anvil': s_anvil, 'grindstone': s_grindstone, 'cake': s_cake,
     'lever': s_lever, 'chain': s_chain, 'hanging_sign': s_hanging_sign,
+    'wall_sign': s_wall_sign,
 }
 
 
