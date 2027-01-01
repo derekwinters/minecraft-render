@@ -40,6 +40,7 @@ free floor; they are entities, left out of the 3D files.
 import re
 from dataclasses import dataclass, field
 
+from ..world import site_ground
 from .keep import _read
 from .reading import _err
 
@@ -285,15 +286,16 @@ def build(w, yard, pens, service, site_w, site_d):
     for p in pens:
         lay.pen(p)
     # ---- set it: the border lanes, the floors, the fences, gates and lanterns, the piers, each pen
-    for side in yard.lanes:
-        box = {'front': (ux0, site_w - 1, 0, uz0 - 1), 'right': (ux1 + 1, site_w - 1, uz0, uz1),
-               'left': (0, ux0 - 1, uz0, uz1), 'back': (ux0, site_w - 1, uz1 + 1, site_d - 1)}[side]
-        for x in _rng(box[0], box[1]):
-            for z in _rng(box[2], box[3]):
-                w.put(x, -1, z, 'gravel')
-    for (x, z), layers in lay.cells.items():
-        if 0 in layers and ux0 <= x <= ux1 and uz0 <= z <= uz1:
-            w.put(x, -1, z, layers[0])
+    with site_ground():
+        for side in yard.lanes:
+            box = {'front': (ux0, site_w - 1, 0, uz0 - 1), 'right': (ux1 + 1, site_w - 1, uz0, uz1),
+                   'left': (0, ux0 - 1, uz0, uz1), 'back': (ux0, site_w - 1, uz1 + 1, site_d - 1)}[side]
+            for x in _rng(box[0], box[1]):
+                for z in _rng(box[2], box[3]):
+                    w.put(x, -1, z, 'gravel')
+        for (x, z), layers in lay.cells.items():
+            if 0 in layers and ux0 <= x <= ux1 and uz0 <= z <= uz1:
+                w.put(x, -1, z, layers[0])
     for x, z in lay.fence:
         if (x, z) in lay.gates:
             w.put(x, 0, z, 'oak_fence_gate', axis=lay.gates[(x, z)])

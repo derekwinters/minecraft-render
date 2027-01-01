@@ -67,6 +67,13 @@ These rules are fixed; every scene relies on them.
 | `mirror_x(plane)` | copies x < plane onto the other side, flipping facing and hinge |
 | `clipped(x=, y=, z=)` | a copy with only the blocks in the given ranges |
 | `bounds()` | the occupied box |
+| `put_block(x, y, z, blk)` | a copy of a `Block`, its site mark kept (moving blocks between frames) |
+| `building()` | a copy without the site's ground |
+
+Blocks put inside `with site_ground():` (`blockrender.world`) are the
+site's ground, not the build's: the plot's grass, lanes, paths, the earth
+under them. A module's 3D viewer and its material list leave them out; the
+schematics keep them ([Exports](exports.md#the-sites-ground)).
 
 Footprint helpers: `rect`, `chamfered`, `ring`, `disc` (a round footprint `d` blocks across: `ring(disc(12, 8, 8))` is a 12-wide round wall), `span`.
 

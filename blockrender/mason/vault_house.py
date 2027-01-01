@@ -77,7 +77,7 @@ import random
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE
-from ..world import World
+from ..world import World, site_ground
 from .reading import _block, _err
 from . import chunk_vault as CV
 
@@ -619,8 +619,9 @@ def build(h, vaults, ground, doors, windows, gable, stacks_things, feeds):
             cx0, cx1, cz0, cz1 = m['chunk']
             for x in range(cx0, cx1 + 1):
                 for z in range(cz0, cz1 + 1):
-                    if (x, z) not in under:
-                        w.put(x, -1, z, ground.yard if x0 <= x <= x1 and z0 <= z <= z1 else ground.lanes)
+                    if (x, z) not in under:                 # the yard and lanes over the vaults: the site's
+                        with site_ground():
+                            w.put(x, -1, z, ground.yard if x0 <= x <= x1 and z0 <= z <= z1 else ground.lanes)
         xs = sorted({x for x, _ in cells})
         zs = sorted({z for _, z in cells})
         for axis, at in ground.sealed:
@@ -729,14 +730,16 @@ def build_plot(plot, vaults, ground, stamps, things, folder=None):
         x0, x1, z0, z1 = ground.box
         treads = {p for m in ms for p in m['treads']}
         for x, z in cells:
-            if (x, -1, z) not in treads:
-                w.put(x, -1, z, ground.yard if x0 <= x <= x1 and z0 <= z <= z1 else ground.lanes)
+            if (x, -1, z) not in treads:              # the yard and lanes over the vaults: the site's
+                with site_ground():
+                    w.put(x, -1, z, ground.yard if x0 <= x <= x1 and z0 <= z <= z1 else ground.lanes)
     if plot.fill:
         top, low = plot.fill
         for x, z in cells:
             for y in range(low, top + 1):
-                if (x, y, z) not in w.blocks:
-                    w.put(x, y, z, CV.NATURAL)
+                if (x, y, z) not in w.blocks:       # the earth round the vaults: the site's
+                    with site_ground():
+                        w.put(x, y, z, CV.NATURAL)
     for s in stamps:
         w.blocks.update(stamped_rows(s, folder).blocks)
     for t in things:

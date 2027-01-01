@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass
 
 from .foundation import plinth_and_sunk
+from ..world import site_ground
 from .reading import OUT, _err, _phrases, _spot
 
 CHUNK = 16                    # blocks along one side of a Minecraft chunk
@@ -219,11 +220,12 @@ def lay_ground(w, site, box, sunk):
     """Grass over the whole site; with a sunk box or a cellar, earth under
     the grass down to the lowest floor. A site with a `headland:` lays the
     headland instead."""
-    if site.headland:
-        from .headland import build_headland
-        build_headland(w, site.headland)
-        return
-    w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
-    if sunk or box.cellar:
-        low = box.cellar_floor if box.cellar else box.base - 1
-        w.fill(0, low, 0, site.width - 1, -2, site.depth - 1, EARTH)
+    with site_ground():
+        if site.headland:
+            from .headland import build_headland
+            build_headland(w, site.headland)
+            return
+        w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
+        if sunk or box.cellar:
+            low = box.cellar_floor if box.cellar else box.base - 1
+            w.fill(0, low, 0, site.width - 1, -2, site.depth - 1, EARTH)

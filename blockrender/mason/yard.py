@@ -31,6 +31,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE
+from ..world import site_ground
 from .geometry import _fence
 from .reading import _block, _coping, _err, _flag, _phrases
 from .walls import SIDES
@@ -377,16 +378,17 @@ def lay_out_walks(site, yard, z1):
 # ------------------------------------------------------------------ building
 def build_yard_ground(w, site, yard):
     """The lane round the site's edge and the yard's ground inside it, in the ground's layer."""
-    xr, zb = site.width - 1 - yard.clear.get('right', 0), site.depth - 1 - yard.clear.get('back', 0)   # the lane's
-    for x in range(site.width):
-        for z in range(site.depth):
-            within = x <= xr and z <= zb                # not in the strip kept clear
-            lane = min(x, z, xr - x, zb - z) < yard.lane and within
-            w.put(x, -1, z, yard.lane_block if lane and yard.lane_block else yard.ground)
-            if yard.paved and within:                   # a lane along some sides only
-                off = {'front': z, 'back': zb - z, 'left': x, 'right': xr - x}
-                if min(off[k] for k in yard.lane_sides) < yard.paved[1]:
-                    w.put(x, -1, z, yard.paved[0])
+    with site_ground():
+        xr, zb = site.width - 1 - yard.clear.get('right', 0), site.depth - 1 - yard.clear.get('back', 0)   # the lane's
+        for x in range(site.width):
+            for z in range(site.depth):
+                within = x <= xr and z <= zb                # not in the strip kept clear
+                lane = min(x, z, xr - x, zb - z) < yard.lane and within
+                w.put(x, -1, z, yard.lane_block if lane and yard.lane_block else yard.ground)
+                if yard.paved and within:                   # a lane along some sides only
+                    off = {'front': z, 'back': zb - z, 'left': x, 'right': xr - x}
+                    if min(off[k] for k in yard.lane_sides) < yard.paved[1]:
+                        w.put(x, -1, z, yard.paved[0])
 
 
 def wear(w, site, yard, level):
@@ -404,8 +406,9 @@ def wear(w, site, yard, level):
         got = w.get(x, y - 1, z)
         if any(bx0 <= x <= bx1 and z > bz1 for bx0, bx1, _, bz1 in yard.behind):
             continue
-        if got and got.name == yard.ground and not any(w.get(x, y + d, z) for d in range(3)):
-            w.put(x, y - 1, z, yard.worn)
+        with site_ground():
+            if got and got.name == yard.ground and not any(w.get(x, y + d, z) for d in range(3)):
+                w.put(x, y - 1, z, yard.worn)
 
 
 def build_path(w, yard):

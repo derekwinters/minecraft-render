@@ -408,11 +408,17 @@ CEILING = ('ceiling at the plate', 'a ceiling at the plate', 'ceiled at the plat
 def build_footing(w, box):
     """`cobblestone under the walls`: the ground floor's row under the walls
     of that block, where it is the floor (or open); what stands there, as a
-    fire's hay bale, stays."""
+    fire's hay bale, stays. `grass block under the walls` in the ground's
+    row is the site's own ground left there: the site's (world.site_ground)."""
+    from ..world import site_ground
+    from contextlib import nullcontext
+    from .site import EARTH, GROUND
+    ground = box.base == 0 and box.footing in (GROUND, EARTH)
     for x, z, _ in rim(box.storey_box(0)):
         got = w.get(x, box.base - 1, z)
         if got is None or got.name == box.floor:
-            w.put(x, box.base - 1, z, box.footing)
+            with site_ground() if ground else nullcontext():
+                w.put(x, box.base - 1, z, box.footing)
 
 
 def line_floor(w, box, more=()):

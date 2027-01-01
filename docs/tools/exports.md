@@ -41,7 +41,8 @@ structure tiles (`tiles` for the `.nbt`, `bedrock_tiles` for the
 `.mcstructure`) and `bedrock_issues`, the Bedrock substitutions with their
 counts. Other arguments: `title=` (viewer title), `note=` (written
 into the schematic description and shown in the viewer), `author=`,
-`data_version=`, `fallback=`, `include_air=`, `void=` and `bedrock=`.
+`data_version=`, `fallback=`, `include_air=`, `void=`, `bedrock=` and
+`site=` ([The site's ground](#the-sites-ground)).
 
 `void=` lists library-frame positions the build does not own, such as a
 neighbour's wall that falls inside the export box. The ones the build leaves
@@ -230,7 +231,8 @@ them on load. Pass `data_version=` or `--data-version` to change it.
 orbit, zoom and pan; a layer slider with "this layer only"; block type and
 world X/Y/Z on hover; a compass and chunk lines; a material list per
 layer and for the whole build; and a Flip toggle that shows the build
-mirrored east-west (below).
+mirrored east-west (below). A module's viewer leaves the site's ground
+out ([The site's ground](#the-sites-ground)).
 
 The viewer also draws what the stills show but no vanilla block can hold:
 entities (armour stands, item frames, animals, villagers, copper golems, minecarts) and
@@ -301,6 +303,53 @@ rows}`; the same atlas is loaded once. `_viewer_data(model, title, note,
 looks=table)` takes each block's colours and tiles from an
 `export.viewer_looks()` table in place of the textures, so it needs
 neither numpy nor Pillow.
+
+## The site's ground
+
+A module (one building) stands on a site: the plot's grass, its gravel lane
+and paths, the earth under them, a cliff, a river and its water. Those
+blocks are not the building, so a module's viewer leaves them out of the
+build and of its material list, and its `.obj` leaves them out too. The
+`.litematic`, `.nbt`, `.mcstructure`, `.mcpack` and block snapshot still
+hold every block, site included, so a paste lays the ground as drawn (the
+placement note counts the site's blocks).
+
+What is the site's is marked where it is laid, not by block type (a gravel
+floor or a garden's soil is the building's): every block put inside
+`world.site_ground()` carries `Block.site`, and the mark rides along when
+a block is copied, moved, swapped, mirrored or placed. A block the building
+puts over a site block later is the building's again.
+
+```python
+from blockrender.world import site_ground
+
+with site_ground():
+    w.fill(0, -1, 0, 15, -1, 15, 'grass_block')     # the plot's lawn: the site's
+w.put(7, -1, 7, 'cobblestone')                      # the doorstep: the building's
+```
+
+Mason marks, as the site's: the plot's grass and the earth under it
+(`site:`, `ground:`, `headland:`), the yard's lawn, lane and trodden
+patches (`yard:`), `paths:` (their paving, steps and earth; not their
+posts), a footing of the ground's own block in the ground's row (`grass
+block under the walls`), the pens' floors and lanes (`animal pens:`), the
+ground and lanes over a chunk vault or vault house and the stone round
+them, a river's banks and water, a cliff dock's cliff and water, a path
+network's ground and river, a Norse site's water. The building keeps
+everything built: walls, floors, foundations, cellars and vaults, the
+yard's fence or wall and gate, the path to the front door (`yard: ... path`),
+garden beds and plots with their soil, pen fences, troughs, racks, trees,
+lantern posts, docks and bridges.
+
+`export(..., site=False)` (or `Model(world, site=False)`) makes the
+module's viewer: the Mason build command writes every building's 3D files
+so, and the live editor shows builds so. The default, `site=True`, draws
+every block as before, for scenes that export a whole ward or city (a ward
+stamps modules, and their ground is the ward's). The viewer's data holds
+the site's blocks apart (`site`, counted in `site_total`, not in `total`)
+and a "Show the site's ground (not in the materials)" checkbox, off by
+default, draws them; the camera frames the build's own box (`frame`).
+`World.building()` gives a World without the site's blocks.
 
 ## Reproducible files
 

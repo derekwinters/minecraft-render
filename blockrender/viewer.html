@@ -111,6 +111,7 @@
   <div class="row"><label><input type="checkbox" id="only"> This layer only (layers below ghosted)</label></div>
   <div class="row"><label title="thin lines along every block's edges, for telling blocks apart and counting them (also: G)"><input type="checkbox" id="lines"> Grid lines on blocks (G)</label></div>
   <div class="row" id="handrow" hidden><label><input type="checkbox" id="showhand" checked> Show hand-placed items (entities, decor)</label></div>
+  <div class="row" id="siterow" hidden><label title="the ground the build stands on (grass, lanes, paths, the earth and water under them): in the .litematic / .nbt, never in the materials"><input type="checkbox" id="showsite"> Show the site's ground (not in the materials)</label></div>
   <div class="row"><button id="all">Show whole build</button></div>
   <h2>Camera</h2>
   <div class="row" style="flex-wrap:wrap">
@@ -138,7 +139,7 @@
 // over later (and again, as often as wanted) with window.viewer.load(data), as
 // the docs site's live Mason editor does; the camera stays where it is then.
 const D = /*__DATA__*/null;
-let B = null, O, SZ, PAL, NB, YLO, YHI;
+let B = null, O, SZ, PAL, NB, NOWN, YLO, YHI;
 const BG = [236/255, 233/255, 226/255];
 const $ = id => document.getElementById(id);
 
@@ -152,6 +153,7 @@ $('place').innerHTML =
   '<div>World box X ' + O[0] + '..' + B.max[0] + ', Y ' + O[1] + '..' + B.max[1] + ', Z ' + O[2] + '..' + B.max[2] + '</div>' +
   '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + B.total + ' blocks' +
   (B.hand_total ? ' + ' + B.hand_total + ' to place by hand' : '') + '</div>' +
+  (B.site_total ? '<div class="muted">+ ' + B.site_total + ' blocks of the site\'s ground in the .litematic / .nbt, not counted here</div>' : '') +
   '<div class="muted">Minecraft axes: +X east, +Z south, +Y up (as in game, not mirrored)</div>';
 $('unm').textContent = B.unmapped && B.unmapped.length ? 'Not in the .litematic / .nbt: ' + B.unmapped.join('; ') : '';
 }
@@ -346,7 +348,11 @@ const selBuf = gl.createBuffer();
 
 // ------------------------------------------------------------ camera
 const C = {};     // set from the first build's size (load); later builds keep it
-function frame() { Object.assign(C, { tx: SZ[0] / 2, ty: SZ[1] * 0.4, tz: SZ[2] / 2, yaw: Math.PI * 0.8, pitch: 0.5, dist: Math.max(SZ[0], SZ[1], SZ[2]) * 2.0 }); }
+// framed on the build's own box (B.frame, without the site's ground) where the data gives it
+function frame() {
+  const f = B.frame || [[0, 0, 0], [SZ[0] - 1, SZ[1] - 1, SZ[2] - 1]], s = [0, 1, 2].map(a => f[1][a] - f[0][a] + 1);
+  Object.assign(C, { tx: f[0][0] + s[0] / 2, ty: f[0][1] + s[1] * 0.4, tz: f[0][2] + s[2] / 2, yaw: Math.PI * 0.8, pitch: 0.5, dist: Math.max(s[0], s[1], s[2]) * 2.0 });
+}
 function mat4mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
 function eyePos() { const cp = Math.cos(C.pitch); return [C.tx + C.dist * cp * Math.sin(C.yaw), C.ty + C.dist * Math.sin(C.pitch), C.tz + C.dist * cp * Math.cos(C.yaw)]; }
 function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -377,7 +383,7 @@ const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-M
 
 // ------------------------------------------------------------ layers
 const ys = $('ys');
-let maxY = 0, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true, lines = false;
+let maxY = 0, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true, showSite = false, lines = false;
 function setY(wy) { if (!B) return; wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
 ys.oninput = () => setY(+ys.value);
 $('ydn').onclick = () => setY(+ys.value - 1);
@@ -397,6 +403,17 @@ function handRow() {
   if (B.hand_total) $('handrow').hidden = false;
 }
 $('showhand').onchange = () => setShowHand($('showhand').checked);
+// the site's ground (B.site: grass, lanes, the earth under them): not the build, so hidden by
+// default and never in the materials; shown, it is drawn after the build's own blocks
+function setShowSite(on) {
+  showSite = !!on; $('showsite').checked = showSite;
+  if (!RAW) return;
+  if (!showSite && pinned >= NOWN) { pinned = -1; showInfo(-1, false); }
+  if (!showSite && sel >= NOWN) sel = pinned;
+  B = FLIP ? mirrorData(RAW) : RAW; PAL = B.palette;
+  shown(); panel(); occupancy(); buildAll(); materials(); draw();
+}
+$('showsite').onchange = () => setShowSite($('showsite').checked);
 // grid lines on the blocks: off by default (the build reads as in the game); the choice
 // is kept in this browser where storage is allowed
 const LINES_KEY = 'blockrender.viewer.gridLines';
@@ -426,7 +443,7 @@ function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '
 function materials() {
   if (!B) return;
   const cnt = new Map(), col = new Map(), hand = new Map();
-  for (let i = 0; i < NB; i++) {
+  for (let i = 0; i < NOWN; i++) {     // the build's own blocks: never the site's ground
     const b = B.blocks, e = PAL[b[4*i+3]];
     if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
     if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
@@ -714,15 +731,16 @@ if (window.ResizeObserver) { new ResizeObserver(() => { resize(); draw(); }).obs
 // so a pinned block stays pinned. Compass, grid and camera views stay true north.
 let FLIP = false, RAW = null;
 function mirrorData(d) {
-  const W = d.size[0], blocks = d.blocks.slice();
-  for (let i = 0; i < blocks.length; i += 4) blocks[i] = W - 1 - blocks[i];
+  const W = d.size[0], mirror = a => { const o = a.slice(); for (let i = 0; i < o.length; i += 4) o[i] = W - 1 - o[i]; return o; };
+  const blocks = mirror(d.blocks), site = d.site && mirror(d.site);
+  const frame = d.frame && [[W - 1 - d.frame[1][0], d.frame[0][1], d.frame[0][2]], [W - 1 - d.frame[0][0], d.frame[1][1], d.frame[1][2]]];
   const mx = b => { const o = b.slice(); o[0] = 1 - b[3]; o[3] = 1 - b[0]; return o; };     // [x0 y0 z0 x1 y1 z1 (tile)]
   const palette = d.palette.map(e => Object.assign({}, e, {
     props: e.mprops !== undefined ? e.mprops : e.props,
     boxes: e.boxes.map(mx),
     planes: e.planes && e.planes.map(p => { const o = p.slice(); o[0] = 1 - p[0]; o[3] = 1 - p[3]; return o; }),
   }));
-  return Object.assign({}, d, { blocks, palette, title: d.title + ' (flipped east\u2013west)', flipped: true });
+  return Object.assign({}, d, { blocks, site, frame, palette, title: d.title + ' (flipped east\u2013west)', flipped: true });
 }
 function setFlip(on) {
   FLIP = !!on;
@@ -730,7 +748,7 @@ function setFlip(on) {
   $('flipnote').hidden = !FLIP;
   if (!RAW) return;
   B = FLIP ? mirrorData(RAW) : RAW; PAL = B.palette;
-  panel(); occupancy(); buildAll();
+  shown(); panel(); occupancy(); buildAll();
   showInfo(pinned, pinned >= 0); materials(); draw();      // the camera stays where it is
 }
 $('flip').onclick = () => setFlip(!FLIP);
@@ -743,10 +761,17 @@ window.addEventListener('keydown', e => {
 // layer; a later one (the same building edited) keeps the camera, and the layer
 // slider stays at the top if it was there.
 let loaded = false;
+// the blocks drawn: the build's own (the first NOWN), then the site's ground when shown
+function shown() {
+  NOWN = B.blocks.length / 4;
+  if (showSite && B.site && B.site.length) B = Object.assign({}, B, { blocks: B.blocks.concat(B.site) });
+  NB = B.blocks.length / 4;
+  $('siterow').hidden = !(B.site && B.site.length);
+}
 function load(data) {
   const first = !loaded, wasTop = loaded && +ys.value >= YHI;
   loaded = true;
-  RAW = data; B = FLIP ? mirrorData(data) : data; O = B.origin; SZ = B.size; PAL = B.palette; NB = B.blocks.length / 4;
+  RAW = data; B = FLIP ? mirrorData(data) : data; O = B.origin; SZ = B.size; PAL = B.palette; shown();
   // layer range: the files' box, grown for any place-by-hand item outside it
   YLO = B.ylo !== undefined ? B.ylo : O[1]; YHI = B.yhi !== undefined ? B.yhi : B.max[1];
   $('err').textContent = '';
@@ -761,7 +786,7 @@ function load(data) {
 }
 
 // test hooks (used by automated checks): window.viewer.setY(93) etc.
-window.viewer = { load, setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, lines: setLines, camera: C, draw, pickAt, open: setOpen, fold: setFolded, state: () => ({ pinned, sel, showHand, lines, compact: COMPACT.matches, open: document.body.classList.contains('open'), folded: document.body.classList.contains('folded') }) };
+window.viewer = { load, setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, showSite: setShowSite, lines: setLines, camera: C, draw, pickAt, open: setOpen, fold: setFolded, state: () => ({ pinned, sel, showHand, showSite, lines, compact: COMPACT.matches, open: document.body.classList.contains('open'), folded: document.body.classList.contains('folded') }) };
 setOpen(false);
 if (D) load(D); else $('err').textContent = 'No build loaded yet.';
 window.viewer.flip = setFlip;

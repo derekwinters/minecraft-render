@@ -8,6 +8,7 @@ All box/range helpers take INCLUSIVE block coordinates.
 from __future__ import annotations
 
 import random
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 # Direction names used for `facing`, `wall`, etc.
@@ -24,12 +25,39 @@ class Block:
     campfires, lanterns), hinge ('left'/'right' doors), wall (wall-mounted
     candles/torches: the side the wall is on), shape (override the palette
     shape, e.g. shape='stairs' on polished_deepslate).
+
+    `site` marks a block of the site the build stands on, not of the build:
+    the ground, its lanes and paths, the earth and water under it (see
+    `site_ground`). It rides along when the block is copied or moved and is
+    not part of the block's identity (two blocks compare equal either way).
     """
     name: str
     props: dict = field(default_factory=dict)
+    site: bool = field(default=False, compare=False, repr=False)
 
     def get(self, key, default=None):
         return self.props.get(key, default)
+
+
+_SITE = [0]                  # > 0 while a `site_ground()` block is open
+
+
+@contextmanager
+def site_ground():
+    """Every block put while this is open (in any World) is the site's:
+    the ground the build stands on, not the build. The 3D viewer and its
+    materials list leave site blocks out (export.py); the schematics keep
+    them. A block put later over a site block, outside this, is the
+    build's again.
+
+        with site_ground():
+            w.fill(0, -1, 0, 15, -1, 15, 'grass_block')
+    """
+    _SITE[0] += 1
+    try:
+        yield
+    finally:
+        _SITE[0] -= 1
 
 
 def _rng(lo, hi):
@@ -43,7 +71,12 @@ class World:
 
     # ---- basic access -------------------------------------------------
     def put(self, x, y, z, name, **props):
-        self.blocks[(x, y, z)] = Block(name, dict(props))
+        self.blocks[(x, y, z)] = Block(name, dict(props), _SITE[0] > 0)
+
+    def put_block(self, x, y, z, blk):
+        """Put a copy of the Block `blk` at (x, y, z): its name, properties
+        and site mark (moving blocks from one frame to another)."""
+        self.blocks[(x, y, z)] = Block(blk.name, dict(blk.props), blk.site)
 
     def get(self, x, y, z):
         return self.blocks.get((x, y, z))
@@ -90,7 +123,7 @@ class World:
         r = random.Random(seed)
         for pos, b in sorted(self.blocks.items()):
             if b.name == old and (where is None or where(*pos)) and r.random() < fraction:
-                self.blocks[pos] = Block(new, {**b.props, **props})
+                self.blocks[pos] = Block(new, {**b.props, **props}, b.site)
 
     def put_cells(self, cells, y, name, **props):
         """Put `name` at every (x, z) in `cells` at height y."""
@@ -129,7 +162,7 @@ class World:
                         p[k] = flip.get(p[k], p[k])
                 if 'hinge' in p:
                     p['hinge'] = 'right' if p['hinge'] == 'left' else 'left'
-                self.blocks[(int(2 * plane - 1 - x), y, z)] = Block(b.name, p)
+                self.blocks[(int(2 * plane - 1 - x), y, z)] = Block(b.name, p, b.site)
 
     def clipped(self, x=None, y=None, z=None):
         """Return a new World keeping only blocks inside the inclusive ranges.
@@ -144,6 +177,12 @@ class World:
         w = World()
         w.blocks = {p: b for p, b in self.blocks.items()
                     if ok(p[0], x) and ok(p[1], y) and ok(p[2], z)}
+        return w
+
+    def building(self):
+        """A new World of the build alone: every block but the site's."""
+        w = World()
+        w.blocks = {p: b for p, b in self.blocks.items() if not b.site}
         return w
 
     def bounds(self):

@@ -71,6 +71,7 @@ import re
 import zlib
 from dataclasses import dataclass, field
 
+from ..world import site_ground
 from .reading import _block, _err, _phrases
 
 EXAMPLE = 'path network: 5 wide, walk 3 wide, finished, corner at 0 0'
@@ -627,16 +628,17 @@ def heights(river, mounds):
 
 def ground(w, x0, x1, z0, z1, height, skip=(), depth=2, floor=0):
     """Grass on top of every column, dirt under it down to `depth` under
-    the lowest of it, its neighbours and `floor`."""
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            if (x, z) in skip:
-                continue
-            h = height(x, z)
-            lo = min([h, floor] + [height(x + a, z + b) for a, b in DIRS]) - depth
-            if h - 2 >= lo:
-                w.fill(x, lo, z, x, h - 2, z, 'dirt')
-            w.put(x, h - 1, z, 'grass_block')
+    the lowest of it, its neighbours and `floor`: the site's."""
+    with site_ground():
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if (x, z) in skip:
+                    continue
+                h = height(x, z)
+                lo = min([h, floor] + [height(x + a, z + b) for a, b in DIRS]) - depth
+                if h - 2 >= lo:
+                    w.fill(x, lo, z, x, h - 2, z, 'dirt')
+                w.put(x, h - 1, z, 'grass_block')
 
 
 def stair_cells(g):
@@ -760,27 +762,29 @@ def build(w, site, t, mix, posts, routes, junctions, landing, mounds, river, gat
     fixed, blockers = set(), []
     if t.stage == 'markers':
         height = lambda x, z: 0                       # noqa: E731
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                g.put(x, -1, z, 'grass_block')
+        with site_ground():
+            for x in range(x0, x1 + 1):
+                for z in range(z0, z1 + 1):
+                    g.put(x, -1, z, 'grass_block')
     else:
         height = heights(river, mounds)
         ground(g, x0, x1, z0, z1, height, skip=stair_cells(gate) if gate else ())
         if gate:
             gate_stub(g, gate)
             fixed |= stair_cells(gate)
-        if river:
-            for x in range(river.left, river.left + river.wide):
-                for z in range(z0, z1 + 1):
-                    bed = river.surface - river.deep
-                    g.put(x, bed - 1, z, river.bed)
-                    g.fill(x, bed, z, x, river.surface - 1, z, 'water')
+        if river:                                     # the river: the site's
+            with site_ground():
+                for x in range(river.left, river.left + river.wide):
+                    for z in range(z0, z1 + 1):
+                        bed = river.surface - river.deep
+                        g.put(x, bed - 1, z, river.bed)
+                        g.fill(x, bed, z, x, river.surface - 1, z, 'water')
         if bridge:
             from .stamp import stamped
             bw, bb = stamped(os.path.join(folder or '.', bridge.file), ground=True)
             bx, by, bz = bridge.at
             for (x, y, z), blk in bw.items():
-                g.put(x + bx, y + by, z + bz, blk.name, **blk.props)
+                g.put_block(x + bx, y + by, z + bz, blk)
             box = bb.box
             xa, xb = bx + box.x0, bx + box.x0 + box.width - 1
             za, zb = bz + box.z0, bz + box.z0 + box.depth - 1
@@ -789,7 +793,7 @@ def build(w, site, t, mix, posts, routes, junctions, landing, mounds, river, gat
     lay_ = Layout(t, routes, junctions, landing, fixed, blockers, posts)
     cells = lay(g, lay_, t, mix, height)
     for (x, y, z), blk in g.items():
-        w.put(x - cx, y, z - cz, blk.name, **blk.props)
+        w.put_block(x - cx, y, z - cz, blk)
     aged = g.__dict__.get('aged', {})
     if aged:                                          # the weathered blocks, for a swap
         mine = w.__dict__.setdefault('aged', {})

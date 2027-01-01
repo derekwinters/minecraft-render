@@ -1,0 +1,199 @@
+"""The site's ground and the build: blocks put inside `world.site_ground()`
+are the site's (the ground a build stands on, its lanes and paths, the earth
+and water under it). A module's 3D viewer, its materials list and its .obj
+leave them out; the .litematic, .nbt, .mcstructure and snapshot keep them.
+
+    python -m pytest -q tests/test_site_ground.py
+"""
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+from collections import Counter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+from blockrender.export import Model, Placement, _viewer_data, export, read_litematic, viewer_looks  # noqa: E402
+from blockrender.mason import compile_file, compile_text                                          # noqa: E402
+from blockrender.world import Block, World, site_ground                                           # noqa: E402
+
+LOOKS = viewer_looks()
+# a house on a plot whose yard has a gravel lane 2 wide round it, a gravel block the build's own
+LANE = ('site: 1x1 chunks\nyard: grass, gravel lane 2 wide\nbox: 5 wide, 5 deep, 4 tall\n'
+        'blocks: gravel at 1 0 1\n')
+ARMORY = os.path.join(ROOT, 'scenes', 'greymantle', 'armory', 'armory.mason.yaml')
+
+
+def viewer(world, site=False):
+    """The viewer's data for `world`, as a module's export writes it."""
+    return _viewer_data(Model(world, site=site), 'test', '', looks=LOOKS)
+
+
+def items(data, key='blocks'):
+    """{item: count} over the viewer data's `key` array, as its materials list counts."""
+    c, pal, b = Counter(), data['palette'], data[key]
+    for i in range(0, len(b), 4):
+        e = pal[b[i + 3]]
+        if not e.get('hand') and e['count']:
+            c[e['item']] += e['count']
+    return c
+
+
+class SiteMark(unittest.TestCase):
+    """World: the mark, set by site_ground(), kept by every copy."""
+
+    def test_put_inside_is_the_sites(self):
+        w = World()
+        w.put(0, 0, 0, 'stone')
+        with site_ground():
+            w.fill(0, -1, 0, 2, -1, 2, 'grass_block')
+            with site_ground():                                     # nested: still the site's
+                w.put(3, -1, 0, 'gravel')
+        w.put(4, -1, 0, 'gravel')
+        self.assertFalse(w.get(0, 0, 0).site)
+        self.assertTrue(all(w.get(x, -1, z).site for x in range(3) for z in range(3)))
+        self.assertTrue(w.get(3, -1, 0).site)
+        self.assertFalse(w.get(4, -1, 0).site)                       # after the block: the build's
+
+    def test_the_build_over_the_ground_wins(self):
+        w = World()
+        with site_ground():
+            w.put(1, -1, 1, 'grass_block')
+        w.put(1, -1, 1, 'cobblestone')                               # a footing over the grass
+        self.assertFalse(w.get(1, -1, 1).site)
+
+    def test_copies_keep_the_mark(self):
+        w = World()
+        with site_ground():
+            w.put(0, -1, 0, 'grass_block', snowy=False)
+        w.replace('grass_block', 'dirt')
+        self.assertTrue(w.get(0, -1, 0).site)
+        w.mirror_x(2)
+        self.assertTrue(w.get(3, -1, 0).site)
+        moved = Placement(offset=(10, 0, 0), rotate=1, mirror_x=True).apply(w)
+        self.assertTrue(all(b.site for b in moved.blocks.values()))
+        other = World()
+        other.put_block(5, 5, 5, w.get(0, -1, 0))
+        self.assertTrue(other.get(5, 5, 5).site)
+        self.assertEqual(len(w.building()), 0)
+
+    def test_not_part_of_a_blocks_identity(self):
+        self.assertEqual(Block('gravel', {}, True), Block('gravel'))
+
+
+class ModuleExport(unittest.TestCase):
+    """A Mason house with a gravel lane: the lane out of the viewer and its
+    materials, in the schematics."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_text(LANE)
+        cls.w = cls.b.world
+
+    def test_the_lane_and_the_grass_are_the_sites(self):
+        site = Counter(b.name for b in self.w.blocks.values() if b.site)
+        self.assertGreater(site['gravel'], 40)
+        self.assertGreater(site['grass_block'], 40)
+        own = [b.name for b in self.w.blocks.values() if not b.site]
+        self.assertEqual(own.count('gravel'), 1)                     # the 'blocks:' line's gravel: the build's
+        self.assertNotIn('grass_block', own)
+
+    def test_viewer_and_materials_leave_the_site_out(self):
+        d = viewer(self.w)
+        mats = items(d)
+        self.assertEqual(mats['gravel'], 1)
+        self.assertNotIn('grass_block', mats)
+        self.assertEqual(Model(self.w, site=False).materials()['gravel'], 1)
+        site = items(d, 'site')
+        self.assertGreater(site['gravel'], 40)                       # there for the viewer's toggle
+        n_site = sum(1 for b in self.w.blocks.values() if b.site)
+        self.assertEqual(d['site_total'], n_site)
+        self.assertEqual(d['total'] + d['site_total'], len(Model(self.w).states))
+
+    def test_the_camera_frames_the_build(self):
+        d = viewer(self.w)
+        lo, hi = d['frame']
+        self.assertLess(hi[0] - lo[0] + 1, d['size'][0])              # narrower than the plot
+        self.assertTrue(all(0 <= lo[a] <= hi[a] < d['size'][a] for a in range(3)))
+
+    def test_a_scene_export_keeps_drawing_the_site_unless_told(self):
+        d = viewer(self.w, site=True)                                # a ward or a city: as before
+        self.assertEqual(d['site'], [])
+        self.assertGreater(items(d)['gravel'], 40)
+
+    def test_the_files_keep_the_ground(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = export(self.w, os.path.join(tmp, 'house'), formats=('litematic', 'html', 'obj'), quiet=True,
+                       bedrock=False, site=False)
+            blocks, _ = read_litematic(os.path.join(tmp, 'house.litematic'))
+            got = Counter(st[0] for st in blocks.values())
+            self.assertGreater(got['minecraft:gravel'], 40)
+            self.assertGreater(got['minecraft:grass_block'], 40)
+            self.assertEqual(len(blocks), len(r['model'].states))
+            with open(os.path.join(tmp, 'house.obj')) as f:
+                obj = f.read()
+            self.assertNotIn('usemtl minecraft_grass_block', obj)
+            with open(os.path.join(tmp, 'house_viewer.html'), encoding='utf-8') as f:
+                html = f.read()
+            self.assertIn('id="showsite"', html)
+            with open(os.path.join(tmp, 'house_placement.txt')) as f:
+                self.assertIn("the site's ground", f.read())
+
+
+class MasonParts(unittest.TestCase):
+    """What Mason lays as the site's and what as the building's."""
+
+    def test_paths_paving_is_the_sites_their_posts_built(self):
+        b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step97_paths.mason.yaml'))
+        site = {blk.name for blk in b.world.blocks.values() if blk.site}
+        own = {blk.name for blk in b.world.blocks.values() if not blk.site}
+        self.assertIn('polished_andesite', site)
+        self.assertTrue({'lantern', 'stone_brick_wall'} <= own)
+        self.assertNotIn('polished_andesite', own)
+
+    def test_a_cellar_is_built_the_earth_round_it_the_sites(self):
+        b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step23_cellar.mason.yaml'))
+        under = [blk for (x, y, z), blk in b.world.blocks.items() if y < -1]
+        self.assertTrue(all(blk.site for blk in under if blk.name == 'dirt'))
+        self.assertTrue(any(not blk.site for blk in under))                  # the cellar's walls and floor
+
+    def test_the_yard_fence_and_the_path_to_the_door_are_built(self):
+        b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step60b_walled_yard.mason.yaml'))
+        yard = b.yard
+        self.assertTrue(all(not b.world.get(x, 0, z).site for x, z in yard.ring))
+        self.assertTrue(all(not b.world.get(x, -1, z).site for x, z in yard.paths))
+
+
+class MasonBuildCommand(unittest.TestCase):
+    """`python -m blockrender.mason build`: the armory's viewer without its
+    plot's grass, gravel lane and smooth stone apron; its .litematic with them."""
+
+    def test_armory(self):
+        from blockrender.mason.cli import run_job
+        with tempfile.TemporaryDirectory() as tmp:
+            run_job(((ARMORY, '3d'), {}, tmp))                       # the 3D files alone
+            folder = next(os.path.join(r, '') for r, _, fs in os.walk(tmp) if any(f.endswith('_viewer.html') for f in fs))
+            html = next(f for f in os.listdir(folder) if f.endswith('_viewer.html'))
+            with open(folder + html, encoding='utf-8') as f:
+                m = re.search(r'const D = (\{.*?\});\n', f.read(), re.S)
+            d = json.loads(m.group(1).replace('<\\/', '</'))
+            mats = items(d)
+            self.assertNotIn('gravel', mats)
+            self.assertNotIn('grass_block', mats)
+            self.assertIn('stone_bricks', mats)
+            self.assertGreater(items(d, 'site')['gravel'], 0)
+            lit = next(f for f in os.listdir(folder) if f.endswith('.litematic'))
+            blocks, _ = read_litematic(folder + lit)
+            got = Counter(st[0] for st in blocks.values())
+            self.assertGreater(got['minecraft:gravel'], 0)
+            self.assertGreater(got['minecraft:grass_block'], 0)
+        b = compile_file(ARMORY)
+        self.assertEqual(sum(1 for blk in b.world.blocks.values() if blk.name == 'gravel' and not blk.site), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()
