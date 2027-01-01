@@ -11,7 +11,7 @@
 # glass panes (see tower_hall/README.md).
 # Separate from greymantle: nothing here is read from that style.
 stairs: stone bricks                           # stone brick stairs, as the castle's corbels and steps
-raised: on stone bricks                        # role base
+foundation: stone bricks                       # role base
 walls: stone, stone bricks at the foot         # roles wall and base
 corners: stone bricks                          # role frame: the corner posts stand in for the pilasters
 floor: spruce                                  # role floor: spruce planks

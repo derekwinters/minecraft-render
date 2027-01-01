@@ -86,7 +86,7 @@ class SlitsTrimAndDoor(unittest.TestCase):
         self.assertEqual(at(b, 15, 6, 2), 'polished_diorite_slab')
 
     def test_the_plinths_steps_of_their_own_block(self):
-        b = house('raised: 1 block on deepslate bricks, stone brick steps\n')
+        b = house('foundation: raised, 1 high, deepslate bricks, stone brick steps\n')
         self.assertEqual(at(b, 15, 0, 2), 'stone_brick_stairs')
 
 

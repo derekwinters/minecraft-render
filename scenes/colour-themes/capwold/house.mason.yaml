@@ -10,7 +10,10 @@ buildings:
     at: {left: 3, front: 3}
     box: {wide: 9, deep: 9, tall: 4}
     plan: round
-    raised: 1 block on warped planks
+    foundation:
+      type: raised
+      height: 1
+      block: warped planks
     door: front
     windows: {per wall: 1, tall: 2}
     roof: {style: spire, stages: [1, 1, 1], first: 2 out}

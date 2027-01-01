@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 from ..palette import PALETTE
 from .geometry import ARCHED, _arch, _door_spot, _no_round_arch, _pair
-from .raised_and_sunk import _steps
+from .foundation import _steps
 from .reading import FACING, OUT, _block, _err, _flag, _hint, _move, _parts, _phrases, _place, _stair_block
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',

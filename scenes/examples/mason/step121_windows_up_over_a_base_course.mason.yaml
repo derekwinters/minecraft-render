@@ -9,7 +9,10 @@ buildings:
   - name: house
     box: {wide: 11, deep: 6, tall: 5}
     storeys: 2
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: {block: stone bricks, foot: polished andesite}
     corners: oak logs
     door: {wall: front, block: oak}

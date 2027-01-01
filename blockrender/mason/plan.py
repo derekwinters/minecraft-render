@@ -127,7 +127,7 @@ def faces(b):
 # ------------------------------------------------------------------ laying out
 NOT_YET = (('wing', 'a wing'), ('jetty', 'a jetty'), ('patio', 'a patio'), ('balcony', 'a balcony'),
            ('tower', 'a tower'), ('chimney', 'a chimney'), ('dormers', 'dormers'), ('cellar', 'a cellar'),
-           ('sunk', 'a sunk floor'), ('open to', 'an opening into another building'))
+           ('open to', 'an opening into another building'))
 
 
 def check_plan(box, got, fail):
@@ -145,6 +145,8 @@ def check_plan(box, got, fail):
     for word, thing in NOT_YET:
         if word in got:
             fail(word, f"a plan {what} can't have {thing} so far: leave out one or the other")
+    if got.get('foundation') and got['foundation'].sunk:
+        fail('foundation', f"a plan {what} can't have a sunk foundation so far: leave out one or the other")
     if 'corners' in got:
         fail('corners', f"a plan {what} has no corners for posts: leave out the corners line")
     if box.posts or box.open or box.corners_out:
