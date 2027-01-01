@@ -79,6 +79,7 @@ import lothras_chapel as chapel                         # noqa: E402  (the chape
 import lothras_bazaar as bazaar                         # noqa: E402  (the covered bazaar in the hall under the market tier)
 import streetkit                                         # noqa: E402  (street life along the walks: lamps, benches, stalls)
 import roles as style_roles             # noqa: E402  (the Highneedle style's role palettes)
+import house_sets as HS                 # noqa: E402  (the style's house material sets and roof shapes)
 from blockrender import World, L        # noqa: E402
 
 NAME = 'Lothras (Highneedle style)'
@@ -235,7 +236,7 @@ PAL = style_roles.palette()
 RAMP = PAL['base_slab']              # stairwell spiral: blackstone slabs, half a block up at a time (bottom and top halves)
 STEP = PAL['trim_stairs']            # flights between tiers: smooth quartz stairs (no calcite stairs exist)
 DECK_SLAB = PAL['trim_slab']         # the half steps of the bridge decks: smooth quartz slabs (no calcite slabs exist)
-WALL = PAL['wall_smooth']            # house and keep walls: smooth quartz
+WALL = PAL['wall_smooth']            # keep walls: smooth quartz (houses: HOUSE_SET_WEIGHTS below)
 TRIM = PAL['trim']                   # house corners, bands, columns, pillars: quartz bricks
 TERRACE = PAL['trim']                # terrace walls under each tier floor: quartz bricks (first: blackstone, too heavy)
 # Floors and bridge decks: no role names a paving block (chosen). The first pick, polished blackstone
@@ -247,6 +248,16 @@ PAVE_EDGE = 'polished_blackstone'    # the ring round each floor, under and insi
 PAVE_EDGE_W = 2                      # ring width in blocks, counted from the floor's rim
 TERRACE_BAND = PAL['wall']           # the band course in the terrace walls, every 7 up: blackstone bricks
 ROOF, ROOF_CAP = PAL['roof_stairs'], PAL['roof']   # warped stairs, warped planks (cones and caps)
+# Houses: each house one of the style's material sets (house_sets.SETS: wall field with an optional plinth,
+# lower storey or band, corner columns, roof stairs and cap, glass) and one roof shape (house_sets.ROOFS: mostly
+# the hip family at different heights, with steep gables, a dormer gable and a flat roof garden as accents), both
+# picked per house from HOUSE_SET_WEIGHTS and HOUSE_ROOF_WEIGHTS. First: smooth quartz and quartz brick houses
+# alternating under one low warped hip. USER: "make it so every single house isn't exactly the same", approved as
+# previewed ("Highneedle yes") with "I do still want most to be the hip/round style maybe just different heights".
+HOUSE_SET_WEIGHTS = HS.SET_WEIGHTS    # 3 : 3 : 2 : 2 : 2 : 1.5 : 1 : 1 (today's two sets most common)
+HOUSE_ROOF_WEIGHTS = HS.ROOF_WEIGHTS  # hip family 11 of 15 (low 3, mid 3, steep 2, rounded 2, needle 1), accents 1 each
+HOUSE_PICK_TRIES = 12    # re-picks: half avoid a neighbour's set, the rest its set and roof together (a picture choice)
+HOUSE_NEAR = 12          # houses this close on one floor count as neighbours (ESTIMATE; 3 let two dark houses share a view)
 GLASS = PAL['glass'].replace('_pane', '')          # arcades are full blocks: cyan stained glass
 GOLD = PAL['gold']
 PARAPET = 'polished_blackstone_brick_wall'         # no role names a wall block (chosen)
@@ -304,6 +315,60 @@ def on_rim(w, cells, inside, floor, fy):
             w.remove(x, fy, z)
         if w.get(x, fy - 1, z) is None:
             w.put(x, fy - 1, z, PAVE_EDGE)
+
+
+def house_front(x0, z0, x1, z1, cx, cz):
+    """The side a house's door will face (as door_candidates picks first): the one facing most
+    away from the needle's axis; its gable, dormer and turret follow it."""
+    L_ = math.hypot((x0 + x1) / 2 - cx, (z0 + z1) / 2 - cz) or 1
+    ox, oz = ((x0 + x1) / 2 - cx) / L_, ((z0 + z1) / 2 - cz) / L_
+    return max(DIRS4, key=lambda d: (round(DIRS4[d][0] * ox + DIRS4[d][1] * oz, 3), -list(DIRS4).index(d)))
+
+
+def varied_house(w, a, hx, hz, wx, wz, fy, hh, cx, cz, key):
+    """A house on the lot (hx, hz, wx, wz), walls hh high on floor top fy, in a material set and roof shape picked from
+    HOUSE_SET_WEIGHTS and HOUSE_ROOF_WEIGHTS, deterministically from `key` (as K.rnd): the roof only where it
+    suits the lot (house_sets.eligible), re-picked while a neighbour within HOUSE_NEAR has the same set (the
+    first half of HOUSE_PICK_TRIES) or the same set and roof, and a low hip wherever the roof would run into
+    anything already built above its eave course (a terrace wall, a turret, a neighbour's roof); an eave cell
+    that meets a wall is left out. Records (set, roof) in a['house_looks']; returns the front side and the set's
+    slab, the hood the door pass hangs over a door that no eave covers."""
+    x1, z1 = hx + wx - 1, hz + wz - 1
+    front = house_front(hx, hz, x1, z1, cx, cz)
+    fw = HS.front_width(wx, wz, front)
+    looks = a.setdefault('house_looks', [])
+    if not hasattr(w, 'house_looks'):
+        w.house_looks = []           # every needle's houses, so a district's houses see the ring's
+    near = [(sk, rk) for (bx0, bz0, bx1, bz1), by, sk, rk in w.house_looks if by == fy and
+            bx0 - HOUSE_NEAR <= x1 + 1 and hx - 1 <= bx1 + HOUSE_NEAR and
+            bz0 - HOUSE_NEAR <= z1 + 1 and hz - 1 <= bz1 + HOUSE_NEAR]
+    roofs = {k: v for k, v in HOUSE_ROOF_WEIGHTS.items() if HS.eligible(k, fw, wx * wz)}
+    for t in range(HOUSE_PICK_TRIES):
+        sk = HS.pick(HOUSE_SET_WEIGHTS, K.rnd(*key, t, 71))
+        rk = HS.pick(roofs, K.rnd(*key, t, 72))
+        if t < HOUSE_PICK_TRIES // 2 and sk in (n[0] for n in near):
+            continue                 # first try for a set no neighbour has, then only for a new set and roof pair
+        if (sk, rk) not in near:
+            break
+    s = HS.SETS[sk]
+    K.house(w, hx, hz, wx, wz, fy, hh, s['wall'], window=s['glass'], corner=s['corner'])
+    HS.courses(w, hx, hz, x1, z1, fy, hh, s)
+    if rk != 'hip' and any(w.get(x, y, z) is not None and (hx <= x <= x1 and hz <= z <= z1 or y > fy + hh + 1)
+                           for x, y, z in HS.roof_blocks(hx, hz, x1, z1, fy, fy + hh, s, rk, front)):
+        rk = 'hip'                   # (an eave cell against a wall is left out, as put_roof(only_empty) does)
+    HS.put_roof(w, hx, hz, x1, z1, fy, fy + hh, s, rk, front, only_empty=True)
+    looks.append(((hx, hz, x1, z1), sk, rk))
+    w.house_looks.append(((hx, hz, x1, z1), fy, sk, rk))
+    return front, HS.SLAB[s['cap']]
+
+
+def small_house(w, hx, hz, fy, key):
+    """A tiny 3 x 3 flat-topped house on a peak needle's tier, 4 high, in a material set picked as the
+    houses' (its walls, corner columns and cap; the top in its corner block)."""
+    s = HS.SETS[HS.pick(HOUSE_SET_WEIGHTS, K.rnd(*key, 73))]
+    K.house(w, hx, hz, 3, 3, fy, 4, s['wall'], flat=s['corner'], window=None, corner=s['corner'])
+    HS.courses(w, hx, hz, hx + 2, hz + 2, fy, 4, s)
+    w.put(hx + 1, fy + 4, hz + 1, s['cap'])
 
 
 def building(a, kind, fy, box=None, rnd=None, h=None, prefer=None):
@@ -397,10 +462,10 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     if ring else []
                 for j, (hx, hz, wx, wz) in enumerate(lots):
                     hh = 5 + int(K.rnd(seed, i, j) * 3)
-                    K.house(w, hx, hz, wx, wz, fy, hh, WALL if j % 2 else TRIM, ROOF,
-                            ROOF_CAP, window=GLASS, corner=TRIM)
+                    front, hood = varied_house(w, a, hx, hz, wx, wz, fy, hh, cx, cz, (seed, i, j))
                     building(a, 'market house' if kind == 'market' else 'house', fy,
-                             box=(hx, hz, hx + wx - 1, hz + wz - 1), h=hh)
+                             box=(hx, hz, hx + wx - 1, hz + wz - 1), h=hh, prefer=(front,))
+                    a['buildings'][-1]['hood'] = hood
             else:                            # a small tier: tiny flat-roofed houses between its rim and the wall above
                 d = (r + inner_r - 2) / 2 + 0.3
                 for j in range(SMALL_HOUSES):
@@ -409,8 +474,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     hz = int(round(cz + d * math.sin(th))) - 1
                     if K.rect(hx, hz, hx + 2, hz + 2) & blocked:
                         continue
-                    K.house(w, hx, hz, 3, 3, fy, 4, WALL if j % 2 else TRIM, flat=TRIM, window=None)
-                    w.put(hx + 1, fy + 4, hz + 1, ROOF_CAP)
+                    small_house(w, hx, hz, fy, (seed, i, j))
                     building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2), h=4)
                     taken |= K.rect(hx - 1, hz - 1, hx + 3, hz + 3)
             K.grove(w, ring - taken, fy, seed + 50 + i, density=0.04 if r > 14 else 0.0, log=GROVE_LOG, leaves=GROVE_LEAVES)
@@ -482,8 +546,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     hz = int(round(cz + (r - KEEP_HOUSE_IN) * math.sin(th))) - 1
                     if K.rect(hx, hz, hx + 2, hz + 2) & blocked or K.rect(hx - 1, hz - 1, hx + 3, hz + 3) & turret_cells:
                         continue                     # keeps a cell clear of the turrets: the terrace stays one walk
-                    K.house(w, hx, hz, 3, 3, fy, 4, WALL if j % 2 else TRIM, flat=TRIM, window=None)
-                    w.put(hx + 1, fy + 4, hz + 1, ROOF_CAP)
+                    small_house(w, hx, hz, fy, (seed, i, j, 1))
                     on_rim(w, K.rect(hx, hz, hx + 2, hz + 2), {(hx + 1, hz + 1)}, K.disc(cx, cz, r), fy)
                     building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2), h=4)
         a[f'tier{i}'] = K.front_point(w, lambda x, y, z, fy=fy, r=r: y == fy and math.hypot(x - cx, z - cz) <= r + 0.6)
@@ -853,6 +916,9 @@ def doors(w, needles):
                     continue
                 w.door(dx, fy, dz, DOOR, facing=side)
                 b.update(door=(dx, fy, dz), outside=o, inside=(ix, fy, iz), facing=side)
+                hy = fy + (b.get('h') or 0)
+                if b.get('hood') and w.get(o[0], hy, o[2]) is None:   # a gable end or dormer gives no eave over the
+                    w.put(o[0], hy, o[2], b['hood'], half='top')      # door: a slab hood there, for its lantern
                 break
 
 
@@ -1147,7 +1213,7 @@ def main():
         L('Cherry garden; the chapel opens off it', a['garden'], side='left'),
         L('Market tier: shops and turrets', a['market'], side='left'),
         L('Cyan glass arcades in quartz brick terrace walls', a['tier1'], side='left'),
-        L('Lowest ring: quartz dwellings, warped roofs', a['houses']),
+        L('Lowest ring: dwellings in varied stone, mostly hip roofs', a['houses']),
     ]
     for name, (p, spec, ta) in towers.items():
         close_labels.append(L(f'{name} needle crown', ta['spire'], side=side[name]))

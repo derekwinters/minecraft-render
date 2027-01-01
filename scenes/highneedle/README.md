@@ -55,6 +55,37 @@ three mixes on a stand-in house. `warped_study/` shows the warped family on
 this style's house, with `palettes.warped_palette(name)` giving a full role
 table in this vocabulary.
 
+`house_sets.py` holds the style's house material sets and roof shapes; the city
+Lothras builds every house from it (approved: "Highneedle yes", USER).
+`house_materials/` previews them: it started as a preview of varied materials for the Lothras houses
+(the user: "make it so every single house isn't exactly the same", USER). It
+builds the city's house shape (citykit's `house` and `hip_roof`, copied so the
+style does not import from its city) in eight internally consistent material
+sets: today's two (smooth quartz or quartz brick walls, warped roof) and six
+proposals in nearby shades (calcite, polished diorite, quartz bricks with
+warped stem corners, a blackstone brick and quartz two-tone, calcite under
+oxidized copper, a dark blackstone brick accent; roofs of warped, dark
+prismarine, deepslate tile or oxidized copper). It renders a lineup, a
+15-house ward block in a weighted mix and the same block in today's
+materials. The sets name their blocks directly rather than through `roles.py`,
+since comparing blocks is their point.
+
+The same scene also previews roof shapes ("Should we add different roof
+styles?", then "I do still want most to be the hip/round style maybe just
+different heights", USER), each house taking its roof blocks from its
+material set, so shape and material vary independently. The hip family keeps
+today's shape and changes only how far each course rises: today's low hip
+(one up per course), a mid hip (one up, then two up), a steep hip (two up),
+a rounded hip (two up at the eaves, then one up over the top) and a mid hip
+with a 3 x 3 corner turret under a needle spire. The accents use the kit's
+`steep_roof`: a steep front gable, a steep side gable, a side gable with a
+dormer gable over the door (lots 8 wide only) and a flat roof with a parapet
+and a roof garden (small lots only). Gable ends are filled in the house's
+wall block. The ward block keeps 11 of its 15 houses in the hip family. A
+round cone over the whole house and a flared "bell" hip were tried and
+dropped (the cone's stairs scattered over a square plan; the bell read as
+the mid hip).
+
 | Role | Block | Used for |
 |---|---|---|
 | `wall` | polished blackstone bricks | ground storeys, the chapel's lower walls, the turret below its first band |

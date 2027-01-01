@@ -36,8 +36,8 @@ The city's folder holds:
 ## The city
 
 A banded rock needle carries a corbelled cone of polished blackstone bricks.
-On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, quartz houses with
-warped roofs, a cherry garden and four lawns in its look, turrets, and a keep under a warped
+On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, houses in
+varied white stone under varied roofs (mostly hips of different heights), a cherry garden and four lawns in its look, turrets, and a keep under a warped
 spire. The same design repeats,
 smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 `lothras.py`) makes the central city and the peak needles.
@@ -78,18 +78,52 @@ too. The constants at the top of `lothras.py` map each part to a role:
 
 | Part | Role | Block |
 |---|---|---|
-| House and keep walls | `wall_smooth` | smooth quartz |
-| House corners, bands, landing piers, bridge pillars and braces, stairwell column and lining | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
+| Keep walls | `wall_smooth` | smooth quartz |
+| Houses | the style's house sets (`scenes/highneedle/house_sets.py`, see *Houses* below) | varied |
+| Landing piers, bridge pillars and braces, stairwell column and lining, bands | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
 | Flights between the tiers | `trim_stairs` | smooth quartz stairs |
 | Half steps of the bridge decks | `trim_slab` | smooth quartz slab |
 | Terrace walls under each floor | `trim`, bands every 7 up `wall` | quartz bricks, polished blackstone brick bands |
 | Corbel cones under the crowns | `wall`, `keystone` (bands) | polished blackstone bricks, chiseled polished blackstone |
-| Roofs; tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
+| Tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
 | Arcades and windows | `glass` as a full block | cyan stained glass |
 | Spire tips | `gold` | gold block |
 | Spiral ramps in the stairwells | `base_slab` | blackstone slab (bottom and top halves) |
 | Doors, stair-house lantern | `door`, `light` | warped door, soul lantern |
 | Lamps in the stairwells, corridors and halls | none (chosen) | sea lantern, set flush into walls, ceilings and floors |
+
+### Houses
+
+Every house (the rings' dwellings, the market's shops and the tiny houses on the peak needles) is one of
+the Highneedle style's material sets and, for the ring and market houses, one of its roof shapes
+(`scenes/highneedle/house_sets.py`, previewed in `scenes/highneedle/house_materials/`). The user asked
+for "other materials for houses ... similar but other shades. Still make one house consistent but make
+it so every single house isn't exactly the same", approved the preview ("Highneedle yes") and asked
+that "most [be] the hip/round style maybe just different heights" (USER). First: smooth quartz and
+quartz brick houses alternating under one low warped hip.
+
+- **Material sets** (weights 3 : 3 : 2 : 2 : 2 : 1.5 : 1 : 1): smooth quartz or quartz bricks under
+  warped roofs (as before), calcite under dark prismarine, polished diorite on a blackstone plinth under
+  deepslate tiles, quartz bricks with stripped warped stem corners, a blackstone brick ground course
+  under smooth quartz, calcite under oxidized copper, and a dark polished blackstone brick accent. Each
+  house keeps one set for its walls, corners, glass and roof.
+- **Roof shapes** (weights out of 15): the hip family, 11: today's low hip 3, a mid hip 3, a steep hip
+  2, a rounded hip 2, a mid hip with a corbelled corner turret and needle spire 1; the accents 1 each:
+  a steep front gable, a steep side gable, a side gable with a dormer gable over the door (fronts 8
+  wide) and a flat roof with a parapet and roof garden (small lots). The gable, dormer and turret face
+  the house's door side, away from the needle's axis.
+- **Picking** (`varied_house` in `lothras.py`): deterministic per house from the needle's seed, tier and
+  lot (as `K.rnd`), re-picked first while a house within 12 blocks on the same floor (on any needle) has
+  the same set, then only while one has the same set and roof. A roof that would run into anything
+  already built above its eave course (a terrace wall, a market turret, a neighbour's roof) becomes a
+  low hip; an eave cell that meets a wall is left out. Roofs start above the walls, so doors, rooms,
+  lights and furniture are as before; where a gable end or dormer leaves a door with no eave over it,
+  the door pass adds a slab hood of the roof's material for its lantern.
+- **In the city now:** 22 ring and market houses: 17 hip-family roofs (7 low, 4 rounded, 3 mid, 2 with a
+  needle turret, 1 steep) and 5 accents (3 side gables, a front gable, a dormer gable); no flat roof
+  garden is placed (none of the small lots drew one that fits). Sets: quartz bricks 6, stem corners 5,
+  smooth quartz 4, diorite 3, calcite and dark prismarine 2, dark accent 1, two-tone 1 (calcite under
+  oxidized copper, the rarest, drew none).
 
 No role names a paving or a wall block, so these are chosen. The floors are a
 checker of calcite and quartz bricks inside a 2-wide ring of polished
