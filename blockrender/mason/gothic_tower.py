@@ -92,6 +92,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
+from ..world import site_ground
 from .reading import _block, _err, _phrases
 from .workshop_hall import OPP, STEP, spire as cone   # the round spire the workshops share
 
@@ -732,7 +733,8 @@ def grow(w, block, cells):
 
 
 def grass(w, margin, x0, x1, z0, z1):
-    w.fill(x0 - margin, -1, z0 - margin, x1 + margin, -1, z1 + margin, GROUND)
+    with site_ground():
+        w.fill(x0 - margin, -1, z0 - margin, x1 + margin, -1, z1 + margin, GROUND)
 
 
 def build_single(w, t, ox, oz, P, wt, gr):

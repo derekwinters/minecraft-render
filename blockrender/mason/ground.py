@@ -34,7 +34,7 @@ on the ground where they are (`on_ground`).
 import re
 from dataclasses import dataclass
 
-from ..world import World
+from ..world import World, site_ground
 from .reading import _block, _err, _phrases
 
 GROUND = 'ground: cliff 7 high, 16 back from the front, water 3 deep in front'
@@ -188,21 +188,22 @@ def lay_land(w, site):
     under its grass, or the water on its bed. The top itself is the flat site's,
     set on its level by `reshape`."""
     g = site.ground
-    bottom = -g.water - 1 - g.datum                     # the bed's row, or the low ground's top
-    for x in range(site.width):
-        for z in range(site.depth):
-            top = g.height(x, z) - g.datum - 1          # the grass's row
-            if g.wet(x, z) and g.dry:                   # a gully: grass on earth, at the water's bottom row
-                w.put(x, bottom, z, EARTH)
-                w.put(x, bottom + 1, z, 'grass_block')
-            elif g.wet(x, z):
-                w.put(x, bottom, z, g.bed)
-                w.fill(x, bottom + 1, z, x, top, z, 'water')
-            elif top > bottom:
-                earth = max(bottom, top - g.earth)
-                if earth > bottom:
-                    w.fill(x, bottom, z, x, earth - 1, z, g.block)
-                w.fill(x, earth, z, x, top - 1, z, EARTH)
+    with site_ground():
+        bottom = -g.water - 1 - g.datum                     # the bed's row, or the low ground's top
+        for x in range(site.width):
+            for z in range(site.depth):
+                top = g.height(x, z) - g.datum - 1          # the grass's row
+                if g.wet(x, z) and g.dry:                   # a gully: grass on earth, at the water's bottom row
+                    w.put(x, bottom, z, EARTH)
+                    w.put(x, bottom + 1, z, 'grass_block')
+                elif g.wet(x, z):
+                    w.put(x, bottom, z, g.bed)
+                    w.fill(x, bottom + 1, z, x, top, z, 'water')
+                elif top > bottom:
+                    earth = max(bottom, top - g.earth)
+                    if earth > bottom:
+                        w.fill(x, bottom, z, x, earth - 1, z, g.block)
+                    w.fill(x, earth, z, x, top - 1, z, EARTH)
 
 
 def reshape(w, site, flat, before):

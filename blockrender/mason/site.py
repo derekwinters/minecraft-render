@@ -18,11 +18,23 @@ import re
 from dataclasses import dataclass
 
 from .foundation import plinth_and_sunk
+from ..world import site_ground
 from .reading import OUT, _err, _phrases, _spot
 
 CHUNK = 16                    # blocks along one side of a Minecraft chunk
 GROUND = 'grass_block'        # the site's ground
 EARTH = 'dirt'                # under the ground, as deep as a sunk box needs
+# blocks of earth, not paving: a yard's ground, a path or a door path of one of these is the
+# site's ground (world.site_ground), left out of a module's viewer and materials; of any other
+# block (smooth stone, cobblestone) it is laid paving, the building's
+NATURAL_GROUND = frozenset({'grass_block', 'dirt', 'coarse_dirt', 'rooted_dirt', 'podzol', 'mycelium', 'moss_block',
+                            'mud', 'sand', 'red_sand', 'gravel', 'dirt_path', 'snow_block'})
+
+
+def natural(block):
+    """site_ground() when `block` is earth (NATURAL_GROUND), else a context that changes nothing."""
+    from contextlib import nullcontext
+    return site_ground() if block in NATURAL_GROUND else nullcontext()
 
 
 @dataclass(frozen=True)
@@ -219,11 +231,12 @@ def lay_ground(w, site, box, sunk):
     """Grass over the whole site; with a sunk box or a cellar, earth under
     the grass down to the lowest floor. A site with a `headland:` lays the
     headland instead."""
-    if site.headland:
-        from .headland import build_headland
-        build_headland(w, site.headland)
-        return
-    w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
-    if sunk or box.cellar:
-        low = box.cellar_floor if box.cellar else box.base - 1
-        w.fill(0, low, 0, site.width - 1, -2, site.depth - 1, EARTH)
+    with site_ground():
+        if site.headland:
+            from .headland import build_headland
+            build_headland(w, site.headland)
+            return
+        w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
+        if sunk or box.cellar:
+            low = box.cellar_floor if box.cellar else box.base - 1
+            w.fill(0, low, 0, site.width - 1, -2, site.depth - 1, EARTH)

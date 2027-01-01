@@ -45,6 +45,7 @@ and bay 1's deposit barrel in the room (`deposit barrel at`).
 import re
 from dataclasses import dataclass, field
 
+from ..world import site_ground
 from .keep import _read
 from .reading import _block, _err
 
@@ -477,8 +478,9 @@ def build(w, box, k, bank, v, coppers, roles, site_w, site_d):
     col_top = c.get(*tops[1])
     for x in range(site_w):                                         # the ground slab's top row
         for z in range(site_d):
-            if not (x0 <= x <= x1 and z0 <= z <= z1):
-                c.put(x, -1, z, 'base' if z < z0 else 'lane')
+            if not (x0 <= x <= x1 and z0 <= z <= z1):              # the ground over the vault: the site's
+                with site_ground():
+                    c.put(x, -1, z, 'base' if z < z0 else 'lane')
             elif x in (x0, x1) or z in (z0, z1):
                 c.put(x, -1, z, 'wall')
             elif c.is_role(x, -1, z, 'vault_floor'):

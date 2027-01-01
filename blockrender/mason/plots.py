@@ -60,6 +60,8 @@ import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE, STAIRS_FOR
+from ..world import site_ground
+from .site import natural
 from .reading import _block, _err, _phrases
 
 PLOTS = 'plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes'
@@ -798,9 +800,10 @@ def build_paths(w, site, paths, block, inside):
         for xs2, zs2, along2 in runs:
             if along != along2:
                 crossing |= {(x, z) for x in xs for z in zs if x in xs2 and z in zs2}
-    for x, z in sorted(cells):
+    for x, z in sorted(cells):                          # paving: the building's; earth (gravel): the site's
         edge = (x, z) in edges and (x, z) not in crossing
-        w.put(x, -1, z, (paths.edge or block) if edge else block)
+        with natural((paths.edge or block) if edge else block):
+            w.put(x, -1, z, (paths.edge or block) if edge else block)
     paths.cells = sorted(cells)
     if paths.posts:
         for xs, zs, along in runs:
@@ -900,17 +903,19 @@ def build_routes(w, paths, block, keep_out=lambda x, z: None, ground=lambda x, z
     cut_into(w, paths, off, level, tunnel, ground, (paths.edge or block))
     stair_of = STAIRS_FOR.get
     flight = {c for c in off if stepdir[c] and steep[c] and stair_of(paths.edge or block if c in edge else block)}
-    for (x, z) in sorted(off):
+    for (x, z) in sorted(off):                           # paving and its steps: the building's; earth: the site's
         keep_out(x, z)
         h, blk = level[(x, z)], (paths.edge or block) if (x, z) in edge else block
-        for y in range(ground(x, z) - 1, h - 1):         # earth under it, down to the ground
-            w.put(x, y, z, 'dirt')
+        with site_ground():                              # earth under it, down to the ground: the site's
+            for y in range(ground(x, z) - 1, h - 1):
+                w.put(x, y, z, 'dirt')
         d = stepdir[(x, z)]
         if (x, z) in flight:                             # a flight: the top block a stair
             w.put(x, h - 1, z, stair_of(blk), facing=FACE[d], half='bottom')
             paths.steps[(x, z)] = 'stair'
             continue
-        w.put(x, h - 1, z, blk)
+        with natural(blk):
+            w.put(x, h - 1, z, blk)
         up = [(a, b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
               if level.get((x + a, z + b), -99) == h + 1 and (x + a, z + b) not in flight]
         if up and slab_of(blk):                          # a half step up to the next

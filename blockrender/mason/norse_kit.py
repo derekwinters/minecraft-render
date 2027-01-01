@@ -17,6 +17,7 @@ ESTIMATE (the Frosthaven style's first design concept, Dec 2026).
 import math
 
 from ..palette import PALETTE
+from ..world import site_ground
 
 # ---------------------------------------------------------------- roles
 # Every value: ESTIMATE (the Frosthaven style's design choice). The theme's lines
@@ -735,9 +736,10 @@ def watchtower(w, x0, z0, *, size=5, deck=8, roof_h=3):
 
 # ---------------------------------------------------------------- jetty and longship
 def water(w, x0, x1, z0, z1, depth=3):
-    """Open water `depth` rows deep (y = -depth .. -1) over a sand bed."""
-    w.fill(x0, -depth - 1, z0, x1, -depth - 1, z1, 'sand')
-    w.fill(x0, -depth, z0, x1, -1, z1, 'water')
+    """Open water `depth` rows deep (y = -depth .. -1) over a sand bed: the site's."""
+    with site_ground():
+        w.fill(x0, -depth - 1, z0, x1, -depth - 1, z1, 'sand')
+        w.fill(x0, -depth, z0, x1, -1, z1, 'water')
 
 
 def jetty(w, x0, x1, z0, z1, *, deck_y=0):

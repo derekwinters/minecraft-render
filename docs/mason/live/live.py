@@ -137,7 +137,7 @@ def build(text, file='', theme='', title='building', theme_text=None):
         return json.dumps(out)
     t2 = time.perf_counter()
     shown = b.theme.removesuffix(LIVE) + (' (edited)' if b.theme.endswith(LIVE) else '')
-    data = _viewer_data(Model(b.world), title, f'theme: {shown}', looks=LOOKS)
+    data = _viewer_data(Model(b.world, site=False), title, f'theme: {shown}', looks=LOOKS)
     t3 = time.perf_counter()
     out.update(data=data, blocks=len(b.world.blocks), theme=shown,
                ms={**out['ms'], 'compile': round((t2 - t1) * 1000, 1), 'viewer': round((t3 - t2) * 1000, 1)})

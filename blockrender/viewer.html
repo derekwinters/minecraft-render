@@ -426,10 +426,12 @@ function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '
 function materials() {
   if (!B) return;
   const cnt = new Map(), col = new Map(), hand = new Map();
+  let ground = 0;
   for (let i = 0; i < NB; i++) {
     const b = B.blocks, e = PAL[b[4*i+3]];
     if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
     if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
+    if (e.site) { ground++; continue; }    // the site's ground: drawn, not counted (export.py, site=False)
     if (!e.count) continue;
     cnt.set(e.item, (cnt.get(e.item) || 0) + e.count);
     if (!col.has(e.item)) col.set(e.item, e.side);
@@ -438,7 +440,8 @@ function materials() {
   let tot = 0; rows.forEach(r => tot += r[1]);
   const head = matMode === 'layer' ? 'Layer Y ' + (maxY + O[1]) : 'Whole build';
   $('mat').innerHTML = '<div class="muted">' + head + ': ' + tot + ' items</div><table>' +
-    rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>';
+    rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>' +
+    (ground ? '<div class="muted" id="groundnote">Ground of the site (grass, gravel lanes, earth...) isn\'t counted: ' + ground + ' blocks</div>' : '');
   // entities and library-only decor: not blocks, not in the .litematic / .nbt
   if (!B.hand_total) { $('hand').innerHTML = ''; return; }
   const hr = [...hand.values()].sort((a, b) => b.n - a.n);
