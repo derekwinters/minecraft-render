@@ -56,11 +56,11 @@ the same buildings in them.
 Places count from the hall's front-left corner (the file's `at:`), y 0 the
 footing course. What no word says (the furniture, the yard's paths and
 gardens, the smithy's forge and lean-to, the outpost's shaft, gallery and cart
-shed, the enchanting house's lantern and bookshelf ring, the farm's beds and channels, the granary's steps and bins, the porch's posts) is in each file's
+shed, the enchanting house's lantern and bookshelf ring, the farm's beds and channels, the granary's steps and bins, the animal pens' fences, gates and lean-tos, the porch's posts) is in each file's
 `blocks:` lines, grouped under comments. Each file builds block for block the
 design the Python builders made before the switch
-(tests/test_mason_frosthaven.py); the mining outpost, the enchanting house, the farm
-and the granary came later and were written in Mason from the start.
+(tests/test_mason_frosthaven.py); the mining outpost, the enchanting house, the farm,
+the granary and the animal pens came later and were written in Mason from the start.
 
 ## Modules and renders
 
@@ -86,6 +86,12 @@ and the granary came later and were written in Mason from the start.
   granary raised on stilts (`raised 3 on stilts`) with steps up to its door
   and a clear aisle between its bins, beside a store house of barrels and
   chests round a smoking hearth. Not in the village yet.
+- **Animal pens** (`animal_pens/animal_pens.mason.yaml`): a pig pen and a
+  sheep fold either side of a lantern-lit walking path, each entered through
+  a 3 x 3 airlock between two fence gates (the sheep's doubles as the
+  shearing stall), each with a lean-to shelter, a trough and hay; a small
+  feed byre at the path's head. Not in the village yet: its README suggests
+  a spot just outside the palisade, east of the gate.
 - **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
   straight run; `palisade_ring.mason.yaml` is the village's ring (no
   pictures of its own).
