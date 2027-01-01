@@ -5,14 +5,18 @@
 # it. The base is one storey, an octagon 9 across: the store and hoist
 # floor (hay, grain and meal barrels, chests), a front door from the lane
 # and a farm door on the farm side, under a short sloped ring of roof the
-# tower rises out of. The tower is 7 across for the milling storey (the
+# tower rises out of; the bake oven corner at its back right, a smoker and
+# a furnace under a stone hood, its chimney up through the roof ring; a
+# cool cellar under the base (barrels on packed ice, grain, chests), down
+# a stone brick flight along the left wall. The tower is 7 across for the milling storey (the
 # millstones under the hopper chute, the grindstone), steps in to 5 across
 # for the bin storey, and carries the dark oak cap with the windshaft,
 # brake wheel and wallower; four sails turn in front of it. The sack
 # hoist's chain hangs through every floor. Sources: the plot, its lane,
 # the walking level Y 93 and the 2-thick floors (stated by the user); a
 # thinner tower and the storage folded into the base (the user's reviews);
-# every other size an estimate. Plot frame: the door and the sails face
+# the cellar and the oven corner brought in from the Palespire mill (the
+# user's third review); every other size an estimate. Plot frame: the door and the sails face
 # the front, y 0 the walking level.
 theme: greymantle
 site: 1x1 chunks
@@ -40,6 +44,12 @@ buildings:
       steps: cobblestone
       cap: {wide: 5, deep: 6, tall: 3}   # longer along the windshaft; ridge Y 117
       cap panes: 3
+      # CHIMNEY: the oven's stack on the base's back-right chamfer wall (x 11, z 9), a block clear
+      # of the tower, from the roof ring's eaves (Y 97) 5 rows up to Y 101 and a wall on top; ESTIMATE
+      chimney: {block: stone bricks, at: 4 right and 2 behind, rising: 5}
+    # CELLAR_TALL 3: the cellar under the base, walking Y 90, 3 clear rows under the base's floor (Y 93);
+    # the flight of 4 stairs down the left wall (x 4, z 5..8, the foot's landing z 9), railed and closed under; ESTIMATE
+    cellar: 3 tall, cobblestone, stone brick floor, stone brick stairs down, along the left wall, railed with spruce fence, closed with cobblestone
     floor: {block: stone bricks, thick: 2}
     sails:                           # a pinwheel: the lowest tip Y 108, 10 over the base roof
       count: 4
@@ -64,17 +74,34 @@ buildings:
         - 1 right and 1 behind on a post behind
         - 1 left and 1 behind on the left wall
       posts: dark oak log
-    # the store round the base's walls (its room x 4..10, z 4..10), then a lantern on each floor
+    # the store round the base's walls (its room x 4..10, z 4..10), the bake oven corner at the back
+    # right, the cellar under it (the same frame, on its floor), then lanterns on every floor; ESTIMATE
     furniture:
-      - {thing: hay block, left: 0, front: 4, deep: 2, high: 2}
-      - {thing: hay block, left: 1, front: 6, long: 2, high: 2}
-      - barrel, 0 from left, 1 from front, 2 deep, 2 high, facing up   # grain
-      - barrel, 4 from left, 6 from front, 2 long, 2 high, facing up   # grain
-      - barrel, 6 from left, 4 from front, 2 deep, facing up   # meal sacks by the farm door, for the cart
-      - barrel, 1 from left, 0 from front, 2 long, facing up   # stores by the front door
-      - {thing: chest, left: 4, front: 0, long: 2, facing: back}
-      - {thing: chest, left: 6, front: 1, deep: 2, facing: left}
-      - {thing: lantern, left: 4, front: 4}
+      - 'barrel, 1 from left, 0 from front, 2 long, facing up, label "Flour barrels by the front door"'
+      - {thing: chest, left: 4, front: 0, long: 2, facing: back, label: Chests by the front door}
+      - 'barrel, 6 from left, 1 from front, 2 deep, facing up, label "Meal sacks by the farm door, for the cart"'
+      - 'composter, 6 from left, 4 from front, label "Composter: the farmer job block"'
+      - 'smoker, 6 from left, 5 from front, facing left, lit, label "Bake oven: smoker, the butcher job block"'   # OVEN, under the chimney
+      - 'furnace, 5 from left, 6 from front, facing front, lit, label "Bake oven: furnace"'
+      - 'stone bricks, 6 from left, 5 from front, floor +1, 3 high, label "Oven hood: stone bricks up to the chimney"'   # HOOD: masonry over both up to the roof ring
+      - 'stone bricks, 5 from left, 6 from front, floor +1, 3 high, label "Oven hood: stone bricks up to the chimney"'
+      - 'stone brick stairs, 5 from left, 5 from front, floor +3, upside down, facing right, label "Hood lip: upside-down stone brick stairs"'
+      - 'stone brick stairs, 6 from left, 4 from front, floor +3, upside down, facing back, label "Hood lip: upside-down stone brick stairs"'
+      - 'stone brick stairs, 4 from left, 6 from front, floor +3, upside down, facing right, label "Hood lip: upside-down stone brick stairs"'
+      - {thing: hay block, left: 1, front: 6, long: 2, high: 2, label: Hay bales}
+      - {thing: lantern, left: 3, front: 1}   # over the way in from the front door
+      - {thing: lantern, left: 2, front: 4}
+      - {thing: lantern, left: 5, front: 2}   # by the farm door
+      - 'packed ice, 1 from left, 0 from front, 5 long, in the cellar, label "Packed ice: the cool store"'
+      - 'barrels, 1 from left, 0 from front, 5 long, floor +1, facing up, in the cellar, label "Barrels on the ice: meat, fish, milk"'
+      - 'chest, 6 from left, 1 from front, 2 deep, facing left, in the cellar, label "Double chest"'
+      - 'barrel, 6 from left, 3 from front, facing up, in the cellar, label "Barrel by the chests"'
+      - 'barrel, 6 from left, 4 from front, 2 deep, 2 high, facing up, in the cellar, label "Grain barrels, 2 high"'
+      - 'barrel, 3 from left, 6 from front, 3 long, 2 high, facing up, in the cellar, label "Grain barrels, 2 high"'
+      - {thing: hay block, left: 1, front: 6, long: 2, high: 2, cellar: yes, label: Hay bales}
+      - {thing: lantern, left: 1, front: 4, cellar: yes}
+      - {thing: lantern, left: 3, front: 2, cellar: yes}
+      - {thing: lantern, left: 5, front: 4, cellar: yes}
       - barrel, 2 from left, 0 from front, upstairs, facing up   # the meal barrel before the stones
       - {thing: grindstone, left: 0, front: 1, upstairs: yes, lying: left to right}   # for dressing the stones
       - {thing: lantern, left: 4, front: 2, upstairs: yes}

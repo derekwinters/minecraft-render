@@ -156,8 +156,10 @@ files (where it has them) in its own frame:
 - **Windmill**: a slender tower mill on **one 16 x 16 plot**, to stand
   beside the food farm, centred with open grass all round: a low
   one-storey octagonal cobblestone base 9 across under a deepslate-tile
-  roof ring holds the store (hay, grain barrels, chests), the front door
-  and the farm door; out of it rises an octagonal stone-brick tower 7
+  roof ring holds the store and the bake oven corner (smoker and furnace
+  under a stone hood, its stack through the roof ring, the composter), the
+  front door and the farm door, over a cool cellar down a railed stone
+  flight (barrels on packed ice, grain, chests); out of it rises an octagonal stone-brick tower 7
   across stepping in to 5 (milling and bin storeys, dark-oak curb), 25
   tall to the ridge, a dark-oak cap under a deepslate-tile roof, and four
   lattice-and-wool sails on a windshaft out toward the lane, clearing the
