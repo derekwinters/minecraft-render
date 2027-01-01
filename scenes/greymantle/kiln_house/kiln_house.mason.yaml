@@ -5,7 +5,7 @@
 # kiln room). Two furnaces against the back wall under a brick chimney
 # breast and stack, each with a hopper above (the items to smelt) and one
 # on its outer side (the fuel), loaded and emptied by hand; barrel stacks
-# for the glazed terracotta, the three terracotta the vault cannot take and
+# for the stained glass, the four dyed terracotta the vault cannot take and
 # the raw stock; 1 deposit barrel beside the stair top feeding the vault's
 # one copper chest, at the foot of chest column D2 (the core face by the
 # stair top, inside the iron door), through the core wall behind it.
@@ -41,6 +41,11 @@ buildings:
       - corner: {x: -4, z: -2}         # x and z swapped: its stair climbs east along the front ring
         turned: swap
         copper column: D2 cell 2       # the core face's column by the stair top, fed from behind through the core wall
+        # the golem's 10 nearest usable double chests (never a top row over the strip), nearest first, one
+        # good each: plain terracotta (every clay firing) and the first 9 glazed terracotta in colour order
+        bay holding: [terracotta, white glazed terracotta, light gray glazed terracotta, gray glazed terracotta, black glazed terracotta, brown glazed terracotta, red glazed terracotta, orange glazed terracotta, yellow glazed terracotta, lime glazed terracotta]
+        # the rest, hand-filled, nearest first: the other 7 glazed, then dyed terracotta in colour order
+        overflow holding: [green glazed terracotta, cyan glazed terracotta, light blue glazed terracotta, blue glazed terracotta, purple glazed terracotta, magenta glazed terracotta, pink glazed terracotta, white terracotta, light gray terracotta, gray terracotta, black terracotta, brown terracotta, red terracotta, orange terracotta, yellow terracotta, lime terracotta, green terracotta, cyan terracotta, light blue terracotta]
     vault ground:
       yard: {block: grass block, from: -2 0, to: 9 11}   # the plot inside its lanes
       lanes: gravel
@@ -67,14 +72,15 @@ buildings:
       - label: "Path to the door"
         things: [dirt path at 6 -1 -1 to 7 -1 -1]
     storage stacks:
-      # the 16 glazed terracotta 4 high on the west wall, white .. pink front to back
+      # the 16 stained glass 4 high on the west wall, white .. pink front to back (the glazed terracotta
+      # went down to the vault)
       - block: barrel
         high: {high: 4, row: 0}
         columns: [+x at 1 1 then 1 2 then 1 3 then 1 4]
-      # purple, magenta and pink terracotta, the 3 the vault cannot take (the copper chest takes
-      # column D2's foot), beside the fuel hopper
+      # blue, purple, magenta and pink terracotta, the 4 dyed terracotta the vault cannot take, beside
+      # the fuel hopper
       - block: barrel
-        high: {high: 3, row: 0}
+        high: {high: 4, row: 0}
         columns: [-z at 2 6]
       # raw stock on the east wall: sand, red sand, clay; clear glass, plain terracotta, fuel
       - block: barrel

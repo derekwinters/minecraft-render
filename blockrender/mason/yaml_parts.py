@@ -477,6 +477,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                     P('building floor', r'building floor from {from=~-?\d+ -?\d+} to {to=~-?\d+ -?\d+}'),
                     P('runs[]', r'run {~[A-Za-z]+ [+-][xz] from -?\d+ -?\d+ to -?\d+ -?\d+}'),
                     P('copper column', r'copper column {~[A-Za-z] ?\d+(?: .+)?}'),
+                    P('bay holding', 'bay holding {then}'), P('overflow holding', 'overflow holding {then}'),
                     P('coppers[]', 'copper {t}')],
     'vault plot': [P('bare', 'bare'), P('stone fill', r'stone fill from row {from=~-?\d+} to {to=~-?\d+}')],
     'stamp': [P('file', r'{~[A-Za-z0-9_./-]+\.(?:mason(?:\.yaml)?|variant\.toml)}'),

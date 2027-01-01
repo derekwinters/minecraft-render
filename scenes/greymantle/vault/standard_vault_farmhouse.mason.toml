@@ -43,14 +43,21 @@ labels = false
 as_written = true
 scale = 56
 title = "the copper column and its feed: plan, the house and the vault ceiling taken off (D1's upper chests lifted out)"
-guides = [{box = {x = [4, 11], z = [6, 11]}, y = -3.8, colour = [40, 90, 200]}]
+guides = [
+  {box = {x = [4, 11], z = [6, 11]}, y = -3.8, colour = [40, 90, 200]},
+  {box = {x = [7, 7], z = [8, 9]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [7, 7], z = [4, 5]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [7, 8], z = [13, 13]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [13, 13], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [9, 10], z = [2, 2]}, y = -4.4, colour = [40, 150, 70]},
+]
 marks = [
   {text = "1", at = [6.5, 2.2, 7.5], colour = [140, 50, 170], ringed = true},
   {text = "2", at = [6.5, -1, 8.5], colour = [200, 110, 30], ringed = true},
   {text = "3", at = [7.5, -6, 9.0], colour = [190, 100, 50], ringed = true},
   {text = "4", at = [6.5, -4, 3.5], colour = [60, 60, 60], ringed = true},
 ]
-note = "1 the deposit barrel beside the stair top (the cottage's main floor), a hopper under it in the raised floor, one more down to g-2; 2 a step back into the core wall behind D1 and down it (g-2 to g-7); 3 the copper chest, a double at the foot of column D1, its golem in front; 4 the iron door: the copper chest and its golem are inside. 9 hoppers, none seen. Blue: the house walls."
+note = "1 deposit barrel beside the stair top, 2 hopper column down the core wall behind D1 (9 hoppers, none seen), 3 copper chest at D1's foot, 4 iron door. Blue: the house. Green dash: the golem bay, the 10 usable chests nearest the golem, one crop each; the rest is hand-filled overflow."
 
 [[labels]]
 text = "Deposit barrel: beside the stair top"
@@ -65,14 +72,8 @@ side = "right"
 views = ["feed"]
 
 [[labels]]
-text = "Copper chest: the foot of column D1"
+text = "Copper chest: the foot of column D1, its golem on the strip in front"
 at = [7.5, -7, 9.3]
-side = "left"
-views = ["feed"]
-
-[[labels]]
-text = "Golem: on the strip in front"
-at = [8.5, -7, 8.5]
 side = "left"
 views = ["feed"]
 
@@ -85,6 +86,36 @@ views = ["feed"]
 [[labels]]
 text = "Stair: the cottage's own"
 at = [5.5, -2, 9.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay D1: wheat, wheat seeds (top)"
+at = [7.2, -4.4, 8.9]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay C1: potato, carrot, pumpkin seeds (top)"
+at = [7.5, -4.4, 4.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay K2: beetroot, beetroot seeds"
+at = [8.0, -4.4, 13.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay W2: pumpkin, melon slice"
+at = [13.5, -4.4, 8.0]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay F1: sugar cane (bottom); the rest of the vault: overflow, hand-filled"
+at = [9.5, -4.4, 2.5]
 side = "right"
 views = ["feed"]
 

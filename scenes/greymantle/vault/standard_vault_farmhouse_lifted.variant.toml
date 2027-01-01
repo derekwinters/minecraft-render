@@ -66,7 +66,7 @@ side = "right"
 views = ["vault"]
 
 [[labels]]
-text = "Copper column D1: fed from behind through the core wall; its golem sorts D1, C1, K2 and 2 of W2"
+text = "Copper column D1: fed through the core wall; its golem sorts the crops into D1, C1, K2, W2, F1"
 at = [7.5, -4, 8.6]
 side = "left"
 views = ["vault"]

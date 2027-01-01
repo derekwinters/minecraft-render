@@ -39,12 +39,19 @@ MAX_PER_GOLEM = 9        # MODEL: at most 9 double chests per copper chest / gol
 CHECK_LIMIT = 10         # RESEARCH: a golem gives up after 10 chests
 REACH_UP, REACH_DOWN = 1, 2   # RESEARCH: chests at most 1 above / 2 below its block
 FEED_MAX = 20            # ESTIMATE: practical hoppers per feed line
-BAYS = {                 # README: each copper column's golem-sorted bay (hoppers behind its first cell)
-    'A1': 'A1 2 + C2 3 + A2 3 + C1 2', 'A2': 'A2 2 + A1 3 + A3 3 + C2 2', 'A3': 'A3 2 + A2 3 + B1 3 + A1 2',
-    'B1': 'B1 2 + A3 3 + B2 3 + A2 2', 'B2': 'B2 2 + B1 3 + B3 3 + A3 2', 'B3': 'B3 2 + B2 3 + B1 3 + D2 2',
-    'C1': 'C1 2 + D1 3 + C2 3 + D2 2', 'C2': 'C2 2 + C1 3 + A1 3 + D1 2',
-    'D1': 'D1 2 + C1 3 + D2 3 + C2 2', 'D2': 'D2 2 + D1 3 + C1 3 + A2 2',
+BAYS = {                 # README: each copper column's golem-sorted bay, its 10 usable double chests (hoppers
+    'A1': 'A1 1 + C2 2 + A2 2 + C1 2 + A3 2 + D1 1',   # behind its first cell; never a top row over the strip)
+    'A2': 'A2 1 + A1 2 + A3 2 + C2 2 + B1 2 + D2 1',
+    'A3': 'A3 1 + A2 2 + B1 2 + A1 2 + B2 2 + C2 1',
+    'B1': 'B1 1 + A3 2 + B2 2 + A2 2 + B3 2 + A1 1',
+    'B2': 'B2 1 + B1 2 + B3 2 + A3 2 + D2 3',
+    'B3': 'B3 1 + B2 2 + B1 2 + D2 3 + A3 2',
+    'C1': 'C1 1 + D1 3 + C2 2 + D2 2 + A1 2',
+    'C2': 'C2 1 + C1 2 + A1 2 + D1 3 + A2 2',
+    'D1': 'D1 2 + C1 2 + D2 2 + C2 2 + A1 2',
+    'D2': 'D2 2 + D1 3 + C1 2 + A2 2 + B2 1',
 }
+TOPS = {'D1', 'D2'}      # the columns whose top row a golem reaches from the room floor beside them (corner core)
 
 
 def add(a, b):
@@ -264,6 +271,30 @@ class TestCopper(unittest.TestCase):
                 self.assertEqual(' + '.join(f'{b}{i} {k}' for b, i, k in got), want)
                 self.assertLess(sum(k for _, _, k in got), info['double'])   # the rest is hand-filled
 
+    def test_the_bay_never_takes_a_top_row_over_the_strip(self):
+        """A golem on the strip can't use the top row (2 over its block); only
+        a column with room floor beside it lends its top row to the bay."""
+        for name in BAYS:
+            with self.subTest(column=name):
+                w, info = column(name)
+                bay = [h for h in info['holding'] if h['golem']]
+                self.assertEqual(len(bay), CHECK_LIMIT)
+                for h in bay:
+                    if h['y'] == CV.B + 1:
+                        self.assertIn(f"{h['bay']}{h['k']}", TOPS)
+                    self.assertTrue(h['good'].startswith('main goods'))
+                self.assertFalse(any(h['y'] == CV.LOW and f"{h['bay']}{h['k']}" == name for h in info['holding']))
+
+    def test_the_bay_names_one_good_a_chest(self):
+        goods = tuple(f'g{i}' for i in range(CHECK_LIMIT))
+        w, info = column('A2', holding=goods, overflow=('o1', 'o2'))
+        self.assertEqual(tuple(h['good'] for h in info['holding'] if h['golem']), goods)
+        rest = [h['good'] for h in info['holding'] if not h['golem']]
+        self.assertEqual(rest[:2], ['o1', 'o2'])
+        self.assertTrue(all(g == 'overflow, hand-filled' for g in rest[2:]))
+        with self.assertRaisesRegex(ValueError, 'name 10 main goods'):
+            column('A2', holding=goods[:9])
+
     def test_the_example_and_its_feed(self):
         for name in ('standard_vault.mason.yaml', 'standard_vault_feed.variant.toml'):
             with self.subTest(file=name):
@@ -295,6 +326,24 @@ class TestFarmhouse(unittest.TestCase):
         last = cp['column'][-1]
         self.assertEqual((last[1], b.world.get(*last).props['facing']), (cp['chest'][1], cp['face']))
         self.assertEqual(add((last[0], last[2]), CV.INTO[cp['face']]), (cp['chest'][0], cp['chest'][2]))
+
+    def test_the_golem_bay_holds_the_crops(self):
+        m = mason('standard_vault_farmhouse.mason.yaml').vault_plot['vaults'][0]
+        bay = [h for h in m['holding'] if h['golem']]
+        self.assertEqual([h['good'] for h in bay],
+                         ['wheat', 'wheat seeds', 'potato', 'carrot', 'beetroot', 'beetroot seeds', 'pumpkin',
+                          'melon slice', 'pumpkin seeds', 'sugar cane'])
+        self.assertTrue(all('spare' not in h['good'] and 'overflow' not in h['good'] for h in bay))
+        self.assertTrue(all(h['good'] == 'overflow, hand-filled' for h in m['holding'] if not h['golem']))
+        self.assertEqual(len(m['holding']), m['double'])
+
+
+class TestExample(unittest.TestCase):
+    def test_the_example_bay_is_main_goods_the_rest_overflow(self):
+        m = mason('standard_vault.mason.yaml').vault_plot['vaults'][0]
+        self.assertEqual([h['good'] for h in m['holding'] if h['golem']], [f'main goods {i}' for i in range(1, 11)])
+        self.assertTrue(all(h['good'] == 'overflow, hand-filled' for h in m['holding'] if not h['golem']))
+        self.assertFalse(any(h['golem'] and h['y'] == CV.B + 1 and h['bay'] != 'D' for h in m['holding']))
 
 
 if __name__ == '__main__':

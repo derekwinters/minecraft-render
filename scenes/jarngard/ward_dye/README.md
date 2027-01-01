@@ -342,7 +342,7 @@ tiles in the behaviour pack `ward_dye_bedrock.mcpack` (the placement note
 gives the `/structure load` command for each tile); plus two check
 renders, `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,063 blocks.
+- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,064 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
   Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
   three chunks out to Y 84 first (X 2592..2639, Z -208..-193).

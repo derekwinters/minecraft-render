@@ -118,11 +118,11 @@ class TheKilnHouse(Common, unittest.TestCase):
 
     def test_the_counts(self):
         w = self.b.world
-        self.assertEqual(len(w), 2047)
-        self.assertEqual(fingerprint(module(self.b)), '062219cbf91f8656b7b4647702c2f25675c5df8d')
+        self.assertEqual(len(w), 2048)
+        self.assertEqual(fingerprint(module(self.b)), 'b5ddfd0806595fd712dd541b8794b67a2e6bf1eb')
         c = Counter(blk.name for blk in w.blocks.values())
         self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['furnace']),
-                         (12, 58, 2, 1, 26, 2))   # the copper chest a double at D2's foot
+                         (12, 58, 2, 1, 27, 2))   # the copper chest a double at D2's foot; 4 dyed terracotta barrels
 
     def test_the_feeds(self):
         fd = self.b.vault_house['feeds']
@@ -138,6 +138,17 @@ class TheKilnHouse(Common, unittest.TestCase):
         self.assertEqual(self.b.world.get(last[0] + cx, last[1], last[2] + cz).props['facing'], cp['face'])         # into the chest's back, sideways
         self.assertEqual((last[0], last[1], last[2] + 1), cp['chest'])     # the core wall behind it (+z the room)
         self.assertTrue(all((x, z) == (last[0], last[2]) for x, y, z in f['chain'][3:]))
+
+    def test_the_golem_bay_holds_terracotta_and_no_spare(self):
+        colours = ['white', 'light gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow', 'lime', 'green',
+                   'cyan', 'light blue', 'blue', 'purple', 'magenta', 'pink']
+        h = self.b.vault_house['vaults'][0]['holding']
+        bay = [c for c in h if c['golem']]
+        self.assertEqual([c['good'] for c in bay], ['terracotta'] + [f'{c} glazed terracotta' for c in colours[:9]])
+        self.assertTrue(all(c['y'] < CV.B + 1 or c['bay'] == 'D' for c in bay))   # no top row over the strip
+        rest = [c['good'] for c in h if not c['golem']]
+        self.assertEqual(rest, [f'{c} glazed terracotta' for c in colours[9:]] + [f'{c} terracotta' for c in colours[:12]])
+        self.assertEqual(len(set(c['good'] for c in h)), 29)      # one good a chest, no spare
 
     def test_the_copper_chest_is_inside_the_iron_door(self):
         m = self.b.vault_house['vaults'][0]

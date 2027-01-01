@@ -12,7 +12,7 @@
 # east-in-plan wall, x 13 as drawn) fed from a barrel in the middle of the
 # room: a hopper under it, a line at g-2 in the vault ceiling to the ring
 # behind A2, down the ring into the copper chest's back; its golem sorts
-# the 10 double chests nearest it, the rest is filled by hand. The
+# main goods 1..10 into its 10 nearest usable chests, the rest is hand-filled overflow. The
 # words are the chunk vault's own (blockrender/mason/chunk_vault.py: every
 # size, block and rule of the standard, with its sources in vault/README.md).
 # Frame: drawn world-true, as the standard was always drawn: x across the

@@ -122,11 +122,13 @@ class Vault:
     golems: tuple = None         # the slots that get a golem: all when None
     own: object = None           # CV.Own for a core of its own
     coppers: list = field(default_factory=list)   # CV.Copper fitted afterwards
+    holding: tuple = ()          # the golem bay's main goods, nearest chest first, one a chest
+    overflow: tuple = ()         # the overflow chests' goods, nearest first (the rest: hand-filled)
 
     def more(self):
         """placed()'s keywords beyond the turn, corner and slots."""
         return dict(core=self.core if self.own is None else 'corner', golems=self.golems,
-                    coppers=tuple(self.coppers), own=self.own)
+                    coppers=tuple(self.coppers), own=self.own, holding=self.holding, overflow=self.overflow)
 
 
 @dataclass
@@ -320,6 +322,8 @@ def read_chunk_vault(src, n, value):
         (rf'building floor from ({N}) ({N}) to ({N}) ({N})',
          lambda g: oput(floor=(int(g[1]), int(g[3]), int(g[2]), int(g[4])))),
         (r'run (.+)', run),
+        (r'bay holding (.+)', lambda g: put(holding=tuple(t.strip() for t in g[1].split(' then ')))),
+        (r'overflow holding (.+)', lambda g: put(overflow=tuple(t.strip() for t in g[1].split(' then ')))),
         (r'copper (.+)', copper),
     ], ex)
     if v.turn not in CV.TURNS:

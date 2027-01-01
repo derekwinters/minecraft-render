@@ -28,13 +28,21 @@ labels = false
 scale = 56
 as_written = true
 title = "plan: the drop point, the line, the hopper column behind A2, the copper chest and the iron door (A2's upper chests lifted out)"
+guides = [
+  {box = {x = [2, 2], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [2, 2], z = [4, 5]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [2, 2], z = [10, 11]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [4, 5], z = [2, 2]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [4, 5], z = [13, 13]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [10, 10], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
+]
 marks = [
   {text = "1", at = [6.5, 1.2, 7.5], colour = [140, 50, 170], ringed = true},
   {text = "2", at = [1.5, -1, 7.5], colour = [200, 110, 30], ringed = true},
   {text = "3", at = [2.5, -6, 8.0], colour = [190, 100, 50], ringed = true},
   {text = "4", at = [11.5, -4, 3.5], colour = [60, 60, 60], ringed = true},
 ]
-note = "1 deposit barrel on the building floor, 1 hopper under it, a line of 5 at g-2 in the vault ceiling; 2 the hopper column down the ring behind A2 (g-2 to g-7, 6 hoppers, the last sideways into the chest's back); 3 the copper chest, a double at the foot of A2, its golem in front; 4 the iron door: the copper chest and its golem are inside. 12 hoppers."
+note = "1 deposit barrel, 1 hopper under it and 5 along g-2; 2 the hopper column down the ring behind A2 (6 hoppers); 3 the copper chest at A2's foot; 4 the iron door. 12 hoppers. Green dash: the golem bay, main goods 1..10 in the 10 usable chests nearest the golem; top rows and the rest: overflow, hand-filled."
 
 [cuts.feed_section]  # ESTIMATE (view only): px per block 56
 camera = "ortho front"
@@ -72,6 +80,24 @@ views = ["feed"]
 [[labels]]
 text = "Iron door: the copper chest and its golem stay inside"
 at = [11.2, -5, 3.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay: main goods 1..10, one a chest (A2 1, A1 2-3, A3 4-5, C2 6-7, B1 8-9, D2 10)"
+at = [2.5, -4.4, 11.0]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay: main goods 10, D2's bottom chest"
+at = [10.5, -4.4, 8.0]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Overflow, hand-filled: top rows over the strip and the far chests"
+at = [8.0, -4.4, 2.5]
 side = "left"
 views = ["feed"]
 

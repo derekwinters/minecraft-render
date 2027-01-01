@@ -331,7 +331,7 @@ def _chain(w, cells):
     return list(cells)
 
 
-def vault(slots=(), core='corner', golems=None, coppers=(), own=None):
+def vault(slots=(), core='corner', golems=None, coppers=(), own=None, holding=(), overflow=()):
     """One standard vault as drawn, in its chunk's own places, y from g ->
     (World, info). `core` names one of CORES (or `own`, an Own); `slots`
     the standard slots fitted with copper chests; `golems` the slots that
@@ -479,6 +479,9 @@ def vault(slots=(), core='corner', golems=None, coppers=(), own=None):
     for s in info['coppers'].values():
         if s.get('column'):
             s['sorts'] = golem_bay(info, s)
+            info['holding'] = _holding(info, s, tuple(holding), tuple(overflow))
+    if holding and 'holding' not in info:
+        raise ValueError('a vault names its bay\'s goods only with a copper column')
     return w, info
 
 
@@ -534,13 +537,17 @@ def _fit_column(w, info, cp):
 DIR3 = {(1, 0, 0): '+x', (-1, 0, 0): '-x', (0, 0, 1): '+z', (0, 0, -1): '-z', (0, -1, 0): '-y'}
 
 
-def golem_bay(info, s, n=GOLEM_CHECKS):
-    """The golem-sorted bay of a copper chest: its golem checks the ~`n`
-    double chests nearest it, nearest first -> [(bay, column number,
-    chests)], by walking distance on the vault's walk from the golem's
-    cell to the column's front, then the chest's row (bottom, walk, top);
-    3 a column, 2 in the copper column."""
+def _chest_order(info, s):
+    """Every double chest of the vault by the golem's walking distance from
+    its copper chest -> [(distance, bay, column number, row, usable)]: the
+    distance on the vault walk from the golem's cell to the column's front
+    (to the room floor beside it for a top row it reaches from there); a
+    chest is usable if the golem can reach it: the bottom and walk rows
+    from the strip, the top row (2 over the strip) only from a room-floor
+    cell or step beside the column (RESEARCH: a golem uses a chest at most
+    1 block above its own)."""
     walk = info['main'] | info['strip']
+    high = info['main'] | {q for q, _ in info['steps']}
     dist, todo = {s['golem']: 0}, [s['golem']]
     for q in todo:
         for v in INTO.values():
@@ -553,14 +560,44 @@ def golem_bay(info, s, n=GOLEM_CHECKS):
         num[c['bay']] = num.get(c['bay'], 0) + 1
         v = INTO[c['face']]
         d = min((dist.get(_add(q, v), 999) for q in c['cells']), default=999)
-        rows = (B, B + 1) if c.get('copper') else (LOW, B, B + 1)
-        got += [(d, c['bay'], num[c['bay']], y) for y in rows]
-    out = []
-    for _, bay, k, _ in sorted(got)[:n]:
-        if out and out[-1][:2] == (bay, k):
-            out[-1] = (bay, k, out[-1][2] + 1)
-        else:
-            out.append((bay, k, 1))
+        beside = [_add(q, e) for q in c['cells'] for e in INTO.values() if _add(q, e) in high]
+        dtop = min((dist.get(q, 999) for q in beside), default=None)
+        for y in ((B, B + 1) if c.get('copper') else (LOW, B, B + 1)):
+            top = y == B + 1
+            got.append((max(d, dtop) if top and dtop is not None else d, c['bay'], num[c['bay']], y,
+                        not top or dtop is not None))
+    return sorted(got)
+
+
+def golem_bay(info, s, n=GOLEM_CHECKS):
+    """The golem-sorted bay of a copper chest: the `n` usable double
+    chests nearest its golem (see _chest_order), nearest first ->
+    [(bay, column number, chests)], each column once, in the order the
+    golem first reaches it."""
+    count = {}
+    for _, bay, k, _, _ in [c for c in _chest_order(info, s) if c[4]][:n]:
+        count[(bay, k)] = count.get((bay, k), 0) + 1
+    return [(bay, k, c) for (bay, k), c in count.items()]
+
+
+def _holding(info, s, bay, overflow, n=GOLEM_CHECKS):
+    """What each double chest holds -> [dict(bay, k, y, good, golem)],
+    nearest first: the golem-sorted bay (the `n` usable chests nearest the
+    copper chest) the building's main goods `bay`, in order, one each; the
+    rest (top rows over the strip, the far chests) the `overflow` goods in
+    order, then 'overflow, hand-filled'."""
+    order = _chest_order(info, s)
+    near = [c for c in order if c[4]][:n]
+    rest = [c for c in order if c not in near]
+    if bay and len(bay) != len(near):
+        raise ValueError(f'the golem bay is {len(near)} double chests: name {len(near)} main goods, one a chest '
+                         f'(not {len(bay)})')
+    if len(overflow) > len(rest):
+        raise ValueError(f'{len(overflow)} overflow goods for {len(rest)} overflow chests')
+    out = [dict(bay=b, k=k, y=y, good=bay[i] if bay else f'main goods {i + 1}', golem=True)
+           for i, (_, b, k, y, _) in enumerate(near)]
+    out += [dict(bay=b, k=k, y=y, good=overflow[i] if i < len(overflow) else 'overflow, hand-filled', golem=False)
+            for i, (_, b, k, y, _) in enumerate(rest)]
     return out
 
 
@@ -657,6 +694,11 @@ def placed(turn, corner, slots=(), **more):
                  for c in info['columns']],
         slab_open=[t3(p) for p in core['slab_open']], treads=[t3(p) for p in info['treads']],
         entry=t2(core['entry']), door=t2(core['door'][0]), approach=t2(core['approach']), double=info['double'])
+    cols, num = {}, {}
+    for c in info['columns']:
+        num[c['bay']] = num.get(c['bay'], 0) + 1
+        cols[(c['bay'], num[c['bay']])] = [t2(q) for q in c['cells']]
+    m['holding'] = [dict(h, cells=cols[(h['bay'], h['k'])]) for h in info.get('holding', [])]
     return w, m
 
 

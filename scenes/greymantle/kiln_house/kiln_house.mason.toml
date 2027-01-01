@@ -64,7 +64,7 @@ labels = false
 camera = "ortho top"
 clip = {y = [-9, -5]}
 scale = 56
-title = "vault plan (cut at y=89): 29 double chests, 16 stained glass then 13 terracotta, copper column D2; front at the bottom"
+title = "vault plan (cut at y=89): 29 double chests of terracotta bottom to top, the golem bay the 10 nearest the copper column D2; front at the bottom"
 
 [cuts.plan_hoppers]
 labels = false
@@ -85,14 +85,21 @@ keep = [{x = [7, 10], y = [-2, 0], z = [3, 5], blocks = ["hopper", "barrel"]}]
 without = ["lantern"]
 scale = 56
 title = "the copper column and its feed: plan, the kiln room and the vault ceiling taken off (D2's upper chests lifted out)"
-guides = [{box = {x = [4, 13], z = [2, 9]}, y = -3.8, colour = [40, 90, 200]}]
+guides = [
+  {box = {x = [4, 13], z = [2, 9]}, y = -3.8, colour = [40, 90, 200]},
+  {box = {x = [7, 8], z = [5, 5]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [4, 5], z = [5, 5]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [13, 13], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [13, 13], z = [4, 5]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [7, 8], z = [13, 13]}, y = -4.4, colour = [40, 150, 70]},
+]
 marks = [
   {text = "1", at = [9.5, 1.2, 4.5], colour = [140, 50, 170], ringed = true},
   {text = "2", at = [8.5, -1, 4.5], colour = [200, 110, 30], ringed = true},
   {text = "3", at = [8.0, -6, 5.5], colour = [190, 100, 50], ringed = true},
   {text = "4", at = [3.5, -4, 4.5], colour = [60, 60, 60], ringed = true},
 ]
-note = "1 the deposit barrel beside the stair top, on the kiln room's way from the door to the stair, a hopper under it and one down to y=91; 2 one west at y=91 into the core wall behind column D2 and down it (y=91 to y=86); 3 the copper chest, a double at the foot of D2 (the core face), its golem in front; 4 the iron door: the copper chest and its golem are inside. 8 hoppers, none seen. Blue: the kiln room's walls."
+note = "1 deposit barrel, 2 hopper column down the core wall behind D2 (8 hoppers, none seen), 3 copper chest at D2's foot, 4 iron door. Blue: the kiln room. Green dash: the golem bay, its 10 nearest usable chests."
 
 [cuts.cutaway_kiln]
 labels = false
@@ -249,13 +256,13 @@ side = "right"
 views = ["front"]
 
 [[labels]]
-text = "Glazed terracotta: 4 high, white .. pink, front to back"
+text = "Stained glass: 4 high, white .. pink, front to back"
 at = [5.5, 1, 4.5]
 side = "right"
 views = ["plan_ground"]
 
 [[labels]]
-text = "Terracotta: purple, magenta and pink, 3 high"
+text = "Terracotta: blue, purple, magenta, pink, 4 high"
 at = [6.5, 1, 8.5]
 side = "right"
 views = ["plan_ground"]
@@ -321,61 +328,61 @@ side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 1: white, light gray, gray stained glass"
+text = "Column 1 (C1): blue, purple, magenta glazed (overflow)"
 at = [2.5, -4.5, 8]
 side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 2: black, brown, red stained glass"
+text = "Column 2 (C2): green, cyan, light blue terracotta (overflow)"
 at = [2.5, -4.5, 11]
 side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 3: orange, yellow, lime stained glass"
+text = "Column 3 (A1): orange, yellow, lime terracotta (overflow)"
 at = [5, -4.5, 13.5]
 side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 4: green, cyan, light blue stained glass"
+text = "Column 4 (A2): golem bay yellow, lime glazed; top light blue glazed"
 at = [8, -4.5, 13.5]
 side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 5: blue, purple, magenta stained glass"
+text = "Column 5 (A3): white, light gray, gray terracotta (overflow)"
 at = [11, -4.5, 13.65]
 side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 6: pink stained glass; white, light gray terracotta"
+text = "Column 6 (B1): black, brown, red terracotta (overflow)"
 at = [13.5, -4.5, 11]
 side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 7: gray, black, brown terracotta"
+text = "Column 7 (B2): golem bay black, brown glazed; top green glazed"
 at = [13.5, -4.5, 8]
 side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 8: red, orange, yellow terracotta"
+text = "Column 8 (B3): golem bay red, orange glazed; top cyan glazed"
 at = [13.5, -4.5, 5]
 side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 9: lime, green, cyan terracotta"
+text = "Column 9 (D1): golem bay light gray, gray glazed; top pink glazed"
 at = [5, -4.5, 5.5]
 side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 10 (D2): light blue, blue terracotta over the copper chest"
+text = "Column 10 (D2): golem bay plain terracotta, white glazed over the copper chest"
 at = [7.4, -4.5, 5.5]
 side = "left"
 views = ["plan_cellar"]
@@ -411,19 +418,25 @@ side = "left"
 views = ["plan_copper"]
 
 [[labels]]
+text = "Golem bay: its 10 nearest usable chests (green dash), terracotta and glazed"
+at = [13.5, -4.4, 7.0]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
 text = "Iron door: the copper chest and its golem stay inside"
 at = [3.5, -5, 4.3]
 side = "right"
 views = ["plan_copper"]
 
 [[labels]]
-text = "Glazed terracotta: barrels 4 high"
+text = "Stained glass: barrels 4 high"
 at = [5.5, 3.5, 3.5]
 side = "right"
 views = ["cutaway_kiln"]
 
 [[labels]]
-text = "Terracotta: purple, magenta and pink"
+text = "Terracotta: blue, purple, magenta, pink"
 at = [6.5, 1.5, 8]
 side = "right"
 views = ["cutaway_kiln"]
@@ -477,13 +490,13 @@ side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
-text = "Stained glass: C and A bays"
+text = "Overflow: glazed and dyed terracotta, hand-filled"
 at = [5, -3.5, 13.5]
 side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
-text = "Terracotta: B bay and the core face"
+text = "Golem bay: plain and glazed terracotta round the core face"
 at = [13.5, -3.5, 8]
 side = "left"
 views = ["cutaway_cellar"]
@@ -507,7 +520,7 @@ side = "right"
 views = ["section"]
 
 [[labels]]
-text = "Terracotta: purple, magenta and pink, 3 high"
+text = "Terracotta: blue, purple, magenta, pink, 4 high"
 at = [6.5, 1.5, 8]
 side = "right"
 views = ["section"]
@@ -543,7 +556,7 @@ side = "left"
 views = ["section"]
 
 [[labels]]
-text = "Terracotta column: B bay"
+text = "Terracotta column: B bay, the golem bay in its lower rows"
 at = [13.5, -4.5, 8]
 side = "left"
 views = ["section"]
