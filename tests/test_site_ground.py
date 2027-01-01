@@ -1,7 +1,7 @@
 """The site's ground and the build: blocks put inside `world.site_ground()`
-are the site's (the ground a build stands on, its lanes and paths, the earth
-and water under it). A module's 3D viewer, its materials list and its .obj
-leave them out; the .litematic, .nbt, .mcstructure and snapshot keep them.
+are the site's (the ground a build stands on, its lanes, earth paths, the
+earth and water under it). A module's viewer draws them but its materials
+list leaves them out; every file (.litematic, .nbt, .obj, ...) keeps them.
 
     python -m pytest -q tests/test_site_ground.py
 """
@@ -33,12 +33,13 @@ def viewer(world, site=False):
     return _viewer_data(Model(world, site=site), 'test', '', looks=LOOKS)
 
 
-def items(data, key='blocks'):
-    """{item: count} over the viewer data's `key` array, as its materials list counts."""
-    c, pal, b = Counter(), data['palette'], data[key]
+def items(data, site=False):
+    """{item: count} over the viewer data's blocks, as its materials list counts
+    them (site=True: the site's ground it leaves out)."""
+    c, pal, b = Counter(), data['palette'], data['blocks']
     for i in range(0, len(b), 4):
         e = pal[b[i + 3]]
-        if not e.get('hand') and e['count']:
+        if not e.get('hand') and e['count'] and bool(e.get('site')) == site:
             c[e['item']] += e['count']
     return c
 
@@ -79,15 +80,14 @@ class SiteMark(unittest.TestCase):
         other = World()
         other.put_block(5, 5, 5, w.get(0, -1, 0))
         self.assertTrue(other.get(5, 5, 5).site)
-        self.assertEqual(len(w.building()), 0)
 
     def test_not_part_of_a_blocks_identity(self):
         self.assertEqual(Block('gravel', {}, True), Block('gravel'))
 
 
 class ModuleExport(unittest.TestCase):
-    """A Mason house with a gravel lane: the lane out of the viewer and its
-    materials, in the schematics."""
+    """A Mason house with a gravel lane: the lane drawn in the viewer, off
+    its materials, in every file."""
 
     @classmethod
     def setUpClass(cls):
@@ -102,28 +102,31 @@ class ModuleExport(unittest.TestCase):
         self.assertEqual(own.count('gravel'), 1)                     # the 'blocks:' line's gravel: the build's
         self.assertNotIn('grass_block', own)
 
-    def test_viewer_and_materials_leave_the_site_out(self):
+    def test_materials_leave_the_site_out(self):
         d = viewer(self.w)
         mats = items(d)
         self.assertEqual(mats['gravel'], 1)
         self.assertNotIn('grass_block', mats)
         self.assertEqual(Model(self.w, site=False).materials()['gravel'], 1)
-        site = items(d, 'site')
-        self.assertGreater(site['gravel'], 40)                       # there for the viewer's toggle
-        n_site = sum(1 for b in self.w.blocks.values() if b.site)
-        self.assertEqual(d['site_total'], n_site)
-        self.assertEqual(d['total'] + d['site_total'], len(Model(self.w).states))
+        self.assertGreater(items(d, site=True)['gravel'], 40)        # drawn, marked the site's
+        gravel = [e for e in d['palette'] if e['id'] == 'minecraft:gravel']
+        self.assertEqual(sorted(bool(e.get('site')) for e in gravel), [False, True])   # the build's and the site's
 
-    def test_the_camera_frames_the_build(self):
-        d = viewer(self.w)
-        lo, hi = d['frame']
-        self.assertLess(hi[0] - lo[0] + 1, d['size'][0])              # narrower than the plot
-        self.assertTrue(all(0 <= lo[a] <= hi[a] < d['size'][a] for a in range(3)))
+    def test_the_viewer_draws_the_ground_as_before(self):
+        d, was = viewer(self.w), viewer(self.w, site=True)
+        self.assertEqual((d['total'], d['size'], d['origin']), (was['total'], was['size'], was['origin']))
+        self.assertEqual(len(d['blocks']), len(was['blocks']))
+        pos = lambda data: sorted(tuple(data['blocks'][i:i + 3]) for i in range(0, len(data['blocks']), 4))   # noqa: E731
+        self.assertEqual(pos(d), pos(was))
+        self.assertNotIn('site', d)
 
-    def test_a_scene_export_keeps_drawing_the_site_unless_told(self):
+    def test_a_scene_export_is_unchanged_unless_told(self):
         d = viewer(self.w, site=True)                                # a ward or a city: as before
-        self.assertEqual(d['site'], [])
+        self.assertFalse(any(e.get('site') for e in d['palette']))
         self.assertGreater(items(d)['gravel'], 40)
+        plain = World()
+        plain.blocks = {p: Block(b.name, dict(b.props)) for p, b in self.w.blocks.items()}   # no marks at all
+        self.assertEqual(d, viewer(plain, site=True))
 
     def test_the_files_keep_the_ground(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -136,10 +139,10 @@ class ModuleExport(unittest.TestCase):
             self.assertEqual(len(blocks), len(r['model'].states))
             with open(os.path.join(tmp, 'house.obj')) as f:
                 obj = f.read()
-            self.assertNotIn('usemtl minecraft_grass_block', obj)
+            self.assertIn('usemtl minecraft_grass_block', obj)              # a 3D file: the ground drawn
             with open(os.path.join(tmp, 'house_viewer.html'), encoding='utf-8') as f:
                 html = f.read()
-            self.assertIn('id="showsite"', html)
+            self.assertIn("isn\\'t counted", html)
             with open(os.path.join(tmp, 'house_placement.txt')) as f:
                 self.assertIn("the site's ground", f.read())
 
@@ -192,8 +195,9 @@ class MasonParts(unittest.TestCase):
 
 
 class MasonBuildCommand(unittest.TestCase):
-    """`python -m blockrender.mason build`: the armory's viewer without its
-    plot's grass, gravel lane and smooth stone apron; its .litematic with them."""
+    """`python -m blockrender.mason build`: the armory's viewer materials
+    without its plot's grass and gravel lane (its paved apron counted); its
+    .litematic with them."""
 
     def test_armory(self):
         from blockrender.mason.cli import run_job
@@ -209,7 +213,7 @@ class MasonBuildCommand(unittest.TestCase):
             self.assertNotIn('grass_block', mats)
             self.assertIn('stone_bricks', mats)
             self.assertEqual(mats['smooth_stone'], 78)                      # the floor and the paved apron outside
-            self.assertGreater(items(d, 'site')['gravel'], 0)
+            self.assertGreater(items(d, site=True)['gravel'], 0)
             lit = next(f for f in os.listdir(folder) if f.endswith('.litematic'))
             blocks, _ = read_litematic(folder + lit)
             got = Counter(st[0] for st in blocks.values())

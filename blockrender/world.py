@@ -45,9 +45,9 @@ _SITE = [0]                  # > 0 while a `site_ground()` block is open
 @contextmanager
 def site_ground():
     """Every block put while this is open (in any World) is the site's:
-    the ground the build stands on, not the build. The 3D viewer and its
-    materials list leave site blocks out (export.py); the schematics keep
-    them. A block put later over a site block, outside this, is the
+    the ground the build stands on, not the build. A module's materials
+    list (export.py, site=False) leaves site blocks out; the files and the
+    3D viewer's drawing keep them. A block put later over a site block, outside this, is the
     build's again.
 
         with site_ground():
@@ -177,12 +177,6 @@ class World:
         w = World()
         w.blocks = {p: b for p, b in self.blocks.items()
                     if ok(p[0], x) and ok(p[1], y) and ok(p[2], z)}
-        return w
-
-    def building(self):
-        """A new World of the build alone: every block but the site's."""
-        w = World()
-        w.blocks = {p: b for p, b in self.blocks.items() if not b.site}
         return w
 
     def bounds(self):

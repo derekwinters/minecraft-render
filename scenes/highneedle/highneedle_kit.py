@@ -329,7 +329,7 @@ def table(w, P, x, y, z):
 # ------------------------------------------------------------------ setting and pictures
 def ground(w, P, x0, x1, z0, z1, y=-1):
     """A grass pad at y (the ground surface y + 1) under and round a building:
-    the site's ground (site_ground), left out of the module's 3D viewer."""
+    the site's ground (site_ground), drawn but left off the module's materials."""
     with site_ground():
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
@@ -358,8 +358,8 @@ def render_views(w, name, title, views, out='out'):
 
 def export_module(w, name, title, note, offset=(0, 64, 0), out='out'):
     """The module's 3D files: out/<name>_3d/<name>.litematic, .nbt and the
-    browser viewer, with the placement note; the viewer leaves the grass pad
-    (the site's ground) out of the building and its materials."""
+    browser viewer, with the placement note; the viewer draws the grass pad
+    (the site's ground) but leaves it off its materials list."""
     import os
     from blockrender.export import export, Placement
     folder = os.path.join(out, f'{name}_3d')

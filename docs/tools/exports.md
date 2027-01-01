@@ -231,8 +231,8 @@ them on load. Pass `data_version=` or `--data-version` to change it.
 orbit, zoom and pan; a layer slider with "this layer only"; block type and
 world X/Y/Z on hover; a compass and chunk lines; a material list per
 layer and for the whole build; and a Flip toggle that shows the build
-mirrored east-west (below). A module's viewer leaves the site's ground
-out ([The site's ground](#the-sites-ground)).
+mirrored east-west (below). A module's material list leaves the site's
+ground out ([The site's ground](#the-sites-ground)).
 
 The viewer also draws what the stills show but no vanilla block can hold:
 entities (armour stands, item frames, animals, villagers, copper golems, minecarts) and
@@ -307,11 +307,13 @@ neither numpy nor Pillow.
 ## The site's ground
 
 A module (one building) stands on a site: the plot's grass, its gravel lane
-and paths, the earth under them, a cliff, a river and its water. Those
-blocks are not the building, so a module's viewer leaves them out of the
-build and of its material list, and its `.obj` leaves them out too. The
-`.litematic`, `.nbt`, `.mcstructure`, `.mcpack` and block snapshot still
-hold every block, site included, so a paste lays the ground as drawn (the
+and earth paths, the earth under them, a cliff, a river and its water.
+Those blocks are not materials to gather for the building, so a module's
+viewer leaves them off its material list, and says under the list how many
+blocks of the site's ground it left out. Everything else is as before: the
+viewer draws the ground with the build (same view, camera and block total),
+and the `.litematic`, `.nbt`, `.mcstructure`, `.mcpack`, `.obj` and block
+snapshot hold every block, so a paste lays the ground as drawn (the
 placement note counts the site's blocks).
 
 What is the site's is marked where it is laid, not by block type (a gravel
@@ -333,8 +335,8 @@ Mason marks, as the site's: the plot's grass and the earth under it
 the yard's ground, a `paths:` path and the path to the front door when
 their block is earth (grass, dirt, dirt path, gravel, sand: `NATURAL_GROUND`
 in `blockrender/mason/site.py`), the earth under a `paths:` route that
-climbs, a footing of the ground's
-own block in the ground's row (`grass block under the walls`), the pens' floors and lanes (`animal pens:`), the
+climbs, a footing of the ground's own block in the ground's row (`grass
+block under the walls`), the pens' floors and lanes (`animal pens:`), the
 ground and lanes over a chunk vault or vault house and the stone round
 them, a river's banks and water, a cliff dock's cliff and water, a path
 network's ground and river, a Norse site's water. The building keeps
@@ -346,14 +348,13 @@ garden beds and plots with their soil, pen fences, troughs, racks, trees,
 lantern posts, docks and bridges.
 
 `export(..., site=False)` (or `Model(world, site=False)`) makes the
-module's viewer: the Mason build command writes every building's 3D files
-so, and the live editor shows builds so. The default, `site=True`, draws
-every block as before, for scenes that export a whole ward or city (a ward
-stamps modules, and their ground is the ward's). The viewer's data holds
-the site's blocks apart (`site`, counted in `site_total`, not in `total`)
-and a "Show the site's ground (not in the materials)" checkbox, off by
-default, draws them; the camera frames the build's own box (`frame`).
-`World.building()` gives a World without the site's blocks.
+module's materials so: the Mason build command writes every building's 3D
+files so, and the live editor shows builds so. It changes only the
+materials (`Model.materials()` and the viewer's lists): in the viewer's
+data a state laid as the site's ground has a palette entry of its own
+marked `site`, drawn like any other and not counted. The default,
+`site=True`, counts every block as before, for scenes that export a whole
+ward or city (a ward stamps modules, and their ground is the ward's).
 
 ## Reproducible files
 

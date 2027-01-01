@@ -17,8 +17,8 @@ the same blocks as
                material lists per layer and for the whole build; also
                draws entities and library-only decor (listed apart as
                "place by hand"), which the other formats leave out; with
-               site=False the site's ground (world.site_ground) is left
-               out of the build and its materials (a checkbox shows it)
+               site=False the site's ground (world.site_ground) is drawn
+               but left off the materials lists
     obj        Wavefront OBJ + MTL with flat block colours (for Blender etc.)
     json       block snapshot (<name>_blocks.json): every block as
                [X, Y, Z, "minecraft:id", {state}], one per line, sorted;
@@ -179,8 +179,8 @@ class Model:
         self.void = {p for p in self.void - set(self.states)
                      if all(lo[a] <= p[a] <= hi[a] for a in range(3))}
         # the site's ground (blocks marked site, world.site_ground): with
-        # site=False the viewer, its materials and the .obj leave these out;
-        # the schematics and the snapshot always hold every block
+        # site=False the materials lists (Model.materials, the viewer's)
+        # leave these out; every file and the viewer's drawing hold them
         self.site = set() if site else {p for p in self.states if self.world.blocks[p].site}
 
     def palette(self, include_air=True):
@@ -1021,13 +1021,16 @@ def _viewer_data(model: Model, title, note, looks=None):
     """The viewer's data for a model. `looks` is a viewer_looks() table to
     take colours and tiles from in place of the textures (no numpy or
     Pillow needed then)."""
-    pal, idx = model.palette(include_air=False)
+    # one entry per state, two for a state laid both as the site's ground and
+    # as the build's: the site's one marked 'site', drawn but left off the materials
+    keys = list(dict.fromkeys((st, pos in model.site) for pos, st in model.states.items()))
+    idx = {k: i for i, k in enumerate(keys)}
     first_lib = {}
     for pos, st in model.states.items():
         first_lib.setdefault(st, model.libname[pos])
     entries = []
     atlas = _Looks(looks) if looks is not None else _Atlas()
-    for st in pal:
+    for st, on_site in keys:
         mid, props = st
         top, side, alpha = atlas.colours(first_lib[st])
         boxes = state_boxes(mid, props)
@@ -1039,6 +1042,8 @@ def _viewer_data(model: Model, title, note, looks=None):
             'item': item, 'count': cnt, 'top': top, 'side': side, 'alpha': alpha,
             'full': full, 'boxes': [[*lo, *hi] for lo, hi in boxes],
         })
+        if on_site:
+            entries[-1]['site'] = True
         tile = atlas.add(first_lib[st])
         if tile is not None:
             entries[-1]['tile'] = tile
@@ -1057,10 +1062,9 @@ def _viewer_data(model: Model, title, note, looks=None):
             planes.append(pl)
         if planes:
             entries[-1]['planes'] = planes
-    blocks, site = [], []
+    blocks = []
     for (x, y, z), st in model.states.items():
-        (site if (x, y, z) in model.site else blocks).extend(
-            (x - model.min[0], y - model.min[1], z - model.min[2], idx[st]))
+        blocks += [x - model.min[0], y - model.min[1], z - model.min[2], idx[(st, (x, y, z) in model.site)]]
     # entities and library-only decor: drawn and listed apart as "place by
     # hand", never counted as blocks. One may lie outside the files' box (an
     # armour stand on an otherwise empty top layer): the box and paste corner
@@ -1095,23 +1099,12 @@ def _viewer_data(model: Model, title, note, looks=None):
     return {
         'title': title, 'note': note, 'origin': list(model.min), 'size': list(model.size),
         'max': list(model.max), 'palette': entries, 'blocks': blocks,
-        'total': len(model.states) - len(model.site), 'hand_total': len(model.extras),
-        # the site's ground, drawn only when the viewer's "Show the site's ground" is on and
-        # never in its materials; 'frame' is the build's own box, for the camera
-        'site': site, 'site_total': len(model.site), 'frame': _frame(model),
+        'total': len(model.states), 'hand_total': len(model.extras),
         'ylo': min([model.min[1]] + [p[1] for p in model.extras]),
         'yhi': max([model.max[1]] + [p[1] for p in model.extras]),
         'atlas': atlas.pack(),
         'unmapped': [f'{k}: {v}' for k, v in model.unmapped.items()],
     }
-
-
-def _frame(model: Model):
-    """The build's box without the site's ground, relative to the files'
-    corner ([lo, hi], inclusive), for the viewer's camera to frame."""
-    own = [p for p in list(model.states) + list(model.extras) if p not in model.site] or list(model.states)
-    return [[min(p[a] for p in own) - model.min[a] for a in range(3)],
-            [max(p[a] for p in own) - model.min[a] for a in range(3)]]
 
 
 def write_html(model: Model, path, title=None, note=''):
@@ -1136,7 +1129,7 @@ def write_obj(model: Model, path):
     coordinates relative to the placement corner (vertex = world - corner)."""
     base = os.path.splitext(path)[0]
     mtl = base + '.mtl'
-    pal = list(dict.fromkeys(st for p, st in model.states.items() if p not in model.site))
+    pal, _ = model.palette(include_air=False)
     first_lib = {}
     for pos, st in model.states.items():
         first_lib.setdefault(st, model.libname[pos])
@@ -1161,8 +1154,6 @@ def write_obj(model: Model, path):
             '+z': (0, 0, 1), '-z': (0, 0, -1)}
     cur = None
     for pos, st in sorted(model.states.items(), key=lambda kv: kv[1][0]):
-        if pos in model.site:                          # the site's ground: not the build's
-            continue
         if st[0] != cur:
             cur = st[0]
             lines.append(f'usemtl {cur.replace(":", "_")}')
@@ -1170,8 +1161,8 @@ def write_obj(model: Model, path):
         for lo, hi in state_boxes(*st):
             for d, quad in faces.items():
                 if st in full:
-                    q = tuple(pos[a] + step[d][a] for a in range(3))
-                    if model.states.get(q) in full and q not in model.site:
+                    nb = model.states.get(tuple(pos[a] + step[d][a] for a in range(3)))
+                    if nb in full:
                         continue
                 for c in quad:
                     v = [lo[a] + c[a] * (hi[a] - lo[a]) for a in range(3)]
@@ -1226,8 +1217,8 @@ def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION
         f'east-west x height x north-south)',
         f'Placement corner (minimum X, Y, Z = north-west bottom corner): X {x}  Y {y}  Z {z}',
         f'Blocks: {len(model.states)} (air not counted)',
-        *([f'  of them {len(model.site)} the site\'s ground (the ground, lanes and paths, the earth under',
-           '  them): in the schematics, left out of the 3D viewer\'s build and its materials'] if model.site else []),
+        *([f'  of them {len(model.site)} the site\'s ground (grass, gravel lanes, earth...): in the files and',
+           '  drawn in the 3D viewer, not counted in its materials list'] if model.site else []),
         f'Minecraft Java data version {data_version}; east = +X, south = +Z, up = +Y.',
         '',
         'Litematica: load the .litematic, then in the placement settings set the',
@@ -1328,9 +1319,9 @@ def export(world: World, path_prefix, formats=DEFAULT_FORMATS, placement=None,
     Writing a .litematic or .nbt writes the Bedrock pair too (export_formats);
     bedrock=False leaves it out.
     `site`: False for a module (one building): the blocks marked as the
-    site's ground (world.site_ground) are left out of the viewer's build,
-    its materials list and the .obj (the viewer can show them); the
-    schematics and the snapshot still hold them, to paste as laid."""
+    site's ground (world.site_ground) are left off the viewer's materials
+    list (and Model.materials); every file, the viewer's drawing and the
+    .obj still hold them."""
     formats = export_formats(formats, bedrock)
     for f in formats:
         if f not in FORMATS:
