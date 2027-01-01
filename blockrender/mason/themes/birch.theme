@@ -13,5 +13,5 @@ patio: spruce
 balcony: spruce
 windows: glass panes
 trim: spruce planks
-roof: spruce, steep
+roof: spruce, pitch steep
 chimney: birch planks

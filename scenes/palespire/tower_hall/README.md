@@ -21,7 +21,7 @@ details wait for Mason to grow (see "What Mason can't say yet").
 | `tower_hall.mason.yaml` | the tower hall: nine Mason keys, each with its source; the only source of the build |
 | `tower_hall.mason.toml` | its pictures and 3D files: the views, each view's labels, the export's placement |
 | `../palespire.theme` | the Palespire theme: which block each part is made of (from `roles.py`) |
-| `../../../tests/test_palespire_tower_hall.py` | every block as the build has it, the 7 x 9 one-storey hall with 5 rows of air (no ceiling), the Palespire blocks with the roof not steep, the 2-storey tower with its walls above the ridge, the pictures' names and labels |
+| `../../../tests/test_palespire_tower_hall.py` | every block as the build has it, the 7 x 9 one-storey hall with 5 rows of air (no ceiling), the Palespire blocks with the roof at the normal pitch, the 2-storey tower with its walls above the ridge, the pictures' names and labels |
 
 ```
 python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.yaml
@@ -44,7 +44,7 @@ the placement note). Each view keeps 4 blocks of the plot round the hall
   up into the roof above the eaves; the 4 rows of air under a
   ceiling on row 5 are the extra wall row for now.
 - **The roof**: a deepslate brick gable at Mason's normal pitch (one row up
-  for each one in; the line says `not steep` to turn off the theme's steep),
+  for each one in; the line says `pitch normal` over the theme's `pitch steep`),
   its ridge front to back so the gable faces the street, ridge at y 8.
 - **The tower**: a 3 x 3 tower in the front-left corner, 2 storeys from the
   ground (walls to y 10, 2 rows above the ridge at y 8), with windows on
@@ -109,7 +109,7 @@ the roof's overhang; 379 blocks without the plot.
 | `doors` | front and back, 1 wide, centred | ESTIMATE |
 | `windows` | 2 per wall, 3 tall, 1 wide | ESTIMATE (3 tall on the taller wall) |
 | `trim` | stone brick sills and lintels (theme) | ESTIMATE |
-| `roof` | deepslate brick gable (theme), `not steep`, ridge front to back, ridge y 8 | USER (deepslate brick roofs; a shallower roof pitch) / ESTIMATE (shape) |
+| `roof` | deepslate brick gable (theme), `pitch normal`, ridge front to back, ridge y 8 | USER (deepslate brick roofs; a shallower roof pitch) / ESTIMATE (shape) |
 | `tower` | front left, 3 wide, 2 storeys: walls to y 10, roof top y 12; no way up | USER (a tower, shorter, 2 storeys not 3) / ESTIMATE (width) |
 | theme `walls` | stone, stone bricks at the foot | USER (stone walls) / roles.py |
 | theme `floor` | spruce | roles.py (`floor`) |
@@ -138,9 +138,9 @@ the roof's overhang; 379 blocks without the plot.
 - Smaller, shallower and shorter (a smaller box, a shallower roof pitch,
   a shorter tower): the box
   went from 9 x 11 to 7 x 9 (still 4 blocks of open air), the roof line
-  says `not steep` so it climbs one row for each one in (ridge y 13 down to
-  y 7), and the tower dropped from 4 storeys to 3. The theme keeps `steep`
-  (only the tower hall uses the theme so far); its line turns it off,
+  says `pitch normal` so it climbs one row for each one in (ridge y 13 down to
+  y 7), and the tower dropped from 4 storeys to 3. The theme keeps `pitch steep`
+  (only the tower hall uses the theme so far); its line says `pitch normal` over it,
   as Mason's docs show. The doors went from pairs to single doors so each
   sits in the middle of the 7-wide wall with a window either side (a 2-wide
   door can't be centred in an odd wall).

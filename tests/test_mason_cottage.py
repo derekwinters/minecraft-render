@@ -48,7 +48,7 @@ class MasonCottage(unittest.TestCase):
         x, r = self.b.box, self.b.roof
         self.assertEqual(x.top, S.D1_WALL_TOP)
         self.assertEqual(x.base, S.F)                    # the main floor one step above the yard
-        self.assertEqual((r.style, r.ridge_along, r.steep), ('gable', 'x', False))
+        self.assertEqual((r.style, r.ridge_along, r.pitch), ('gable', 'x', 'normal'))
         self.assertEqual(r.ridge_y, S.D1_ROOF_BASE + 3)  # 45 degrees from the eaves, as the Python roof
 
     def test_the_parts(self):

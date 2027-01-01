@@ -1,8 +1,8 @@
 """Labels for a compiled Mason building, chosen from what it contains.
 
 Every label is worked out from the Build the compiler returned: a label
-quotes its line of the .mason file word for word ('roof: gable, not
-steep'), adds in brackets what Mason worked out ('ridge at y = 12'), and
+quotes its line of the .mason file word for word ('roof: gable,
+pitch steep'), adds in brackets what Mason worked out ('ridge at y = 12'), and
 points at a 3D point of the part it names (the door's lower half, the
 roof's front slope, the chimney's top), so it never needs a pixel
 position. A part the building does not have gets no label. The words
@@ -161,7 +161,7 @@ def roof_fact(roof, box=None):
         return f'slabs at y = {roof.ridge_y}, on the walls'
     if roof.style == 'shed':
         return f'{roof.high} edge at y = {roof.ridge_y}'
-    return f'ridge at y = {roof.ridge_y}' + (', 2 up for each 1 in' if roof.steep else '')
+    return f'ridge at y = {roof.ridge_y}' + (', 2 up for each 1 in' if roof.pitch == 'steep' else '')
 
 
 def nice(block):
@@ -1444,7 +1444,7 @@ def side_patio_section_labels(b, zcut):
     wx = x.x0 if p.side == 'left' else x.x1
     side = 'left' if p.side == 'left' else 'right'
     step = 1 if p.side == 'left' else -1
-    what = 'a block up for every one' if p.steep else 'and slabs'
+    what = 'a block up for every one' if p.pitch == 'normal' else 'and slabs'
     out = [L(line(b, 'patio', f'deck at y = {x.base - 1}, {p.depth} out'), (cols[0] + 0.5 + step, x.base - 0.5, zcut),
              side=side),
            L(f'Patio roof: {nice(p.roof_block or STAIRS_FOR.get(p.block, "oak_stairs"))} {what}, from y = {high} '
@@ -1483,7 +1483,7 @@ def side_labels(b):
                      (mx, up - 1, x.z0 - x.jetty + 0.5), side='right'))
         out.append(L(f'Upper front wall, over the jetty', (mx, up + 2.5, x.z0 - x.jetty), side='right'))
     r = b.roof
-    if r and r.steep and r.ridge_along == 'x':        # its profile: the front slope, cut
+    if r and r.pitch == 'steep' and r.ridge_along == 'x':        # its profile: the front slope, cut
         k = 2                                         # two rows in from the overhang
         out.append(L(line(b, 'roof', f'2 up for each 1 in, ridge at y = {r.ridge_y}'),
                      (mx, x.top + 2 * k + 0.5, x.storey_box(x.storeys - 1).z0 - 1 + k + 0.5), side='right'))

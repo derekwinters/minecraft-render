@@ -47,7 +47,7 @@ buildings:
     trim: yes                         # stone brick lintels and sills (theme)
     floor: {under the roof: yes}      # a ceiling over the top flat too (row 5), the lanterns hung from it
     chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}   # a hearth in each flat (blocks below)
-    roof: {style: gable, steep: no, solid: yes, crow-stepped: yes}          # ROOF_PITCH: eaves to the street
+    roof: {style: gable, pitch: normal, solid: yes, crow-stepped: yes}          # ROOF_PITCH: eaves to the street
     # Each flat the same, 11 x 6 inside: the kitchen along the left wall round the hearth (left wall,
     # fronts 2 to 3), the table in the middle, the bed at the right end, the stair door in the middle of
     # the front wall (left 5) and a clear way along the front and down the middle.

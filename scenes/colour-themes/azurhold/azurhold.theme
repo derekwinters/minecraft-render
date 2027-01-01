@@ -4,4 +4,4 @@
 # corners and quartz trim) and lowers the roofs to classical pitches of
 # quartz, for pediments, porticoes and domes.
 theme: lapis
-roof: quartz, not steep
+roof: quartz, pitch normal

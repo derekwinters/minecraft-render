@@ -14,4 +14,4 @@ buildings:
     door: {wall: front, wide: 2}
     windows: {per wall: 2, tall: 2, wide: 2}
     patio: front, 3 deep, roofed, railed
-    roof: {style: hip, low pitched: yes}
+    roof: {style: hip, pitch: low}

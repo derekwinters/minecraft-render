@@ -12,6 +12,6 @@ buildings:
     raised: 1 block
     walls: open, cherry log beam, braced with cherry
     corners: cherry log
-    roof: {style: hip, low pitched: yes}
+    roof: {style: hip, pitch: low}
     trees:
       - {kind: birch, left: 1, front: 13, seed: 2}

@@ -46,7 +46,9 @@ import os
 import re
 import textwrap
 
+from .patio import PATIO_OLD_PITCH
 from .reading import MasonError, _err, _hint
+from .roof import OLD_PITCH
 from .theme import LOOKS
 from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, lower_outside_quotes, parse
 from .yaml_parts import PARTS, alias, example, keys as parts_of, split as split_parts
@@ -198,11 +200,12 @@ def _slit_map(src, node):
 
 
 def _roof(src, n, said):
-    # {style: gable, block: oak, ridge: front to back, steep: yes}; {style: spire, stages: [3, 2, 2],
+    # {style: gable, block: oak, ridge: front to back, pitch: steep}; {style: spire, stages: [3, 2, 2],
     # first: 1 out, stepping in: 1, chamfers: [3, 2, 1]}; stages as a list of {rows: 3, in: 1, chamfer: 2}
     out = [said.pop(k)[0] for k in ('style', 'block') if k in said]
     out += [f"ridge {said.pop('ridge')[0]}"] if 'ridge' in said else []
-    out += _flags(src, n, said, ('parapet', 'crenellated', 'steep', 'flush', 'solid'))
+    out += [f"pitch {said.pop('pitch')[0]}"] if 'pitch' in said else []
+    out += _flags(src, n, said, ('parapet', 'crenellated', 'flush', 'solid'))
     # a spire on a flat roof's deck and its drum: {spire: deepslate tiles, drum: 14, drum thick: 2,
     # belfry: 2 wide by 8 tall, belfry sills: polished diorite, drum corners: deepslate bricks, ...}
     out += [f"spire of {said.pop('spire')[0]}"] if 'spire' in said else []
@@ -335,7 +338,7 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
                            ('block', 'arched', 'towers', 'slits', 'between the columns', 'shutters',
                             'sills'))),
                 '{per wall: 2, tall: 2}'),
-    'roof': (_roof, ('style', 'block', 'ridge', 'parapet', 'crenellated', 'steep', 'flush', 'solid', 'stages', 'first',
+    'roof': (_roof, ('style', 'block', 'ridge', 'pitch', 'parapet', 'crenellated', 'flush', 'solid', 'stages', 'first',
                      'stepping in', 'chamfers', 'topped with', 'spire', 'drum', 'drum thick', 'belfry', *DRUM_PARTS),
              '{style: gable, block: oak}'),
     'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed',
@@ -371,7 +374,23 @@ def mapping_text(src, word, node, written):
     return _mapping_text(src, word, node, written)
 
 
+def _gone(src, word, node):
+    """Stop on a key a word's mapping once had ('steep: yes' under roof:),
+    saying its new spelling (roof.OLD_PITCH, patio.PATIO_OLD_PITCH)."""
+    old = {'roof': OLD_PITCH, 'patio': PATIO_OLD_PITCH}.get(word, {})
+    for k, v in node.items:
+        name = _key_text(k)
+        if name in old:
+            off = isinstance(v, Scalar) and v.text.strip().lower() in ('no', 'false')
+            new = ('pitch: low' if word == 'patio' else 'pitch: normal') if off else old[name].replace(' ', ': ', 1)
+            said = f"{name}: {v.text.strip()}" if isinstance(v, Scalar) else name
+            like = '{wall: left, deep: 3, roofed: yes, pitch: normal}' if word == 'patio' else \
+                f"{{style: gable, {new}}}"
+            _err(src, k.line, f"'{said}' is now '{new}', like '{word}: {like}'")
+
+
 def _mapping_text(src, word, node, written):
+    _gone(src, word, node)
     new, old = parts_of(word), FORMS[word][1] if word in FORMS else ()
     for k, _ in node.items:                           # 'width:' is 'wide:', a door's 'side:' its 'wall:'
         if (meant := alias(word, _key_text(k), [*new, *old])):

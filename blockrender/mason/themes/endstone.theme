@@ -13,5 +13,5 @@ patio: warped
 balcony: warped
 windows: glass panes
 trim: warped planks
-roof: warped, steep
+roof: warped, pitch steep
 chimney: end stone bricks

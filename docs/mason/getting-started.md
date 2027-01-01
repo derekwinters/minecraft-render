@@ -158,6 +158,14 @@ buildings:
 
 A block the building names itself wins over the theme's, part by part:
 `roof: {style: gable, block: oak}` is an oak roof on a greymantle house.
+The greymantle theme's roofs are `pitch steep`; a building's own
+`pitch` wins too. `pitch` takes `low` (a block up for every two in,
+slabs then full blocks), `normal` (the default, all stairs) or `steep`
+(two up for every one): `roof: {style: gable, block: oak, pitch: normal}`
+is a plain 45-degree oak gable on a greymantle house (step 137, the
+three pitches side by side):
+
+[![The same spruce gable at pitch steep, normal and low](../styles/examples/mason-step137-roof-pitch/mason_step137_roof_pitch_front.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step137-roof-pitch/index.md)
 
 `swap:` changes one block for another everywhere the build uses it,
 and everything made of it goes with it (the stairs and slabs of a roof,

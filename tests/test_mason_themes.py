@@ -54,15 +54,15 @@ class Theme1WallsCornersRoof(unittest.TestCase):
         self.assertEqual((x.walls, x.foot, x.corners), ('stone_bricks', 'cobblestone', 'dark_oak_log'))
         self.assertEqual(self.b.roof.block, 'deepslate_tile_stairs')
         self.assertEqual(self.b.theme, 'greymantle')
-        self.assertEqual(self.b.themed['roof'], 'deepslate tiles, steep')   # since theme step 4
+        self.assertEqual(self.b.themed['roof'], 'deepslate tiles, pitch steep')   # since theme step 4
 
     def test_a_block_in_the_file_wins(self):
         b = compile_file(os.path.join(STEPS, 'theme01b_override.mason.yaml'))
         self.assertEqual((b.roof.style, b.roof.block), ('hip', 'oak_stairs'))
         self.assertEqual(b.box.corners, 'stone_bricks')
         self.assertEqual(b.box.foot, 'cobblestone')          # still the theme's
-        self.assertEqual(b.themed['roof'], 'steep')           # the theme's mark, since theme step 4
-        self.assertTrue(b.roof.steep)
+        self.assertEqual(b.themed['roof'], 'pitch steep')     # the theme's pitch, since theme step 4
+        self.assertEqual(b.roof.pitch, 'steep')
 
     def test_walls_part_by_part(self):
         b = compile_text('theme: greymantle\n' + BOX + 'walls: andesite\n')
@@ -121,7 +121,7 @@ class Theme1Errors(unittest.TestCase):
 
     def test_a_theme_line_says_one_block(self):
         self.check(lambda: compile_with('roof: gable, deepslate tiles\n', 'theme: mine\n' + BOX),
-                   'mine.theme:1:', "one block and may add 'steep', like 'roof: deepslate tiles, steep'",
+                   'mine.theme:1:', "one block and may add 'pitch steep', like 'roof: deepslate tiles, pitch steep'",
                    "house's own 'roof:' line")
         self.check(lambda: compile_text('theme: greymantle, oak roof\n' + BOX, 'house.mason'),
                    'house.mason:1:', 'one name', "like 'roof: gable, oak'")
@@ -243,7 +243,7 @@ class Theme3Timber(unittest.TestCase):
         g, t = self.grey.world, self.timber.world
         top = self.grey.box.top                          # greymantle's roof is steep (theme step 4)
         self.assertEqual(set(p for p, _ in g.items() if p[1] <= top), set(p for p, _ in t.items() if p[1] <= top))
-        self.assertEqual((self.grey.roof.steep, self.timber.roof.steep), (True, False))
+        self.assertEqual((self.grey.roof.pitch, self.timber.roof.pitch), ('steep', 'normal'))
         self.assertEqual((self.timber.box.walls, self.timber.box.foot, self.timber.roof.block),
                          ('calcite', 'stone_bricks', 'spruce_stairs'))
         changed = sum(g.get(*p).name != blk.name for p, blk in t.items() if p[1] <= top)
@@ -257,7 +257,7 @@ class Theme3Timber(unittest.TestCase):
 
 
 class Theme4Marks(unittest.TestCase):
-    """A theme line carries a mark (weathered, steep); 'not' in the file turns it off."""
+    """A theme line carries a mark (weathered) or a roof pitch (pitch steep); the file's own line wins."""
 
     def setUp(self):
         self.on = compile_file(os.path.join(STEPS, 'theme04_marks.mason.yaml'))
@@ -265,15 +265,15 @@ class Theme4Marks(unittest.TestCase):
 
     def test_greymantle_weathers_and_steepens(self):
         self.assertTrue(self.on.box.weathered)
-        self.assertTrue(self.on.roof.steep)
+        self.assertEqual(self.on.roof.pitch, 'steep')
         names = {blk.name for _, blk in self.on.world.items()}
         self.assertTrue({'cracked_stone_bricks', 'mossy_stone_bricks'} <= names)
         self.assertEqual(self.on.themed['walls'], 'stone bricks, cobblestone at the foot, weathered')
-        self.assertEqual(self.on.themed['roof'], 'deepslate tiles, steep')
+        self.assertEqual(self.on.themed['roof'], 'deepslate tiles, pitch steep')
 
     def test_not_turns_the_themes_marks_off(self):
         self.assertFalse(self.off.box.weathered)
-        self.assertFalse(self.off.roof.steep)
+        self.assertEqual(self.off.roof.pitch, 'normal')
         self.assertEqual(self.off.roof.block, 'deepslate_tile_stairs')   # still the theme's block
         names = {blk.name for _, blk in self.off.world.items()}
         self.assertFalse(any(n.startswith(('cracked_', 'mossy_')) for n in names))
@@ -288,9 +288,9 @@ class Theme4Marks(unittest.TestCase):
 
     def test_the_file_says_it_without_a_theme(self):
         self.assertFalse(compile_text(BOX + 'walls: not weathered\n').box.weathered)
-        self.assertTrue(compile_text(BOX + 'roof: gable, steep\n').roof.steep)
-        self.assertFalse(compile_text(BOX + 'roof: not steep gable\n').roof.steep)
-        self.assertFalse(compile_text(BOX + 'roof: gable\n').roof.steep)
+        self.assertEqual(compile_text(BOX + 'roof: gable, pitch steep\n').roof.pitch, 'steep')
+        self.assertEqual(compile_text(BOX + 'roof: gable, pitch normal\n').roof.pitch, 'normal')
+        self.assertEqual(compile_text(BOX + 'roof: gable\n').roof.pitch, 'normal')
 
     def test_not_works_on_every_mark(self):
         b = compile_text(BOX + 'storeys: 2\nroof: flat, not parapet\npatio: front, not roofed\n'
@@ -298,9 +298,9 @@ class Theme4Marks(unittest.TestCase):
         self.assertEqual((b.roof.parapet, b.patio.roofed, b.balcony.on_posts, b.chimney.hearth),
                          (False, False, False, False))
 
-    def test_the_theme_steep_is_not_for_a_flat_roof(self):
+    def test_the_theme_pitch_is_not_for_a_flat_roof(self):
         b = compile_text('theme: greymantle\n' + BOX + 'roof: flat\n')
-        self.assertFalse(b.roof.steep)
+        self.assertEqual(b.roof.pitch, 'normal')
         self.assertEqual(b.themed['roof'], 'deepslate tiles')
 
     def test_the_themes_weathering_takes_where_it_can(self):
@@ -314,21 +314,22 @@ class Theme4Marks(unittest.TestCase):
     def test_the_tower_roof_takes_the_mark(self):
         b = compile_text('theme: greymantle\nbox: 9 wide, 7 deep, 4 tall\nstoreys: 2\nroof: hip\n'
                          'tower: front left, 3 wide, 4 storeys\n')
-        self.assertTrue(b.roof.steep)
+        self.assertEqual(b.roof.pitch, 'steep')
         self.assertGreater(b.tower.roof_y - b.tower.box.top, 2)   # a steep hip on a 3-wide tower
 
     def test_a_theme_line_with_a_mark_and_no_block(self):
-        b = compile_with('walls: weathered\nroof: steep\n', 'theme: mine\n' + BOX + 'roof: gable\n')
+        b = compile_with('walls: weathered\nroof: pitch steep\n', 'theme: mine\n' + BOX + 'roof: gable\n')
         self.assertEqual((b.box.walls, b.box.weathered), ('stone_bricks', True))
-        self.assertEqual((b.roof.block, b.roof.steep), ('oak_stairs', True))
+        self.assertEqual((b.roof.block, b.roof.pitch), ('oak_stairs', 'steep'))
 
-    def test_not_in_a_theme(self):
-        b = compile_with('roof: spruce, not steep\n', 'theme: mine\n' + BOX + 'roof: gable\n')
-        self.assertFalse(b.roof.steep)
+    def test_pitch_normal_in_a_theme(self):
+        b = compile_with('roof: spruce, pitch normal\n', 'theme: mine\n' + BOX + 'roof: gable\n')
+        self.assertEqual(b.roof.pitch, 'normal')
+        self.assertEqual(b.themed['roof'], 'spruce, pitch normal')
 
     def test_both_or_twice(self):
         for line, msg in (('walls: weathered, not weathered\n', "both 'weathered' and 'not weathered'"),
-                          ('roof: gable, steep, steep\n', "'steep' is said twice")):
+                          ('roof: gable, pitch steep, pitch steep\n', "say the roof's pitch once")):
             with self.subTest(line), self.assertRaises(MasonError) as cm:
                 compile_text(BOX + line, 'house.mason')
             self.assertIn('house.mason:2:', str(cm.exception))
@@ -349,8 +350,8 @@ class RefinementAfterTheme4(unittest.TestCase):
             self.assertIn(p, str(cm.exception))
 
     def test_not_before_something_that_is_not_a_mark(self):
-        self.check('roof: gable, not stepp\n', "'not stepp': 'not' goes in front of a mark this line can have: "
-                   "steep, parapet, crenellated, flush, shed on the wing", "Did you mean 'steep'?")
+        self.check('roof: gable, not parapett\n', "'not parapett': 'not' goes in front of a mark this line can have: "
+                   "parapet, crenellated, flush, shed on the wing", "Did you mean 'parapet'?")
         self.check('walls: stone bricks, not weatherd\n', "'not weatherd'", 'weathered')
         self.check('walls: not\n', "a mark this line can have: weathered")
         self.check('floor: not oak\n', "'not oak': 'not' goes only in front of a mark")   # corners have a mark since step 48
@@ -358,7 +359,7 @@ class RefinementAfterTheme4(unittest.TestCase):
     def test_a_theme_line_with_a_part_names_the_mark_it_may_carry(self):
         with self.assertRaises(MasonError) as cm:
             compile_with('roof: deepslate tiles, parapet\n', 'theme: mine\n' + BOX)
-        self.assertIn("may add 'steep'", str(cm.exception))
+        self.assertIn("may add 'pitch steep'", str(cm.exception))
         with self.assertRaises(MasonError) as cm:
             compile_with('door: oak, weathered\n', 'theme: mine\n' + BOX)
         self.assertIn("a theme line says one block, like 'door: dark oak'", str(cm.exception))
@@ -380,10 +381,10 @@ class OpenWindowsInATheme(unittest.TestCase):
 
 
 class SpireInASteepTheme(unittest.TestCase):
-    """Step 47: a theme's steep leaves a spire as it is."""
+    """Step 47: a theme's steep pitch leaves a spire as it is."""
     def test_spire_not_steepened(self):
-        b = compile_with('roof: deepslate tiles, steep\n', 'theme: mine\nbox: 7 wide, 7 deep, 4 tall\nroof: spire\n')
-        self.assertFalse(b.roof.steep)
+        b = compile_with('roof: deepslate tiles, pitch steep\n', 'theme: mine\nbox: 7 wide, 7 deep, 4 tall\nroof: spire\n')
+        self.assertEqual(b.roof.pitch, 'normal')
         self.assertNotIn('steep', b.themed['roof'])
 
 
@@ -433,7 +434,7 @@ class LibraryThemes(unittest.TestCase):
         for name in self.LOOKS:
             with self.subTest(name):
                 b = compile_text(f'theme: {name}\n' + self.HOUSE, 'house.mason')
-                self.assertEqual(b.themed['roof'].split(', ')[-1], 'steep')
+                self.assertEqual(b.themed['roof'].split(', ')[-1], 'pitch steep')
 
 
 class ColourThemeIdeas(unittest.TestCase):

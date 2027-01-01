@@ -13,5 +13,5 @@ buildings:
     corners: oak logs
     door: {wall: front, block: oak}
     windows: {per wall: 2, block: glass panes}
-    roof: {style: gable, block: deepslate tiles, steep: yes}
+    roof: {style: gable, block: deepslate tiles, pitch: steep}
     chimney: {where: left, block: stone bricks, hearth: yes}

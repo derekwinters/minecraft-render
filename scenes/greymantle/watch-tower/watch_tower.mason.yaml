@@ -135,6 +135,6 @@ buildings:
     walls: {open: yes, beam: no, label: "Roof posts: dark oak"}
     # solid (step 115): the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from
     # ROOF_Y 26 to 29
-    roof: {style: hip, flush: yes, steep: no, solid: yes, topped with: [spruce fence], label: "Lookout roof: hip, deepslate tiles, spruce finial"}   # TOP_Y 30: the finial
+    roof: {style: hip, flush: yes, pitch: normal, solid: yes, topped with: [spruce fence], label: "Lookout roof: hip, deepslate tiles, spruce finial"}   # TOP_Y 30: the finial
     furniture:
       - bell, 2 from left, 2 from front, floor +4, lying left to right   # at MID, y 25, under the roof

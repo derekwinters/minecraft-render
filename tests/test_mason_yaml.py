@@ -170,8 +170,8 @@ class Reading(unittest.TestCase):
                 ('door', '{wall: front, block: oak, wide: 2, move: 1 left, arched: yes}',
                  'front, oak, 2 wide, 1 left of the middle, arched'),
                 ('windows', '{per_wall: 2, tall: 2, block: glass panes}', '2 per wall, 2 tall, glass panes'),
-                ('roof', '{style: gable, block: oak, ridge: front to back, steep: no}',
-                 'gable, oak, ridge front to back, not steep'),
+                ('roof', '{style: gable, block: oak, ridge: front to back, pitch: normal}',
+                 'gable, oak, ridge front to back, pitch normal'),
                 ('walls', '{block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: yes}',
                  'stone bricks, cobblestone at the foot, spruce upstairs, weathered'),
                 ('storeys', '{count: 2}', '2')):
@@ -524,8 +524,8 @@ STRUCTURED = (   # (a word's Mason line, the same line as a YAML mapping of its 
     ('windows: glass panes, 2 tall, front at 2 and 6, none at the back, 1 on the left, right at rows 1 and 3',
      'windows:\n  block: glass panes\n  tall: 2\n  front: [2, 6]\n  back: none\n  left: 1\n'
      '  right: {rows: [1, 3]}'),
-    ('roof: gable, oak, ridge front to back, not steep, flush at the sides',
-     'roof: {style: gable, block: oak, ridge: front to back, steep: no, flush: at the sides}'),
+    ('roof: gable, oak, ridge front to back, pitch normal, flush at the sides',
+     'roof: {style: gable, block: oak, ridge: front to back, pitch: normal, flush: at the sides}'),
     ('cellar: 3 tall, deepslate bricks', 'cellar: {tall: 3, block: deepslate bricks}'),
     ('stairs: winding round a newel, stone bricks', 'stairs: {winding: round a newel, block: stone bricks}'),
     ('chimney: left, bricks, 3 wide, with a hearth, 2 above the ridge, capped with deepslate bricks',

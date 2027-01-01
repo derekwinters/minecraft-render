@@ -6,9 +6,13 @@ are `gable` (two slopes and a ridge), `hip` (all four sides slope), `shed`
 tall point on a square box, stepping in a block every two rows). The
 first four follow one rule: rings, or rows from front to back, of stairs climbing
 one block per block inward from a one-block overhang, the walls filled up
-to meet them. On the same line: `steep` climbs twice as fast, `low pitched` half
-as fast (a hip or gable: a ring of slabs a row over the walls, then one of
-full blocks beside it, and so on up), `parapet`
+to meet them. On the same line `pitch` says how fast they climb: `pitch
+normal` (the default, a block up for every block in, all stairs), `pitch
+steep` (two up for every one, full blocks under the stairs) or `pitch low`
+(a hip or gable only: half as fast, a ring of slabs a row over the walls,
+then one of full blocks beside it, and so on up); the rise itself names them
+too, `pitch 2`, `pitch 1` and `pitch 1/2`. A line without `pitch` takes the
+theme's (theme.py), else normal. `parapet`
 puts a low wall round a flat roof (`crenellated`: with merlons on it,
 every other block; over a floor under the roof, the deck is that floor
 and the parapet stands on the walls round it), `flush` leaves out the overhang (the
@@ -34,9 +38,12 @@ from .reading import _block, _coping, _err, _merlons, _parapet_rows, _flag, _no_
 from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
-STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
+PITCHES = {'low': 'low', '1/2': 'low', 'normal': 'normal', '1': 'normal', 'steep': 'steep', '2': 'steep'}   # a
+                          # pitch by its name or by its rise, blocks up for each block in
+OLD_PITCH = {'steep': 'pitch steep', 'steeply pitched': 'pitch steep', 'low pitched': 'pitch low',
+             'low-pitched': 'pitch low', 'half pitch': 'pitch low', 'half pitched': 'pitch low'}   # the words
+                          # a roof's pitch once was, each with its new spelling, for the message
 VALLEY = ('valley closed', 'closing the valley', 'the valley closed')   # a second building's roof filled in where the house's took its first ring
-LOW = ('low pitched', 'low-pitched', 'half pitch', 'half pitched')   # half as fast: slabs and full blocks in turn
 GABLE_WALLS = ('gable walls up', 'with the gable walls up', 'gable walls through')   # the end walls up to the slope, no steps
 CROW = ('crow-stepped', 'crow stepped', 'with crow steps', 'crow steps', 'corbie-stepped', 'stepped gables',
         'with stepped gables')
@@ -57,10 +64,10 @@ class Roof:
     ridge_y: int = 0      # y of the top roof layer (a shed's back edge), set when built
     ridge_along: str = '' # 'x' or 'z', set when built
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
-    steep: bool | None = None   # climbs twice as fast, full blocks under the stairs; None: as the theme says
+    pitch: str | None = None   # 'normal' (a block up for every one in), 'steep' (two, full blocks under the
+                               # stairs) or 'low' (one for every two: slabs, then full blocks); None: as the theme says
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     full_ridge: bool = False   # a gable's ridge of full blocks, not slabs
-    low: bool = False     # half pitch: a ring of slabs, then one of full blocks a row up, in turn
     valley: bool = False  # 'valley closed': on a second building, its roof's blocks a shared wall's roof took, set a block in, full
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
     crenellated: bool = False   # merlons on the parapet, every other block
@@ -116,7 +123,7 @@ class Roof:
 def read_roof(src, n, value):
     """'gable, oak' (either order; the block may be left out) -> a Roof. A
     shed may say which side is high ('shed, high at the back'), a flat roof
-    may have a parapet ('flat, oak, parapet'), a sloping one may be steep,
+    may have a parapet ('flat, oak, parapet'), a sloping one a pitch ('pitch steep'),
     and a gable or hip may say which way its ridge runs ('ridge front to back')."""
     def style(p):
         p = ROOF_SAME_AS.get(p, p)
@@ -126,6 +133,7 @@ def read_roof(src, n, value):
     value = _join_stage_lists(value)
     value = re.sub(rf'\b(at|on|along|over) the ({SIDE}) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
     value = re.sub(rf'\b(at|on|along|over) the ([a-z+ ]+) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
+    pitch, value = read_pitch(src, n, value)
     coping, value = _coping(src, n, value)
     rows, value = _parapet_rows(src, n, value)
     parapet_corbels, value = parapet_on_corbels(src, n, value, 'parapet')
@@ -229,11 +237,7 @@ def read_roof(src, n, value):
         value = deck.pop('rest')
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
-    steep, value = _flag(src, n, value, STEEP)
-    half, value = _flag(src, n, value, LOW)
     valley, value = _flag(src, n, value, VALLEY)
-    if half and steep:
-        _err(src, n, "'low pitched' is a hip or gable roof's half pitch: leave out 'steep', like 'roof: hip, low pitched'")
     crow_block, parts = '', []
     for p in _phrases(value):       # 'crow-stepped with polished diorite': the steps of that block
         m = re.fullmatch(rf"({'|'.join(CROW)}) (?:with|of|in|capped with) (.+)", p)
@@ -259,7 +263,7 @@ def read_roof(src, n, value):
         flush = sided
         if not flush:
             _err(src, n, "a roof overhangs every side already: leave out 'overhang at ...'")
-    _no_stray_not(src, n, value, ['steep', 'parapet', 'crenellated', 'flush', 'shed on the wing', 'crow-stepped'])
+    _no_stray_not(src, n, value, ['parapet', 'crenellated', 'flush', 'shed on the wing', 'crow-stepped'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -295,10 +299,10 @@ def read_roof(src, n, value):
     if crow and kind != 'gable':
         _err(src, n, f"only a gable has ends to crow-step; a {kind} roof has none: write it like "
                      f"'roof: gable, deepslate tiles, crow-stepped'")
-    if steep and kind == 'flat':
-        _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
-    if steep and kind == 'spire':
-        _err(src, n, "a spire is steep already, two rows up for each block in: leave out 'steep'")
+    if pitch == 'steep' and kind == 'flat':
+        _err(src, n, "a flat roof doesn't slope: leave out 'pitch steep'")
+    if pitch == 'steep' and kind == 'spire':
+        _err(src, n, "a spire is steep already, two rows up for each block in: leave out 'pitch steep'")
     if crenellated and not parapet:
         _err(src, n, "the merlons stand on a parapet: write it like 'roof: flat, stone bricks, parapet, crenellated'"
              if kind in ('flat', None) else
@@ -368,9 +372,9 @@ def read_roof(src, n, value):
     if deck and kind != 'flat':
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
-    if half and kind not in ('hip', 'gable'):
-        _err(src, n, "'low pitched' is a hip or gable roof's half pitch, like 'roof: hip, low pitched'")
-    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=False if half else steep, low=bool(half), valley=bool(valley), ridge=ridge,
+    if pitch == 'low' and kind not in ('hip', 'gable'):
+        _err(src, n, "'pitch low' is a hip or gable roof's, like 'roof: hip, oak, pitch low'")
+    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), pitch=pitch, valley=bool(valley), ridge=ridge,
                 wing_shed=bool(wing_shed), full_ridge=bool(full_ridge),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), gable_walls=bool(gable_walls), crow_block=crow_block, coping=coping,
@@ -378,6 +382,38 @@ def read_roof(src, n, value):
                 pinnacle_lanterns=pinnacle_lanterns, pinnacles_low=low, brazier=brazier, ridge_beam=ridge_beam,
                 corbel_block=corbel_block and _block(src, n, corbel_block), gable_post=gable_post,
                 gable_windows=gable_windows, **(deck or {}), **on_deck)
+
+
+def read_pitch(src, n, value, example='roof: gable, oak, pitch steep', old=OLD_PITCH, word='roof', off='pitch normal'):
+    """Take 'pitch steep' (or 'pitch 2', its rise) out of a line -> ('low',
+    'normal', 'steep' or None when the line doesn't say; the rest). A word
+    the pitch once was ('steep', 'not steep', 'low pitched': `old`, each
+    with its new spelling; 'not ...' one the default, `off`) stops with the
+    new one; so do degrees."""
+    got, rest = None, []
+    for p in _phrases(value):
+        q = p.removeprefix('not ')
+        was = max((w for w in old if q == w or q.startswith(w + ' ') and not re.match(r'pitch(?:ed)?\b', q[len(w) + 1:])),
+                  key=len, default='')                  # 'steep gable', not 'steep pitch'
+        if was:
+            new = off if p.startswith('not ') else old[was]
+            _err(src, n, f"'{p if q == was else p[:len(p) - len(q)] + was}' is now '{new}', like "
+                         f"'{example.rsplit(', pitch ', 1)[0]}, {new}'")
+        m = re.fullmatch(r'(?:at |with |an? )?(?:(.+?) )?pitch(?:ed)?(?: (?:of |at )?(.+))?', p)
+        if not m or (m[1] and m[2]):
+            rest.append(p)
+            continue
+        said = (m[2] or m[1] or '').strip()
+        if re.fullmatch(r'\d+(?:\.\d+)?\s*(?:°|degrees?|deg)?', said) and said not in PITCHES:
+            _err(src, n, f"'{p}': a pitch is low, normal or steep, or its rise, 1/2, 1 or 2 blocks up for "
+                         f"each block in, not degrees: write it like '{example}'")
+        if said not in PITCHES:
+            _err(src, n, f"'{p}': a {word}'s pitch is low, normal or steep (or its rise: 1/2, 1 or 2), like "
+                         f"'{example}'.{_hint(said, PITCHES)}")
+        if got is not None:
+            _err(src, n, f"'{p}': say the {word}'s pitch once")
+        got = PITCHES[said]
+    return got, value if got is None else ', '.join(rest)   # a line with no pitch as it was, its 'and's kept
 
 
 def parapet_on_corbels(src, n, value, part):
@@ -596,11 +632,12 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
     eave = not roof.parapet                             # the overhang, but on the sides flush
     ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0
     full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)   # under a steep roof's stairs
+    low = roof.pitch == 'low'
 
     def rise(k):                                        # row k's height: a shed climbs half as fast,
-        if roof.low:                                    # a low roof: half as fast, from a row over the walls
+        if roof.pitch == 'low':                         # a low roof: half as fast, from a row over the walls
             return k // 2 + 1
-        return (k * (1 + roof.steep) + shed) // (1 + shed)   # a steep roof twice as fast
+        return (k * (1 + (roof.pitch == 'steep')) + shed) // (1 + shed)   # a steep roof twice as fast
 
     while vlo <= vhi and ulo <= uhi:
         lift = roof.eaves_up and not flat               # the eaves a row over the walls' top
@@ -613,15 +650,15 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
             row += [(u, vhi, down) for u in range(ulo, uhi + 1)]
         if hip and vlo < vhi:                           # the sloping ends
             row += [(u, v, f) for u, f in ((ulo, right), (uhi, left)) for v in range(vlo + 1, vhi)]
-        if roof.low:                                    # slabs on a level ring, full blocks where the next climbs
+        if low:                                         # slabs on a level ring, full blocks where the next climbs
             row = [(u, v, None if rise(k) == rise(k + 1) or vlo == vhi and not roof.full_ridge else 'full')
                    for u, v, _ in row]
         for u, v, facing in row:
             if facing == 'full':
                 put(u, y, v, full)
                 continue
-            put(u, y, v, cap if not roof.low or vlo == vhi else roof.block.replace('_stairs', '_slab'),
-                **({'half': 'bottom'} if roof.low else {})) if facing is None else \
+            put(u, y, v, cap if not low or vlo == vhi else roof.block.replace('_stairs', '_slab'),
+                **({'half': 'bottom'} if low else {})) if facing is None else \
                 put(u, y, v, roof.block, facing=facing)
             for yy in under:
                 put(u, yy, v, full)
@@ -898,14 +935,14 @@ def deck_roof_area(w, top, roof):
 
 
 def build_deck_roof(w, top, roof, fail):
-    """A hip or gable roof on the deck, inside its parapet, flush and not
-    steep: its first ring on the deck's row over its edge, as a roof on a
+    """A hip or gable roof on the deck, inside its parapet, flush and at
+    the normal pitch: its first ring on the deck's row over its edge, as a roof on a
     box whose walls stop at the deck (see deck_roof_area)."""
     area = deck_roof_area(w, top, roof)
     if area is None or min(area.width, area.depth) < 2:
         fail('roof', "the deck has no room inside the parapet for a roof: leave it out")
     lid = dataclasses.replace(area, rows=1, base=roof.ridge_y)   # its top row the deck's
-    on = Roof(roof.deck_roof, roof.deck_roof_block, steep=False, flush=('front', 'back', 'left', 'right'),
+    on = Roof(roof.deck_roof, roof.deck_roof_block, pitch='normal', flush=('front', 'back', 'left', 'right'),
               solid=roof.solid)
     _roof_on(w, lid, on)
     roof.deck_roof_top = on.ridge_y

@@ -63,7 +63,7 @@ buildings:
     windows: back at 3, 6 and 9
     # a low slate gable, ridge along x at y 7; eave_front: the front eave a block out over the stall
     # gates, the back eave and the verges flush
-    roof: {style: gable, steep: no, flush: at the back and sides, full ridge: yes}
+    roof: {style: gable, pitch: normal, flush: at the back and sides, full ridge: yes}
     ladder: front left               # up to the loft beside the tack room's door
     # three stalls of 2, spruce fences between, a gate to each in the open front, hay and water at
     # the back, the floor coarse dirt; the tack room walled off at the left

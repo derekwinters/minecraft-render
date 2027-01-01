@@ -13,5 +13,5 @@ patio: birch
 balcony: birch
 windows: glass panes
 trim: end stone bricks
-roof: purpur, steep
+roof: purpur, pitch steep
 chimney: purpur block
