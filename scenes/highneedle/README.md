@@ -55,7 +55,9 @@ three mixes on a stand-in house. `warped_study/` shows the warped family on
 this style's house, with `palettes.warped_palette(name)` giving a full role
 table in this vocabulary.
 
-`house_materials/` is a preview of varied materials for the Lothras houses
+`house_sets.py` holds the style's house material sets and roof shapes; the city
+Lothras builds every house from it (approved: "Highneedle yes", USER).
+`house_materials/` previews them: it started as a preview of varied materials for the Lothras houses
 (the user: "make it so every single house isn't exactly the same", USER). It
 builds the city's house shape (citykit's `house` and `hip_roof`, copied so the
 style does not import from its city) in eight internally consistent material
@@ -65,8 +67,8 @@ warped stem corners, a blackstone brick and quartz two-tone, calcite under
 oxidized copper, a dark blackstone brick accent; roofs of warped, dark
 prismarine, deepslate tile or oxidized copper). It renders a lineup, a
 15-house ward block in a weighted mix and the same block in today's
-materials. Nothing in the city or `roles.py` changes; the study names its
-blocks directly, since comparing blocks is its point.
+materials. The sets name their blocks directly rather than through `roles.py`,
+since comparing blocks is their point.
 
 The same scene also previews roof shapes ("Should we add different roof
 styles?", then "I do still want most to be the hip/round style maybe just

@@ -208,11 +208,12 @@ outputs = [
 
 # ------------------------------------------------------------------ house materials for Lothras
 # The user asked for other house materials "similar but other shades", each house consistent
-# but not every house the same (USER). A preview only: the city and roles.py are unchanged.
+# but not every house the same (USER), and approved the preview ("Highneedle yes"): the sets and
+# roof shapes are in house_sets.py, which the city Lothras now uses.
 [[render]]
 id = "house-materials"
-title = "House materials for Lothras (preview)"
-summary = "The city's house in eight consistent material sets, today's two and six proposals in nearby shades, then a 15-house ward block in a weighted mix next to the same block in today's materials."
+title = "House materials for Lothras"
+summary = "The city's house in the style's eight consistent material sets (house_sets.py, which Lothras now builds its houses from): the two it had and six more in nearby shades, then a 15-house ward block in a weighted mix next to the same block in today's materials."
 scene = "house_materials/house_materials.py"
 outputs = [
   { glob = "out/highneedle_house_materials_lineup.png", caption = "Every material set on one city house, labelled" },
@@ -223,10 +224,10 @@ outputs = [
 ]
 
 # The follow-up: "Should we add different roof styles?" (USER). Roof shapes from the style's own
-# steep roof and spire builders, chosen independently of the material set. A preview only.
+# steep roof and spire builders, chosen independently of the material set (house_sets.py).
 [[render]]
 id = "house-roofs"
-title = "Roof shapes for Lothras houses (preview)"
+title = "Roof shapes for Lothras houses"
 summary = "The city's house under nine roof shapes: the hip family at different heights (today's low hip, a mid hip, a steep hip, a rounded hip, a mid hip with a corner needle turret) and four accents (steep front gable, side gable, a side gable with a dormer gable over the door, a flat roof garden). The 15-house ward block keeps 11 houses in the hip family, with roof shapes and material sets mixed independently."
 scene = "house_materials/house_materials.py"
 outputs = [
