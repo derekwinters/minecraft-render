@@ -4,7 +4,7 @@
 # part is made of when a house's own file doesn't; a block in the house's
 # file wins. The roof is steep.
 stairs: dark oak
-raised: on stone bricks
+foundation: stone bricks
 walls: bricks, stone bricks at the foot
 corners: stripped dark oak log
 floor: dark oak

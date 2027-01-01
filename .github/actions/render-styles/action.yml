@@ -29,6 +29,10 @@ inputs:
     description: "'true' to run every scene even after one fails"
     required: false
     default: 'false'
+  shard:
+    description: "Render only this shard of the scenes, as I/N (1-based, e.g. 2/4; empty renders them all); merge the N folders with merge-renders"
+    required: false
+    default: ''
   clean:
     description: "'true' to delete the output folder before rendering"
     required: false
@@ -72,6 +76,7 @@ runs:
         JOBS: ${{ inputs.jobs }}
         KEEP_GOING: ${{ inputs.keep-going }}
         CLEAN: ${{ inputs.clean }}
+        SHARD: ${{ inputs.shard }}
       run: |
         set -u
         # Reproducible exports: .litematic times come from SOURCE_DATE_EPOCH
@@ -96,6 +101,7 @@ runs:
         if [ -n "$JOBS" ]; then args+=(--jobs "$JOBS"); fi
         if [ "$KEEP_GOING" = true ]; then args+=(--keep-going); fi
         if [ "$CLEAN" = true ]; then args+=(--clean); fi
+        if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
 
         echo "python -m blockrender.tools render ${args[*]}"
         set +e
@@ -110,7 +116,7 @@ runs:
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         echo "status=$status" >> "$GITHUB_OUTPUT"
         {
-          echo "### Render: $status (exit $code)"
+          echo "### Render${SHARD:+ shard $SHARD}: $status (exit $code)"
           echo
           echo "Output: \`$out\`"
         } >> "$GITHUB_STEP_SUMMARY"

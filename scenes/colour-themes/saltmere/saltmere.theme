@@ -4,5 +4,5 @@
 # trim, spruce roof) and stands the houses on stone quays with birch
 # railings; the roofs stay steep, their gables to the water.
 theme: seaside
-raised: on stone bricks
+foundation: stone bricks
 roof: spruce, steep

@@ -117,7 +117,10 @@ buildings:
     # 8 x 6; 4 rows, then a 2-row knee wall to y 7 (D1_WALL_TOP)
     box: {wide: 8, deep: 6, tall: 4, tall upstairs: 2}
     storeys: 2                       # the ground storey and the half storey under the roof
-    raised: 1 block on mud bricks    # D1 plinth: mud bricks, main floor one step up
+    foundation:                      # D1 plinth: mud bricks, main floor one step up
+      type: raised
+      height: 1
+      block: mud bricks
     # spruce boards, a batten every 2nd column (D1_BATTEN_EVERY), the girt at y 5 (D1_GIRT_Y), no
     # base course
     walls:

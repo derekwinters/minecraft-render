@@ -121,7 +121,7 @@ def lay_out_cellar(box, cellar, sunk, line, fail):
         if cellar.left and not cellar.stairs:
             fail('cellar', "'climbing to the left' turns the stairs down: say 'stairs down' too")
     if box.cellar and sunk:
-        fail('cellar', f"a box can be sunk or have a cellar, not both (sunk is on line {line['sunk']})")
+        fail('cellar', f"a box can be sunk or have a cellar, not both (the foundation is on line {line['foundation']})")
 
 
 def build_cellar(w, box, site, fail=None):

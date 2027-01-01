@@ -64,10 +64,11 @@ jobs:
       artifact-name: fixture-renders
       retention-days: 3
 
-  # Every real style, exactly as the deploy workflow renders it (about 20
-  # minutes: 19 on a pull request, 26 on main), so a scene or library change
-  # that breaks any real render fails the PR. Runs on every PR with no path
-  # filter: a skipped required check is more trouble than the runner time.
+  # Every real style, exactly as the deploy workflow renders it, so a scene or
+  # library change that breaks any real render fails the PR. Split across 4
+  # runners (jobs "Render shard I of 4"); the "Render" job merges them into
+  # one style-renders artifact. Runs on every PR with no path filter: a
+  # skipped required check is more trouble than the runner time.
   # Pull requests only: on main, docs-deploy.yml renders the same commit
   # again and fails before publishing if any render fails, so repeating it
   # here would render every style twice per merge. docs and site-coverage
@@ -78,6 +79,7 @@ jobs:
     uses: ./.github/workflows/render.yml
     with:
       styles: all
+      shards: 4
       artifact-name: style-renders
       retention-days: 3
 

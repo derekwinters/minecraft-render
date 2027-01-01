@@ -11,7 +11,9 @@ buildings:
     at: {left: 4, front: 4}
     box: {wide: 7, deep: 9, tall: 4}
     storeys: 2
-    raised: 2 blocks
+    foundation:
+      type: raised
+      height: 2
     walls: {block: light blue terracotta, foot: smooth stone, upstairs: white concrete}
     door: front
     windows: {per wall: 2, tall: 2}

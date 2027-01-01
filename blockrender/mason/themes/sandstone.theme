@@ -4,7 +4,7 @@
 # made of when a house's own file doesn't; a block in the house's file
 # wins. The roof is steep.
 stairs: acacia
-raised: on cut sandstone
+foundation: cut sandstone
 walls: sandstone, cut sandstone at the foot
 corners: polished granite
 floor: acacia

@@ -38,8 +38,8 @@ def check_other(src, title, facts, groups):
     if 'at' not in facts or facts['at'][1] is None:
         _err(src, facts.get('box', facts.get('wall run'))[0], f"say where the {title} stands on the site, like "
                                    f"'{title} at: 1 from left, 12 from front'")
-    for word, what in (('cellar', 'a cellar'), ('sunk', 'a sunk floor')):
-        if word in facts:
+    for word, what in (('cellar', 'a cellar'), ('foundation', 'a sunk floor')):
+        if word in facts and (word != 'foundation' or facts[word][1].sunk):
             _err(src, facts[word][0], f"a second building can't have {what} so far: give it to the house")
 
 
@@ -229,7 +229,7 @@ def open_wall(src, n, house, a, b, me, who):
         _err(src, n, f"the wall the {me} and the {who} share is only their corner posts: nothing to open")
     if p.base != q.base:
         _err(src, n, f"the {me}'s floor (y = {p.base - 1}) and the {who}'s (y = {q.base - 1}) must be level to "
-                     f"open into each other: raise one with 'raised:'")
+                     f"open into each other: raise one with 'foundation: {{type: raised, height: 1}}'")
     for o, name in ((a, me), (b, who)):
         ch = o.chimney
         if ch and (set(ch.cells) & set(wall) or ch.fire and (ch.fire[0], ch.fire[2]) in wall):

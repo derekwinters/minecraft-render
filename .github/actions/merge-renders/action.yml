@@ -1,0 +1,99 @@
+name: Merge renders
+description: >-
+  Merge the output folders of a sharded render (render-styles with shard I/N,
+  one folder per shard) into one folder whose index.json is what an unsharded
+  render would write (python -m blockrender.tools render-merge), and
+  optionally upload it as a workflow artifact. Run setup-blockrender first.
+inputs:
+  shards:
+    description: Folder holding one subfolder per shard (as download-artifact writes several artifacts)
+    required: true
+  root:
+    description: Folder that holds scenes/, relative to the workspace (the one the shards rendered)
+    required: false
+    default: .
+  out:
+    description: Output folder, relative to the workspace or absolute (replaced when it exists)
+    required: false
+    default: site-renders
+  fail-on-error:
+    description: "'true' to fail the step when the merge exits non-zero (after the artifact upload); 'false' to only report it in the status output"
+    required: false
+    default: 'true'
+  artifact-name:
+    description: Name of the workflow artifact to upload the merged folder as (empty skips the upload)
+    required: false
+    default: ''
+  retention-days:
+    description: Days to keep the uploaded artifact (0 uses the repository default)
+    required: false
+    default: '7'
+outputs:
+  out:
+    description: Absolute path of the merged folder (holds index.json)
+    value: ${{ steps.merge.outputs.out }}
+  status:
+    description: "ok (exit 0), problems (exit 1: a scene failed, a glob matched nothing or a group was skipped in some shard) or error (exit 2: a shard is missing or does not match)"
+    value: ${{ steps.merge.outputs.status }}
+  exit-code:
+    description: Exit code of render-merge
+    value: ${{ steps.merge.outputs.exit-code }}
+  artifact-id:
+    description: ID of the uploaded artifact (empty when nothing was uploaded)
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - name: Merge
+      id: merge
+      shell: bash
+      env:
+        SHARDS_DIR: ${{ inputs.shards }}
+        ROOT: ${{ inputs.root }}
+        OUT_DIR: ${{ inputs.out }}
+      run: |
+        set -u
+        out="$(realpath -m "$OUT_DIR")"
+        echo "out=$out" >> "$GITHUB_OUTPUT"
+        shopt -s nullglob
+        folders=("$SHARDS_DIR"/*/)
+        echo "python -m blockrender.tools render-merge --root $ROOT --out $out --clean ${folders[*]}"
+        set +e
+        python -m blockrender.tools render-merge --root "$ROOT" --out "$out" --clean "${folders[@]}"
+        code=$?
+        set -e
+        case "$code" in
+          0) status=ok ;;
+          1) status=problems ;;
+          *) status=error ;;
+        esac
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        {
+          echo "### Render (${#folders[@]} shards merged): $status (exit $code)"
+          echo
+          echo "Output: \`$out\`"
+        } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$code" -ne 0 ]; then
+          echo "::warning::render-merge exited $code ($status); see the summary above, the shard jobs and the scene logs in $out/_logs"
+        fi
+
+    - name: Upload renders
+      id: upload
+      if: ${{ always() && inputs.artifact-name != '' && steps.merge.outputs.out != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.merge.outputs.out }}
+        retention-days: ${{ inputs.retention-days }}
+        if-no-files-found: warn
+
+    - name: Fail on render problems
+      if: ${{ inputs.fail-on-error == 'true' && steps.merge.outputs.exit-code != '0' }}
+      shell: bash
+      env:
+        CODE: ${{ steps.merge.outputs.exit-code }}
+        STATUS: ${{ steps.merge.outputs.status }}
+      run: |
+        echo "::error::render-merge exited $CODE ($STATUS)"
+        exit 1

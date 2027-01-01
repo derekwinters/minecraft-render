@@ -28,7 +28,7 @@ from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
 from .plots import read_flowers, read_fountain, read_garden, read_lanterns, read_paths, read_pens, read_plots, read_stakes, read_stores, read_trees
-from .raised_and_sunk import read_raised, read_sunk
+from .foundation import OLD as OLD_FOUNDATION, read_foundation
 from .reading import _err, _hint
 from .roof import read_roof
 from .others import read_open_to
@@ -94,8 +94,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'stairs': read_stairs,
     'at': read_at,
     'against': lambda src, n, value: read_at(src, n, 'against ' + value),   # 'against: house, back right'
-    'raised': read_raised,
-    'sunk': read_sunk,
+    'foundation': read_foundation,
     'cellar': read_cellar,
     'walls': read_walls,
     'corners': read_corners,
@@ -321,6 +320,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('arch',): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
         "or 'door: front, 2 wide, arched'",
 }.items() for word in words}
+PART_OF.update(OLD_FOUNDATION)   # the old words 'raised:' and 'sunk:', now 'foundation:'
 
 
 REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'chest run', 'route', 'junction', 'mound', 'ship castle', 'ship things', 'chunk vault', 'storage stacks', 'house things', 'deposit feed', 'stamp', 'hall opening', 'hall blocks', *NORSE_REPEATED)   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
@@ -383,6 +383,8 @@ def lines(text, src):
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
         name, word = _named(written)
+        if written.rpartition(' ')[2] in OLD_FOUNDATION:     # 'shed raised:': 'shed foundation:'
+            word = written.rpartition(' ')[2]
         if word in PART_OF:
             _err(src, n, PART_OF[word])
         if word not in WORDS:

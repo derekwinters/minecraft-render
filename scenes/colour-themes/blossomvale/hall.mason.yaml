@@ -9,7 +9,9 @@ buildings:
   - name: house
     at: {left: 4, front: 4}
     box: {wide: 15, deep: 9, tall: 5}
-    raised: 1 block
+    foundation:
+      type: raised
+      height: 1
     walls: open, cherry log beam, braced with cherry
     corners: cherry log
     roof: {style: hip, low pitched: yes}
