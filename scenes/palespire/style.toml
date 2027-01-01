@@ -3,12 +3,12 @@
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
 # and deepslate brick roofs (USER). Its own palette (roles.py, which the Mason theme follows) and Mason theme
-# (palespire.theme): the castle, its tower, the tower hall and the workshops are written in Mason (the quarry's house and the mill's granary hall too, stamped by quarry/quarry.py and mill/mill.py); it
+# (palespire.theme): the castle, its tower, the tower hall, the workshops, the homes, the animal farm and the enchanting house are written in Mason (the quarry's house and the mill's granary hall too, stamped by quarry/quarry.py and mill/mill.py); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and a mill and granary: a square stone windmill tower with sails beside a granary hall with a grain loft, a bake oven and a cool cellar."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and four furnished homes (a cottage with a corbelled corner turret, a family house with twin corner towers, a tall townhouse with a round stair turret and a mini apartment building of three flats with a stair turret on its front), shown side by side by the tower hall, a small animal farm: a stone byre-barn with a hay loft and a corbelled corner turret behind four fenced pens for cows, pigs, sheep and chickens, an enchanting house (a slender tower-house with lancets, corbelled corner turrets and a lantern storey, its enchanting table in a ring of 15 bookshelves), and a mill and granary: a square stone windmill tower with sails beside a granary hall with a grain loft, a bake oven and a cool cellar."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -207,6 +207,201 @@ exports = [
   "out/palespire_quarry_3d/palespire_quarry_placement.txt",
 ]
 readme = "quarry/README.md"
+
+# ------------------------------------------------------------------ the homes
+# Four homes for the town round the castle (homes/<name>.mason.yaml), one family by their stone, pilasters,
+# pointed doors and windows and deepslate brick roofs, told apart by size, shape and height: a small cottage
+# with a corbelled corner turret, a wide family house with twin corner towers, a tall narrow townhouse with
+# a round stair turret and a mini apartment building of three flats (USER) with a stair turret on its front.
+# Furnished: beds, kitchen and hearth, storage and a table, walkways kept clear, every walking cell lit to 8
+# or more. Every size is an ESTIMATE (see homes/README.md); storeys of 4 rows and the
+# 45-degree gable follow the tower hall and the workshops (USER).
+[[module]]
+id = "cottage"
+title = "Cottage"
+summary = "The smallest home: a 9 x 9 stone house of 2 storeys (ridge y 14) with stone brick corner pilasters, a 45-degree deepslate brick gable to the street, a chimney up the left wall with the hearth at its foot, and a 3 x 3 corbelled turret hung on the front-right corner, its stepped deepslate brick spire to y 18. Downstairs a kitchen along the right wall (barrel, smoker, crafting table, water cauldron), a table of slabs with stair chairs, a food chest and the hearth; a straight stair up the back wall to one bedroom with a double bed, candle-lit night stands and a clothes chest."
+scene = ["homes/cottage.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_cottage_iso.png", caption = "From the front-left: the corbelled turret over the right-hand corner, labelled" },
+  { glob = "out/palespire_cottage_rear.png", caption = "From the back-left: the chimney and the back windows" },
+  { glob = "out/palespire_cottage_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_cottage_section.png", caption = "Section through the hearth (z = 7): both floors, the stair and the ceiling under the roof" },
+  { glob = "out/palespire_cottage_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen, table and hearth" },
+  { glob = "out/palespire_cottage_plan_storey2.png", caption = "Plan of storey 2, cut at y 6: the bedroom" },
+  { glob = "out/palespire_cottage_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
+  { glob = "out/palespire_cottage_cutaway_storey2.png", caption = "Storey 2 cut away above y 7: the bedroom" },
+]
+hero = "palespire_cottage_iso.png"
+exports = [
+  "out/palespire_cottage_3d/palespire_cottage.litematic",
+  "out/palespire_cottage_3d/palespire_cottage*.nbt",
+  "out/palespire_cottage_3d/palespire_cottage.mcstructure",
+  "out/palespire_cottage_3d/palespire_cottage_bedrock.mcpack",
+  "out/palespire_cottage_3d/palespire_cottage_viewer.html",
+  "out/palespire_cottage_3d/palespire_cottage_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "family-house"
+title = "Family house"
+summary = "The widest home: a 12 x 9 stone house of 2 storeys with its eaves to the street (ridge y 14), stone brick corner pilasters, a pointed double door between pointed windows, a chimney up the left wall with the hearth at its foot and two 3 x 3 towers in the front corners, 4 storeys up through the roof to stepped deepslate brick spires at y 24. Downstairs one big room: a kitchen along the right wall (barrel, smoker, crafting table, furnace, water cauldron), a food chest, a dining table with stair chairs and the hearth; a straight stair up the back wall to a landing, a children's room with two beds, a main bedroom with a double bed and a store room of chests and barrels, behind stone partitions with doors."
+scene = ["homes/family_house.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_family_house_iso.png", caption = "From the front-right: the twin corner towers, labelled" },
+  { glob = "out/palespire_family_house_rear.png", caption = "From the back-left: the chimney and the back slope" },
+  { glob = "out/palespire_family_house_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_family_house_section.png", caption = "Section through the hearth (z = 7): both floors, the bedroom doors and the stair" },
+  { glob = "out/palespire_family_house_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen, dining table, hearth and the stair" },
+  { glob = "out/palespire_family_house_plan_storey2.png", caption = "Plan of storey 2, cut at y 6: children's room, main bedroom, store room and landing" },
+  { glob = "out/palespire_family_house_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
+  { glob = "out/palespire_family_house_cutaway_storey2.png", caption = "Storey 2 cut away above y 6: the bedrooms, the store room and the landing" },
+]
+hero = "palespire_family_house_iso.png"
+exports = [
+  "out/palespire_family_house_3d/palespire_family_house.litematic",
+  "out/palespire_family_house_3d/palespire_family_house*.nbt",
+  "out/palespire_family_house_3d/palespire_family_house.mcstructure",
+  "out/palespire_family_house_3d/palespire_family_house_bedrock.mcpack",
+  "out/palespire_family_house_3d/palespire_family_house_viewer.html",
+  "out/palespire_family_house_3d/palespire_family_house_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "townhouse"
+title = "Townhouse"
+summary = "The tallest home: a narrow 8 x 11 stone house of 3 storeys with its 45-degree deepslate brick gable to the street (ridge y 18), stone brick corner pilasters, a pointed double door, tall pointed windows and a chimney up the left wall with the hearth at its foot, and on its right side a round stone stair turret 7 across, 5 storeys, its newel stair climbing to a lookout under a round deepslate brick cone spire at y 32. Kitchen and dining room on the ground floor, a parlour and study (bookshelves, lectern, armchairs) on storey 2 and the bedroom on storey 3, each floor off the turret stair."
+scene = ["homes/townhouse.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_townhouse_iso.png", caption = "From the front-right: the round stair turret, labelled" },
+  { glob = "out/palespire_townhouse_rear.png", caption = "From the back-left: the chimney and the back windows" },
+  { glob = "out/palespire_townhouse_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_townhouse_section.png", caption = "Section through the turret's newel (z = 7): the stair, the three floors and the lookout" },
+  { glob = "out/palespire_townhouse_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen and dining room" },
+  { glob = "out/palespire_townhouse_plan_storey2.png", caption = "Plan of storey 2: the parlour and study" },
+  { glob = "out/palespire_townhouse_plan_storey3.png", caption = "Plan of storey 3: the bedroom" },
+  { glob = "out/palespire_townhouse_plan_lookout.png", caption = "Plan of the turret's lookout" },
+  { glob = "out/palespire_townhouse_cutaway_ground.png", caption = "The ground floor cut away" },
+  { glob = "out/palespire_townhouse_cutaway_storey2.png", caption = "Storey 2 cut away: the parlour and study" },
+  { glob = "out/palespire_townhouse_cutaway_storey3.png", caption = "Storey 3 cut away: the bedroom" },
+]
+hero = "palespire_townhouse_iso.png"
+exports = [
+  "out/palespire_townhouse_3d/palespire_townhouse.litematic",
+  "out/palespire_townhouse_3d/palespire_townhouse*.nbt",
+  "out/palespire_townhouse_3d/palespire_townhouse.mcstructure",
+  "out/palespire_townhouse_3d/palespire_townhouse_bedrock.mcpack",
+  "out/palespire_townhouse_3d/palespire_townhouse_viewer.html",
+  "out/palespire_townhouse_3d/palespire_townhouse_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "apartments"
+title = "Apartments"
+summary = "A mini apartment building for three tenants: a 13 x 8 stone block of 3 storeys, one small flat on each, its eaves to the street between crow-stepped gables (ridge y 18), with stone brick corner pilasters, pointed windows and a chimney up the left gable, and a round stone stair turret 7 across in the middle of the front, 4 storeys: the shared front door and a newel stair to a doorway into each flat and a lookout, under a round deepslate brick cone spire at y 27. Each flat is a home of its own, 11 x 6 inside: a hearth in the left wall with the kitchen round it (smoker, crafting table, water cauldron, larder barrels), a table with stair chairs in the middle and a double bed, candle-lit night stand and double chest at the right end, a clear way from the stair door to everything."
+scene = ["homes/apartments.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_apartments_iso.png", caption = "From the front-left: the stair turret in the middle of the front, between crow-stepped gables, labelled" },
+  { glob = "out/palespire_apartments_rear.png", caption = "From the back-left: the chimney up the left gable and the back windows" },
+  { glob = "out/palespire_apartments_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_apartments_section.png", caption = "Section through the turret's newel (x = 7), seen from the left: the stair, the three flats and the lookout" },
+  { glob = "out/palespire_apartments_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: the turret's front door and stair, the first flat" },
+  { glob = "out/palespire_apartments_plan_storey2.png", caption = "Plan of storey 2: the second flat" },
+  { glob = "out/palespire_apartments_plan_storey3.png", caption = "Plan of storey 3: the third flat" },
+  { glob = "out/palespire_apartments_plan_lookout.png", caption = "Plan of the turret's lookout" },
+  { glob = "out/palespire_apartments_cutaway_ground.png", caption = "The ground-floor flat cut away" },
+  { glob = "out/palespire_apartments_cutaway_storey2.png", caption = "The second flat cut away" },
+  { glob = "out/palespire_apartments_cutaway_storey3.png", caption = "The third flat cut away" },
+]
+hero = "palespire_apartments_iso.png"
+exports = [
+  "out/palespire_apartments_3d/palespire_apartments.litematic",
+  "out/palespire_apartments_3d/palespire_apartments*.nbt",
+  "out/palespire_apartments_3d/palespire_apartments.mcstructure",
+  "out/palespire_apartments_3d/palespire_apartments_bedrock.mcpack",
+  "out/palespire_apartments_3d/palespire_apartments_viewer.html",
+  "out/palespire_apartments_3d/palespire_apartments_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "homes-street"
+title = "Homes side by side"
+summary = "The cottage, the family house, the apartments and the townhouse side by side, 4 blocks apart along a 3-wide dirt path, with the tower hall at one end for scale: one family of stone, pilasters and deepslate brick roofs, told apart by shape and height (spires at y 18, 24, 27 and 32 beside the hall's 12)."
+scene = ["homes/homes_street.py"]
+outputs = [
+  { glob = "out/palespire_homes_street.png", caption = "The four homes and the tower hall from the front-left, labelled" },
+  { glob = "out/palespire_homes_street_front.png", caption = "The row as a front elevation with block rulers: the heights side by side" },
+]
+hero = "palespire_homes_street.png"
+readme = "homes/README.md"
+
+# ------------------------------------------------------------------ the animal farm
+# A small village livestock farm (animal_farm/animal_farm.mason.yaml): a stone byre-barn with a hay loft and a
+# corbelled corner turret behind four fenced pens either side of a path. USER: an animal farm for Palespire, the
+# animals not named; cows, pigs, sheep and chickens are a proposal. Storeys of 4 rows and the 45-degree gable
+# follow the tower hall (USER); every other size is an ESTIMATE (see animal_farm/README.md).
+[[module]]
+id = "animal-farm"
+title = "Animal farm"
+summary = "A small village livestock farm on a 31 x 30 site. At its head an 11 x 9 stone byre-barn of 2 storeys with its 45-degree deepslate brick gable to the street (ridge y 14), stone brick corner pilasters, pointed barn doors and a pointed hay door over them onto a ledge under a hoist beam, pointed windows (open in the loft, barred in the byre) and a 3 x 3 turret corbelled out of the front-right corner under a deepslate brick spire at y 17. Inside, four cow stalls with hay racks and water troughs either side of a 3-wide aisle, a ladder to a hay loft stacked with bales. In front, a 3-wide path from the street to the barn doors between four spruce-fenced pens of 10 x 7 inside, each with a gate onto the path: cows (hay rack, trough), pigs (mud wallow, swill composter, trough), sheep on grass and chickens round a little stone and timber coop with a pointed roof and a spire finial."
+scene = ["animal_farm/animal_farm.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_animal_farm_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/palespire_animal_farm_iso_back.png", caption = "From the back-right: the barn's back and right side, the coop and the pig pen" },
+  { glob = "out/palespire_animal_farm_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_animal_farm_plan.png", caption = "Plan cut at y 1: the pens by animal, the byre's stalls and the path" },
+  { glob = "out/palespire_animal_farm_section.png", caption = "Section through the barn's aisle (x = 14): the stalls, the hay loft, the hay door and the hoist" },
+  { glob = "out/palespire_animal_farm_cutaway.png", caption = "The byre cut away above y 2: the four stalls, the aisle and the ladder" },
+]
+hero = "palespire_animal_farm_iso.png"
+exports = [
+  "out/palespire_animal_farm_3d/palespire_animal_farm.litematic",
+  "out/palespire_animal_farm_3d/palespire_animal_farm*.nbt",
+  "out/palespire_animal_farm_3d/palespire_animal_farm.mcstructure",
+  "out/palespire_animal_farm_3d/palespire_animal_farm_bedrock.mcpack",
+  "out/palespire_animal_farm_3d/palespire_animal_farm_viewer.html",
+  "out/palespire_animal_farm_3d/palespire_animal_farm_placement.txt",
+]
+readme = "animal_farm/README.md"
+
+# ------------------------------------------------------------------ the enchanting house
+# A standalone enchanting building for the town (enchanting_house/enchanting_house.mason.yaml): a slender
+# square tower-house of the homes' family with the castle tower's window group (twin lancets under a stepped
+# quatrefoil), corbelled corner turrets and a cluster of spires round a lantern storey. The enchanting table
+# has all 15 bookshelves (tests/test_palespire_enchanting_house.py). Storeys of 4 rows USER (tower hall,
+# homes); every other size is an ESTIMATE (see enchanting_house/README.md).
+[[module]]
+id = "enchanting-house"
+title = "Enchanting house"
+summary = "A slender 9 x 9 stone tower-house (11 x 11 over its 2 x 2 corner pilasters) of 4 storeys, the top two one enchanting chamber 9 rows tall, lit on three faces by twin lancets under a stepped quatrefoil; over it a flat roof deck behind a crenellated parapet, a corbelled 3 x 3 turret with a spire on every corner (tips y 26) and a round lantern storey in the middle of the deck under the tallest spire (tip y 34), and a round stair turret 7 across on the right side winding round a newel from the ground to the deck (spire tip y 32). Work floor: anvil, grindstone, smithing table, chests and barrels; library: bookshelves, a lectern and a brewing stand; chamber: the enchanting table in a ring of 15 bookshelves one block out (level 30), lit low by lanterns and candles."
+scene = ["enchanting_house/enchanting_house.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_enchanting_house_iso.png", caption = "From the front-left: the corner turrets round the lantern storey, labelled" },
+  { glob = "out/palespire_enchanting_house_rear.png", caption = "From the back-right: the round stair turret on the right side" },
+  { glob = "out/palespire_enchanting_house_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_enchanting_house_side.png", caption = "Left side elevation with block rulers" },
+  { glob = "out/palespire_enchanting_house_section.png", caption = "Section through the enchanting table and the turret's newel (z = 7): the floors, the tall chamber and the stair" },
+  { glob = "out/palespire_enchanting_house_plan_ground.png", caption = "Plan of the work floor, cut at y 1: anvil, grindstone, smithing table and stores" },
+  { glob = "out/palespire_enchanting_house_plan_storey2.png", caption = "Plan of the library (storey 2), cut at y 6" },
+  { glob = "out/palespire_enchanting_house_plan_chamber.png", caption = "Plan of the enchanting chamber, cut at y 11: the table in its ring of 15 bookshelves" },
+  { glob = "out/palespire_enchanting_house_plan_roof.png", caption = "Plan of the roof deck, cut at y 21: the lantern storey, the corner turrets and the turret doorway" },
+  { glob = "out/palespire_enchanting_house_cutaway_ground.png", caption = "The work floor cut away above y 2" },
+  { glob = "out/palespire_enchanting_house_cutaway_storey2.png", caption = "The library cut away above y 7" },
+  { glob = "out/palespire_enchanting_house_cutaway_chamber.png", caption = "The enchanting chamber cut away above y 12" },
+]
+hero = "palespire_enchanting_house_iso.png"
+exports = [
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house.litematic",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house*.nbt",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house.mcstructure",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house_bedrock.mcpack",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house_viewer.html",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house_placement.txt",
+]
+readme = "enchanting_house/README.md"
 
 # ------------------------------------------------------------------ the mill and granary
 # Food processing and storage (USER: "something for food processing or storage"): a square stone windmill tower

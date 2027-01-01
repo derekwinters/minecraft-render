@@ -1,0 +1,130 @@
+# The Palespire townhouse: a narrow, tall stone house for a town street, three
+# storeys under a 45-degree deepslate brick gable that faces the street, with a
+# round stair turret on its right side climbing two storeys past the eaves to a
+# round deepslate brick cone spire. The stair winds round a stone brick newel
+# from the ground floor to a lookout under the spire, and opens into the house
+# on each of its three floors; the house itself has no stair or ladder, so every
+# room is free floor. Ground floor: the kitchen and dining room round the hearth;
+# storey 2: the parlour and study; storey 3: the bedroom; turret top: a lookout.
+# One of the three Palespire homes (README.md), told apart from greymantle by
+# its shape and height: a footprint 8 wide that rises to y 32 at the spire's
+# tip, corner pilasters, pointed doors and windows, and a round cone spire.
+#
+# Named sizes (Sources: USER = stated by the user, ESTIMATE = proposed here):
+#   TOWNHOUSE_WIDE      8   ESTIMATE  the house across the front, corner to corner (pilasters 1 more each side)
+#   TOWNHOUSE_DEEP     11   ESTIMATE  front to back
+#   STOREY_ROWS         4   USER      4 rows of air over each floor, the next floor on row 5 (as the tower hall)
+#   TOWNHOUSE_STOREYS   3   ESTIMATE
+#   TURRET_ACROSS       7   ESTIMATE  a round plan 7 across (rows 3-5-7-7-7-5-3): the newel stair needs 5 x 5 inside
+#   TURRET_STOREYS      5   ESTIMATE  two past the house, so the spire stands clear of the ridge
+#   WINDOW_TALL         3   ESTIMATE  2 wide, the top row a pointed arch (the castle's lancet heads)
+#   ROOF_PITCH         45   USER      degrees: the tower hall's accepted pitch, not the theme's steep
+# Places are counted from the house's front-left corner (x across the front, y up
+# from the floor course, z into the house); furniture from the inside faces of the
+# room's left and front walls, as the furniture word counts.
+theme: palespire                      # scenes/palespire/palespire.theme
+site: 1x1 chunks                      # ESTIMATE: one 16 x 16 town plot
+
+buildings:
+  - name: house
+    at: {left: 1, front: 2}           # ESTIMATE: the chimney on the plot's left edge, the turret's spire inside its right
+    box: {wide: 8, deep: 11, tall: 4} # TOWNHOUSE_WIDE, TOWNHOUSE_DEEP, STOREY_ROWS
+    storeys: 3                        # TOWNHOUSE_STOREYS
+    corners: {block: stone bricks, standing out: yes}   # the style's 2 x 2 corner pilasters
+    door: {wall: front, wide: 2, arched: yes}           # a pointed double door, in the middle of the front
+    windows:
+      tall: 3                         # WINDOW_TALL
+      wide: 2
+      arched: yes                     # pointed heads
+      front: none                     # the door has the front of the ground floor to itself
+      front upstairs: [3]             # one pointed window over the door on each upper storey
+      back: [3]
+      left: [2, 7]                    # a pair either side of the chimney
+      right: none                     # the turret stands against the right wall
+    trim: yes                         # stone brick lintels and sills (theme)
+    floor: {under the roof: yes}      # a ceiling over the bedroom too (row 5), the lanterns hung from it
+    chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}   # the kitchen hearth
+    roof: {style: gable, ridge: front to back, steep: no, solid: yes}                 # ROOF_PITCH: the gable to the street
+    # The rooms. Ground floor: the kitchen and dining room. A clear way runs from the door to the turret
+    # doorway (right wall, 4 from front) and round the table; nothing stands in front of the hearth.
+    furniture:
+      - {thing: smoker, left: 0, front: 1, facing: right}
+      - {thing: crafting table, left: 0, front: 2}
+      - {thing: barrel, left: 0, front: 6, deep: 2, facing: right}      # the larder
+      - {thing: water cauldron, left: 5, front: 1}
+      - {thing: barrel, left: 5, front: 2, facing: left}
+      - {thing: spruce slab, left: 2, front: 6, long: 2, upside down: yes}   # the table
+      - {thing: spruce stairs, left: 2, front: 5, long: 2, facing: front}   # chairs either side
+      - {thing: spruce stairs, left: 2, front: 7, long: 2, facing: back}
+      - {thing: chest, left: 4, front: 8, long: 2, facing: front}       # a double chest of food
+      - {thing: lantern, left: 1, front: 2}
+      - {thing: lantern, left: 4, front: 2}
+      - {thing: lantern, left: 1, front: 6}
+      - {thing: lantern, left: 4, front: 6}
+      # Storey 2: the parlour and study: bookshelves in the piers, two armchairs at a rug, the stores
+      - {thing: bookshelf, left: 0, front: 0, high: 2, storey: 2}
+      - {thing: bookshelf, left: 0, front: 3, deep: 3, high: 2, storey: 2}
+      - {thing: lectern, left: 1, front: 8, facing: front, storey: 2}
+      - {thing: spruce stairs, left: 1, front: 4, facing: left, storey: 2}   # armchairs
+      - {thing: spruce stairs, left: 4, front: 4, facing: right, storey: 2}
+      - {thing: red carpet, left: 2, front: 3, long: 2, deep: 3, storey: 2}
+      - {thing: chest, left: 5, front: 0, deep: 2, facing: left, storey: 2}
+      - {thing: chest, left: 5, front: 7, deep: 2, facing: left, storey: 2}
+      - {thing: barrel, left: 4, front: 8, storey: 2}
+      - {thing: lantern, left: 1, front: 2, storey: 2}
+      - {thing: lantern, left: 4, front: 2, storey: 2}
+      - {thing: lantern, left: 1, front: 6, storey: 2}
+      - {thing: lantern, left: 4, front: 6, storey: 2}
+      # Storey 3: the bedroom: a double bed against the back wall, night stands, the clothes chests
+      - {thing: red bed, left: 2, front: 7, facing: back, storey: 3}
+      - {thing: red bed, left: 3, front: 7, facing: back, storey: 3}
+      - {thing: barrel, left: 1, front: 8, storey: 3}                  # night stands
+      - {thing: barrel, left: 4, front: 8, storey: 3}
+      - {thing: candle, left: 1, front: 8, floor: 1, lit: yes, storey: 3}
+      - {thing: candle, left: 4, front: 8, floor: 1, lit: yes, storey: 3}
+      - {thing: chest, left: 5, front: 0, deep: 2, facing: left, storey: 3}   # clothes chests
+      - {thing: chest, left: 0, front: 0, deep: 2, facing: right, storey: 3}
+      - {thing: white carpet, left: 2, front: 3, long: 2, deep: 3, storey: 3}
+      - {thing: lantern, left: 1, front: 2, storey: 3}
+      - {thing: lantern, left: 4, front: 2, storey: 3}
+      - {thing: lantern, left: 1, front: 6, storey: 3}
+      - {thing: lantern, left: 4, front: 6, storey: 3}
+    blocks:
+      # the house has no ladder: the turret is the way up, so the ladder Mason gives a house of storeys
+      # comes out and the floors close over it
+      - air at 1 0 9 to 1 14 9
+      - spruce planks at 1 4 9
+      - spruce planks at 1 9 9
+      - spruce planks at 1 14 9
+      # the turret's wall closed where the house's eave stair runs into it (an open half block otherwise)
+      - stone at 7 15 4 to 7 15 6
+      # a doorway into the turret on each floor, through the shared wall, onto the turret's ring
+      - air at 7 0 5 to 7 1 5
+      - air at 7 5 5 to 7 6 5
+      - air at 7 10 5 to 7 11 5
+      # the turret's last step onto each floor: Mason's newel stair climbs 4 a lap, a storey here is 5 rows
+      # floor to floor, so a stair takes the place of the floor block it would step up onto (on its own
+      # it is a full block's rise from the last stair)
+      - stone brick stairs at 9 4 4, facing front
+      - stone brick stairs at 9 9 4, facing front
+      - stone brick stairs at 9 14 4, facing front
+      - stone brick stairs at 9 19 4, facing front
+      # the turret lit on every storey: a lantern under each ring floor, opposite the doorways, and one
+      # standing on the newel's top in the lookout
+      - lantern at 8 3 5, hanging
+      - lantern at 8 8 5, hanging
+      - lantern at 8 13 5, hanging
+      - lantern at 12 3 5, hanging
+      - lantern at 12 8 5, hanging
+      - lantern at 12 13 5, hanging
+      - lantern at 12 18 5, hanging
+      - lantern at 10 20 5
+
+  - name: stair turret
+    at: {against: house, wall: right}  # in the middle of the right wall
+    box: {wide: 7, deep: 7, tall: 4}   # TURRET_ACROSS, STOREY_ROWS (its floors level with the house's)
+    plan: round
+    storeys: 5                         # TURRET_STOREYS
+    stairs: {winding: round a newel, block: stone bricks}   # 4 up a lap round a stone brick newel
+    windows: {per wall: 1, tall: 2}    # a slit in each flat face of every storey
+    roof: {style: spire}               # a round cone of deepslate bricks (theme)

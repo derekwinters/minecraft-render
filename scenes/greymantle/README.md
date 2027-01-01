@@ -107,7 +107,7 @@ files (where it has them) in its own frame:
   stand, and a walled herb bed (`apothecary/`, the dark
   colourway; sizes estimates except the plot rules).
 - **Dyehouse**: the workshop of Färgargården, Järngård's dye ward,
-  on **one plot** kept 2 blocks clear of the curtain (10 x 12): a dye room and
+  on **one plot** kept 2 blocks clear of the curtain (10 x 11): a dye room and
   a textile room over two standard chunk vaults, one under the building and one
   under the free yard behind, joined by their hall (8 copper chests fed by hidden
   hopper lines from deposit barrels in the building, one column per colour of dye,

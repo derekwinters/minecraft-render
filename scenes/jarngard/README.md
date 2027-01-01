@@ -169,7 +169,7 @@ read as the in-game top view, north at the bottom and east on the left. Layout v
 a dye garden of 2 x 8 strips across the front (north) row (one per plant dye, 10 from beetroot to cocoa, small flowers in a checkerboard, then 4 spare); a middle row with the greymantle
 **Kiln house** (furnaces for glass, terracotta, glazed terracotta and green dye over one
 standard vault) beside ward 1's wall, the style's **apiary** in the middle (USER) and the **Dyehouse**
-(one plot, 10 x 12: dye room, textile room, a loft of carpets, beds and banners, over two
+(one plot, 10 x 11: dye room, textile room, a loft of carpets, beds and banners, over two
 standard chunk vaults side by side under the apiary and its own plot, one column of dye, wool
 and concrete per colour) on the west plot; and 16 sheep pens across the back two rows, two
 rows the full width with a 4-wide path between them and a 2-wide cross path, entered

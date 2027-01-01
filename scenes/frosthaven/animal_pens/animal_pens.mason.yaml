@@ -1,0 +1,178 @@
+# The Frosthaven animal pens: a pig pen and a sheep fold either side of a straight
+# walking path, the feed byre at its head. The path (3 wide, dirt path between
+# coarse-dirt edges) runs from the entrance between two lantern poles up to the byre's
+# door. Off its middle each pen has a 3 x 3 fenced pen of its own between two fence
+# gates in line, an airlock so no animal slips out while a gate stands open: on the
+# sheep's side it is the shearing stall (a stump to sit on, a wool barrel, a shears
+# frame), on the pig's side the feeding pen (a composter and a carrot barrel). Each
+# pen has a lean-to shelter on its far side: a plank back wall standing in the fence
+# line, a banded spruce-shingle roof falling toward the path on dark oak props, hay
+# bales under it and a lantern hung from it; a trough of two water cauldrons along
+# its front fence and a lantern on each corner post. The pigs have a mud wallow, the
+# sheep keep their grass (they eat it to grow back their wool). The byre is a small
+# norse hall: hay, carrot and wheat barrels, a chest, a loom for the wool, a cauldron.
+# Fences are single spruce fences (their 1.5-block collision stops a jump; no animal
+# jumps a fence or a gate), each ring closed at every corner and against the walls.
+# Places are counted from the byre's front-left corner (its front wall's left end),
+# y 0 the footing course (the yard's grass row y -1). The path runs toward -z, the
+# pens' fronts and the entrance at the front (low z). Every size: ESTIMATE (design
+# concept, no build yet):
+#   path x 3 to 5, z -19 to -1 (edges x 2 and 6 where no fence stands)
+#   sheep fold: fence ring x -12 to -2, z -16 to -4 (9 x 11 inside); lean-to x -12 to -9,
+#     z -15 to -9 (shelter 3 x 5); shearing stall x -1 to 1, z -10 to -8, gates at
+#     z -9 in x 2 (onto the path) and x -2 (into the fold)
+#   pig pen: fence ring x 10 to 18, z -14 to -4 (7 x 9 inside); lean-to x 15 to 18,
+#     z -13 to -7 (shelter 3 x 5); feeding pen x 7 to 9, z -10 to -8, gates at z -9 in
+#     x 6 (onto the path) and x 10 (into the pen)
+#   byre: norse hall 9 long x 7 wide (x 0 to 8, z 0 to 6), walls 3, side door at 4
+theme: frosthaven
+site: 37x33 blocks
+
+buildings:
+  - name: house
+    at: {left: 14, front: 22}
+    norse hall:
+      long: 9
+      wide: 7
+      walls: 3
+      eaves: 1
+      sheer: 1 and 1
+      posts: 4
+      side door: 4
+      gable doors: none
+      inner posts: no
+      smoke louvre: no
+      finials: small
+      seed: 7
+    lantern pole:   # ESTIMATE: at the entrance and either side of the byre door
+      - {at: 1 -19, tall: 3}
+      - {at: 7 -19, tall: 3}
+      - {at: 2 -2, tall: 3}
+      - {at: 6 -2, tall: 3}
+    woodpile:   # ESTIMATE: along the byre's back eave line
+      - from: {from: 1, to: 7, at: 8}
+        tall: 2
+        logs along: x
+    spruce tree:   # ESTIMATE: behind the pens' back corners
+      - {at: -11 3, tall: 8}
+      - {at: 18 3, tall: 7}
+    blocks:
+      # ---- the path: dirt path 3 wide between coarse-dirt edges, from the entrance to the byre door
+      - coarse dirt at 2 -1 -20 to 6 -1 -1
+      - dirt path at 3 -1 -20 to 5 -1 -1
+      # ---- the sheep fold: fence ring x -12 to -2, z -16 to -4 (its left side the lean-to's wall)
+      - spruce fence at -12 0 -16 to -2 0 -16
+      - spruce fence at -12 0 -4 to -2 0 -4
+      - spruce fence at -12 0 -15 to -12 0 -5
+      - spruce fence at -2 0 -15 to -2 0 -5
+      - spruce fence gate at -2 0 -9, facing right
+      # the shearing stall: a 3 x 3 airlock off the path, both gates on its middle row
+      - spruce fence at -1 0 -11 to 2 0 -11
+      - spruce fence at -1 0 -7 to 2 0 -7
+      - spruce fence at 2 0 -10 to 2 0 -8
+      - spruce fence gate at 2 0 -9, facing right
+      - gravel at -1 -1 -10 to 1 -1 -8
+      # the shearer's corner, outside the stall's front fence (nothing in an airlock or by a
+      # fence inside a pen for an animal to jump on): a stump, the wool barrel, a fleece
+      - coarse dirt at -1 -1 -13 to 1 -1 -12
+      - stripped spruce log at 0 0 -12                 # the shearer's stump
+      - barrel at -1 0 -12, facing up                  # the wool
+      - white wool at 1 0 -12
+      - white carpet at 1 1 -12
+      - lantern at 2 1 -11
+      - lantern at 2 1 -7
+      # its lean-to: plank back wall in the fence line, roof falling toward the path on dark oak props
+      - cobblestone at -12 -1 -15 to -12 -1 -9
+      - spruce planks at -12 0 -14 to -12 2 -10
+      - dark oak log at -12 0 -15 to -12 2 -15
+      - dark oak log at -12 0 -9 to -12 2 -9
+      - dark oak log at -9 0 -14 to -9 1 -14
+      - dark oak log at -9 0 -10 to -9 1 -10
+      - spruce stairs at -13 3 -14 to -11 3 -10, facing left
+      - spruce stairs at -10 2 -14 to -10 2 -10, facing left
+      - dark oak stairs at -9 2 -15 to -9 2 -9, facing left
+      - dark oak stairs at -13 3 -15 to -10 3 -15, facing left
+      - dark oak stairs at -13 3 -9 to -10 3 -9, facing left
+      - dark oak stairs at -10 2 -15, facing left
+      - dark oak stairs at -10 2 -9, facing left
+      - dark oak slab at -13 4 -15 to -13 4 -9
+      - hay block at -11 0 -14 to -11 0 -13
+      - lantern at -11 2 -12, hanging
+      # its trough and corner lanterns
+      - water cauldron at -6 0 -14 to -5 0 -14       # a block in from the fence: no jumping out off it
+      - lantern at -12 1 -16
+      - lantern at -2 1 -16
+      - lantern at -2 1 -4
+      - lantern at -12 1 -4
+      - lantern at -5 1 -16                           # on the long fences, toward the path: the fold is wide
+      - lantern at -5 1 -4
+      # the flock, on grass
+      - sheep at -7 0 -12, facing left
+      - sheep at -5 0 -8, facing front
+      - sheep at -8 0 -6, facing right
+      - sheep at -4 0 -13, facing back
+      - sheep at -10 0 -12, facing right
+      # ---- the pig pen: fence ring x 10 to 18, z -14 to -4 (its right side the lean-to's wall)
+      - spruce fence at 10 0 -14 to 18 0 -14
+      - spruce fence at 10 0 -4 to 18 0 -4
+      - spruce fence at 10 0 -13 to 10 0 -5
+      - spruce fence at 18 0 -13 to 18 0 -5
+      - spruce fence gate at 10 0 -9, facing left
+      # the feeding pen: a 3 x 3 airlock off the path, both gates on its middle row
+      - spruce fence at 6 0 -11 to 9 0 -11
+      - spruce fence at 6 0 -7 to 9 0 -7
+      - spruce fence at 6 0 -10 to 6 0 -8
+      - spruce fence gate at 6 0 -9, facing left
+      - gravel at 7 -1 -10 to 9 -1 -8
+      # the feed store, outside the feeding pen's front fence
+      - coarse dirt at 7 -1 -13 to 9 -1 -12
+      - composter at 7 0 -12
+      - barrel at 8 0 -12, facing up                   # the carrots
+      - barrel at 9 0 -12, facing up                   # potatoes and beetroot
+      - lantern at 6 1 -11
+      - lantern at 6 1 -7
+      # its lean-to, the sheep's mirrored
+      - cobblestone at 18 -1 -13 to 18 -1 -7
+      - spruce planks at 18 0 -12 to 18 2 -8
+      - dark oak log at 18 0 -13 to 18 2 -13
+      - dark oak log at 18 0 -7 to 18 2 -7
+      - dark oak log at 15 0 -12 to 15 1 -12
+      - dark oak log at 15 0 -8 to 15 1 -8
+      - spruce stairs at 17 3 -12 to 19 3 -8, facing right
+      - spruce stairs at 16 2 -12 to 16 2 -8, facing right
+      - dark oak stairs at 15 2 -13 to 15 2 -7, facing right
+      - dark oak stairs at 16 3 -13 to 19 3 -13, facing right
+      - dark oak stairs at 16 3 -7 to 19 3 -7, facing right
+      - dark oak stairs at 16 2 -13, facing right
+      - dark oak stairs at 16 2 -7, facing right
+      - dark oak slab at 19 4 -13 to 19 4 -7
+      - hay block at 17 0 -12 to 17 0 -11
+      - lantern at 17 2 -10, hanging
+      # its trough, mud wallow and corner lanterns
+      - water cauldron at 12 0 -12 to 13 0 -12       # a block in from the fence
+      - coarse dirt at 11 -1 -13 to 17 -1 -5
+      - mud at 12 -1 -7 to 14 -1 -5
+      - lantern at 10 1 -14
+      - lantern at 18 1 -14
+      - lantern at 10 1 -4
+      - lantern at 18 1 -4
+      # the pigs
+      - pig at 13 0 -10, facing left
+      - pig at 12 0 -6, facing front
+      - pig at 16 0 -6, facing right
+      - pig at 14 0 -12, facing back
+      # ---- the byre: hay, feed and the wool work inside
+      - hay block at 1 0 1 to 2 1 3
+      - hay block at 1 2 2
+      - barrel at 6 0 1, facing up
+      - barrel at 7 0 1, facing up
+      - barrel at 7 1 1, facing up
+      - chest at 7 0 3, facing left
+      - loom at 7 0 5, facing left
+      - water cauldron at 1 0 5
+      - composter at 2 0 5
+      - lantern at 4 3 3, hanging
+      - item frame at 3 1 -1, item shears, wall +z
+      - item frame at 5 1 -1, item carrot, wall +z
+      # props under the back eave at the wall posts
+      - dark oak log at 4 0 7 to 4 1 7

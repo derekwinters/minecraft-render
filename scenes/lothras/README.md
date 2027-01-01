@@ -25,6 +25,10 @@ The city's folder holds:
 - **The site** (`mountain/`): the mountain under the city, terrain only,
   built by the city's terrain generator `terrain.py`. See `mountain/README.md`.
 - **The city** (`lothras.py`): the needles, crowns, bridges and stairwells.
+- **The bazaar** (`lothras_bazaar.py`, drawn by `bazaar_render.py`): the covered market in the hall under the
+  market tier; see *The covered bazaar*.
+- **The street life** (`streetkit.py`, drawn by `streets_render.py`): lamps, benches, planters, stalls and fountains
+  along every walk.
 - **The routes** (`routes.py`): the walks through the city that the walkability test checks.
   It uses the builders in `citykit.py` and the lesser-peak helpers in
   `peaktowers.py`.
@@ -32,8 +36,8 @@ The city's folder holds:
 ## The city
 
 A banded rock needle carries a corbelled cone of polished blackstone bricks.
-On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, quartz houses with
-warped roofs, a cherry garden and four lawns in its look, turrets, and a keep under a warped
+On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, houses in
+varied white stone under varied roofs (mostly hips of different heights), a cherry garden and four lawns in its look, turrets, and a keep under a warped
 spire. The same design repeats,
 smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 `lothras.py`) makes the central city and the peak needles.
@@ -74,18 +78,52 @@ too. The constants at the top of `lothras.py` map each part to a role:
 
 | Part | Role | Block |
 |---|---|---|
-| House and keep walls | `wall_smooth` | smooth quartz |
-| House corners, bands, landing piers, bridge pillars and braces, stairwell column and lining | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
+| Keep walls | `wall_smooth` | smooth quartz |
+| Houses | the style's house sets (`scenes/highneedle/house_sets.py`, see *Houses* below) | varied |
+| Landing piers, bridge pillars and braces, stairwell column and lining, bands | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
 | Flights between the tiers | `trim_stairs` | smooth quartz stairs |
 | Half steps of the bridge decks | `trim_slab` | smooth quartz slab |
 | Terrace walls under each floor | `trim`, bands every 7 up `wall` | quartz bricks, polished blackstone brick bands |
 | Corbel cones under the crowns | `wall`, `keystone` (bands) | polished blackstone bricks, chiseled polished blackstone |
-| Roofs; tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
+| Tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
 | Arcades and windows | `glass` as a full block | cyan stained glass |
 | Spire tips | `gold` | gold block |
 | Spiral ramps in the stairwells | `base_slab` | blackstone slab (bottom and top halves) |
 | Doors, stair-house lantern | `door`, `light` | warped door, soul lantern |
 | Lamps in the stairwells, corridors and halls | none (chosen) | sea lantern, set flush into walls, ceilings and floors |
+
+### Houses
+
+Every house (the rings' dwellings, the market's shops and the tiny houses on the peak needles) is one of
+the Highneedle style's material sets and, for the ring and market houses, one of its roof shapes
+(`scenes/highneedle/house_sets.py`, previewed in `scenes/highneedle/house_materials/`). The user asked
+for "other materials for houses ... similar but other shades. Still make one house consistent but make
+it so every single house isn't exactly the same", approved the preview ("Highneedle yes") and asked
+that "most [be] the hip/round style maybe just different heights" (USER). First: smooth quartz and
+quartz brick houses alternating under one low warped hip.
+
+- **Material sets** (weights 3 : 3 : 2 : 2 : 2 : 1.5 : 1 : 1): smooth quartz or quartz bricks under
+  warped roofs (as before), calcite under dark prismarine, polished diorite on a blackstone plinth under
+  deepslate tiles, quartz bricks with stripped warped stem corners, a blackstone brick ground course
+  under smooth quartz, calcite under oxidized copper, and a dark polished blackstone brick accent. Each
+  house keeps one set for its walls, corners, glass and roof.
+- **Roof shapes** (weights out of 15): the hip family, 11: today's low hip 3, a mid hip 3, a steep hip
+  2, a rounded hip 2, a mid hip with a corbelled corner turret and needle spire 1; the accents 1 each:
+  a steep front gable, a steep side gable, a side gable with a dormer gable over the door (fronts 8
+  wide) and a flat roof with a parapet and roof garden (small lots). The gable, dormer and turret face
+  the house's door side, away from the needle's axis.
+- **Picking** (`varied_house` in `lothras.py`): deterministic per house from the needle's seed, tier and
+  lot (as `K.rnd`), re-picked first while a house within 12 blocks on the same floor (on any needle) has
+  the same set, then only while one has the same set and roof. A roof that would run into anything
+  already built above its eave course (a terrace wall, a market turret, a neighbour's roof) becomes a
+  low hip; an eave cell that meets a wall is left out. Roofs start above the walls, so doors, rooms,
+  lights and furniture are as before; where a gable end or dormer leaves a door with no eave over it,
+  the door pass adds a slab hood of the roof's material for its lantern.
+- **In the city now:** 22 ring and market houses: 17 hip-family roofs (7 low, 4 rounded, 3 mid, 2 with a
+  needle turret, 1 steep) and 5 accents (3 side gables, a front gable, a dormer gable); no flat roof
+  garden is placed (none of the small lots drew one that fits). Sets: quartz bricks 6, stem corners 5,
+  smooth quartz 4, diorite 3, calcite and dark prismarine 2, dark accent 1, two-tone 1 (calcite under
+  oxidized copper, the rarest, drew none).
 
 No role names a paving or a wall block, so these are chosen. The floors are a
 checker of calcite and quartz bricks inside a 2-wide ring of polished
@@ -204,12 +242,56 @@ but not everywhere." The lawn up there is the cherry garden (y 255): grass with 
   gateways and bridges paved, and that the lawns stay under a tenth of the floors; the walk, door and light checks
   run on the city with its lawns. `out/lothras_greens_plan.png` shows them from above.
 
+### Street life
+
+The user: "The city walkways need more on them. Flowers, benches, street lamps, etc. it needs to feel more loved in and
+busy." And, standing feedback, leave walking paths and light everything well, with creative, themed light. The last pass
+of `build_city`, `streetkit.street_life`, furnishes the open paving of every floor of every needle (rings, market tier,
+garden, turret ring, keep terraces, the peak crowns) round the houses, doors, lawns and interiors already built. Every
+spacing is an ESTIMATE, a named constant at the top of `streetkit.py`; every block is a Bedrock block; the stall vendors
+are villagers, entities placed by hand.
+
+| Street life | Where | Count (about) |
+|---|---|---|
+| Street lamps: a lantern on a post of the parapet's own blackstone brick wall (2 high), in the parapet line | every 7 blocks round every floor; every third a soul lantern from the garden up | 213 |
+| Sea lanterns set flush into the terrace walls, at head height | every 6 blocks of terrace wall facing a floor | 120 |
+| Lanterns hung under the eaves (over every door and at the eave corners) and on the bridge rails | houses and shops; bridges every 5 rail blocks | 90; 7 |
+| Lamp posts (as the street lamps) and lamp stones (a sea lantern flush in the paving), lanterns in the cherry trees | wherever the floor was still darker than light 8, posts first | 125; 60; 30 |
+| Benches: two warped stairs between two moss planters of flowers | facing out over the view 5 to 6 blocks in from the rim, or backs to a wall | 25 |
+| Planters of mixed flowers (moss, 2 or 3 long) along house and terrace walls; flowers in the lawns and the cherry garden | walls off the walk; a tenth of the grass | 30; 1 in 10 |
+| Market stalls: three quartz counters with wares, a vendor between warped fence posts, a striped wool awning over the stall and its customers' row, a hanging lantern (florist, grocer, apothecary, baker, weaver, jeweller) | in clusters on the market tier and the lowest ring, with barrels beside them | 6 |
+| Barrels, hay and composters against walls | beside stalls and houses | 20 |
+| Moonwell fountains: a quartz brick basin round water, soul lanterns on chiseled blackstone corners | the widest open spots of the lowest ring and the market tier | 2 |
+| Banners (cyan, purple, light blue) on the terrace walls; a signpost at a flight | every 9 blocks of wall | 55; 1 |
+
+- **Lanes kept by construction:** nothing goes on the promenade inside the parapet (the 2 walk rows), on a flight,
+  gateway, bridge corridor or the Arcanum's plaza (with a block's margin), within 2 of a door's outside cell or on the
+  3-wide run 4 out from it, or on a lawn or the row round it. Stalls keep 2 rows clear in front for their customers,
+  fountains a walk 2 wide round the basin.
+- **Lanes kept by check:** a prop is placed only if `lane_ok`: on the floor's grid of open cells, every cell a 2 x 2 or a
+  3 x 3 window of open cells covered before still is, and the windows round it stay connected. So no prop narrows a walk
+  that was 3 wide below 3 (or a 2-wide one below 2) or cuts an area off. The walks were 3 wide or more nearly
+  everywhere; they are 2 wide only on the promenade where a house stands close to it, as before the street life.
+- **Light:** every open street cell has block light 8 or more (no hostile mob spawns), from the lamps above; the
+  lighting pass adds lamp posts where they cover most dark cells, and where no post fits a lantern in a tree, a lantern
+  on the grass or a lamp stone.
+- **Check:** `tests/test_lothras_streets.py` checks the lanes on every floor (`lanes_kept`, 2 and 3 wide), that no prop
+  stands where it must not, the light, the lamps' rhythm, that the street life is there and that every block exists in
+  Bedrock; `tests/test_lothras_walkable.py` walks every route and door with it in place, and
+  `tests/test_lothras_interiors.py` checks the interiors with it.
+
+`streets_render.py` writes `out/lothras_streets_{market,ring}_{iso,plan,lanes}.png`, the before and after sheet
+`out/lothras_streets_before_after.png` (its halves under `out/_lothras_streets/`) and exports the city's crowns from
+y 228 up with their street life in `out/lothras_streets_3d/` (Litematica, 9 Bedrock structure tiles and a behaviour
+pack, the 3D viewer, placement notes, in the city's world coordinates).
+
 ### Doors and light
 
 The user, in game: "none of the buildings have doors yet", and of a pitch-dark
 stairwell, "the staircase towers need lighting".
 
-- **Doors:** every building (houses, market houses, the chapel, the Arcanum, the armory and its lounge, the turret ring's
+- **Doors:** every building (houses, market houses, the chapel, the Arcanum, the armory and its lounge, the bazaar's four
+  gateways, the turret ring's
   and the market's turrets, keeps, keep turrets, tiny houses, stair houses) has
   a warped door. Houses stand open on the floor below (no raised floor of their
   own), so a door opens level with the street. `doors()` puts each door where
@@ -219,7 +301,8 @@ stairwell, "the staircase towers need lighting".
 - **Light:** sea lanterns (light 15) are set flush, off the walking path: 4 to a
   turn in each stairwell's lining at head height over the ramp, over the well's
   floor and in the stair house's wall; in the foot corridor's ceiling every 4
-  blocks; and in the floor of the hall round each stair house every 5 blocks.
+  blocks; and in the floor of the hall round each stair house every 5 blocks (not in the central hall, the bazaar, nor
+  the west crown's, the armory: their own lanterns light them).
   Every place a player stands in a stairwell, a foot corridor, a stair house
   or its hall has block light 8 or more (`blockrender.light`, Bedrock levels; 8
   is the least anywhere), so no hostile mob spawns there. Every building's
@@ -248,6 +331,7 @@ and the Arcanum.
 | Lounge and library | west crown hall above (y 255) | two fireplaces (campfires in blackstone hearths, chimney breasts outside the wall), armchairs and a table at each, a round reading table with 8 chairs, bookshelves and lecterns | the fires, lanterns on bookshelves and chains |
 | Chapel | hall under the turret ring, door from the cherry garden | pews either side of a centre aisle 3 wide (cyan carpet), altar of chiseled blackstone and gold, lecterns, blue and yellow glass | candles, lanterns on chains |
 | Keeps | every needle's top | central keep: great hall (long table, chairs, throne on a dais, banners); the peak keeps: guard rooms (beds, table, chests, armour stand) | lanterns on chains |
+| Covered bazaar | central hall under the market tier (y 230), four gateways | a ring of 8 open huts round the plaza (counter, awning, job block, vendor, item frames), a loop and a mall walk 4 wide, 15 walk-in mall shops against the wall, a gallery on their roofs with 4 upper shops and a tea house; see *The covered bazaar* | lamp posts, lanterns on long chains, a lantern and candles in each hut, each shop's own lanterns and candles, the kitchen fires |
 | Turrets, keep turrets | rings and keep rims | lookouts and stores (chests, barrels) | a lantern |
 | Tiny houses (3 x 3) | round the keeps | wayshrines: candles on a bracket, a banner | candles |
 
@@ -266,13 +350,84 @@ and the 8 tiny houses are wayshrines, and 5 shops (15 market houses before).
 `interiors_render.py` writes `out/lothras_interiors_*.png` and the armory and Arcanum exports in
 `out/lothras_armory_3d/` and `out/lothras_arcanum_3d/` (litematic, mcstructure, 3D viewer, placement notes).
 
-The renders place only visible blocks, so the section and the cutaway fill
-the cut rock with dark deepslate. Stairwells and tunnels remove the
-mountain's blocks through `city.carve` (citykit's `carve`).
+### The covered bazaar
 
-`lothras.py` writes
-`out/lothras_{iso,iso_back,front,close,greens_plan,section_needle,cutaway_needles}.png`.
-The mountain scene writes `out/lothras_site_{iso,iso_back,front,plan,headroom}.png`.
+The user: "What could we fill the bottom floor of the large central building with? Like y230 or 229. Feels like a
+large market or little shops could be interesting." Then: "Can you make a bazaar with like inside buildings and shops
+inside it, around the outside sections? Like a mall inside around the sides, if there is room. Then the little huts
+like you have, on the inside section". The bottom floor is the hall round the central stair house: floor top y 230
+(floor blocks y 229), inside the market tier's terrace wall (73 across), 12 high under the market floor (y 242).
+`lothras_bazaar.py` makes it a covered bazaar, laid out round its walks first (the standing feedback: "leave walking
+paths ... Sometimes you have put too many things close together with no room to walk"). From the middle out: the
+plaza, one ring of open huts, the loop, lamp posts, the mall walk, then the mall of walk-in shops against the wall,
+with a gallery on their roofs. Every size is an ESTIMATE.
+
+| Part | What | Size |
+|---|---|---|
+| Plaza | clear floor round the stair house and its door | 5 blocks all round (to 9.5 from the axis) |
+| Huts | one ring of open-front huts facing the plaza: fence posts and warped plank walls, a counter (candles and wares on it), the vendor's place, the trade's job block between its stock, three item frames on the back wall showing the wares, a lantern, a striped wool awning over the hut and its customers' row; 2 rows kept clear in front of every counter | 8, each 5 x 5, within 17 of the axis |
+| Loop | round the hall outside the huts | 4 wide (17 to 21 from the axis) |
+| Lamp posts | warped fence posts with a lantern on top between the loop and the mall walk (none near the diagonals, where a post would pinch the way 2 wide) | 9 |
+| Mall walk | in front of the shopfronts, all the way round | 4 wide (22 to 26 from the axis) |
+| Mall shops | every hall cell from 26 out to the wall, drawn on a grid of 3 x 3 blocks (so every shopfront is straight runs of 3 or more) and cut by party walls of smooth quartz along rays from the axis, about one shop per 21 degrees; each a room behind a shopfront of polished blackstone pilasters, display windows of cyan glass panes and a quartz brick lintel, a warped door with an item frame over it showing the trade; inside, placed round a walk 2 wide from the door by the interiors kit: the trade's job block and its vendor, a counter of goods, two barrels of wares under item frames, storage (shelves for the scribes and chart-makers) | 15 rooms of 69 to 105 floor cells (8 to 15 across), 5 high under the gallery deck |
+| Aisles and gateways | straight aisles 5 wide from the plaza to each gateway, through the shop ring as a passage under the deck; the old gateway on -z and three new ones (+x, +z, -x), each 3 wide and 3 high under a chiseled blackstone band, with three warped doors under a quartz brick transom; a new one moves along the wall until the lowest ring's walk in front of it is clear | +x moved 5 blocks and +z 4 (a house and a cherry tree stood in front of the middle); -x in the middle; none skipped |
+| Gallery | the shops' roofs (warped planks) round the wall, railed with warped fence, reached by two straight flights of smooth quartz stairs (3 wide, on polished blackstone bricks) that climb through gaps in the shop ring | floor y 236, about 10 wide; 6 blocks of headroom under the market floor |
+| Upper shops | walk-in shops against the wall off the gallery, kept 3 clear of the railing | 4, of 37 to 39 floor cells, 6 high |
+| Tea house | on the gallery's +x side, its deck reaching out over the mall walk: a kitchen against the wall (lit smokers, barrels, kettles: cauldrons over campfires) behind a quartz counter, two cooks, five tea tables with spruce chairs along the railing, a walk 4 wide between | 15 either side of the axis |
+
+The trades are new to the city (the street stalls sell flowers, groceries, potions, bread, cloth and jewels) and none
+repeats. Each job block gives its vendor a profession in Bedrock, so all thirteen professions work here:
+
+| Huts (round the plaza) | Job block (profession) |
+|---|---|
+| Butcher, poulterer | smoker (butcher) |
+| Spice and tea merchant | composter (farmer) |
+| Chandler and charms, curio dealer | brewing stand (cleric) |
+| Scribe and bookbinder | lectern (librarian) |
+| Cartographer | cartography table (cartographer) |
+| Dyer | loom (shepherd) |
+
+| Mall shops (round the wall, from +x toward +z) | Job block (profession) |
+|---|---|
+| Stonemason | stonecutter (mason) |
+| Toolsmith, ironmonger | smithing table (toolsmith) |
+| Armourer, bellfounder and lampsmith | blast furnace (armorer) |
+| Cutler and bladesmith | grindstone (weaponsmith) |
+| Fletcher and bowyer, crossbow and trident maker | fletching table (fletcher) |
+| Leatherworker, saddler and farrier | cauldron (leatherworker) |
+| Provisioner, fishmonger | barrel (fisherman) |
+| Seed and grain merchant | composter (farmer) |
+| Glassblower and bottler | brewing stand (cleric) |
+| Tailor and hatter | loom (shepherd) |
+| *Upper shops:* enchanted books and scrolls; rare curios and relics; charts and globes; fine tack and harness | lectern; brewing stand; cartography table; cauldron |
+
+Light ("be creative with sources to match the theme"): no floor lamps here. 9 lamp posts stand between the loop and
+the mall walk; 69 lanterns hang on long chains from the ceiling over the plaza, the loop and the walks, 8 under the
+deck in the gateways' passages and 57 on chains over the gallery, and 14 stand on the railing posts over the stairs
+(nothing hangs over a flight, where it would catch a climbing player's head). Each hut has a lantern and three candles
+on its counter. Each shop is lit by its trade's own sources first (forge lanterns on chains for the smiths, soul
+lanterns on the stock for the brewers, candles on the counter for the scribes and chart-makers, lanterns on the stock
+for the rest), then lanterns on chains where still dark: 76 lanterns, 2 soul lanterns and 13 sets of candles in all,
+with the smiths' lit blast furnaces. The fewest are placed (a greedy cover) until every cell a player stands on, on
+both levels, the flights and in every shop, has block light 8 or more.
+
+The vendors (8 in the huts, 19 in the shops) and the two cooks are villagers, and the item frames entities:
+`bazaar_render.py`'s export lists each with its position and item at the end of
+`out/lothras_bazaar_3d/lothras_bazaar_placement.txt`. `tests/test_lothras_bazaar.py` checks the huts (one ring of 8
+inside the loop, each with its job block, vendor, frames and lantern), that no trade repeats nor repeats a street
+stall's, the 2 clear rows in front of every hut counter, every hut counter and every shop door's step reached 2 wide
+from every gateway, the mall shops (12 or more round the wall, each with a door, display windows, an item frame over
+the door, its job block and vendor, room 4 x 4 inside), that each shop is closed but for its door and lit to 8, the
+plaza clear, the loop, the mall walk and the aisles to all four gateways walked by a 4 x 4 window, the gateways
+reached from the stair house, the gallery and its upper shops reached by two straight flights with 2 of headroom, the
+tea house, the light, and that every block exists in Bedrock; `tests/test_lothras_interiors.py` walks and lights
+every shop's furniture with the other interiors. `bazaar_render.py` writes
+`out/lothras_bazaar_{iso,mall_iso,plan,balcony_plan,section,lanes}.png` and `out/lothras_bazaar_3d/` (litematic,
+mcstructure tiles, behaviour pack, 3D viewer, placement notes). The export holds only the hall and its terrace wall (y 229 to
+241, the market tier's disc); every other cell of its box is structure void, so the pack loads straight into the
+built city and leaves the lowest ring round the hall as it is. The pack has functions in the city pack's style:
+`/function lothras_bazaar/normal/prepare`, `build`, `cleanup`, `tp_bazaar`, and the same under `flat/` for a Flat
+world (95 lower), each build checking the world kind by the block at 0 -61 0.
 
 ## City builders (`citykit.py`, `peaktowers.py`)
 
@@ -291,6 +446,9 @@ These are city code, not library code.
   - Clouds and views: `clouds`, `carve`, `front_point` (a label anchor the
     front-left camera can see), `render_city` (the front-left, front and
     close views).
+- **`streetkit.py`:** the street life pass (`street_life`), its lane check
+  (`lane_ok`, `lanes_kept`, `windows`) and its builders (lamps, benches,
+  stalls, fountains, planters, the lighting pass).
 - **`peaktowers.py`:** `peaks` (the three lesser peaks), `heading` and
   `brace`.
 

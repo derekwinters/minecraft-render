@@ -1,0 +1,389 @@
+# The enchanting house's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/enchanting_house/enchanting_house.mason.yaml).
+name = "palespire_enchanting_house"
+title = "Palespire enchanting house"
+views = ["iso", "rear", "front", "side", "section", "plan_ground", "plan_storey2", "plan_chamber", "plan_roof",
+         "cutaway_ground", "cutaway_storey2", "cutaway_chamber"]
+exports = ["litematic", "nbt", "html"]
+
+# GROUND_Y 64 (ESTIMATE: no site given yet): the house's own frame, its front-left corner at X 0, Z 0
+[placement]
+offset = [-2, 64, -3]
+ground = false
+folder = "palespire_enchanting_house_3d"
+note = """
+The Palespire enchanting house: a 9 x 9 stone tower-house of 4 storeys (the top two one enchanting chamber) with
+corner pilasters, a corbelled turret and spire on every corner, a round lantern storey on the roof deck under the
+tallest spire (tip y 34) and a round stair turret 7 across on its right side, 5 storeys to the deck (spire tip
+y 32). Sizes are proposals (ESTIMATE). No site is given yet: the house's front-left corner (the front wall's left
+end, not the pilaster) at X 0, Z 0, its floor course at Y 64 (walking levels Y 64, 69, 74 and the roof deck 84).
+The front faces north. The enchanting table has all 15 bookshelves (level 30). Every room has lanterns; nothing to
+place by hand."""
+
+# Every place below is in the site's frame: x and z the house's plus 2 and 3, y from the floor course.
+
+[cuts.iso]
+as_written = true
+camera = "iso front-left"
+title = "from the front-left"
+note = "9 x 9 house (11 over the pilasters), 4 storeys of 4 rows, the top two one chamber; roof deck y 20; spires to y 26 (corner turrets), 32 (stair turret) and 34 (lantern storey). All sizes ESTIMATE."
+
+[cuts.rear]
+as_written = true
+camera = "iso back-right"
+title = "from the back-right: the stair turret on the right side"
+note = "9 x 9 house (11 over the pilasters), 4 storeys of 4 rows, the top two one chamber; roof deck y 20; spires to y 26 (corner turrets), 32 (stair turret) and 34 (lantern storey). All sizes ESTIMATE."
+
+[cuts.front]
+as_written = true
+camera = "ortho front"
+title = "front elevation"
+
+[cuts.side]
+as_written = true
+camera = "ortho left"
+title = "left side elevation"
+
+# SECTION_Z 7: through the enchanting table, the turret's newel and its doorways, seen from the front
+[cuts.section]
+as_written = true
+camera = "ortho front"
+clip = {z = [7, ""]}
+title = "section through the enchanting table and the turret's newel (z = 7), seen from the front"
+
+[cuts.plan_ground]
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan of the work floor, cut at y 1"
+
+[cuts.plan_storey2]
+as_written = true
+camera = "ortho top"
+clip = {y = [4, 6]}
+title = "plan of the library (storey 2), cut at y 6"
+
+[cuts.plan_chamber]
+as_written = true
+camera = "ortho top"
+clip = {y = [9, 11]}
+title = "plan of the enchanting chamber, cut at y 11: the table and its 15 bookshelves"
+
+[cuts.plan_roof]
+as_written = true
+camera = "ortho top"
+clip = {y = [19, 21]}
+title = "plan of the roof deck, cut at y 21: the lantern storey, the corner turrets and the turret doorway"
+
+[cuts.cutaway_ground]
+as_written = true
+camera = "iso front-left"
+pitch = 45
+clip = {y = [-1, 2]}
+walls_away = "front and left"
+title = "the work floor cut away above y 2"
+
+[cuts.cutaway_storey2]
+as_written = true
+camera = "iso front-left"
+pitch = 45
+clip = {y = [4, 7]}
+walls_away = "front and left"
+title = "the library cut away above y 7"
+
+[cuts.cutaway_chamber]
+as_written = true
+camera = "iso front-left"
+pitch = 45
+clip = {y = [9, 12]}
+walls_away = "front and left"
+title = "the enchanting chamber cut away above y 12"
+
+# ---- labels
+[[labels]]
+text = "Lantern storey, round, 5 across: the tallest spire, tip y 34"
+at = [6.5, 30, 7.5]
+side = "right"
+views = ["iso", "rear"]
+
+[[labels]]
+text = "Corbelled corner turrets with spires, tips y 26"
+at = [2, 21, 2.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Crenellated parapet round the roof deck (y 20)"
+at = [6.5, 21.5, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Enchanting chamber: twin lancets under a stepped quatrefoil"
+at = [2, 17.5, 7.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Twin lancets, 5 tall, glazed"
+at = [6, 13, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilasters, 2 x 2 stone bricks"
+at = [1.5, 6, 2]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Front door"
+at = [6.5, 1, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stair turret spire, tip y 32"
+at = [13.5, 28, 7.5]
+side = "left"
+views = ["iso", "rear"]
+
+[[labels]]
+text = "Round stair turret, 7 across: 5 storeys to the roof deck"
+at = [17, 12, 7.5]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Slit windows light the stair"
+at = [17, 6.5, 7.5]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Back face: twin lancets and quatrefoil"
+at = [6.5, 17.5, 12]
+side = "right"
+views = ["rear"]
+
+[[labels]]
+text = "Lantern storey spire, tip y 34"
+at = [6.5, 34.5, 7.5]
+side = "right"
+views = ["front", "side"]
+
+[[labels]]
+text = "Stair turret spire, tip y 32"
+at = [13.5, 32.5, 7.5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Corner turret spire, tip y 26"
+at = [2.5, 26.5, 3]
+side = "right"
+views = ["front", "side"]
+
+[[labels]]
+text = "Roof deck y 20 behind the parapet"
+at = [8, 21, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Enchanting chamber (storeys 3-4): lancets and quatrefoil"
+at = [6.5, 16.5, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Library (storey 2)"
+at = [5.5, 7, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Work floor, front door"
+at = [6.5, 1, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Enchanting chamber: lancets and quatrefoil"
+at = [2, 16.5, 7.5]
+side = "left"
+views = ["side"]
+
+[[labels]]
+text = "Pilaster"
+at = [2, 6, 2.5]
+side = "left"
+views = ["side"]
+
+[[labels]]
+text = "Lantern storey on the roof deck"
+at = [4, 22.5, 7.5]
+side = "right"
+views = ["side"]
+
+[[labels]]
+text = "Enchanting table, 15 bookshelves 2 out"
+at = [6.5, 10.5, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Chamber 9 rows tall: storeys 3 and 4 with no floor between"
+at = [8, 15, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Library (storey 2)"
+at = [4, 5.5, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Work floor"
+at = [4, 0.5, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Newel stair from the ground to the roof deck"
+at = [13.5, 12, 7.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Lantern storey on the roof deck"
+at = [6.5, 22, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Anvil"
+at = [3.5, 1, 6.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Grindstone"
+at = [3.5, 1, 8.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Smithing table"
+at = [3.5, 1, 4.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Chests and barrels"
+at = [6, 1, 10.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Chest of lapis"
+at = [9.5, 1, 5]
+side = "left"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Doorway onto the turret stair"
+at = [10.5, 0.5, 7.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Bookshelves round the walls"
+at = [3.5, 6, 6.5]
+side = "right"
+views = ["plan_storey2", "cutaway_storey2"]
+
+[[labels]]
+text = "Lectern (librarian)"
+at = [6.5, 6, 6.5]
+side = "left"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Lectern (librarian)"
+at = [6.5, 6, 6.5]
+side = "right"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Brewing stand and water cauldron"
+at = [9, 6, 4.5]
+side = "right"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Brewing stand and water cauldron"
+at = [9, 6, 4.5]
+side = "left"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Chest of books"
+at = [9.5, 6, 9.5]
+side = "right"
+views = ["plan_storey2", "cutaway_storey2"]
+
+[[labels]]
+text = "Enchanting table"
+at = [6.5, 11, 7.5]
+side = "right"
+views = ["plan_chamber", "cutaway_chamber"]
+
+[[labels]]
+text = "Ring of 15 bookshelves, one block of air between"
+at = [4.5, 11, 5.5]
+side = "left"
+views = ["plan_chamber", "cutaway_chamber"]
+
+[[labels]]
+text = "Ring open toward the turret doorway"
+at = [8.5, 11, 7.5]
+side = "left"
+views = ["plan_chamber", "cutaway_chamber"]
+
+[[labels]]
+text = "Lanterns on the corner shelves, candles between"
+at = [4.5, 12, 9.5]
+side = "left"
+views = ["plan_chamber", "cutaway_chamber"]
+
+[[labels]]
+text = "Chests of lapis and books"
+at = [3.5, 11, 10.5]
+side = "left"
+views = ["plan_chamber", "cutaway_chamber"]
+
+[[labels]]
+text = "Lantern storey"
+at = [6.5, 21, 7.5]
+side = "right"
+views = ["plan_roof"]
+
+[[labels]]
+text = "Corbelled corner turret"
+at = [2, 21, 3]
+side = "left"
+views = ["plan_roof"]
+
+[[labels]]
+text = "Doorway from the stair turret onto the deck"
+at = [10.5, 20.5, 7.5]
+side = "left"
+views = ["plan_roof"]
+
+[[labels]]
+text = "Parapet with merlons"
+at = [6.5, 21, 3.5]
+side = "left"
+views = ["plan_roof"]

@@ -44,6 +44,38 @@ On `main` the style holds these modules:
   piles, and a small 7 x 7 quarry house on the rim (a workshop hall written in
   Mason, `quarry/quarry_house.mason.yaml`, with a stonecutter for a mason),
   stamped into the scene `quarry/quarry.py`. See `quarry/README.md`.
+- **Cottage**, **Family house**, **Townhouse** and **Apartments** (`homes/`):
+  four homes written in Mason (`homes/<name>.mason.yaml`), one family of stone houses
+  (corner pilasters, pointed doors and windows, 45-degree deepslate brick
+  roofs, storeys of 4 rows) told apart by size, shape and height: a 9 x 9
+  cottage with a corbelled corner turret (spire tip y 18), a 12 x 9 family
+  house with twin corner towers (spires y 24), a narrow 8 x 11 townhouse
+  of 3 storeys with a round stair turret (spire tip y 32) and a 13 x 8
+  mini apartment building of three flats for three tenants, crow-stepped
+  gables and a shared stair turret on its front (spire tip y 27). Furnished (beds,
+  kitchen and hearth, storage, a table), with clear walkways and every
+  walking cell lit to 8 or more. See `homes/README.md`.
+- **Homes side by side**: the four homes along a path, the tower hall at one
+  end for scale (`homes/homes_street.py`).
+- **Animal farm** (`animal_farm/`): a small village livestock farm written in
+  Mason (`animal_farm/animal_farm.mason.yaml`): an 11 x 9 stone byre-barn of 2
+  storeys (ridge y 14) with corner pilasters, pointed barn and hay doors, a
+  hoist beam and a 3 x 3 corbelled corner turret (spire tip y 17); four cow
+  stalls and a ladder to a hay loft inside; in front a 3-wide path between
+  four fenced pens for cows, pigs, sheep and chickens (a little coop with a
+  pointed roof and spire finial), each with a gate onto the path. The animals
+  are a proposal (the user named none). See `animal_farm/README.md`.
+- **Enchanting house** (`enchanting_house/`): a standalone enchanting
+  building written in Mason (`enchanting_house/enchanting_house.mason.yaml`),
+  a slender 9 x 9 stone tower-house of the homes' family (11 x 11 over its
+  corner pilasters) with the castle tower's crown at village scale: a
+  corbelled turret and spire on every corner round a round lantern storey
+  under the tallest spire (tip y 34), and a round stair turret to the roof
+  deck (spire tip y 32). A work floor (anvil, grindstone, smithing table,
+  chests), a library (bookshelves, lectern, brewing stand) and, over them,
+  a two-storey enchanting chamber lit by twin lancets under a stepped
+  quatrefoil on three faces, its table in a ring of all 15 bookshelves
+  (level 30). See `enchanting_house/README.md`.
 - **Mill and granary** (`mill/`): food processing and storage. A slender
   square stone windmill tower (corner pilasters, string courses, open slits,
   a deepslate brick pyramid cap, four sails on its front) with five floors
@@ -67,6 +99,10 @@ python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.y
 python -m blockrender.mason build scenes/palespire/workshops/
 python -m blockrender scenes/palespire/workshops/workshop_street.py
 python -m blockrender scenes/palespire/quarry/quarry.py
+python -m blockrender.mason build scenes/palespire/homes/
+python -m blockrender scenes/palespire/homes/homes_street.py
+python -m blockrender.mason build scenes/palespire/animal_farm/animal_farm.mason.yaml
+python -m blockrender.mason build scenes/palespire/enchanting_house/enchanting_house.mason.yaml
 python -m blockrender scenes/palespire/mill/mill.py
 ```
 
@@ -106,8 +142,13 @@ rules (numbers from `castle/tower.mason.yaml` and `castle/castle.mason.yaml`):
   under one-row stair heads, machicolation corbels, a 1-row stone brick band
   and a deepslate brick crenellation, lower than the towers and set back.
 - **Open windows.** Every window is an open hole with no glass; only the
-  belfry and turret slits are lit glass. The glassmaker (`workshops/`) is the one
-  exception: its windows are stained glass, to show off its work.
+  belfry and turret slits are lit glass. The glassmaker (`workshops/`) is one
+  exception: its windows are stained glass, to show off its work. The homes
+  (`homes/`) are the other: lived-in rooms, so their windows are glazed with
+  glass panes to keep the lit rooms mob-safe; the enchanting house
+  (`enchanting_house/`) glazes its lancets for the same reason. The animal farm's byre
+  (`animal_farm/`) keeps its loft windows open but sets iron bars in the
+  ground-floor ones, so the cows can't step out.
 
 ## Palette roles
 
@@ -136,10 +177,11 @@ the picture.
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
 
-The workshops, written in Mason, take their walls, foot, trim, roof, floor
+The workshops, the homes, the animal farm and the enchanting house, written in Mason, take their walls, foot, trim, roof, floor
 and door from `palespire.theme` and name their other blocks (stained glass,
-kilns, casks, the stone yard's stock) on their own lines
-(`workshops/*.mason.yaml`).
+kilns, casks, the stone yard's stock, the farm's fences, hay and coop) on their own lines
+(`workshops/*.mason.yaml`, `homes/*.mason.yaml`, `animal_farm/animal_farm.mason.yaml`,
+`enchanting_house/enchanting_house.mason.yaml`).
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone

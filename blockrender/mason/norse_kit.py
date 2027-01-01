@@ -382,6 +382,33 @@ def hall(w, x0, z0, length, width, *, wall_top=HALL_WALL_TOP, eave=HALL_EAVE,
             'door_x': door_x, 'posts': posts, 'inside': inside, 'porch': porch_info}
 
 
+def on_stilts(w, hall_world, r):
+    """Stand a hall built on the yard (in `hall_world`) `r` rows up on stilts
+    in `w`: every block lifted r rows, so the floor is on row r; a dark oak
+    stilt on a cobble pad under every corner post and wall post (the cells
+    whose second row over the floor is the frame or an upright post), the
+    stilt reaching up to the floor; the props under the eaves carried down to
+    the yard on pads of their own. -> the stilts' (x, z) cells."""
+    assert r >= 2, 'a hall raised on stilts stands at least 2 rows up'
+    for (x, y, z), blk in hall_world.items():
+        w.blocks[(x, y + r, z)] = blk
+    stilts = []
+    props = {(x, z) for (x, y, z), blk in hall_world.items() if y == 0 and blk.name != P['floor']}
+    for (x, z) in sorted(props):                         # a prop's pad: carry the prop down to the yard
+        for yy in _rng(1, r):
+            w.put(x, yy, z, P['frame'])
+        w.put(x, 0, z, P['footing'])
+    for (x, y, z), blk in sorted(hall_world.items()):
+        if (x, z) in props:
+            continue
+        if y == 2 and (blk.name == P['frame'] or (blk.name == P['post'] and 'axis' not in blk.props)):
+            stilts.append((x, z))
+            for yy in _rng(1, r - 1):
+                w.put(x, yy, z, P['frame'])
+            w.put(x, 0, z, P['footing'])
+    return stilts
+
+
 def gable_porch(w, xd, zf, zp, half=3, base=3):
     """A gabled porch over a door in a front wall at row zf, reaching out to row
     zp (< zf): its ridge runs out from the wall, its roof of spruce stairs (eaves

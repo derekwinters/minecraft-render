@@ -85,7 +85,7 @@ class TestWardDye(unittest.TestCase):
         for name in ('Dyehouse', 'Kiln house'):
             self.assertGreaterEqual(CL[name]['gap'], K.WALL_CLEARANCE, name)
             self.assertGreaterEqual(CL[name]['gate_gap'], K.WALL_CLEARANCE, name)
-        self.assertEqual(CL['Dyehouse']['box'], (33, 43, 17, 29))     # x 34..43, z 18..29, banners 1 out
+        self.assertEqual(CL['Dyehouse']['box'], (33, 43, 17, 28))     # x 34..43, z 18..28, banners 1 out
         self.assertEqual(CL['Kiln house']['box'], (4, 13, 18, 25))
         pen = CL['Sheep pens']
         self.assertEqual(pen['overlap'], [])            # the pens touch the walls, never stand in them
