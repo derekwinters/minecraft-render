@@ -226,9 +226,11 @@ class TestWithRenders(RenderedFixture):
             self.assertLess(p.index('class="mr-hero"'), p.index('## Views'))
             self.assertLess(p.index('## Notes'), p.index('Rendered from commit'))
         s = self.f['styles/fixture-tiny/stone-hut/index.md']
-        for gap in ('no floor plans', 'no sections or cutaways', 'no layer-by-layer build',
+        for gap in ('no floor plans', 'no layer-by-layer build',
                     'no 3D viewer', 'no 3D files', 'no design notes'):
             self.assertIn(f'<p class="mr-gap">Not yet available: {gap}', s)
+        self.assertIn(f'<p class="mr-gap">{S.NOT_DRAWN}</p>', s)      # not drawn, not a gap
+        self.assertNotIn('no sections or cutaways', s)
         self.assertIn('<p class="mr-gap">None: this module has no variants.</p>', s)
         w = self.f['styles/fixture-tiny/wood-hut/index.md']
         self.assertNotIn('no 3D viewer', w)
@@ -323,7 +325,7 @@ class TestWithRenders(RenderedFixture):
             write(os.path.join(d, 'index.json'), json.dumps(idx))
             p = S.generate(self.root, d).files['styles/fixture-tiny/wood-hut/index.md']
         self.assertIn('<p class="mr-gap">See Variants: the plans are in the variant tabs.</p>', p)
-        self.assertIn('Not yet available: no sections or cutaways', p)
+        self.assertIn(S.NOT_DRAWN, p)
 
     def test_images_grouped_by_kind(self):                           # module-page.md M4
         ge = S._Gen(self.root, self.renders, S.load_index(self.renders), None, True)
