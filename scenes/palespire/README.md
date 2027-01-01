@@ -44,16 +44,18 @@ On `main` the style holds these modules:
   piles, and a small 7 x 7 quarry house on the rim (a workshop hall written in
   Mason, `quarry/quarry_house.mason.yaml`, with a stonecutter for a mason),
   stamped into the scene `quarry/quarry.py`. See `quarry/README.md`.
-- **Cottage**, **Family house** and **Townhouse** (`homes/`): three homes
-  written in Mason (`homes/<name>.mason.yaml`), one family of stone houses
+- **Cottage**, **Family house**, **Townhouse** and **Apartments** (`homes/`):
+  four homes written in Mason (`homes/<name>.mason.yaml`), one family of stone houses
   (corner pilasters, pointed doors and windows, 45-degree deepslate brick
   roofs, storeys of 4 rows) told apart by size, shape and height: a 9 x 9
   cottage with a corbelled corner turret (spire tip y 18), a 12 x 9 family
-  house with twin corner towers (spires y 24) and a narrow 8 x 11 townhouse
-  of 3 storeys with a round stair turret (spire tip y 32). Furnished (beds,
+  house with twin corner towers (spires y 24), a narrow 8 x 11 townhouse
+  of 3 storeys with a round stair turret (spire tip y 32) and a 13 x 8
+  mini apartment building of three flats for three tenants, crow-stepped
+  gables and a shared stair turret on its front (spire tip y 27). Furnished (beds,
   kitchen and hearth, storage, a table), with clear walkways and every
   walking cell lit to 8 or more. See `homes/README.md`.
-- **Homes side by side**: the three homes along a path, the tower hall at one
+- **Homes side by side**: the four homes along a path, the tower hall at one
   end for scale (`homes/homes_street.py`).
 
 Mason buildings take their blocks from the style's theme,
