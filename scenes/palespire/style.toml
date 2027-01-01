@@ -3,12 +3,12 @@
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
 # and deepslate brick roofs (USER). Its own palette (roles.py, which the Mason theme follows) and Mason theme
-# (palespire.theme): the castle, its tower, the tower hall, the workshops, the homes and the animal farm are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
+# (palespire.theme): the castle, its tower, the tower hall, the workshops, the homes, the animal farm and the enchanting house are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and four furnished homes (a cottage with a corbelled corner turret, a family house with twin corner towers, a tall townhouse with a round stair turret and a mini apartment building of three flats with a stair turret on its front), shown side by side by the tower hall, and a small animal farm: a stone byre-barn with a hay loft and a corbelled corner turret behind four fenced pens for cows, pigs, sheep and chickens."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and four furnished homes (a cottage with a corbelled corner turret, a family house with twin corner towers, a tall townhouse with a round stair turret and a mini apartment building of three flats with a stair turret on its front), shown side by side by the tower hall, a small animal farm: a stone byre-barn with a hay loft and a corbelled corner turret behind four fenced pens for cows, pigs, sheep and chickens, and an enchanting house (a slender tower-house with lancets, corbelled corner turrets and a lantern storey, its enchanting table in a ring of 15 bookshelves)."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -366,3 +366,39 @@ exports = [
   "out/palespire_animal_farm_3d/palespire_animal_farm_placement.txt",
 ]
 readme = "animal_farm/README.md"
+
+# ------------------------------------------------------------------ the enchanting house
+# A standalone enchanting building for the town (enchanting_house/enchanting_house.mason.yaml): a slender
+# square tower-house of the homes' family with the castle tower's window group (twin lancets under a stepped
+# quatrefoil), corbelled corner turrets and a cluster of spires round a lantern storey. The enchanting table
+# has all 15 bookshelves (tests/test_palespire_enchanting_house.py). Storeys of 4 rows USER (tower hall,
+# homes); every other size is an ESTIMATE (see enchanting_house/README.md).
+[[module]]
+id = "enchanting-house"
+title = "Enchanting house"
+summary = "A slender 9 x 9 stone tower-house (11 x 11 over its 2 x 2 corner pilasters) of 4 storeys, the top two one enchanting chamber 9 rows tall, lit on three faces by twin lancets under a stepped quatrefoil; over it a flat roof deck behind a crenellated parapet, a corbelled 3 x 3 turret with a spire on every corner (tips y 26) and a round lantern storey in the middle of the deck under the tallest spire (tip y 34), and a round stair turret 7 across on the right side winding round a newel from the ground to the deck (spire tip y 32). Work floor: anvil, grindstone, smithing table, chests and barrels; library: bookshelves, a lectern and a brewing stand; chamber: the enchanting table in a ring of 15 bookshelves one block out (level 30), lit low by lanterns and candles."
+scene = ["enchanting_house/enchanting_house.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_enchanting_house_iso.png", caption = "From the front-left: the corner turrets round the lantern storey, labelled" },
+  { glob = "out/palespire_enchanting_house_rear.png", caption = "From the back-right: the round stair turret on the right side" },
+  { glob = "out/palespire_enchanting_house_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_enchanting_house_side.png", caption = "Left side elevation with block rulers" },
+  { glob = "out/palespire_enchanting_house_section.png", caption = "Section through the enchanting table and the turret's newel (z = 7): the floors, the tall chamber and the stair" },
+  { glob = "out/palespire_enchanting_house_plan_ground.png", caption = "Plan of the work floor, cut at y 1: anvil, grindstone, smithing table and stores" },
+  { glob = "out/palespire_enchanting_house_plan_storey2.png", caption = "Plan of the library (storey 2), cut at y 6" },
+  { glob = "out/palespire_enchanting_house_plan_chamber.png", caption = "Plan of the enchanting chamber, cut at y 11: the table in its ring of 15 bookshelves" },
+  { glob = "out/palespire_enchanting_house_plan_roof.png", caption = "Plan of the roof deck, cut at y 21: the lantern storey, the corner turrets and the turret doorway" },
+  { glob = "out/palespire_enchanting_house_cutaway_ground.png", caption = "The work floor cut away above y 2" },
+  { glob = "out/palespire_enchanting_house_cutaway_storey2.png", caption = "The library cut away above y 7" },
+  { glob = "out/palespire_enchanting_house_cutaway_chamber.png", caption = "The enchanting chamber cut away above y 12" },
+]
+hero = "palespire_enchanting_house_iso.png"
+exports = [
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house.litematic",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house*.nbt",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house.mcstructure",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house_bedrock.mcpack",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house_viewer.html",
+  "out/palespire_enchanting_house_3d/palespire_enchanting_house_placement.txt",
+]
+readme = "enchanting_house/README.md"
