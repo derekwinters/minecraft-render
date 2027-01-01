@@ -2,7 +2,8 @@
 // docs/tools/site-pages.md, "The live Mason editor").
 //
 // With a mouse: the editor, the 3D view and the Reference pane side by side
-// (Reference closes and opens from the bar). On a touch screen (a coarse
+// (Reference closes and opens from the bar); each pane folds to a slim strip
+// that opens it again (never all three: the last one open can't fold). On a touch screen (a coarse
 // pointer, such as a tablet), bigger text and targets and a key bar for the
 // punctuation YAML needs, and:
 // - landscape: three columns, editor | 3D | Reference, with dividers to drag;
@@ -29,7 +30,8 @@ const COLS = { left: 40, right: 35, ref: 25 };     // the landscape columns' def
 const MIN_COL = 14;                                // no column narrower than this share
 const SHORT = 700;                                 // px: under this the bar is one slim row
 const KEYBOARD = 120;                              // px: the view this much shorter while typing = a keyboard
-const KEEP = 'minecraft-render:mason-live:v1:';    // sessionStorage: the columns and full screen
+const KEEP = 'minecraft-render:mason-live:v1:';    // sessionStorage: the columns and full screen; localStorage: folded panes
+const PANES = ['left', 'right', 'ref'];            // the folding panes, as in parts below
 
 export function setupLayout({ app, editor, check, refresh, reveal }) {
   const params = new URLSearchParams(location.search);
@@ -50,6 +52,7 @@ export function setupLayout({ app, editor, check, refresh, reveal }) {
     return same ? st.portrait : screen.width < screen.height;
   }
   const session = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(KEEP + k); sessionStorage.setItem(KEEP + k, v); } catch (e) { return null; } };
+  const local = (k, v) => { try { if (v === undefined) return localStorage.getItem(KEEP + k); localStorage.setItem(KEEP + k, v); } catch (e) { return null; } };
   const vk = navigator.virtualKeyboard;
   const overlay = params.get('keyboard') === 'overlay' && !!vk;
   if (overlay) { vk.overlaysContent = true; vk.addEventListener('geometrychange', () => fit()); }
@@ -84,7 +87,11 @@ export function setupLayout({ app, editor, check, refresh, reveal }) {
   const modes = [...app.querySelectorAll('[data-mode]')];
   for (const b of modes) b.onclick = () => setMode(st.mode === b.dataset.mode && !st.portrait ? 'split' : b.dataset.mode);
   $('#ml-split').onclick = () => setMode(st.mode === 'split' ? 'edit' : 'split');
-  $('#ml-ref-toggle').onclick = () => { st.refOpen = !st.refOpen; if (st.refOpen) st.sheet = true; apply(); };
+  // Reference in the bar: opens a closed or folded Reference, closes an open one
+  $('#ml-ref-toggle').onclick = () => {
+    if (st.refOpen && folds.ref && !st.touch) { folds.ref = false; keepFolds(); apply(); return; }
+    st.refOpen = !st.refOpen; if (st.refOpen) { st.sheet = true; folds.ref = false; keepFolds(); } apply();
+  };
   $('.ml-ref-close').onclick = () => {
     if (st.touch && st.mode === 'docs') setMode('split'); else { st.refOpen = false; apply(); }
   };
@@ -92,9 +99,24 @@ export function setupLayout({ app, editor, check, refresh, reveal }) {
   $('.ml-pip-open').onclick = () => setMode('view');
   $('#ml-full').onclick = () => setFocus(!st.focus, true);
 
+  // ---- folding a pane to a strip (with a mouse): its fold button, or the strip to open it again
+  const folds = { left: false, right: false, ref: false };
+  try { Object.assign(folds, JSON.parse(local('folds') || '{}')); } catch (e) { /* none folded */ }
+  const keepFolds = () => local('folds', JSON.stringify(folds));
+  const unfolded = () => PANES.filter(k => !folds[k] && (k !== 'ref' || st.refOpen));
+  function setFold(k, on) {
+    if (on && unfolded().every(o => o === k)) return;        // the last pane open stays open
+    folds[k] = on; keepFolds(); apply();
+    const to = app.querySelector(on ? `#ml-${k} > .ml-strip` : `.ml-fold[data-fold="${k}"]`);
+    if (to) to.focus();
+  }
+  for (const b of app.querySelectorAll('.ml-fold')) b.onclick = () => setFold(b.dataset.fold, true);
+  for (const k of PANES) app.querySelector(`#ml-${k} > .ml-strip`).onclick = () => setFold(k, false);
+
   function setMode(m) { st.mode = m; if (m === 'docs') st.refOpen = true; apply(); }
   function showDocs() {
     st.refOpen = true;
+    if (folds.ref) { folds.ref = false; keepFolds(); }
     if (st.touch && st.mode === 'view') st.mode = 'split';
     st.sheet = true;
     apply();
@@ -132,6 +154,17 @@ export function setupLayout({ app, editor, check, refresh, reveal }) {
     c.toggle('ml-landscape', st.touch && !st.portrait);
     for (const m of ['split', 'edit', 'view', 'docs']) c.toggle('ml-mode-' + m, st.touch && st.mode === m);
     c.toggle('ml-ref-closed', !st.refOpen);
+    if (!st.touch && !unfolded().length) { folds.right = false; keepFolds(); }   // e.g. ✕ on the last one open
+    const lone = unfolded().length < 2;
+    for (const k of PANES) {
+      const on = !st.touch && folds[k];
+      c.toggle('ml-fold-' + k, on);
+      parts[k].classList.toggle('ml-folded', on);
+      const b = app.querySelector(`.ml-fold[data-fold="${k}"]`);
+      b.disabled = lone && !folds[k];
+      b.setAttribute('aria-expanded', String(!on));
+      b.title = b.disabled ? 'The last pane open can\'t fold' : b.getAttribute('aria-label') + ' to a strip';
+    }
     c.toggle('ml-sheet-open', st.sheet);
     for (const b of modes) {
       const on = st.mode === b.dataset.mode || st.mode === 'split' && b.dataset.mode !== 'docs' && (st.portrait || b.dataset.mode !== 'docs' || st.refOpen);
@@ -139,8 +172,9 @@ export function setupLayout({ app, editor, check, refresh, reveal }) {
     }
     $('#ml-split').setAttribute('aria-pressed', String(st.mode === 'split'));
     $('#ml-split').classList.toggle('on', st.mode === 'split');
-    $('#ml-ref-toggle').setAttribute('aria-pressed', String(st.refOpen));
-    $('#ml-ref-toggle').classList.toggle('on', st.refOpen);
+    const refShown = st.refOpen && (st.touch || !folds.ref);
+    $('#ml-ref-toggle').setAttribute('aria-pressed', String(refShown));
+    $('#ml-ref-toggle').classList.toggle('on', refShown);
     const full = $('#ml-full');
     full.setAttribute('aria-pressed', String(st.focus));
     full.title = st.focus ? 'Leave full screen' : 'Full screen: only the editor, without the site and the browser around it';
