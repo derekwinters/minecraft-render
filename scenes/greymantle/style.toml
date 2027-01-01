@@ -101,7 +101,7 @@ exports = [
 [[module]]
 id = "armory"
 title = "Armory and smithy"
-summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots; not placed in ward 1 for now (shown on its last planned spot, the corner plot (3, 0), now the stonemason's)."
+summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots; inside, one blast furnace, one furnace, one anvil and one smithing table, and storage one high along the walls (chests for armour, weapons, tools, ingots and ore, barrels for gems and fuel), each group under item frames of what it holds and wall signs; not placed in ward 1 for now (shown on its last planned spot, the corner plot (3, 0), now the stonemason's)."
 scene = ["armory/armory.mason.yaml", "armory/armory_textured.variant.toml", "ward_scene.py"]
 outputs = [
   "out/armory_plain_iso_ward.png",
@@ -109,6 +109,7 @@ outputs = [
   "out/armory_plain_elevation.png",
   "out/armory_plain_plan.png",
   "out/armory_plain_cutaway.png",
+  "out/armory_plain_cutaway_left.png",
   "out/armory_plain_section.png",
   "out/armory_plain_context.png",
 ]
@@ -136,6 +137,7 @@ outputs = [
   "out/armory_textured_elevation.png",
   "out/armory_textured_plan.png",
   "out/armory_textured_cutaway.png",
+  "out/armory_textured_cutaway_left.png",
   "out/armory_textured_section.png",
   "out/armory_textured_context.png",
 ]

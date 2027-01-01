@@ -3,7 +3,7 @@ name = "armory"
 title = "Armory and smithy"
 scale = 46                     # ESTIMATE (view only): px per block in the isometric views
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan_ground", "cutaway_ground", "section"]
+views = ["iso", "rear", "front", "plan_ground", "cutaway_ground", "cutaway_left", "section"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page
@@ -12,6 +12,7 @@ rear = "armory_plain_iso_field"
 front = "armory_plain_elevation"
 plan_ground = "armory_plain_plan"
 cutaway_ground = "armory_plain_cutaway"
+cutaway_left = "armory_plain_cutaway_left"
 section = "armory_plain_section"
 
 # the plot's frame (16 x 16: the door at the front, the forge at the back); walking level Y 93
@@ -32,3 +33,234 @@ CLOCKWISE_180, the box's north-west bottom corner at X 2688, Y 92, Z -222."""
 camera = "ortho left"
 clip = {x = [5, 5]}
 title = "section through the lava pot (x 5): cauldron, pointed dripstone, dripstone block, lava"
+
+# the plan, cut at y 1 under the forge hood so the hearth row shows; only the labels below
+[cuts.plan_ground]
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+scale = 110
+title = "plan of the ground storey and the yard, cut at y = 1 (under the forge hood)"
+
+# the storage cutaways: cut above y 2 (the wall signs' row), the near walls taken off, so each
+# side wall's chests, item frames and signs face the camera; only the labels below
+[cuts.cutaway_ground]
+as_written = true
+camera = "iso front-left"
+clip = {y = ["", 2]}
+walls_away = "front and left"
+scale = 80
+title = "the ground storey cut above y 2, the front and left walls off: the forge, the work floor, the right wall's storage"
+
+[cuts.cutaway_left]
+as_written = true
+camera = "iso front-right"
+clip = {y = ["", 2]}
+walls_away = "front and right"
+scale = 80
+title = "the ground storey cut above y 2, the front and right walls off: the left wall's storage"
+
+# The labels of the plan and the two cutaways. The storage groups: chests one high under item
+# frames of what they hold (floor +1) and wall signs (floor +2); the fuel barrels at the
+# hearth's ends under the hood. World x 4..11 inside, z 5..11 (the hearth row z 11).
+
+# the plan
+[[labels]]
+text = "Armour: 2 chests, helmet and chestplate frames, signs"
+at = [4.5, 1.0, 6.0]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Weapons: 2 chests, sword and bow frames, signs"
+at = [4.5, 1.0, 8.0]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Armour stand"
+at = [4.5, 1.0, 9.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Fuel: a barrel of coal under its frame"
+at = [4.5, 1.0, 11.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Blast furnace (the only one)"
+at = [6.5, 1.0, 11.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Forge: two campfires under the flue, lava pots either side"
+at = [7.5, 1.0, 11.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Quench cauldron"
+at = [6.5, 1.0, 9.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Anvil (the only one inside)"
+at = [6.5, 1.0, 8.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Tools: 2 chests, pickaxe and axe frames, signs"
+at = [11.5, 1.0, 6.0]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Ingots and ore: 2 chests, ingot and raw iron frames, signs"
+at = [11.5, 1.0, 8.0]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Gems and upgrades: a barrel, diamond frame, sign"
+at = [11.5, 1.0, 9.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Fuel: a barrel of charcoal under its frame"
+at = [11.5, 1.0, 11.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Furnace"
+at = [9.5, 1.0, 11.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Grindstone"
+at = [9.5, 1.0, 9.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Smithing table (the only one)"
+at = [9.5, 1.0, 8.5]
+side = "left"
+views = ["plan_ground"]
+
+# the right wall's storage and the forge (cutaway_ground, from the front-left)
+[[labels]]
+text = "Tools: 2 chests, pickaxe and axe frames, signs"
+at = [11.5, 1.0, 6.0]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Ingots and ore: 2 chests, ingot and raw iron frames, signs"
+at = [11.5, 1.0, 8.0]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Gems and upgrades: a barrel, diamond frame, sign"
+at = [11.5, 1.0, 9.5]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Fuel: a barrel of charcoal, its frame on the back wall"
+at = [11.5, 1.0, 11.5]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Blast furnace (the only one)"
+at = [6.5, 1.0, 11.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Forge: two campfires under the flue, lava pots either side"
+at = [8.0, 0.5, 11.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Furnace"
+at = [9.5, 1.0, 11.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Grindstone"
+at = [9.5, 0.8, 9.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Smithing table (one)"
+at = [9.5, 1.0, 8.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Quench cauldron"
+at = [6.5, 1.0, 9.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Anvil (one)"
+at = [6.5, 1.0, 8.5]
+side = "right"
+views = ["cutaway_ground"]
+
+# the left wall's storage (cutaway_left, from the front-right)
+[[labels]]
+text = "Armour: 2 chests, helmet and chestplate frames, signs"
+at = [4.5, 1.0, 6.0]
+side = "right"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Weapons: 2 chests, sword and bow frames, signs"
+at = [4.5, 1.0, 8.0]
+side = "right"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Armour stand, to try the armour on"
+at = [4.5, 1.5, 9.5]
+side = "right"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Fuel: a barrel of coal, its frame on the back wall"
+at = [4.5, 1.0, 11.5]
+side = "right"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Anvil and quench cauldron"
+at = [6.5, 1.0, 9.0]
+side = "left"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Smithing table and grindstone"
+at = [9.5, 1.0, 9.0]
+side = "left"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Blast furnace, forge fires, furnace"
+at = [8.0, 1.0, 11.5]
+side = "left"
+views = ["cutaway_left"]
