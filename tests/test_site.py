@@ -45,6 +45,18 @@ def quiet(fn, *a, **kw):
         return fn(*a, **kw)
 
 
+def same_pixels(test, png, webp):
+    """Assert `webp` is a WebP file with exactly the pixels of `png`."""
+    from PIL import Image
+    import numpy as np
+    with Image.open(png) as a, Image.open(webp) as b:
+        test.assertEqual(b.format, 'WEBP', webp)
+        test.assertEqual(a.size, b.size, webp)
+        mode = 'RGBA' if 'A' in a.mode or 'transparency' in a.info else 'RGB'
+        test.assertTrue(np.array_equal(np.asarray(a.convert(mode)),
+                                       np.asarray(b.convert(mode))), webp)
+
+
 class RenderedFixture(unittest.TestCase):
     """Render the fixture once (into a copy of the fixture root) for the class."""
 
@@ -101,7 +113,7 @@ class TestWithRenders(RenderedFixture):
         idx = self.f['cities/index.md']
         self.assertTrue(idx.startswith('# Cities\n'))
         self.assertIn('<a class="mr-card" href="fixture-town/">', idx)
-        self.assertIn('src="fixture-town/street/fixture_town_iso.png"', idx)
+        self.assertIn('src="fixture-town/street/fixture_town_iso.webp"', idx)
         self.assertIn('built in Fixture: tiny yard', idx)
         city = self.f['cities/fixture-town/index.md']
         self.assertTrue(city.startswith('# Fixture: tiny town\n'))
@@ -110,7 +122,7 @@ class TestWithRenders(RenderedFixture):
         self.assertIn('Prose for the city overview page', city)
         self.assertIn('## Layouts', city)
         self.assertNotIn('Whole-style render', city)
-        self.assertIn('<img src="street/fixture_town_iso.png"', city)
+        self.assertIn('<img src="street/fixture_town_iso.webp"', city)
         style = self.f['styles/fixture-tiny/index.md']
         self.assertIn('Built in this style: [Fixture: tiny town]'
                       '(../../cities/fixture-town/index.md)', style)
@@ -118,20 +130,27 @@ class TestWithRenders(RenderedFixture):
         self.assertNotIn('Fixture: tiny town</span>', self.f['styles/index.md'])
         self.assertIn('<span class="mr-chip">1 city</span>', self.f['styles/index.md'])
 
-    def test_copies_are_the_used_files(self):                         # S3
+    def test_copies_are_the_used_files(self):                         # S3, S14
         self.assertEqual(sorted(self.pages.copies), [
-            'cities/fixture-town/street/fixture_town_iso.png',
-            'styles/fixture-tiny/stone-hut/fixture_stone_hut_iso.png',
-            'styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png',
             'styles/fixture-tiny/wood-hut/source/wood_hut.mason.yaml',
             'styles/fixture-tiny/wood-hut/source/wood_hut_spruce.variant.toml',
-            'styles/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.png',
             'styles/fixture-tiny/wood-hut/wood_hut.litematic',
             'styles/fixture-tiny/wood-hut/wood_hut.nbt',
             'styles/fixture-tiny/wood-hut/wood_hut_viewer.html',
-            'styles/fixture-tiny/yard/fixture_yard_iso.png',
-            'styles/fixture-tiny/yard/fixture_yard_top.png',
         ])
+        # every render a page shows becomes a WebP of its PNG in the renders folder
+        self.assertEqual(sorted(self.pages.images), [
+            'cities/fixture-town/street/fixture_town_iso.webp',
+            'styles/fixture-tiny/stone-hut/fixture_stone_hut_iso.webp',
+            'styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.webp',
+            'styles/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.webp',
+            'styles/fixture-tiny/yard/fixture_yard_iso.webp',
+            'styles/fixture-tiny/yard/fixture_yard_top.webp',
+        ])
+        for rel, src in self.pages.images.items():
+            self.assertTrue(src.startswith(self.renders) and src.endswith('.png'), src)
+            self.assertEqual(os.path.splitext(rel.split('/', 1)[1])[0],
+                             os.path.splitext(os.path.relpath(src, self.renders))[0])
         for rel, src in self.pages.copies.items():
             self.assertTrue(os.path.isfile(src), src)
             # renders from the renders folder, Mason sources from the repository
@@ -141,7 +160,7 @@ class TestWithRenders(RenderedFixture):
     def test_index_page(self):
         p = self.f['styles/index.md']
         self.assertIn('<a class="mr-card" href="fixture-tiny/">', p)
-        self.assertIn('src="fixture-tiny/yard/fixture_yard_iso.png"', p)   # style hero
+        self.assertIn('src="fixture-tiny/yard/fixture_yard_iso.webp"', p)   # style hero
         self.assertIn('Two one-block-high huts on a grass pad, for tests.', p)
         self.assertIn('2 modules', p)
         self.assertIn('../tools/adding-a-style.md', p)
@@ -162,23 +181,23 @@ class TestWithRenders(RenderedFixture):
         self.assertEqual(re.findall(r'^## (.*)$', p, re.M),
                          ['Whole-style render', 'Modules', 'Notes'])
         self.assertNotIn('# Fixture: tiny yard\n\nProse', p)          # README H1 dropped
-        self.assertIn('<img src="yard/fixture_yard_iso.png" alt="Isometric, from the front '
+        self.assertIn('<img src="yard/fixture_yard_iso.webp" alt="Isometric, from the front '
                       'left" loading="lazy">', p)
         self.assertIn('<figcaption>top</figcaption>', p)
         self.assertIn('mr-gallery--wide', p)
         self.assertIn('<a class="mr-card" href="stone-hut/">', p)
-        self.assertIn('src="wood-hut/fixture_wood_hut_oak_iso.png"', p)
+        self.assertIn('src="wood-hut/fixture_wood_hut_oak_iso.webp"', p)
         self.assertIn('1 variant', p)
         self.assertIn('3D viewer', p)
 
     def test_module_page(self):                                       # S6
         p = self.f['styles/fixture-tiny/wood-hut/index.md']
         self.assertTrue(p.startswith('# Wood hut\n\nA plank hut, in oak and spruce.'))
-        self.assertIn('![Wood hut](fixture_wood_hut_oak_iso.png)', p)
+        self.assertIn('![Wood hut](fixture_wood_hut_oak_iso.webp)', p)
         self.assertIn('Prose for the wood hut module page', p)
         self.assertIn('<figcaption>iso</figcaption>', p)
         self.assertIn('=== "Spruce"', p)
-        self.assertIn('    <figure><img src="spruce/fixture_wood_hut_spruce_iso.png" alt="iso"', p)
+        self.assertIn('    <figure><img src="spruce/fixture_wood_hut_spruce_iso.webp" alt="iso"', p)
         self.assertIn('[`wood_hut.litematic`](wood_hut.litematic){ download } | '
                       'Litematica schematic |', p)
         self.assertIn('[`wood_hut.nbt`](wood_hut.nbt){ download } | Structure block (NBT)', p)
@@ -307,6 +326,87 @@ class TestWithRenders(RenderedFixture):
             self.assertTrue(os.path.isfile(os.path.join(d, 'styles', 'SUMMARY.md')))
             self.assertTrue(os.path.isfile(os.path.join(
                 d, 'styles', 'fixture-tiny', 'wood-hut', 'wood_hut_viewer.html')))
+            for rel, src in self.pages.images.items():                  # S14
+                same_pixels(self, src, os.path.join(d, rel))
+
+
+class TestWebp(unittest.TestCase):                                     # S14
+    """The renders a page shows are published as lossless WebP."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = self.tmp.name
+
+    def image(self, name, mode, transparency=None):
+        from PIL import Image
+        import numpy as np
+        rng = np.random.default_rng(len(name))
+        if mode in ('RGB', 'RGBA'):
+            a = rng.integers(0, 256, (37, 53, len(mode)), dtype=np.uint8)
+            if mode == 'RGBA':
+                a[:5, :, 3] = 0             # invisible pixels with colours under them
+            im = Image.fromarray(a, mode)
+        else:
+            im = Image.fromarray(rng.integers(0, 256, (37, 53), dtype=np.uint8), 'L')
+            if mode == 'P':
+                im = im.convert('P')
+        path = os.path.join(self.d, name)
+        im.save(path, **({'transparency': transparency} if transparency is not None else {}))
+        return path
+
+    def test_site_image(self):
+        self.assertEqual(S.site_image('a/b/x_iso.png'), 'a/b/x_iso.webp')
+        self.assertEqual(S.site_image('a/X.PNG'), 'a/X.webp')
+        for same in ('a/x.jpg', 'a/x.gif', 'a/x.webp', 'a/x_viewer.html', 'a/x.litematic'):
+            self.assertEqual(S.site_image(same), same)
+
+    def test_round_trip_is_pixel_identical(self):
+        for name, mode, tr in (('rgb.png', 'RGB', None), ('rgba.png', 'RGBA', None),
+                               ('grey.png', 'L', None), ('pal.png', 'P', None),
+                               ('pal_t.png', 'P', 3)):
+            src = self.image(name, mode, tr)
+            dest = os.path.join(self.d, 'out', name[:-4] + '.webp')
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            S.to_webp(src, dest)
+            same_pixels(self, src, dest)
+            self.assertEqual(os.listdir(os.path.dirname(dest)).count(name[:-4] + '.webp'), 1)
+
+    def test_no_lossless_form_raises(self):
+        from PIL import Image
+        src = os.path.join(self.d, 'deep.png')
+        Image.new('I;16', (4, 4), 300).save(src)
+        with self.assertRaises(ValueError):
+            S.to_webp(src, os.path.join(self.d, 'deep.webp'))
+
+    def test_parallel_conversion(self):
+        pairs = [(self.image(f'p{i}.png', 'RGB'), os.path.join(self.d, 'w', f'sub{i}', f'p{i}.webp'))
+                 for i in range(4)]
+        self.assertEqual(S.convert_images(pairs, jobs=2), 4)
+        for src, dest in pairs:
+            same_pixels(self, src, dest)
+        self.assertEqual(S.convert_images([]), 0)
+
+    def test_cache_keeps_current_images(self):
+        src = self.image('c.png', 'RGB')
+        pages = S.Pages(images={'styles/s/m/c.webp': src})
+        cache = os.path.join(self.d, 'cache')
+        made = pages.convert(cache, jobs=1)
+        self.assertEqual(made, {'styles/s/m/c.webp': os.path.join(cache, 'styles/s/m/c.webp')})
+        same_pixels(self, src, made['styles/s/m/c.webp'])
+        from unittest import mock
+        with mock.patch.object(S, 'convert_images', wraps=S.convert_images) as conv:
+            pages.convert(cache, jobs=1)                 # up to date: nothing converted
+            self.assertEqual(conv.call_args[0][0], [])
+            st = os.stat(src)
+            os.utime(src, ns=(st.st_atime_ns, st.st_mtime_ns + 10**9))   # a new render
+            pages.convert(cache, jobs=1)
+            self.assertEqual(len(conv.call_args[0][0]), 1)
+
+    def test_cache_dir(self):
+        a, b = S.webp_cache_dir(os.path.join(self.d, 'a')), S.webp_cache_dir(self.d)
+        self.assertNotEqual(a, b)
+        self.assertTrue(a.startswith(tempfile.gettempdir()))
 
 
 class TestManifestChanges(RenderedFixture):
@@ -600,18 +700,29 @@ class TestMkdocsBuild(RenderedFixture):
         for rel in ('index.html', 'fixture-tiny/index.html', 'fixture-tiny/wood-hut/index.html',
                     'fixture-tiny/wood-hut/wood_hut.litematic',
                     'fixture-tiny/wood-hut/wood_hut_viewer.html',
-                    'fixture-tiny/yard/fixture_yard_iso.png'):
+                    'fixture-tiny/yard/fixture_yard_iso.webp'):
             self.assertTrue(os.path.isfile(os.path.join(b, rel)), rel)
         self.assertFalse(os.path.exists(os.path.join(b, 'SUMMARY')))
         self.assertFalse(os.path.islink(os.path.join(b, 'fixture-tiny', 'yard',
-                                                     'fixture_yard_iso.png')))
+                                                     'fixture_yard_iso.webp')))
+        # S14: the site has the WebP of each shown render, pixel for pixel, and no PNG
+        shown = [os.path.join(d, n) for top in ('styles', 'cities')
+                 for d, _, ns in os.walk(os.path.join(site, top)) for n in ns]
+        self.assertEqual([p for p in shown if p.endswith('.png')], [])
+        webps = [p for p in shown if p.endswith('.webp')]
+        self.assertEqual(len(webps), 6)
+        for p in webps:
+            rel = os.path.relpath(p, site).split(os.sep, 1)[1]
+            same_pixels(self, os.path.join(self.renders, rel[:-len('.webp')] + '.png'), p)
         html = read(os.path.join(b, 'fixture-tiny', 'index.html'))
+        self.assertIn('src="yard/fixture_yard_iso.webp"', html)
+        self.assertNotRegex(html, r'<img [^>]*src="[^"]*\.png"')
         self.assertIn('href="wood-hut/"', html)                       # nav + card
         self.assertIn('Stone hut', html)
         self.assertIn('href="../../cities/fixture-town/"', html)      # built in this style
         c = os.path.join(site, 'cities')
         for rel in ('index.html', 'fixture-town/index.html',
-                    'fixture-town/street/fixture_town_iso.png'):
+                    'fixture-town/street/fixture_town_iso.webp'):
             self.assertTrue(os.path.isfile(os.path.join(c, rel)), rel)
         self.assertFalse(os.path.exists(os.path.join(c, 'SUMMARY')))
         city = read(os.path.join(c, 'fixture-town', 'index.html'))

@@ -102,11 +102,13 @@ class TestBuild(unittest.TestCase):
         with tempfile.TemporaryDirectory() as site:
             pics = os.path.join(site, 'styles', 'examples', 'some-page')
             os.makedirs(pics)
-            for name in ('mason_step39_dormers_iso.png', 'mason_step39_dormers_front.png', 'other_iso.png'):
+            # the site shows renders as WebP (site-pages.md S14); a PNG there is not the picture
+            for name in ('mason_step39_dormers_iso.webp', 'mason_step39_dormers_front.webp',
+                         'mason_step40_iso.png', 'other_iso.webp'):
                 open(os.path.join(pics, name), 'wb').close()
             ref = json.loads(site_live.reference_json(REPO, site))
         with_image = {n: s['image'] for n, s in ref['steps'].items() if 'image' in s}
-        self.assertEqual(with_image, {'39': '../../styles/examples/some-page/mason_step39_dormers_iso.png'})
+        self.assertEqual(with_image, {'39': '../../styles/examples/some-page/mason_step39_dormers_iso.webp'})
 
     def test_looks_have_no_png(self):
         looks = json.loads(self.files[self.manifest['looks']])

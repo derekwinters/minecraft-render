@@ -135,7 +135,7 @@ buildings:
 Step 83 of the language ladder builds the same three buildings, with a
 raised floor and log corners added:
 
-[![Step 83: the house, a shed in the back left corner and a room against the house](../styles/examples/mason-step83-open-to-the-house/mason_step83_open_to_the_house_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step83-open-to-the-house/index.md)
+[![Step 83: the house, a shed in the back left corner and a room against the house](../styles/examples/mason-step83-open-to-the-house/mason_step83_open_to_the_house_iso.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step83-open-to-the-house/index.md)
 
 ## 4. Change materials with a theme and `swap`
 
@@ -181,7 +181,7 @@ That is the timber theme's house with quartz walls in place of calcite
 plaster, and dark oak in place of spruce (theme step 5, here beside the
 plain timber house):
 
-[![The timber house (left) and the same house with calcite swapped for quartz and spruce for dark oak (right)](../styles/examples/mason-theme05-swap/mason_theme05_swap_pair.png){ loading=lazy .no-lightbox }](../styles/examples/mason-theme05-swap/index.md)
+[![The timber house (left) and the same house with calcite swapped for quartz and spruce for dark oak (right)](../styles/examples/mason-theme05-swap/mason_theme05_swap_pair.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-theme05-swap/index.md)
 
 `swap:` also takes a list, `swap: [white concrete with pale oak]`. To try
 a swap without editing the file, `render` draws one unlabelled view:

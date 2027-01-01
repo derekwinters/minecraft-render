@@ -97,7 +97,9 @@ Runs `mkdocs build` with `BLOCKRENDER_RENDERS` (and `BLOCKRENDER_SITE_ROOT`
 when `root` is set) pointing at absolute paths, so the Styles pages are
 generated from the manifests and the render folder (see
 `docs/tools/site-pages.md`). Without an `index.json` the pages still build,
-each with a "not rendered yet" note. `DISABLE_MKDOCS_2_WARNING` and
+each with a "not rendered yet" note. The renders the pages show are
+converted to lossless WebP during the build, on every core (site-pages.md,
+S14). `DISABLE_MKDOCS_2_WARNING` and
 `NO_MKDOCS_2_WARNING` are set to keep the MkDocs 2.0 notices out of the log.
 Run `setup-blockrender` with `docs: 'true'` first.
 

@@ -29,7 +29,7 @@ specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
     reference-<h>.json   Mason's reference as data (python -m
                          blockrender.mason reference --json), for the page's
                          Reference pane; each ladder step whose picture the
-                         built site has (styles/.../mason_<stem>_iso.png,
+                         built site has (styles/.../mason_<stem>_iso.webp,
                          copied in by the Styles pages) gets 'image', its
                          path from this folder; a build with no renders
                          (pull request CI) has none, and the pane shows the
@@ -163,7 +163,7 @@ def themes_of(files):
 # The editor's picture-in-picture (portrait tablets) shows the building alone: the
 # page sets this class on the viewer's body (docs/mason/live/layout.js).
 VIEWER_PIP = '<style>body.ml-pip #side, body.ml-pip #tip, body.ml-pip #help { display: none; }</style>\n'
-STEP_IMAGE = 'mason_{stem}_iso.png'                         # mason.toml: name = "mason_{stem}"
+STEP_IMAGE = 'mason_{stem}_iso.webp'                        # mason.toml: name = "mason_{stem}"
 
 
 def step_images(site_dir, stems):

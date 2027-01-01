@@ -6,7 +6,7 @@
  * Render gallery (plain HTML, one block, so it also works inside a tab):
  *
  *   <div class="mr-gallery">
- *   <figure><img src="ward_iso.png" alt="Ward" loading="lazy"><figcaption>Ward</figcaption></figure>
+ *   <figure><img src="ward_iso.webp" alt="Ward" loading="lazy"><figcaption>Ward</figcaption></figure>
  *   ...
  *   </div>
  *
@@ -22,7 +22,7 @@
  *
  *   <div class="mr-cards" markdown>
  *   <a class="mr-card" href="logging-hut/">
- *     <img src="logging-hut/hero.png" alt="" class="no-lightbox">
+ *     <img src="logging-hut/hero.webp" alt="" class="no-lightbox">
  *     <span class="mr-card__title">Logging hut</span>
  *     <span class="mr-card__summary">A timber workshop with a sawmill.</span>
  *   </a>

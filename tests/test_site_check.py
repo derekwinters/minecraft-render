@@ -85,21 +85,24 @@ class TestProblems(unittest.TestCase):
         self.assertIn('scenes/fixture-tiny/shed.mason.yaml builds it but no module page', probs[0])
 
     def test_renders_on_hand_written_pages(self):                      # C5
-        img = '../styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png'
+        img = '../styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.webp'
         page = '../styles/fixture-tiny/wood-hut/index.md'
         write(os.path.join(self.docs, 'notes.md'), f'![Hut]({img})\n')
         write(os.path.join(self.docs, 'mason', 'index.md'),
               f'![Hut]({img}){{ loading=lazy }}\n\n'                  # not a link
               f'[![Hut]({img}){{ loading=lazy }}]({page})\n\n'          # fine
-              f'[![Hut](../styles/fixture-tiny/wood-hut/nope.png)]({page})\n\n'
-              '`![in code](../styles/fixture-tiny/wood-hut/x.png)`\n\n'
+              f'[![Hut](../styles/fixture-tiny/wood-hut/nope.webp)]({page})\n\n'
+              f'[![Hut]({img[:-5]}.png)]({page})\n\n'                 # the PNG: not on the site
+              '`![in code](../styles/fixture-tiny/wood-hut/x.webp)`\n\n'
               f'```\n![in a block]({img})\n```\n')
         probs = self.problems()
-        self.assertEqual(len(probs), 3, probs)
+        self.assertEqual(len(probs), 4, probs)
         text = '\n'.join(probs)
         self.assertIn('only the pages in RENDER_PAGES may', text)
         self.assertIn('must be a link to its page', text)
-        self.assertIn('not an output of module', text)
+        self.assertIn('nope.webp: not an output of module', text)
+        self.assertIn('fixture_wood_hut_oak_iso.png: the site shows this render as WebP; '
+                      'link fixture_wood_hut_oak_iso.webp', text)
 
     def test_excluded_style_is_skipped(self):
         d = os.path.join(self.root, 'scenes', 'dwarven')

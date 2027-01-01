@@ -21,7 +21,8 @@ with one line per problem otherwise. Specification: docs/tools/site-pages.md,
   work) is not on the site, so it is not checked.
 - C5. A hand-written page shows renders only when it is in RENDER_PAGES, and each
   render it shows is one its group declares, inside a link to that group's page
-  (its module page; for a `[[render]]` group, its style or city page).
+  (its module page; for a `[[render]]` group, its style or city page). It links
+  the WebP the site shows (S14): `<file>.webp` for the render `out/<file>.png`.
 """
 from __future__ import annotations
 
@@ -53,9 +54,11 @@ GENERATED = (S.DOCS_DIR, S.CITIES_DIR)
 FENCE_RE = re.compile(r'^\s*(`{3,}|~{3,})')
 H2_RE = re.compile(r'^## (.+?)\s*$')
 INLINE_CODE_RE = re.compile(r'(`+)(?:(?!\1).)+?\1')
-# [![alt](../styles/<style>/<group>/[<variant>/]<file>.png){...}](link)  or a bare image
+# [![alt](../styles/<style>/<group>/[<variant>/]<file>.webp){...}](link)  or a bare image
+# (any image file name: a .png is matched too, to say the site has it as .webp)
 IMAGE_RE = re.compile(r'(\[)?!\[[^\]]*\]\(((?:\.\./)+)(styles|cities)/([a-z0-9-]+)/'
-                      r'([a-z0-9-]+)/(?:([a-z0-9-]+)/)?([^)/\s]+\.png)\)(\{[^}]*\})?'
+                      r'([a-z0-9-]+)/(?:([a-z0-9-]+)/)?([^)/\s]+\.(?:png|webp|jpe?g|gif))\)'
+                      r'(\{[^}]*\})?'
                       r'(?:\]\(([^)\s]+)\))?')
 
 
@@ -146,6 +149,9 @@ def _image_problems(rel, m, by_slug):
     if rel not in RENDER_PAGES:
         return [(f'docs/{rel}', f'shows the render {shown}, but only the pages in '
                                 'RENDER_PAGES may (blockrender/tools/site_check.py)')]
+    if S.site_image(name) != name:
+        return [(f'docs/{rel}', f'{shown}: the site shows this render as WebP; link '
+                                f'{S.site_image(name)}')]
     if slug in EXCLUDED_STYLES:
         return []
     b = by_slug.get(slug)
@@ -153,7 +159,10 @@ def _image_problems(rel, m, by_slug):
     if g is None:
         return [(f'docs/{rel}', f'{shown}: no render or module {gid!r} in style {slug!r}')]
     outs = g.outputs if vid is None else next((v.outputs for v in g.variants if v.id == vid), [])
-    if not any(fnmatch.fnmatchcase(name, o.glob.rsplit('/', 1)[-1]) for o in outs):
+    # the render a shown name comes from: <file>.webp is out/<file>.png (S14)
+    names = [name] + ([name[:-len('.webp')] + ext for ext in S.WEBP_FROM]
+                      if name.endswith('.webp') else [])
+    if not any(fnmatch.fnmatchcase(n, o.glob.rsplit('/', 1)[-1]) for o in outs for n in names):
         return [(f'docs/{rel}', f'{shown}: not an output of {g.kind} {gid!r}')]
     page = (f'{up}{section}/{slug}/{gid}/index.md' if g.kind == 'module'
             else f'{up}{section}/{slug}/index.md')
