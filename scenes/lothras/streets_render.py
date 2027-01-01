@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
 
+import citycache                        # noqa: E402  (the built city, shared)
 import citykit as K                     # noqa: E402
 import lothras as C                     # noqa: E402
 import streetkit as S                   # noqa: E402
@@ -232,8 +233,7 @@ def side_by_side(paths, heads, out):
 
 
 def main():
-    M, t = K.load_mountain()
-    w, a, towers = C.build_city(M, t)
+    _, w, a, towers = citycache.load_city()   # built once, shared by the Lothras scenes
     st = a['street']
     needles = [a] + [ta for p, spec, ta in towers.values()]
     os.makedirs('out/_lothras_streets', exist_ok=True)

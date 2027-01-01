@@ -54,8 +54,7 @@ class LothrasBazaarTest(unittest.TestCase):
         cls.I = _load('lothras_interiors')
         cls.B = _load('lothras_bazaar')
         cls.S = _load('streetkit')
-        M, t = cls.K.load_mountain()
-        cls.w, cls.a, cls.towers = cls.city.build_city(M, t)
+        _, cls.w, cls.a, cls.towers = _load('citycache').load_city()   # one build, shared
         cls.b = next(b for b in cls.a['buildings'] if b['kind'] == 'bazaar')
         cls.info = cls.b['bazaar']
         cls.it = cls.b['interior']

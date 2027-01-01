@@ -23,8 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
 
+import citycache                        # noqa: E402  (the built city, shared)
 import citykit as K                     # noqa: E402
-import lothras as C                     # noqa: E402
 import lothras_bazaar as B              # noqa: E402
 from blockrender import World, L, render, iso, ortho   # noqa: E402
 
@@ -121,8 +121,7 @@ def shop_light_text(sl):
 
 
 def main():
-    M, t = K.load_mountain()
-    w, a, towers = C.build_city(M, t)
+    _, w, a, towers = citycache.load_city()   # built once, shared by the Lothras scenes
     b = next(b for b in a['buildings'] if b['kind'] == 'bazaar')
     info, it = b['bazaar'], b['interior']
     cx, cz, fy, by, ceil = a['cx'], a['cz'], b['fy'], info['by'], info['ceil']
