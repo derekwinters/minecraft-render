@@ -241,6 +241,8 @@ FURNITURE = [LEFT, FRONT, P('upstairs', 'upstairs'), P('storey', 'on storey {n}'
 PARTS = {   # each word's parts, in the order they are tried: the closer fits first
     'box': [WIDE, DEEP, P('tall per storey', '{n} tall per storey'), P('tall upstairs', '{n} tall upstairs'),
             P('tall at the top', '{n} tall at the top'), P('tall', '{n} tall', '{ns} tall')],
+    'foundation': [P('type', '{~raised|sunk}', 'type {t}'), P('height', '{n} high'), P('steps', '{b} steps'),
+                   P('set into ground', 'set into the ground'), BLOCK],
     'storeys': [P('count', '{n}'), P('set back', 'set back {t}'), P('front', '{n} at the front')],
     'walls': [P('foot', '{t} at the foot', 'no foot = none'),
               P('band[]', '{block=t} band at {at=t}', '{block=t} band {high=n} high at {at=t}',
@@ -758,7 +760,8 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
 ALIASES = {'width': ('wide',), 'depth': ('deep',), 'height': ('tall',), 'high': ('tall',),
            'side': ('wall', 'where'), 'place': ('wall', 'where'), 'corner': ('where', 'wall'),
            'where': ('wall',), 'wall': ('where',), 'material': ('block',), 'blocks': ('block',),
-           'what': ('thing', 'kind'), 'item': ('thing',)}
+           'what': ('thing', 'kind'), 'item': ('thing',), 'kind': ('type',),
+           'set into the ground': ('set into ground',), 'into ground': ('set into ground',)}
 
 
 def alias(word, key, have=None):

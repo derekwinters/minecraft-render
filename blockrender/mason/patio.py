@@ -203,8 +203,8 @@ def check_side_patio(site, box, patio, got, fail):
     out = box.x0 - patio.depth if patio.side == 'left' else box.x1 + patio.depth
     if not 0 <= out < site.width:
         fail('patio', f"there is no room on the site for the patio on the {patio.side}: move the box with at:")
-    for word, what in (('raised', 'a raised box'), ('sunk', 'a sunk box'), ('balcony', 'a balcony'),
-                       ('jetty', 'a jetty')):
+    for word, what in (('foundation', f"a {got['foundation'].type} box" if 'foundation' in got else ''),
+                       ('balcony', 'a balcony'), ('jetty', 'a jetty')):
         if word in got:
             fail('patio', f"a patio at a side can't go with {what} so far: put it at the front")
     wing, tower, ch = got.get('wing'), got.get('tower'), got.get('chimney')

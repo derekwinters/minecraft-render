@@ -84,7 +84,7 @@ GROUPS = (
 )
 MODULE_GROUP = {
     'site': 'site', 'theme': 'site', 'swap': 'site', 'ground': 'site', 'headland': 'site',
-    'box': 'box', 'plan': 'box', 'raised_and_sunk': 'box', 'reading': 'box', 'cellar': 'box', 'wing': 'box',
+    'box': 'box', 'plan': 'box', 'foundation': 'box', 'cellar': 'box', 'wing': 'box',
     'tiers': 'box', 'jetty': 'box',
     'walls': 'walls', 'trim': 'walls', 'skirt': 'walls', 'frontispiece': 'walls',
     'roof': 'roof', 'dormers': 'roof',

@@ -148,8 +148,8 @@ class Mistakes(unittest.TestCase):
     def test_no_such_building(self):
         self.check('over the house, back right', 'over the barn, back right', "no building called 'barn'")
 
-    def test_no_door_or_raised(self):
-        self.check('upper walls: spruce', 'upper walls: spruce\nupper raised: 1 block', 'has no raised so far')
+    def test_no_door_or_foundation(self):
+        self.check('upper walls: spruce', 'upper walls: spruce\nupper foundation: raised, 1 high', 'has no foundation so far')
 
     def test_room_for_a_ladder(self):
         with self.assertRaises(MasonError) as cm:

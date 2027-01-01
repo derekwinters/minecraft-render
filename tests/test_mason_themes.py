@@ -112,7 +112,7 @@ class Theme1Errors(unittest.TestCase):
 
     def test_a_part_a_theme_cant_set(self):
         self.check(lambda: compile_with('box: 7 wide, 5 deep, 4 tall\n', 'theme: mine\n' + BOX),
-                   'mine.theme:1:', "'box:' is not one of them", 'A theme can set: stairs, raised, walls')
+                   'mine.theme:1:', "'box:' is not one of them", 'A theme can set: stairs, foundation, walls')
 
     def test_a_bad_block_in_a_theme(self):
         self.check(lambda: compile_with('roof: stone\n', 'theme: mine\n' + BOX), 'mine.theme:1:', 'no slabs')
@@ -178,8 +178,8 @@ class Theme2EveryPart(unittest.TestCase):
             compile_text('theme: greymantle\n' + BOX + 'roof: yes\n', 'house.mason')
         self.assertIn('which roof?', str(cm.exception))
         with self.assertRaises(MasonError) as cm:
-            compile_text(BOX + 'sunk: yes\n', 'house.mason')
-        self.assertIn("not 'yes'", str(cm.exception))
+            compile_text(BOX + 'foundation: yes\n', 'house.mason')
+        self.assertIn('raised or sunk?', str(cm.exception))
 
     def test_the_floor_part_by_part(self):
         b = compile_text('theme: greymantle\n' + BOX + 'storeys: 2\nfloor: oak\n')
@@ -195,12 +195,12 @@ class Theme2EveryPart(unittest.TestCase):
         self.assertEqual(b.world.get(*b.balcony.door).name, 'dark_oak_door')
 
     def test_a_block_in_the_file_still_wins(self):
-        b = compile_text('theme: greymantle\n' + BOX + 'door: front, oak\nraised: 1 block on stone\nchimney: left, bricks\n')
+        b = compile_text('theme: greymantle\n' + BOX + 'door: front, oak\nfoundation: raised, 1 high, stone\nchimney: left, bricks\n')
         self.assertEqual((b.door.block, b.plinth.block, b.chimney.block), ('oak_door', 'stone', 'bricks'))
 
     def test_bad_blocks_in_a_theme(self):
         for text, part in (('door: glass\n', 'no door'), ('stairs: glass\n', 'no stairs'),
-                           ('raised: on stonez\n', 'Did you mean'), ('floor: stone, oak upstairs, birch upstairs\n', 'extra')):
+                           ('foundation: stonez\n', 'Did you mean'), ('floor: stone, oak upstairs, birch upstairs\n', 'extra')):
             with self.subTest(text), self.assertRaises(MasonError) as cm:
                 compile_with(text, 'theme: mine\n' + BOX)
             self.assertIn('mine.theme:1:', str(cm.exception))
@@ -406,7 +406,7 @@ class ThemeBand(unittest.TestCase):
 class LibraryThemes(unittest.TestCase):
     """Every theme in blockrender/mason/themes loads and builds a house with every part
     (the twelve material palettes among them)."""
-    HOUSE = ('box: 7 wide, 5 deep, 4 tall per storey\nstoreys: 2\nstairs: yes\nraised: 1 block\n'
+    HOUSE = ('box: 7 wide, 5 deep, 4 tall per storey\nstoreys: 2\nstairs: yes\nfoundation: raised, 1 high\n'
              'roof: gable\ndoor: front\npatio: front, 3 deep\nbalcony: front\n'
              'windows: 2 per wall\ntrim: yes\nchimney: back right\n')
     LOOKS = ('sandstone', 'brick', 'cherry', 'copper', 'blackstone', 'mud', 'nether',

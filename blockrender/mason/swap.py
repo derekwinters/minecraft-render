@@ -199,7 +199,7 @@ def swapped_text(text, swaps):
     to, _ = table(swaps)
     out = []
     for p in _phrases(text):
-        lead = 'on ' if p.startswith('on ') else ''     # 'on cobblestone', a raised line
+        lead = 'on ' if p.startswith('on ') else ''     # 'on cobblestone'
         words = p.removeprefix(lead).split()
         for k in range(len(words), 0, -1):              # the longest block at the front of the part
             try:
