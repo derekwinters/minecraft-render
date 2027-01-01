@@ -13,6 +13,7 @@ a watchtower, a plank jetty over open water and a longship.
     spruce tree: at -40 30, 9 tall
     palisade: run from -15 to 15, gap for a 4 wide gate, buttresses every 6 from -13
     palisade: ring 81 across, centred at 45 45, gap for a 4 wide gate
+    palisade: ring 81 across, centred at 0 0, extended 60 east, corners rounded 12, gap for a 4 wide gate
     palisade gate: 4 wide, 4 tall, at 0
     watchtower: corner 4 2, 5 square, deck on row 7
     open water: across -16 to 17, out -27 to -1, 3 deep
@@ -68,8 +69,11 @@ posts and a stripped pole with things hung on it in frames (`hung with
 leather`, any item); `spruce tree:` a conical spruce `7 tall` (or more).
 
 `palisade:` is a log palisade on a straight `run from -15 to 15` (along x, on
-row z 0, the inside behind it) or a `ring 81 across` `centred at` a place: the
-logs on a cobble footing, alternately 5 and 6 rows tall with a fence tip on
+row z 0, the inside behind it) or a `ring 81 across` `centred at` a place,
+which `extended 60 east` draws out into a D: the ring's west half, then
+straight runs along its north and south rows 60 past its east edge, closed by
+a straight east end whose two corners are `corners rounded 12` (default 10).
+The logs on a cobble footing, alternately 5 and 6 rows tall with a fence tip on
 each taller one (`logs 5 tall`), a fighting walk of slabs on fence posts
 inside on row 2 (`walk on row 2`), `gap for a 4 wide gate` open in the front
 row at x 0 (the gate's middle), and raking `buttresses every 6 from -13` on
@@ -183,6 +187,8 @@ class Tree:
 class Palisade:
     run: tuple = None                 # (x0, x1) on row z 0
     across: int = None                # a ring's diameter
+    east: int = 0                     # a ring drawn out this far past its east edge (a D)
+    corners: int = 10                 # the D's east corners' radius
     centre: tuple = (0, 0)
     gate: int = None                  # the gate's width: its gap in the front row at x 0
     tall: int = K.PAL_HEIGHT
@@ -350,6 +356,8 @@ def read_palisade(src, n, value):
         (rf'run from {N} to {N}', lambda g: put(run=_two(g))),
         (r'ring (\d+) across', lambda g: put(across=int(g[1]))),
         (rf'centred at {N} {N}', lambda g: put(centre=_two(g))),
+        (r'extended (\d+) east', lambda g: put(east=int(g[1]))),
+        (r'corners rounded (\d+)', lambda g: put(corners=int(g[1]))),
         (r'gap for a (\d+) wide gate', lambda g: put(gate=int(g[1]))),
         (r'logs (\d+) tall', lambda g: put(tall=int(g[1]))),
         (rf'walk on row {N}', lambda g: put(walk=int(g[1]))),
@@ -358,6 +366,10 @@ def read_palisade(src, n, value):
     ], PALISADE)
     if (k.run is None) == (k.across is None):
         _err(src, n, "a palisade is a straight 'run from -15 to 15' or a 'ring 81 across'")
+    if k.east and k.run:
+        _err(src, n, "only a ring is 'extended 60 east': a run is as long as its 'from' and 'to' say")
+    if k.across and 2 * k.corners > k.across:
+        _err(src, n, f"corners rounded {k.corners} won't fit a ring {k.across} across: at most {k.across // 2}")
     return k
 
 
@@ -450,7 +462,8 @@ def parts():
                         P('hung with', 'hung with {t}')],
         'spruce tree': [P('at', f'at {{~{I} {I}}}'), TALL],
         'palisade': [P('run', f'run from {{from=~{I}}} to {{to=~{I}}}'), P('ring', 'ring {n} across'),
-                     P('centred at', f'centred at {{~{I} {I}}}'), P('gate gap', 'gap for a {n} wide gate'),
+                     P('centred at', f'centred at {{~{I} {I}}}'), P('extended', 'extended {n} east'),
+                     P('corners rounded', 'corners rounded {n}'), P('gate gap', 'gap for a {n} wide gate'),
                      P('logs', 'logs {n} tall'), P('walk', f'walk on row {{~{I}}}'),
                      P('buttresses', f'buttresses every {{every=n}} from {{from=~{I}}}'), P('seed', 'seed {n}')],
         'palisade gate': [WIDE, TALL, P('at', f'at {{~{I}}}')],
@@ -474,6 +487,33 @@ def _every(got, word):
 def front_row(cells, x):
     """The palisade's front (least z) cell on column x."""
     return min(z for (cx, z) in cells if cx == x)
+
+
+def extension(across, centre, east, corners):
+    """The cells a ring `across` wide centred at `centre` gains drawn out
+    `east` past its east edge: every cell east of the centre between the
+    ring's north and south edges (each within `across` / 2 of the centre's
+    row, as disc() counts), out to `east` past the ring's east edge, its two
+    far corners rounded to `corners`."""
+    r = across / 2
+    cx, cz = centre
+    x0 = -int(-(cx - 0.5) // 1)                         # the first column whose middle is east of the centre
+    zs = [z for x, z in disc(across, cx, cz) if x == x0]
+    z0, z1 = min(zs), max(zs)                           # the ring's rows there: the runs go on along them
+    xe = cx + r + east                                  # the east end's edge
+    k = corners
+    out = set()
+    for x in range(x0, int(xe) + 1):
+        for z in range(z0, z1 + 1):
+            px, pz = x + 0.5, z + 0.5
+            if px > xe:
+                continue
+            if px > xe - k and (pz < z0 + k or pz > z1 + 1 - k):    # a far corner: inside its quarter circle
+                oz = z0 + k if pz < z0 + k else z1 + 1 - k
+                if (px - (xe - k)) ** 2 + (pz - oz) ** 2 > k * k:
+                    continue
+            out.add((x, z))
+    return out
 
 
 def build(w, got):
@@ -501,6 +541,8 @@ def build(w, got):
             inside = lambda x, z: z > 0                  # noqa: E731
         else:
             area = set(disc(p.across, *p.centre))
+            if p.east:
+                area |= extension(p.across, p.centre, p.east, p.corners)
             cells = sorted(ring(list(area)))
             edge = set(cells)
             inside = lambda x, z: (x, z) in area and (x, z) not in edge   # noqa: E731
