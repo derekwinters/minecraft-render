@@ -71,7 +71,7 @@ These rules are fixed; every scene relies on them.
 | `building()` | a copy without the site's ground |
 
 Blocks put inside `with site_ground():` (`blockrender.world`) are the
-site's ground, not the build's: the plot's grass, lanes, paths, the earth
+site's ground, not the build's: the plot's grass, its lanes, the earth
 under them. A module's 3D viewer and its material list leave them out; the
 schematics keep them ([Exports](exports.md#the-sites-ground)).
 

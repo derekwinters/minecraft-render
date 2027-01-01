@@ -329,15 +329,16 @@ w.put(7, -1, 7, 'cobblestone')                      # the doorstep: the building
 ```
 
 Mason marks, as the site's: the plot's grass and the earth under it
-(`site:`, `ground:`, `headland:`), the yard's lawn, lane and trodden
-patches (`yard:`), `paths:` (their paving, steps and earth; not their
-posts), a footing of the ground's own block in the ground's row (`grass
-block under the walls`), the pens' floors and lanes (`animal pens:`), the
+(`site:`, `ground:`, `headland:`), the yard's lane and trodden patches
+and its ground when that is earth (grass, dirt, gravel, sand: `yard:`),
+the earth under a `paths:` route that climbs, a footing of the ground's
+own block in the ground's row (`grass block under the walls`), the pens' floors and lanes (`animal pens:`), the
 ground and lanes over a chunk vault or vault house and the stone round
 them, a river's banks and water, a cliff dock's cliff and water, a path
 network's ground and river, a Norse site's water. The building keeps
 everything built: walls, floors, foundations, cellars and vaults, the
-yard's fence or wall and gate, the path to the front door (`yard: ... path`),
+yard's fence or wall and gate, a paved yard (`yard: cobblestone`), the
+path to the front door (`yard: ... path`), `paths:` paving, steps and posts,
 garden beds and plots with their soil, pen fences, troughs, racks, trees,
 lantern posts, docks and bridges.
 

@@ -147,13 +147,19 @@ class ModuleExport(unittest.TestCase):
 class MasonParts(unittest.TestCase):
     """What Mason lays as the site's and what as the building's."""
 
-    def test_paths_paving_is_the_sites_their_posts_built(self):
+    def test_paths_paving_and_posts_are_built(self):
         b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step97_paths.mason.yaml'))
         site = {blk.name for blk in b.world.blocks.values() if blk.site}
         own = {blk.name for blk in b.world.blocks.values() if not blk.site}
-        self.assertIn('polished_andesite', site)
-        self.assertTrue({'lantern', 'stone_brick_wall'} <= own)
-        self.assertNotIn('polished_andesite', own)
+        self.assertTrue({'polished_andesite', 'stone_bricks', 'lantern', 'stone_brick_wall'} <= own)
+        self.assertEqual(site, {'grass_block'})                              # the plot's lawn round them
+
+    def test_a_paved_yard_is_built_a_lawn_the_sites(self):
+        b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step60b_walled_yard.mason.yaml'))
+        cobble = [blk for (x, y, z), blk in b.world.blocks.items() if y == -1 and blk.name == 'cobblestone']
+        self.assertTrue(cobble and not any(blk.site for blk in cobble))
+        lawn = compile_text(LANE).world
+        self.assertTrue(all(blk.site for blk in lawn.blocks.values() if blk.name == 'grass_block'))
 
     def test_a_cellar_is_built_the_earth_round_it_the_sites(self):
         b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step23_cellar.mason.yaml'))
@@ -185,6 +191,7 @@ class MasonBuildCommand(unittest.TestCase):
             self.assertNotIn('gravel', mats)
             self.assertNotIn('grass_block', mats)
             self.assertIn('stone_bricks', mats)
+            self.assertEqual(mats['smooth_stone'], 78)                      # the floor and the paved apron outside
             self.assertGreater(items(d, 'site')['gravel'], 0)
             lit = next(f for f in os.listdir(folder) if f.endswith('.litematic'))
             blocks, _ = read_litematic(folder + lit)

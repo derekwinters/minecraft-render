@@ -799,10 +799,9 @@ def build_paths(w, site, paths, block, inside):
         for xs2, zs2, along2 in runs:
             if along != along2:
                 crossing |= {(x, z) for x in xs for z in zs if x in xs2 and z in zs2}
-    with site_ground():                                 # the paving: the site's, as its lane (the posts built)
-        for x, z in sorted(cells):
-            edge = (x, z) in edges and (x, z) not in crossing
-            w.put(x, -1, z, (paths.edge or block) if edge else block)
+    for x, z in sorted(cells):                          # the paving: the building's, counted as laid
+        edge = (x, z) in edges and (x, z) not in crossing
+        w.put(x, -1, z, (paths.edge or block) if edge else block)
     paths.cells = sorted(cells)
     if paths.posts:
         for xs, zs, along in runs:
@@ -902,23 +901,23 @@ def build_routes(w, paths, block, keep_out=lambda x, z: None, ground=lambda x, z
     cut_into(w, paths, off, level, tunnel, ground, (paths.edge or block))
     stair_of = STAIRS_FOR.get
     flight = {c for c in off if stepdir[c] and steep[c] and stair_of(paths.edge or block if c in edge else block)}
-    with site_ground():                                  # the paving, its steps and earth: the site's (the posts built)
-        for (x, z) in sorted(off):
-            keep_out(x, z)
-            h, blk = level[(x, z)], (paths.edge or block) if (x, z) in edge else block
-            for y in range(ground(x, z) - 1, h - 1):         # earth under it, down to the ground
+    for (x, z) in sorted(off):                           # the paving and its steps: the building's
+        keep_out(x, z)
+        h, blk = level[(x, z)], (paths.edge or block) if (x, z) in edge else block
+        with site_ground():                              # earth under it, down to the ground: the site's
+            for y in range(ground(x, z) - 1, h - 1):
                 w.put(x, y, z, 'dirt')
-            d = stepdir[(x, z)]
-            if (x, z) in flight:                             # a flight: the top block a stair
-                w.put(x, h - 1, z, stair_of(blk), facing=FACE[d], half='bottom')
-                paths.steps[(x, z)] = 'stair'
-                continue
-            w.put(x, h - 1, z, blk)
-            up = [(a, b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                  if level.get((x + a, z + b), -99) == h + 1 and (x + a, z + b) not in flight]
-            if up and slab_of(blk):                          # a half step up to the next
-                w.put(x, h, z, slab_of(blk), half='bottom')
-                paths.steps[(x, z)] = 'slab'
+        d = stepdir[(x, z)]
+        if (x, z) in flight:                             # a flight: the top block a stair
+            w.put(x, h - 1, z, stair_of(blk), facing=FACE[d], half='bottom')
+            paths.steps[(x, z)] = 'stair'
+            continue
+        w.put(x, h - 1, z, blk)
+        up = [(a, b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
+              if level.get((x + a, z + b), -99) == h + 1 and (x + a, z + b) not in flight]
+        if up and slab_of(blk):                          # a half step up to the next
+            w.put(x, h, z, slab_of(blk), half='bottom')
+            paths.steps[(x, z)] = 'slab'
     paths.heights = level
     paths.cells = sorted(set(paths.cells) | set(off))
     if paths.posts:
