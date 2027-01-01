@@ -30,14 +30,24 @@ def run(*argv):
     return code, buf.getvalue()
 
 
-def tree(d):
-    """{relative path: sha256} of every file under d, logs excluded."""
+def comparable(index):
+    """index.json without the parts that differ between two runs of the same
+    scenes: the scene and run times (R14)."""
+    index = json.loads(json.dumps(index))
+    index['render_check'].pop('scene_seconds', None)
+    index['render_check'].pop('wall_seconds', None)
+    return index
+
+
+def tree(d, no_index=False):
+    """{relative path: sha256} of every file under d, logs excluded (index.json too
+    with no_index, since its times differ between runs)."""
     out = {}
     for base, _, files in os.walk(d):
         for f in files:
             p = os.path.join(base, f)
             rel = os.path.relpath(p, d).replace(os.sep, '/')
-            if rel.startswith('_logs/'):
+            if rel.startswith('_logs/') or (no_index and rel == 'index.json'):
                 continue
             with open(p, 'rb') as fh:
                 out[rel] = hashlib.sha256(fh.read()).hexdigest()
@@ -461,12 +471,12 @@ class TestDeterminismAndIncremental(FixtureCase):
         a, b = os.path.join(self.tmp.name, 'a'), os.path.join(self.tmp.name, 'b')
         self.assertEqual(self.render('--all', '--jobs', '1', out=a)[0], 0)
         self.assertEqual(self.render('--all', '--jobs', '4', out=b)[0], 0)
-        ta, tb = tree(a), tree(b)
+        ta, tb = tree(a, True), tree(b, True)
         self.assertTrue(any(p.endswith('.png') for p in ta))
         self.assertTrue(any(p.endswith('.litematic') for p in ta))
         # Renders and exports are byte-identical (docs/tools/render-cli.md, Determinism).
         self.assertEqual(ta, tb)
-        self.assertEqual(self.index(a), self.index(b))
+        self.assertEqual(comparable(self.index(a)), comparable(self.index(b)))
 
     def test_partial_render_keeps_other_groups(self):
         self.assertEqual(self.render('--all')[0], 0)
