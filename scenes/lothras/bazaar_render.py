@@ -43,6 +43,10 @@ SECTION_SCALE = 36       # px per block in the section
 NEAR_CUT = -22           # the shop ring's stretch nearer the viewer (x + z from the axis below this) is cut down to
 NEAR_KEEP = 1            # this many blocks over the floor in the cutaway (so the huts and the far shops show)
 SECTION_HALF = 1         # the section is a slice 3 blocks thick through the hall's axis (z = middle +- 1)
+EXPORT_PREFIX = 'out/lothras_bazaar_3d/lothras_bazaar'
+FLAT_DROP = 95           # a Flat world's copy of Lothras stands 95 lower than the design (as the city pack's
+                         # lothras/flat functions load it: floor blocks of the lowest ring at y 134)
+WORLD_CHECK = (0, -61, 0)  # grass_block here only in a Flat world (the city pack's check)
 
 
 def hall_piece(w, info, cx, cz, y0, y1, keep=None):
@@ -361,24 +365,153 @@ def window_reach(free, start, k):
     return {(x + i, z + j) for x, z in seen for i in range(k) for j in range(k)}
 
 
-def export_bazaar(w, a, b):
-    """The hall (floor to the market floor over it) as files to build from, in the city's world coordinates, and a list
-    of the vendors and item frames to place by hand appended to the placement notes."""
-    from blockrender.export import export, Placement
-    info = b['bazaar']
-    cx, cz, fy, ceil = a['cx'], a['cz'], b['fy'], info['ceil']
+def bazaar_cells(w, a, b):
+    """What the bazaar's export owns: the hall and its terrace wall (the market tier's disc), from the hall's floor blocks
+    (y 229) up to under the market floor (y 241). Returns (piece World, void cells, disc, y0, y1): void are the rest of
+    the box round the disc (the lowest ring's houses, lamps and trees), so loading the pack leaves them as they are."""
+    cx, cz, fy = a['cx'], a['cz'], b['fy']
+    nfy, nr, _ = a['tiers'][1]
+    y0, y1 = fy - 1, nfy - 2
+    disc = K.disc(cx, cz, nr)
     piece = World()
     for (x, y, z), bl in w.blocks.items():
-        if fy - 1 <= y <= ceil and math.hypot(x - cx, z - cz) <= 37.6:
+        if y0 <= y <= y1 and (x, z) in disc:
             piece.blocks[(x, y, z)] = bl
-    prefix = 'out/lothras_bazaar_3d/lothras_bazaar'
-    export(piece, prefix, formats=('litematic', 'mcstructure', 'html'), placement=Placement(offset=(0, 0, 0)),
-           name='lothras_bazaar', title='Lothras: the covered bazaar under the market tier',
-           note='The central hall of Lothras under the market tier (floor y 230 to the market floor at y 242), in the '
-                f"city's world coordinates: {len(info['huts'])} huts round the plaza, {len(info['shops'])} walk-in mall "
-                f"shops against the wall, the gallery on their roofs with {len(info['uppers'])} upper shops and the tea "
-                'house. The vendors (villagers) and item frames are entities: place them by hand (listed at the end of '
-                'the placement notes).')
+    void = {(x, y, z) for x in range(cx - nr - 1, cx + nr + 2) for z in range(cz - nr - 1, cz + nr + 2)
+            if (x, z) not in disc for y in range(y0, y1 + 1)}
+    return piece, void, disc, y0, y1
+
+
+def bazaar_functions(tiles, gate_in, look):
+    """The pack's functions, as the city pack's: lothras_bazaar/normal/... at the design heights and
+    lothras_bazaar/flat/... FLAT_DROP lower, each build guarded by the Flat-world check. {path in the pack: text}."""
+    wx, wy, wz = WORLD_CHECK
+    out = {}
+    for kind, drop, other in (('normal', 0, 'flat'), ('flat', FLAT_DROP, 'normal')):
+        flat = kind == 'flat'
+        title = 'Lothras bazaar (Flat)' if flat else 'Lothras bazaar (Normal)'
+        cond = f'execute {"if" if flat else "unless"} block {wx} {wy} {wz} grass_block run'
+        wrong = f'execute {"unless" if flat else "if"} block {wx} {wy} {wz} grass_block run'
+        base = f'functions/lothras_bazaar/{kind}/'
+        out[base + 'prepare.mcfunction'] = (
+            f'# {title}: keep the hall and the world check (chunk 0,0) loaded while the tiles load (100 chunks)\n'
+            'tickingarea add 0 0 0 159 0 159 lothras_bazaar true\n'
+            f'say {title}: ticking area added. Wait 10-20 seconds, then run /function lothras_bazaar/{kind}/build\n')
+        lines = [f'# {title}: the hall under the market tier only; the box round it is structure void, so nothing',
+                 '# outside the hall and its terrace wall changes. Guarded by the block at 0 -61 0 (grass only in Flat).',
+                 f'{wrong} tellraw @s {{"rawtext":[{{"text":"Wrong world kind. Use /function lothras_bazaar/{other}/build"}}]}}']
+        for path, (x, y, z), _ in tiles:
+            sid = 'blockrender:' + os.path.splitext(os.path.basename(path))[0]
+            lines.append(f'{cond} structure load {sid} {x} {y - drop} {z}')
+        lines.append(f'{cond} say {title}: loaded. Place the vendors and item frames by hand (see the placement notes).')
+        out[base + 'build.mcfunction'] = '\n'.join(lines) + '\n'
+        out[base + 'cleanup.mcfunction'] = ('tickingarea remove lothras_bazaar\n'
+                                            f'say {title}: ticking area removed\n')
+        gx, gy, gz = gate_in
+        lx, ly, lz = look
+        out[base + 'tp_bazaar.mcfunction'] = f'tp @s {gx} {gy - drop} {gz} facing {lx} {ly - drop} {lz}\n'
+    return out
+
+
+def all_void(path):
+    """Whether a .mcstructure holds only structure void (loading it would change nothing)."""
+    from blockrender import nbt
+    root = nbt.read(path, little=True)
+    return all(v < 0 for v in root['structure']['block_indices'][0])
+
+
+def add_functions(mcpack, functions):
+    """Rewrite the pack zip with the function files added (folder entries included, fixed dates, as write_mcpack)."""
+    import zipfile
+    with zipfile.ZipFile(mcpack) as z:
+        entries = [(i.filename, None if i.filename.endswith('/') else z.read(i.filename)) for i in z.infolist()]
+    names = {n for n, _ in entries}
+    folders = sorted({'/'.join(p.split('/')[:k]) + '/' for p in functions for k in range(1, p.count('/') + 1)})
+    entries += [(f, None) for f in folders if f not in names]
+    entries += sorted((p, t.encode()) for p, t in functions.items())
+    with zipfile.ZipFile(mcpack, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, data in entries:
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            if data is None:
+                info.external_attr = (0o40755 << 16) | 0x10
+                z.writestr(info, b'')
+                continue
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, data)
+
+
+def export_bazaar(w, a, b, prefix=EXPORT_PREFIX, quiet=False):
+    """The hall (its floor blocks to under the market floor, inside the terrace wall, the wall included) as files to
+    build from, in the city's world coordinates, the rest of the box structure void so it loads straight into the
+    built city; the pack gets lothras_bazaar/{normal,flat}/... functions; the placement notes explain loading and list
+    the vendors and item frames to place by hand. Returns export()'s result."""
+    from blockrender.export import export, Placement, mcstructure_prefix
+    info = b['bazaar']
+    cx, cz, fy = a['cx'], a['cz'], b['fy']
+    piece, void, disc, y0, y1 = bazaar_cells(w, a, b)
+    res = export(piece, prefix, formats=('litematic', 'mcstructure', 'html'), placement=Placement(offset=(0, 0, 0)),
+                 name='lothras_bazaar', title='Lothras: the covered bazaar under the market tier', void=void,
+                 quiet=quiet,
+                 note=f'The central hall of Lothras under the market tier (y {y0} to {y1}, inside the terrace wall), in '
+                      f"the city's world coordinates: {len(info['huts'])} huts round the plaza, {len(info['shops'])} "
+                      f"walk-in mall shops against the wall, the gallery on their roofs with {len(info['uppers'])} upper "
+                      'shops and the tea house. It loads straight into the built city: the rest of its box is structure '
+                      'void. The vendors (villagers) and item frames are entities: place them by hand (listed at the end '
+                      'of the placement notes).')
+    tiles = [t for t in res['bedrock_tiles'] if not all_void(t[0])]   # a corner tile wholly outside the disc: skip
+    g = info['gates']['-z']
+    gate_in = (g['inside'][0] + 0.5, fy, g['inside'][2] + 2.5)
+    add_functions(mcstructure_prefix(prefix) + '_bedrock.mcpack',
+                  bazaar_functions(tiles, gate_in, (cx + 0.5, fy + 1, cz + 0.5)))
+    wx, wy, wz = WORLD_CHECK
+    lines = ['', 'LOADING INTO THE BUILT CITY', '===========================',
+             'This pack holds only the hall under the market tier of the central needle: the cylinder inside and',
+             f'including the market tier\'s terrace wall (radius {a["tiers"][1][1]} round x {cx}, z {cz}), from the hall\'s floor',
+             f'blocks (y {y0}) up to just under the market floor (y {y1}; the market floor at y {y1 + 1} is not in it).',
+             f'Every other cell of its box (x {cx - a["tiers"][1][1]}..{cx + a["tiers"][1][1]}, '
+             f'z {cz - a["tiers"][1][1]}..{cz + a["tiers"][1][1]}) is structure void, so the lowest ring round the',
+             'hall - its houses, lamps, benches, trees and lawns - is left exactly as it is.',
+             '',
+             'What loading replaces (inside the hall only):',
+             '   - the old hall\'s contents: its floor (the floor lamps that were set in it go), everything standing on it,',
+             '     and the air, which becomes the bazaar: huts, mall shops, the gallery, tea house, lanterns and chains;',
+             '   - the terrace wall round the hall, rewritten as it was, with the three new gateways (+x, +z, -x) cut',
+             '     through it (three warped doors each under a quartz brick transom); the old -z gateway gets doors too;',
+             '   - the central stair house and the spiral ramp inside it at these heights, rewritten unchanged.',
+             'Nothing above y ' + str(y1) + ' or below y ' + str(y0) + ' changes, and nothing outside the terrace wall.',
+             'The new gateways open onto the lowest ring where the design keeps their way out clear; if you built',
+             'something of your own right outside the wall there, it stays and may block a new doorway.',
+             '',
+             'Import: double-click lothras_bazaar_bedrock.mcpack, then in the world\'s settings (cheats on) activate',
+             '"Lothras Bazaar structure" under Behavior Packs, next to the Lothras pack. Then in chat:',
+             '',
+             'NORMAL WORLD (the city loaded with /function lothras/normal/build, design heights):',
+             '   /function lothras_bazaar/normal/prepare    adds a ticking area over the hall',
+             '   ... wait 10-20 seconds ...',
+             '   /function lothras_bazaar/normal/build      loads the hall\'s tiles',
+             '   /function lothras_bazaar/normal/cleanup    removes the ticking area',
+             '   /function lothras_bazaar/normal/tp_bazaar  to just inside the -z gateway, facing the stair house',
+             f'   Hall floor: walking level y {fy}.',
+             '',
+             f'FLAT WORLD (the city loaded with /function lothras/flat/build, {FLAT_DROP} lower):',
+             '   /function lothras_bazaar/flat/prepare',
+             '   ... wait 10-20 seconds ...',
+             '   /function lothras_bazaar/flat/build        loads the same tiles ' + str(FLAT_DROP) + ' lower',
+             '   /function lothras_bazaar/flat/cleanup',
+             '   /function lothras_bazaar/flat/tp_bazaar',
+             f'   Hall floor: walking level y {fy - FLAT_DROP}.',
+             '',
+             f'Each build checks the world kind by the block at {wx} {wy} {wz} (grass only in a Flat world) and refuses',
+             'to load the wrong version. Loading again is harmless. By hand instead of the functions:']
+    for path, (x, y, z), _ in tiles:
+        sid = 'blockrender:' + os.path.splitext(os.path.basename(path))[0]
+        lines.append(f'   /structure load {sid} {x} {y} {z}     (Flat: {x} {y - FLAT_DROP} {z})')
+    vendors = len(info['huts']) + len(info['shops']) + len(info['uppers']) + len(info['cooks'])
+    lines += ['', f'Not in the pack: the {vendors} villagers and the item frames (entities), listed below with the design',
+              f'(normal-world) positions; in a Flat world subtract {FLAT_DROP} from each y.']
+    with open(prefix + '_placement.txt', 'a') as f:
+        f.write('\n'.join(lines) + '\n')
     frames = {p: bl.get('item') for p, bl in piece.blocks.items() if bl.name == 'item_frame'}
     lines = ['', 'Vendors and item frames to place by hand (world coordinates x, y, z):',
              'Each vendor is a villager beside its job block, which gives it its profession in Bedrock',
@@ -412,6 +545,8 @@ def export_bazaar(w, a, b):
         lines.append('  Other item frames (the tea house\'s, lying flat): ' + '; '.join(f'{i} at {p}' for p, i in rest))
     with open(prefix + '_placement.txt', 'a') as f:
         f.write('\n'.join(lines) + '\n')
+    res['loaded_tiles'] = tiles
+    return res
 
 
 if __name__ == '__main__':

@@ -389,7 +389,11 @@ reached from the stair house, the gallery and its upper shops reached by two str
 tea house, the light, and that every block exists in Bedrock; `tests/test_lothras_interiors.py` walks and lights
 every shop's furniture with the other interiors. `bazaar_render.py` writes
 `out/lothras_bazaar_{iso,mall_iso,plan,balcony_plan,section,lanes}.png` and `out/lothras_bazaar_3d/` (litematic,
-mcstructure tiles, behaviour pack, 3D viewer, placement notes).
+mcstructure tiles, behaviour pack, 3D viewer, placement notes). The export holds only the hall and its terrace wall (y 229 to
+241, the market tier's disc); every other cell of its box is structure void, so the pack loads straight into the
+built city and leaves the lowest ring round the hall as it is. The pack has functions in the city pack's style:
+`/function lothras_bazaar/normal/prepare`, `build`, `cleanup`, `tp_bazaar`, and the same under `flat/` for a Flat
+world (95 lower), each build checking the world kind by the block at 0 -61 0.
 
 ## City builders (`citykit.py`, `peaktowers.py`)
 
