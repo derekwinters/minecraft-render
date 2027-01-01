@@ -10,7 +10,7 @@
 # each module is a Mason file (<module>/<module>.mason.yaml) with a sidecar naming its
 # views and 3D files, and the village concept stamps them. Spec: docs/tools/style-manifest.md.
 title = "Frosthaven"
-summary = "Frosthaven: a Norse viking village style in spruce and dark oak: timber-framed walls with daub panels, banded shingle roofs on props, the bow-sided longhouse with its porch, upturned ridge and dragon-head finials, dwellings with porches or store wings, an open-gabled smithy with a lean-to, a compact mining outpost whose head house sits over a laddered shaft, its roof carried on one bay as a cart shed, a seer's enchanting house with a timber lantern over its enchanting table and ring of bookshelves, pig and sheep pens either side of a lit path with airlock gates, lean-to shelters and a feed byre, a log palisade with a carved gate and a braced watchtower, and a jetty with an oared longship. All sizes are estimates."
+summary = "Frosthaven: a Norse viking village style in spruce and dark oak: timber-framed walls with daub panels, banded shingle roofs on props, the bow-sided longhouse with its porch, upturned ridge and dragon-head finials, dwellings with porches or store wings, an open-gabled smithy with a lean-to, a compact mining outpost whose head house sits over a laddered shaft, its roof carried on one bay as a cart shed, a seer's enchanting house with a timber lantern over its enchanting table and ring of bookshelves, pig and sheep pens either side of a lit path with airlock gates, lean-to shelters and a feed byre, a farm of four watered and lantern-lit crop beds with a field barn, a granary raised on stilts beside a food store with a smoking hearth, a log palisade with a carved gate and a braced watchtower, and a jetty with an oared longship. All sizes are estimates."
 order = 40
 hero = "village/frosthaven_village_iso.png"
 readme = "README.md"
@@ -213,6 +213,56 @@ exports = [
   { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "animal_pens/README.md"
+
+[[module]]
+id = "farm"
+title = "Farm"
+summary = "A Norse farmstead plot, fenced 25 x 40 in spruce with a gate 3 wide: four 9 x 9 beds of wheat, carrots, potatoes and beetroot, each with a water channel down its middle and two lanterns on stones in it (every crop lit to 9, so it grows at night), a path 3 wide from the gate to the barn and another across between the beds, lantern posts at the crossing, a scarecrow in the wheat; at the back an 11 x 7 field barn with a porch facing the fields and a hooded gable door, hay, chests of seed under a tool rack, a grindstone and barrels inside, composters, hay and a water barrel round it."
+scene = ["farm/farm.mason.yaml"]
+outputs = [
+  { glob = "out/frosthaven_farm_iso_front.png", caption = "From the front-left, the gate nearest: the four beds with their channels and lanterns, the scarecrow, the paths, the barn behind" },
+  { glob = "out/frosthaven_farm_iso_rear.png", caption = "From the back-right, the barn nearest: its gable door, the hay bales and water barrel, the woodpile under the back eave" },
+  { glob = "out/frosthaven_farm_front.png", caption = "Front elevation from the gate, with rulers" },
+  { glob = "out/frosthaven_farm_cutaway.png", caption = "Barn cutaway, roof and front wall taken off: hay, chests of seed under the tool rack, grindstone and barrels by the gable door, the floor's middle clear" },
+  { glob = "out/frosthaven_farm_section.png", caption = "Section through the front beds at the scarecrow: farmland round the water channels, the lanterns on their stones" },
+  { glob = "out/frosthaven_farm_plan.png", caption = "Plan cut at row 2: the beds, channels, paths, fence and the barn" },
+]
+hero = "frosthaven_farm_iso_front.png"
+exports = [
+  { glob = "out/frosthaven_farm_3d/frosthaven_farm_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/frosthaven_farm_3d/frosthaven_farm.litematic", caption = "Litematica schematic (placeholder paste corner)" },
+  { glob = "out/frosthaven_farm_3d/frosthaven_farm.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_farm_3d/frosthaven_farm.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_farm_3d/frosthaven_farm_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
+  { glob = "out/frosthaven_farm_3d/frosthaven_farm_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+readme = "farm/README.md"
+
+[[module]]
+id = "granary"
+title = "Granary and food store"
+summary = "An 11 x 7 timber granary raised 3 on dark oak stilts over cobble pads (a gravel bed under it, lit), steps 3 wide up to its hooded gable door, a clear aisle 3 wide inside between bins of hay, composters for the grain, barrels and chests of seed, lanterns on chains from the ridge; beside it a 13 x 9 store house on the ground with a porch and a gable door, barrels and chests of food along its walls round a smoking hearth under the smoke louvre, a campfire between racks of fish and pork, a smoker; fish racks, lantern poles and the hearth's woodpile in the yard."
+scene = ["granary/granary.mason.yaml"]
+outputs = [
+  { glob = "out/frosthaven_granary_iso_front.png", caption = "From the front-left: the granary on its stilts with its steps, the store house's porch and smoke louvre, the fish racks" },
+  { glob = "out/frosthaven_granary_iso_rear.png", caption = "From the back-right: the stilts and the props carried down, the gravel bed under the floor, the store house's gable door and woodpile" },
+  { glob = "out/frosthaven_granary_front.png", caption = "Front elevation with rulers: the granary's floor on row 2 over its stilts, the store house beside it" },
+  { glob = "out/frosthaven_granary_cutaway.png", caption = "Granary cutaway, roof and front wall taken off: the aisle between the hay, composters and barrels, the chests of seed, the stilts and steps" },
+  { glob = "out/frosthaven_granary_cutaway_store.png", caption = "Store house cutaway, roof and front wall taken off: the smoking hearth between its racks, the smoker, barrels and chests of food along the walls" },
+  { glob = "out/frosthaven_granary_section.png", caption = "Long section through the granary's aisle: the stilts, the floor on row 2, the steps and door, the lanterns over the aisle and under the floor" },
+  { glob = "out/frosthaven_granary_plan.png", caption = "Plan cut at row 1: the store house, the granary's stilts and steps, the fish racks" },
+  { glob = "out/frosthaven_granary_plan_granary.png", caption = "The granary's floor cut at row 4: the bins along both long walls, the aisle 3 wide from the door" },
+]
+hero = "frosthaven_granary_iso_front.png"
+exports = [
+  { glob = "out/frosthaven_granary_3d/frosthaven_granary_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/frosthaven_granary_3d/frosthaven_granary.litematic", caption = "Litematica schematic (placeholder paste corner)" },
+  { glob = "out/frosthaven_granary_3d/frosthaven_granary.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_granary_3d/frosthaven_granary.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_granary_3d/frosthaven_granary_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
+  { glob = "out/frosthaven_granary_3d/frosthaven_granary_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+readme = "granary/README.md"
 
 [[module]]
 id = "palisade"

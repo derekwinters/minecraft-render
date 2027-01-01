@@ -1,0 +1,373 @@
+# The family house's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/homes/family_house.mason.yaml).
+name = "palespire_family_house"
+title = "Palespire family house"
+views = ["iso", "rear", "front", "section", "plan_ground", "plan_storey2", "cutaway_ground", "cutaway_storey2"]
+exports = ["litematic", "nbt", "html"]
+
+# GROUND_Y 64 (ESTIMATE: no site given yet): the house's own frame, its front-left corner at X 0, Z 0
+[placement]
+offset = [-2, 64, -3]
+ground = false
+folder = "palespire_family_house_3d"
+note = """
+The Palespire family house: a 12 x 9 stone house of 2 storeys with its eaves to the street (ridge y 14) and a
+3 x 3 tower in each front corner, 4 storeys to a deepslate brick spire (tips y 24). Sizes are proposals
+(ESTIMATE). No site is given yet: the house's front-left corner (the front wall's left end, not the pilaster) at
+X 0, Z 0, its floor course at Y 64 (the floors' walking levels Y 64 and 69). The front faces north. Every room has
+lanterns; nothing to place by hand."""
+
+# Every place below is in the plot's frame: x and z the house's plus 2 and 3, y from the floor course.
+
+[cuts.iso]
+as_written = true
+camera = "iso front-right"
+title = "from the front-right: the twin corner towers"
+note = "12 x 9 house, 2 storeys of 4 rows (ridge y 14); two 3 x 3 towers, 4 storeys, spire tips y 24. All sizes ESTIMATE."
+
+[cuts.rear]
+as_written = true
+camera = "iso back-left"
+title = "from the back-left: the chimney up the left side and the back slope"
+note = "12 x 9 house, 2 storeys of 4 rows (ridge y 14); two 3 x 3 towers, 4 storeys, spire tips y 24. All sizes ESTIMATE."
+
+[cuts.front]
+as_written = true
+camera = "ortho front"
+title = "front elevation"
+
+# SECTION_Z 7: through the hearth, seen from the front: the stair up the back wall behind it
+[cuts.section]
+camera = "ortho front"
+clip = {z = [7, ""]}
+title = "section through the hearth (z = 7), seen from the front: both floors, the partitions and the stair"
+as_written = true
+
+[cuts.plan_ground]
+camera = "ortho top"
+clip = {y = [-1, 1]}
+title = "plan of the ground floor, cut at y 1: kitchen, dining table, hearth and the stair"
+as_written = true
+
+[cuts.plan_storey2]
+camera = "ortho top"
+clip = {y = [4, 6]}
+title = "plan of storey 2, cut at y 6: children's room, main bedroom, store room and landing"
+as_written = true
+
+[cuts.cutaway_ground]
+camera = "iso front-right"
+pitch = 45
+clip = {y = [-1, 2]}
+walls_away = "front and right"
+title = "the ground floor cut away above y 2: kitchen, dining table, hearth and the stair"
+as_written = true
+
+[cuts.cutaway_storey2]
+camera = "iso front-right"
+pitch = 45
+clip = {y = [4, 6]}
+walls_away = "front and right"
+title = "storey 2 cut away above y 6: the bedrooms, the store room and the landing"
+as_written = true
+
+# ---- labels
+[[labels]]
+text = "Deepslate brick spires, tips y 24"
+at = [12.5, 21, 3.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Twin corner towers, 3 x 3, up through the roof"
+at = [14, 12, 4.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Eaves to the street, 45-degree gable, ridge y 14"
+at = [8, 11.5, 5.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed windows, 2 wide, 3 tall, glazed"
+at = [11, 2, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed double door"
+at = [8, 1, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilasters, 2 x 2 stone bricks"
+at = [15, 3, 2.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Kitchen windows"
+at = [14, 2, 7]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Chimney: the hearth at its foot"
+at = [1.5, 15, 7.5]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Back slope"
+at = [8, 11, 10]
+side = "right"
+views = ["rear"]
+
+[[labels]]
+text = "Back window over the kitchen"
+at = [11, 2, 12]
+side = "right"
+views = ["rear"]
+
+[[labels]]
+text = "Windows either side of the hearth"
+at = [2, 2, 5]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Tower spires"
+at = [3.5, 20, 4.5]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Spire tips y 24"
+at = [12.5, 24.5, 4.5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Tower, 4 storeys"
+at = [3.5, 15, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Ridge y 14"
+at = [8, 14.5, 7]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Pointed windows, 2 wide, 3 tall"
+at = [6, 7, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pointed double door"
+at = [8, 1, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Corner pilaster"
+at = [1.5, 3, 2]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Hearth in the left wall"
+at = [2, 0.5, 7.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Hearth in the left wall"
+at = [2.5, 0.5, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Stair along the back wall, top step in the floor"
+at = [4.5, 1.5, 8]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Landing lantern"
+at = [6.5, 3.5, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Bedroom doors off the landing"
+at = [8.5, 6, 7]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Ceiling under the roof (y 9)"
+at = [10.5, 9.5, 7]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Kitchen and store along the right wall"
+at = [11.5, 0.5, 7.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Kitchen: barrel, smoker, crafting table, furnace"
+at = [12.5, 1, 5.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Water cauldron"
+at = [12.5, 1, 9.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Food chest (double)"
+at = [12, 1, 10.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Dining table with stair chairs"
+at = [5.5, 1, 6.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Stair up the back wall"
+at = [5, 1, 10.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Front door"
+at = [8, 1, 3.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Children's room: two beds"
+at = [3.5, 6, 5]
+side = "right"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Toy chest"
+at = [6.5, 6, 4.5]
+side = "right"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Stone partitions with doors"
+at = [6.5, 6, 7.5]
+side = "right"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Landing over the stair well"
+at = [5, 6, 9]
+side = "right"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Main bedroom: double bed"
+at = [10.5, 6, 4.5]
+side = "left"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Bedside barrels with candles"
+at = [12.5, 6, 4.5]
+side = "left"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Store room: chests and barrels"
+at = [11.5, 6, 9]
+side = "left"
+views = ["plan_storey2"]
+
+[[labels]]
+text = "Kitchen: barrel, smoker, crafting table, furnace"
+at = [12.5, 1, 5.5]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Water cauldron"
+at = [12.5, 1, 9.5]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Food chest (double)"
+at = [12, 1, 10.5]
+side = "left"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Dining table with stair chairs"
+at = [6, 1, 7]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Stair up the back wall"
+at = [5.5, 2, 10.5]
+side = "right"
+views = ["cutaway_ground"]
+
+[[labels]]
+text = "Main bedroom: double bed"
+at = [10.5, 5.6, 5]
+side = "left"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Bedside barrels with candles"
+at = [9.5, 6, 4.5]
+side = "left"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Store room: chests and barrels"
+at = [11.5, 6, 10]
+side = "left"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Children's room: two beds"
+at = [3.5, 5.6, 5]
+side = "right"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Toy chest"
+at = [6.5, 6, 4.5]
+side = "right"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Landing over the stair well"
+at = [5, 5, 9]
+side = "right"
+views = ["cutaway_storey2"]
+
+[[labels]]
+text = "Stone partitions with doors"
+at = [7.5, 6.5, 7.5]
+side = "right"
+views = ["cutaway_storey2"]
