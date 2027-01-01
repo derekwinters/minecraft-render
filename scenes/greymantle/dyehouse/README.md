@@ -28,7 +28,7 @@ layout. If more storage is needed, the plot grows and the building above
 ground gets smaller. So the building, roof included, stops `WALL_CLEARANCE` = 2
 open blocks short of the east curtain's inner face (ESTIMATE for the number),
 and the two vaults fill both chunks, running under the curtain (see *Ward
-edge*). The building is **10 x 12** (ward x 34..43, z 18..29); the cellar is
+edge*). The building is **10 x 11** (USER; ward x 34..43, z 18..28); the cellar is
 **32 x 16** (ward x 16..47, z 16..31). The ward's gate is in the east curtain
 at z 30..33, so the building's back-east corner keeps 2 blocks to the gate
 passage too (diagonally). Apart from the plot rules, walking level
@@ -79,7 +79,7 @@ building's north-west corner, Y world Y).
 ## Layout (the module frame)
 
 x runs 0..9 across the north gable (+x = east in game), y is world Y, z runs
-into the building (south): the building z 0..11, the two chunks x -18..13,
+into the building (south): the building z 0..10, the two chunks x -18..13,
 z -2..13. In the ward's design frame the module sits at x + 34, z + 18.
 
 - **Shell**: stone-brick walls Y 93..102 on a cobblestone plinth standing on the
@@ -95,22 +95,22 @@ z -2..13. In the ward's design frame the module sits at x + 34, z + 18.
 - **Ground floor** (the golems' drop room, barrels only): the partition at
   z 4 with a 2-wide doorway (x 4..5) splits the **dye room** (z 1..3: 3
   cauldrons on the west wall, a crafting table, 2 dye barrels 2 high) from the
-  **textile room** (z 5..10: the (2, 1) vault stair coming up along the west
-  wall with a rail, 3 looms, a crafting table, the loft ladder at x 8, z 10).
+  **textile room** (z 5..9: the (2, 1) vault stair coming up along the west
+  wall with a rail, 3 looms, a crafting table, the loft ladder at x 8, z 9).
 - **Deposit barrels**, one per copper chest, each with an item frame:
 
   | Vault, slot | Barrel (x, z) | Line | Hoppers (seen in a ceiling) |
   |---|---|---|---|
   | (2, 1) 13 | (2, 7), floor, beside the stair top | straight down | 5 |
-  | (2, 1) 3 | (7, 11), back wall | straight down | 6 |
+  | (2, 1) 3 | (7, 10), back wall | down under the wall, one step back into its column | 7 (1) |
   | (2, 1) 5 | (7, 0), front wall | straight down | 6 |
   | (2, 1) 1 | (9, 5), east wall | under the east wall, into the ring | 9 (2) |
   | (1, 1) 1 | (0, 7), west wall | under the wall, across the joined hall | 14 (4) |
   | (1, 1) 13 | (0, 8), west wall | under the wall, across both vaults to the core wall | 20 (13) |
   | (1, 1) 5 | (2, 0), front wall | along the front of both vaults | 17 (6) |
-  | (1, 1) 3 | (1, 11), back wall | along the back of both vaults | 16 (4) |
+  | (1, 1) 3 | (2, 10), back wall | under the wall, back one, along the back of both vaults | 18 (6) |
 
-  93 hoppers, 29 of them seen from below. Nothing shows above ground.
+  96 hoppers, 32 of them seen from below. Nothing shows above ground.
 - **Feed design for (1, 1).** All eight barrels stand in the building, so the
   golems' drop room stays one room and the yard stays untouched. The four
   (1, 1) lines start in the building's west, front and back walls, drop under
@@ -147,8 +147,10 @@ z -2..13. In the ward's design frame the module sits at x + 34, z + 18.
   wall (x 1), red..yellow on the west face of a back-to-back island (x 4),
   lime..light blue down the east wall (x 8), blue..pink on the island's east
   face (x 5). Spruce-log pillars stand between columns along a run, and the
-  island's two faces point opposite ways, so no two singles join. The loft
-  floor is 12 rows above the vault floor, out of the golems' ~8-row vertical
+  island's two faces point opposite ways, so no two singles join. The island
+  runs back to the back wall (z 3..9), so the way round it is at the front
+  (z 1..2); the ladder comes up at x 8, z 9, behind the east wall's last post.
+  The loft floor is 12 rows above the vault floor, out of the golems' ~8-row vertical
   search (RESEARCH in `GOLEM_VARIANTS.md`), so plain chests are safe there.
 - **Banners**: the 16 colours in order, bar at Y 101, cloth Y 100..101, 7 rows
   over the lanes: white..yellow on the west wall's outside face (x -1,
@@ -167,7 +169,7 @@ z -2..13. In the ward's design frame the module sits at x + 34, z + 18.
 | 16 banners, single | loft, bottom row | 16 |
 
 60 double chests in the two vaults (58 used, 2 spare), 48 single chests in the
-loft, 8 copper chests, 8 golems, 8 deposit barrels, 93 hoppers.
+loft, 8 copper chests, 8 golems, 8 deposit barrels, 96 hoppers.
 
 ## Sizes (in `dyehouse.mason.yaml`, each with its source)
 
@@ -175,7 +177,7 @@ loft, 8 copper chests, 8 golems, 8 deposit barrels, 93 hoppers.
 |---|---|---|---|
 | Clearance to the curtain | 2 | the house's size and corner | ESTIMATE (the rule is USER) |
 | The house's corner in the ward | x 34, z 18 | `corner` (the site is the two chunks) | PLAN (plot (2, 1), the middle-row layout) |
-| Width, depth | 10, 12 | `wide`, `deep` | COUNT (usable 12 less the clearance), USER (one plot, smaller) |
+| Width, depth | 10, 11 | `wide`, `deep` | USER (10 wide, 11 deep; was 10 x 12); the width is also the usable 12 less the clearance |
 | The vaults | (2, 1) and (1, 1), chunk corners (-2, -2) and (-18, -2) | `chunk vault` | PLAN, USER (the cellar is the full chunks) |
 | Walking level | Y 93 (pad Y 92) | `level` | USER (Järngård) |
 | Storeys | 6 rows, 2-thick floors: vault Y 87, ground Y 93, loft Y 99 | `tall`, `band row`, `loft row` | MODEL, COUNT |
@@ -199,7 +201,7 @@ vault; the module still draws that plot as its grass yard. The hatch stays
 where it is, on the apiary's walk (see `scenes/jarngard/ward_dye/README.md`).
 
 **In Färgargården the Dyehouse is built mirrored east-west** (the ward stands
-west of ward 1, USER): it stands at world X 2596..2605, Z -206..-195, its
+west of ward 1, USER): it stands at world X 2596..2605, Z -206..-196, its
 module east wall on the west (the gate side) and the yard vault to its east.
 The pictures and files here show the module frame, unmirrored (the pictures
 as its own 3D viewer shows it); build it from the dye ward's plan, viewer and
@@ -212,7 +214,7 @@ The Mason build writes
 open, USER), so the files are in the **module frame**: X and Z count
 from the building's north-west corner, Y is world Y. The box starts at the
 west chunk's corner: the paste corner is **X -18, Y 84, Z -2** (the vault floor
-slab is Y 84); box 32 x 25 x 16; 3911 blocks (the paths to the doors and the
+slab is Y 84); box 32 x 25 x 16; 3848 blocks (the paths to the doors and the
 yard's grass included). Not exported (entities, place by hand):
 8 copper golems and 116 item frames.
 
@@ -220,7 +222,7 @@ yard's grass included). Not exported (entities, place by hand):
 
 - **2 open blocks** to the curtain and towers (`WALL_CLEARANCE`); the roof is
   flush with the walls so no eave crosses the gap.
-- **10 x 12 on one plot** (USER: the building smaller) over **two standard
+- **10 x 11 on one plot** (USER: the building smaller, then 10 wide, 11 deep) over **two standard
   chunk vaults** (USER: the cellar is always the full chunks), so the storage
   grew to the vault layout: 60 doubles, as before.
 - **All deposit barrels in the building**, the (1, 1) lines west through the
@@ -231,6 +233,16 @@ yard's grass included). Not exported (entities, place by hand):
 - **Plot (1, 1) free above ground**: a grass yard over the second vault, with
   its stair under a flush spruce hatch; anything built there must not dig into
   the vault's ceiling (Y 91..92).
+- **11 deep, not 12** (USER, Jan 2027): the back wall moved forward from z 11 to
+  z 10, the front, partition and dye room unchanged. The textile room lost its
+  back row: the ladder and the third loom moved forward one (to z 9), the
+  west wall's back loft post (in the new wall) went, the ridge beam ends at
+  z 9 and its back lantern hangs over the island's back post. The two
+  back-wall barrels moved into the new wall at (7, 10) and (2, 10) (x 2, not
+  1, so the item frame is not in the side door's entry); their columns into the
+  vault are unchanged, so each line drops under the wall and steps back one
+  (96 hoppers, up from 93). The row the house left is grass, as round the
+  rest of the house.
 - **The front door moved to x 4..5** and the partition to z 4, so the (2, 1)
   vault's stair comes up inside the textile room; a **ladder** to the loft.
 - **The outer hall row under the curtain is sealed**; the ring and inner row

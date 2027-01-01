@@ -15,14 +15,14 @@ offset = [-18, 93, -2]
 folder = "dyehouse"
 ground = false
 note = """
-MODULE FRAME, NOT THE WORLD: X and Z count from the Dyehouse's north-west corner (10 x 12) as
+MODULE FRAME, NOT THE WORLD: X and Z count from the Dyehouse's north-west corner (10 x 11) as
 the module is drawn; the front door faces north (-Z). The cellar is the full chunks of plots
 (1, 1) and (2, 1), two standard vaults side by side; the box starts at the west chunk's corner,
 X -18, Z -2 from the house's corner. Y is world Y (walking level Y 93; the vault floor slab is
 the lowest row, Y 84).
 IN FÄRGARGÅRDEN THE DYEHOUSE IS BUILT MIRRORED EAST-WEST: the dye ward stands west of ward 1
 (USER), so its frame is mirrored into the world, and this module with it. There the house
-stands at X 2596..2605, Z -206..-195, its module east wall on the WEST (the gate side), the
+stands at X 2596..2605, Z -206..-196, its module east wall on the WEST (the gate side), the
 banners on its east wall and north gable, the second vault under the yard to its east, and the
 two vaults' dig is X 2592..2623, Z -208..-193, Y 84..92. Build it from the dye ward's viewer and
 placement note (out/ward_dye/), not from these unmirrored files. Not exported (entities, place
@@ -67,19 +67,19 @@ clip = {y = [-9, 0]}
 only = {y = [-1, 0], blocks = ["hopper", "barrel"]}
 away = {x = [26, 26], y = [0, 0], z = [4, 5]}    # the dye barrels at hand
 scale = 46
-title = "hopper lines (top of the vault ceiling, y=91): 8 deposit barrels, 93 hoppers, 29 seen in a ceiling"
+title = "hopper lines (top of the vault ceiling, y=91): 8 deposit barrels, 96 hoppers, 32 seen in a ceiling"
 
 [cuts.plan_ground]
 labels = false
 camera = "ortho top"
-clip = {x = [17, 28], y = [-1, 0], z = [1, 14]}
+clip = {x = [17, 28], y = [-1, 0], z = [1, 13]}
 scale = 46
 title = "ground plan (cut at y=94): dye room (front) and textile room, the golems' drop room"
 
 [cuts.plan_loft]
 labels = false
 camera = "ortho top"
-clip = {y = [5, 8], z = [1, 14]}
+clip = {y = [5, 8], z = [1, 13]}
 scale = 46
 title = "loft plan (cut at y=102): carpets, beds and banners, one column per colour"
 
@@ -98,7 +98,7 @@ labels = false
 camera = "iso front-left"
 yaw = 35
 pitch = 45
-clip = {x = [17, 28], y = [-2, 3], z = [1, 14]}
+clip = {x = [17, 28], y = [-2, 3], z = [1, 13]}
 away = [{x = ["", 18], y = [-1, ""]}, {z = ["", 2], y = [-1, ""]}]
 scale = 40
 title = "dye room and textile room: loft, front and west walls taken off"
@@ -108,7 +108,7 @@ labels = false
 camera = "iso front-left"
 yaw = 35
 pitch = 45
-clip = {x = [17, 28], y = [4, 9], z = [1, 14]}
+clip = {x = [17, 28], y = [4, 9], z = [1, 13]}
 away = [{x = ["", 18], y = [5, ""]}, {z = ["", 2], y = [5, ""]}]
 scale = 40
 title = "the loft: roof, front and west walls taken off"
@@ -189,13 +189,13 @@ views = ["iso_rear"]
 
 [[labels]]
 text = "Deposit barrels: in the back wall"
-at = [22.5, 0.5, 14]
+at = [22.5, 0.5, 13]
 side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Back gable: a window in its head"
-at = [23, 10.5, 14]
+at = [23, 10.5, 13]
 side = "right"
 views = ["iso_rear"]
 
@@ -207,7 +207,7 @@ views = ["iso_rear"]
 
 [[labels]]
 text = "Quoins: chiseled stone bricks"
-at = [28, 3, 14]
+at = [28, 3, 13]
 side = "left"
 views = ["iso_rear"]
 
@@ -356,7 +356,7 @@ side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "(2, 1) slots 13, 3, 5: barrels straight over their copper chests"
+text = "(2, 1) slots 13, 5: barrels straight over their copper chests; 3 one step out"
 at = [20.5, -1, 9.5]
 side = "right"
 views = ["plan_hoppers"]
@@ -368,7 +368,7 @@ side = "right"
 views = ["plan_hoppers"]
 
 [[labels]]
-text = "(1, 1) slot 3: from the back wall along both vaults, 16 hoppers"
+text = "(1, 1) slot 3: from the back wall along both vaults, 18 hoppers"
 at = [10.5, -1, 13]
 side = "right"
 views = ["plan_hoppers"]
@@ -429,7 +429,7 @@ views = ["plan_ground"]
 
 [[labels]]
 text = "Deposit barrels: back wall (slot 3; (1, 1) 3)"
-at = [20.5, 1, 13.5]
+at = [20.5, 1, 12.5]
 side = "right"
 views = ["plan_ground"]
 
@@ -471,7 +471,7 @@ views = ["plan_ground"]
 
 [[labels]]
 text = "Ladder: up to the loft"
-at = [26.5, 1, 12.5]
+at = [26.5, 1, 11.5]
 side = "left"
 views = ["plan_ground"]
 
@@ -513,7 +513,7 @@ views = ["plan_loft"]
 
 [[labels]]
 text = "Ladder head: up from the textile room"
-at = [26.5, 7, 12.5]
+at = [26.5, 7, 11.5]
 side = "left"
 views = ["plan_loft", "cutaway_loft"]
 
@@ -579,7 +579,7 @@ views = ["cutaway_ground"]
 
 [[labels]]
 text = "Deposit barrels: in the back wall"
-at = [21.5, 0.5, 13]
+at = [21.5, 0.5, 12]
 side = "right"
 views = ["cutaway_ground"]
 
@@ -603,7 +603,7 @@ views = ["cutaway_ground"]
 
 [[labels]]
 text = "Ladder: up to the loft"
-at = [26.5, 2, 12.5]
+at = [26.5, 2, 11.5]
 side = "left"
 views = ["cutaway_ground"]
 

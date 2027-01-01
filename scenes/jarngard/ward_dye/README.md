@@ -50,7 +50,7 @@ Layout v5 (USER, the layout as built in game):
 - **Middle row (plots (0..2, 1))** (USER): the **Kiln house** on plot (0, 1)
   (10 x 8, x 4..13, z 18..25) over its own vault; plot (1, 1) the **apiary**
   (USER: the style's apiary module) over the Dyehouse's second vault; the **Dyehouse** on plot (2, 1)
-  (10 x 12, x 34..43, z 18..29), beside the gate.
+  (10 x 11, USER; x 34..43, z 18..28), beside the gate.
 - **Back two rows (plots (0..2, 2..3)) — the sheep pens** (USER, as built):
   16 pens, one per colour, in two rows the full width, a 4-wide path between
   them wall to wall and a 2-wide cross path through the middle (below).
@@ -86,7 +86,7 @@ it on the built World (Chebyshev gap, in blocks of air between the two):
 | | Box (design x, z) | Gap above ground | Gap to the gate | Cellar (full chunks) |
 |---|---|---|---|---|
 | Kiln house | x 4..13, z 18..25 | 2 | 32 | x 0..15, z 16..31: one standard vault |
-| Dyehouse | x 34..43, z 18..29 (x 33 and z 17 with the banners over the lanes) | 2 | 2 | x 16..47, z 16..31: two standard vaults |
+| Dyehouse | x 34..43, z 18..28 (x 33 and z 17 with the banners over the lanes) | 2 | 2 | x 16..47, z 16..31: two standard vaults |
 | Sheep pens (fences) | x 2..45, z 36..61 | 0 (they touch the curtain, USER) | 2 | none |
 
 Rule (USER): a building's cellar is always the full chunk(s) of its plot,
@@ -222,7 +222,7 @@ coordinates), which show them as they stand here.
 | Kiln house | x 4..13, z 18..25 | X 2626..2635, Z -206..-199 |
 | Apiary: plot; fence and lean-to (hatch) | x 16..31, z 16..31; x 18..29, z 18..29 (x 19, z 23..24) | X 2608..2623, Z -208..-193; X 2610..2621, Z -206..-195 (X 2620, Z -201..-200) |
 | Apiary gate; hives | x 24, z 18; x 20..25, z 22..23 | X 2615, Z -206; X 2614..2619, Z -202..-201, Y 95 |
-| Dyehouse | x 34..43, z 18..29 | X 2596..2605, Z -206..-195 |
+| Dyehouse | x 34..43, z 18..28 | X 2596..2605, Z -206..-196 |
 | Kiln house vault dig | x 0..15, z 16..31 | X 2624..2639, Z -208..-193, Y 84..92 (chunk 164, -13) |
 | Dyehouse vaults dig | x 16..47, z 16..31 | X 2592..2623, Z -208..-193, Y 84..92 (chunks 162..163, -13) |
 | Sheep pens (fences) | x 2..45; z 36..46, path 47..50, 51..61 | X 2594..2637; Z -188..-178, path Z -177..-174, Z -173..-163 |

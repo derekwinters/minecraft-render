@@ -148,8 +148,9 @@ def note_lines(res, model, unmapped, left_out):
     gx = sorted({x for x, z in res['info']['gate']})
     gz = sorted({z for x, z in res['info']['gate']})
     kb, db = K.KILN_AT, K.DYEHOUSE_AT
-    kiln = (kb[0], kb[0] + 9, kb[1], kb[1] + 7)
-    dye = (db[0], db[0] + 9, db[1], db[1] + 11)
+    (kw, kd), (dw, dd) = res['kiln'][1]['size'], res['dye'][1]['size']   # FILE: each house's wide, deep
+    kiln = (kb[0], kb[0] + kw - 1, kb[1], kb[1] + kd - 1)
+    dye = (db[0], db[0] + dw - 1, db[1], db[1] + dd - 1)
     y0, y1 = K.YARD[0], K.YARD[1]
     aw = res['apiary']['world']
     hives = [p for p, b in aw.blocks.items() if b.name == 'beehive']
