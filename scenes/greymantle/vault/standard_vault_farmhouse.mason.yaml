@@ -5,10 +5,12 @@
 # cottage's own cellar stair: a straight stair of 7 treads at x 10 from its
 # landing on the front ring, an arch into the front hall and the iron door
 # beside the landing, so the vault holds 36 double chests (bays W 9, K 9,
-# E 9, F 3, C 3, D 3). Its one copper chest, CD, stands in the core wall
-# beside the stair, between bays C and D, under a deposit barrel in the
-# house straight over it (its 2 hoppers in the raised floor, the house's
-# floor blocks at y 0); its golem sorts the 10 double chests nearest it.
+# E 9, F 3, C 3, D 3). Its one copper chest is column D1, the core face
+# beside the stair, inside the iron door: the cottage's main floor has one
+# free spot for a deposit barrel, beside the stair top by the kitchen, over
+# the core wall; a hopper under it, a step back at g-2 to the core wall
+# behind D1 and down it (9 hoppers, none seen); its golem sorts the 10
+# double chests nearest it, the rest is filled by hand.
 # Drawn as an example only: the cottage's own whole-plot cellar is its own
 # design.
 # Frame: world-true as standard_vault.mason.yaml (x from the plot's east
@@ -16,9 +18,9 @@
 # lines) are the vault's as drawn (x west to east), turned with it.
 # Sources: the stair, the door and the house (read from the cottage's
 # design); the landing's second cell, the arch, the square-off cells, the
-# copper chest's place (an estimate on the slot rules: the core-wall cell
-# the main floor feeds most simply); one copper chest a vault (stated by
-# the user).
+# copper column and its barrel (an estimate from the main floor); one
+# copper chest a vault in a standard chest column, fed from behind (stated
+# by the user).
 theme: greymantle
 site: 1x1 chunks
 
@@ -46,9 +48,10 @@ buildings:
         - D -x from 8 8 to 8 9
       pillars: [2 2, 3 2, 2 3, 12 2, 13 2, 13 3, 12 13, 13 13, 13 12, 2 13, 3 13, 2 12, 8 2]
       building floor: {from: 5 7, to: 10 10}   # the house's room over the vault (the rest is yard)
-      slots: none
-      coppers:
-        - CD at 9 7 facing -x golem at 8 7 line 9 0 7 then 9 -1 7 barrel at 9 1 7   # straight down beside the stair
+      # the copper column: D1, the core face beside the stair, fed from the barrel beside the stair
+      # top on the main floor (the cottage's floor row at y 0), down under it, a step back at g-2
+      # into the core wall behind D1, down that wall into the copper chest's back
+      copper column: D1 line 9 0 7 then 9 -2 7 then 9 -2 8 barrel at 9 1 7
     vault ground:
       yard: {block: grass block, from: 2 2, to: 13 13}
       lanes: gravel

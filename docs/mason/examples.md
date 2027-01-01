@@ -283,7 +283,7 @@ as step 113, `step113_yaml.mason.yaml`.
 
     [![Standard chunk vault](../styles/greymantle/standard-vault/standard_vault_sheet.webp){ loading=lazy .no-lightbox }](../styles/greymantle/standard-vault/index.md)
 
-    The vault under every chunk: halls on its outer rows, a ring, a golem vault round a stair core in any of seven positions and eight turns, copper chests in the wall slots. A variant for each core, the slot menu, the feeds, a section, the network and the farmhouse cottage stamped over its vault are files beside it; the sheets come from its sidecar. The module itself, written in Mason.
+    The vault under every chunk: halls on its outer rows, a ring, a golem vault round a stair core in any of seven positions and eight turns, one copper chest in a chest column the building picks. A variant for each core, the copper column menu, the example feed, a section, the network and the farmhouse cottage stamped over its vault are files beside it; the sheets come from its sidecar. The module itself, written in Mason.
 
     `scenes/greymantle/vault/standard_vault.mason.yaml`
 

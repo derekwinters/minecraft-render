@@ -1,5 +1,5 @@
 # The farmhouse example with the house drawn 12 rows up, off its vault, its one deposit
-# barrel with it: the cutaway from the north-west, the vault's ceiling and the walls over the
+# barrel with it (its feed drops to copper column D1): the cutaway from the north-west, the vault's ceiling and the walls over the
 # band taken off. ESTIMATE (view only): the lift.
 of = "standard_vault_farmhouse.mason.yaml"
 title = "Farmhouse over the standard vault"
@@ -43,7 +43,7 @@ labels = false
 scale = 48
 title = ""
 marks = [
-  {text = "CD", at = [6.5, -4, 7.5], colour = [140, 50, 170], ringed = true},
+  {text = "D1", at = [7.5, -4, 9.0], colour = [190, 100, 50], ringed = true},
 ]
 guides = [{box = {x = [4, 11], z = [6, 11]}, y = -3.8, colour = [40, 90, 200]}]
 
@@ -66,8 +66,8 @@ side = "right"
 views = ["vault"]
 
 [[labels]]
-text = "Copper chest CD: the core wall beside the stair; its golem sorts C, D and 4 of E"
-at = [6.5, -4, 7.02]
+text = "Copper column D1: fed from behind through the core wall; its golem sorts D1, C1, K2 and 2 of W2"
+at = [7.5, -4, 8.6]
 side = "left"
 views = ["vault"]
 
@@ -90,13 +90,13 @@ side = "right"
 views = ["farmhouse_iso"]
 
 [[labels]]
-text = "Barrel: straight down into copper chest CD, no line"
+text = "Barrel: a hopper under it, a step back at g-2, down the core wall into copper column D1"
 at = [6.5, -3, 7.5]
 side = "left"
 views = ["farmhouse_iso"]
 
 [[labels]]
-text = "Chests: 36 double chests, 1 copper chest"
+text = "Chests: 35 double chests, 1 copper chest (column D1)"
 at = [2.5, -4, 6.5]
 side = "right"
 views = ["farmhouse_iso"]

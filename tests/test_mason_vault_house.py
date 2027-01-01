@@ -7,7 +7,7 @@ The counts and fingerprints were first those of the Python builders they
 replaced (switch-over batch 17); they changed with the dye ward's layout v5
 (the Kiln house on plot (0, 1), the Dyehouse's two vaults side by side),
 with the Dyehouse shrunk to 10 x 11 (the user's size), and with the Kiln
-house down to the standard's one copper chest (slot 13).
+house down to the standard's one copper chest (copper column D2).
 
     python -m pytest -q tests/test_mason_vault_house.py
 """
@@ -119,17 +119,34 @@ class TheKilnHouse(Common, unittest.TestCase):
     def test_the_counts(self):
         w = self.b.world
         self.assertEqual(len(w), 2047)
-        self.assertEqual(fingerprint(module(self.b)), '4e4ea73a23d1da039fd15954ed45ecc12d702c75')
+        self.assertEqual(fingerprint(module(self.b)), '062219cbf91f8656b7b4647702c2f25675c5df8d')
         c = Counter(blk.name for blk in w.blocks.values())
         self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['furnace']),
-                         (9, 60, 1, 1, 25, 2))
+                         (12, 58, 2, 1, 26, 2))   # the copper chest a double at D2's foot
 
     def test_the_feeds(self):
         fd = self.b.vault_house['feeds']
-        self.assertEqual(list(fd), [(1, 13)])       # one copper chest, the default slot 13
-        self.assertEqual(len(fd[(1, 13)]['chain']), 5)   # straight down from the barrel at the stair top
-        self.assertEqual(fd[(1, 13)]['seen'], [])
-        self.assertEqual(self.b.vault_house['vaults'][0]['double'], 30)
+        self.assertEqual(list(fd), [(1, 'D2')])     # one copper chest, at the foot of column D2
+        f = fd[(1, 'D2')]
+        self.assertEqual(len(f['chain']), 8)        # a hopper under the barrel, one to g-2, one west, 5 down
+        self.assertEqual(f['seen'], [])
+        m = self.b.vault_house['vaults'][0]
+        self.assertEqual(m['double'], 29)           # 30 less D2's foot
+        cp = m['coppers']['D2']
+        last = f['chain'][-1]
+        cx, cz = self.b.vault_house['corner']                             # the house's frame -> the site's
+        self.assertEqual(self.b.world.get(last[0] + cx, last[1], last[2] + cz).props['facing'], cp['face'])         # into the chest's back, sideways
+        self.assertEqual((last[0], last[1], last[2] + 1), cp['chest'])     # the core wall behind it (+z the room)
+        self.assertTrue(all((x, z) == (last[0], last[2]) for x, y, z in f['chain'][3:]))
+
+    def test_the_copper_chest_is_inside_the_iron_door(self):
+        m = self.b.vault_house['vaults'][0]
+        cp = m['coppers']['D2']
+        dx, dz = m['door']
+        cx, cz = self.b.vault_house['corner']
+        self.assertEqual(self.b.world.get(dx + cx, -6, dz + cz).props['facing'], '+z')   # the door opens into the vault, +z
+        self.assertGreater(cp['chest'][2], dz)                                # the chest on the vault's side
+        self.assertGreater(cp['golem'][1], dz)
 
     def test_two_furnaces_and_their_four_hoppers(self):
         w = module(self.b)
@@ -148,11 +165,11 @@ class TheKilnHouse(Common, unittest.TestCase):
 class TheWords(unittest.TestCase):
     def test_a_line_that_climbs_is_refused(self):
         text = open(os.path.join(GREY, 'kiln_house', 'kiln_house.mason.yaml'), encoding='utf-8').read()
-        feed = '{vault: 1, slot: 13, barrel: 5 2}'
+        feed = '{vault: 1, column: D2, barrel: 5 2, line: [5 -1 2, 5 -2 2, 4 -2 2]}'
         self.assertIn(feed, text)
-        good = text.replace(feed, '{vault: 1, slot: 13, barrel: 5 5, line: [5 -1 5, 5 -2 5, 5 -2 2]}')
+        good = text.replace(feed, '{vault: 1, column: D2, barrel: 6 3, line: [6 -1 3, 6 -2 3, 6 -2 2, 4 -2 2]}')
         compile_text(good, 'x.mason.yaml', os.path.join(GREY, 'kiln_house'))   # the same line, not climbing, fits
-        bad = text.replace(feed, '{vault: 1, slot: 13, barrel: 5 5, line: [5 -2 5, 5 -1 5, 5 -1 2, 5 -2 2]}')
+        bad = text.replace(feed, '{vault: 1, column: D2, barrel: 6 3, line: [6 -2 3, 6 -1 3, 6 -1 2, 4 -1 2]}')
         with self.assertRaisesRegex(MasonError, 'never climbs'):
             compile_text(bad, 'x.mason.yaml', os.path.join(GREY, 'kiln_house'))
 

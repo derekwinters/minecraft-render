@@ -1,13 +1,14 @@
 # The farmhouse example's pictures (standard_vault_farmhouse.mason.yaml): its main floor and its
-# vault, one under the other at one scale; standard_vault_farmhouse_lifted.variant.toml draws the
+# vault, one under the other at one scale, and the plan of its copper column and feed; standard_vault_farmhouse_lifted.variant.toml draws the
 # house lifted off its vault.
 name = "standard_vault_farmhouse_file"
 title = "Standard chunk vault"
-views = ["farmhouse"]
+views = ["farmhouse", "feed"]
 exports = false
 
 [files]
 farmhouse = "standard_vault_farmhouse"
+feed = "standard_vault_farmhouse_feed"
 
 [cuts.surface]  # ESTIMATE (view only): both plans at one scale
 camera = "ortho top"
@@ -30,7 +31,62 @@ views = ["surface", "standard_vault_farmhouse_lifted.variant.toml:vault"]
 down = true
 title = "a worked example, the farmhouse cottage (Järngård ward 1, plot 3, 2) over the vault"
 subtitle = "Its own cellar stair is the core. One scale, north at the bottom, east on the left. Blue: house walls. Purple: deposit barrel. Red: stair opening."
-captions = ["Main floor (walk y 1)", "Vault (walk g-6): 36 double chests, 1 copper chest (CD)"]
+captions = ["Main floor (walk y 1)", "Vault (walk g-6): 35 double chests, 1 copper chest (column D1)"]
+
+[cuts.feed]  # ESTIMATE (view only): the house and the vault ceiling off but the barrel and hoppers, D1's upper chests lifted out
+camera = "ortho top"
+clip = {y = ["", 1]}
+away = [{y = [-4, ""]}, {x = [7, 7], z = [8, 9], y = [-6, -5]}]
+keep = [{y = [-2, 1], blocks = ["hopper", "barrel"]}, {x = [5, 5], y = [-4, 0], z = [6, 10], blocks = ["polished diorite stairs"]}]
+without = ["lantern"]
+labels = false
+as_written = true
+scale = 56
+title = "the copper column and its feed: plan, the house and the vault ceiling taken off (D1's upper chests lifted out)"
+guides = [{box = {x = [4, 11], z = [6, 11]}, y = -3.8, colour = [40, 90, 200]}]
+marks = [
+  {text = "1", at = [6.5, 2.2, 7.5], colour = [140, 50, 170], ringed = true},
+  {text = "2", at = [6.5, -1, 8.5], colour = [200, 110, 30], ringed = true},
+  {text = "3", at = [7.5, -6, 9.0], colour = [190, 100, 50], ringed = true},
+  {text = "4", at = [6.5, -4, 3.5], colour = [60, 60, 60], ringed = true},
+]
+note = "1 the deposit barrel beside the stair top (the cottage's main floor), a hopper under it in the raised floor, one more down to g-2; 2 a step back into the core wall behind D1 and down it (g-2 to g-7); 3 the copper chest, a double at the foot of column D1, its golem in front; 4 the iron door: the copper chest and its golem are inside. 9 hoppers, none seen. Blue: the house walls."
+
+[[labels]]
+text = "Deposit barrel: beside the stair top"
+at = [6.5, 1.5, 7.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Hopper column: down the core wall behind D1"
+at = [6.5, -2, 8.3]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Copper chest: the foot of column D1"
+at = [7.5, -7, 9.3]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem: on the strip in front"
+at = [8.5, -7, 8.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Iron door: the copper chest and its golem stay inside"
+at = [6.3, -5, 3.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Stair: the cottage's own"
+at = [5.5, -2, 9.5]
+side = "right"
+views = ["feed"]
 
 [[labels]]
 text = "Farmhouse: in place, not moved"
@@ -39,7 +95,7 @@ side = "left"
 views = ["surface"]
 
 [[labels]]
-text = "Deposit barrel: 1, beside the stair, straight over copper chest CD"
+text = "Deposit barrel: 1, beside the stair top; its line feeds copper column D1"
 at = [6.5, 2, 7.5]
 side = "left"
 views = ["surface"]

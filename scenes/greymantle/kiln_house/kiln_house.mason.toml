@@ -4,8 +4,8 @@
 # the house's own places + 4 in x and + 2 in z.
 name = "kiln_house"
 title = "Kiln house (Färgargården)"
-views = ["iso_front", "iso_rear", "front", "plan_ground", "plan_cellar", "plan_hoppers", "cutaway_kiln",
-         "cutaway_cellar", "section"]
+views = ["iso_front", "iso_rear", "front", "plan_ground", "plan_cellar", "plan_hoppers", "plan_copper",
+         "cutaway_kiln", "cutaway_cellar", "section"]
 exports = ["litematic", "nbt", "html"]
 rulers = "in game"              # x and z from the house's north-west corner, in-game Y
 
@@ -64,7 +64,7 @@ labels = false
 camera = "ortho top"
 clip = {y = [-9, -5]}
 scale = 56
-title = "vault plan (cut at y=89): 30 double chests, 16 stained glass then 14 terracotta; front at the bottom"
+title = "vault plan (cut at y=89): 29 double chests, 16 stained glass then 13 terracotta, copper column D2; front at the bottom"
 
 [cuts.plan_hoppers]
 labels = false
@@ -73,7 +73,26 @@ clip = {y = [-9, 0]}
 only = {y = [-1, 0], blocks = ["hopper", "barrel"]}
 away = [{x = [5, 5], y = [0, 0], z = [3, 6]}, {x = [6, 6], y = [0, 0], z = [8, 8]}, {x = [12, 12], y = [0, 0], z = [7, 8]}]   # the room's barrel stacks
 scale = 56
-title = "the feed (top of the vault ceiling, y=91): 1 deposit barrel at the stair top, 5 hoppers straight down, none seen"
+title = "the feed (top of the vault ceiling, y=91): 1 deposit barrel beside the stair top, a hopper under it, one west at y=91 to the core wall behind column D2"
+
+[cuts.plan_copper]  # the kiln room and the vault ceiling off but the feed, D2's upper chests lifted out
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 0]}
+away = [{y = [-4, ""]}, {x = [7, 8], z = [5, 5], y = [-6, -5]}]
+keep = [{x = [7, 10], y = [-2, 0], z = [3, 5], blocks = ["hopper", "barrel"]}]
+without = ["lantern"]
+scale = 56
+title = "the copper column and its feed: plan, the kiln room and the vault ceiling taken off (D2's upper chests lifted out)"
+guides = [{box = {x = [4, 13], z = [2, 9]}, y = -3.8, colour = [40, 90, 200]}]
+marks = [
+  {text = "1", at = [9.5, 1.2, 4.5], colour = [140, 50, 170], ringed = true},
+  {text = "2", at = [8.5, -1, 4.5], colour = [200, 110, 30], ringed = true},
+  {text = "3", at = [8.0, -6, 5.5], colour = [190, 100, 50], ringed = true},
+  {text = "4", at = [3.5, -4, 4.5], colour = [60, 60, 60], ringed = true},
+]
+note = "1 the deposit barrel beside the stair top, on the kiln room's way from the door to the stair, a hopper under it and one down to y=91; 2 one west at y=91 into the core wall behind column D2 and down it (y=91 to y=86); 3 the copper chest, a double at the foot of D2 (the core face), its golem in front; 4 the iron door: the copper chest and its golem are inside. 8 hoppers, none seen. Blue: the kiln room's walls."
 
 [cuts.cutaway_kiln]
 labels = false
@@ -236,7 +255,7 @@ side = "right"
 views = ["plan_ground"]
 
 [[labels]]
-text = "Terracotta: magenta and pink, 2 high"
+text = "Terracotta: purple, magenta and pink, 3 high"
 at = [6.5, 1, 8.5]
 side = "right"
 views = ["plan_ground"]
@@ -254,7 +273,7 @@ side = "left"
 views = ["plan_ground"]
 
 [[labels]]
-text = "Deposit barrel: at the stair top (slot 13, the one copper chest)"
+text = "Deposit barrel: beside the stair top, feeding copper column D2"
 at = [9.5, 1, 4.5]
 side = "left"
 views = ["plan_ground"]
@@ -290,8 +309,8 @@ side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Copper chest: slot 13 in the core wall, its golem in front"
-at = [9.5, -5.5, 4.5]
+text = "Copper chest: the foot of column D2 (column 10), its golem in front"
+at = [8.5, -5.5, 6.5]
 side = "right"
 views = ["plan_cellar"]
 
@@ -356,16 +375,46 @@ side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Column 10: light blue, blue, purple terracotta"
-at = [8, -4.5, 5.5]
+text = "Column 10 (D2): light blue, blue terracotta over the copper chest"
+at = [7.4, -4.5, 5.5]
 side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Slot 13: straight down at the stair top, 5 hoppers"
-at = [9.5, -1, 4.5]
+text = "Feed: barrel beside the stair top, 8 hoppers to column D2"
+at = [9.0, -1, 4.5]
 side = "right"
 views = ["plan_hoppers"]
+
+[[labels]]
+text = "Deposit barrel: beside the stair top"
+at = [9.5, 0.5, 4.5]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Hopper column: down the core wall behind D2"
+at = [8.5, -2, 4.3]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper chest: the foot of column D2"
+at = [7.5, -7, 5.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Golem: on the strip in front"
+at = [8.5, -7, 6.5]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Iron door: the copper chest and its golem stay inside"
+at = [3.5, -5, 4.3]
+side = "right"
+views = ["plan_copper"]
 
 [[labels]]
 text = "Glazed terracotta: barrels 4 high"
@@ -374,7 +423,7 @@ side = "right"
 views = ["cutaway_kiln"]
 
 [[labels]]
-text = "Terracotta: magenta and pink"
+text = "Terracotta: purple, magenta and pink"
 at = [6.5, 1.5, 8]
 side = "right"
 views = ["cutaway_kiln"]
@@ -440,8 +489,8 @@ side = "left"
 views = ["cutaway_cellar"]
 
 [[labels]]
-text = "Copper chest: slot 13, in the core wall under its hoppers"
-at = [9.5, -2.1, 4.5]
+text = "Hopper column: down the core wall into the copper chest at D2's foot"
+at = [8.5, -3, 4.5]
 side = "left"
 views = ["cutaway_cellar"]
 
@@ -458,7 +507,7 @@ side = "right"
 views = ["section"]
 
 [[labels]]
-text = "Terracotta: magenta and pink, 2 high"
+text = "Terracotta: purple, magenta and pink, 3 high"
 at = [6.5, 1.5, 8]
 side = "right"
 views = ["section"]

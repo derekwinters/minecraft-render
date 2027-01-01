@@ -1181,12 +1181,12 @@ readme = "path/README.md"
 
 # Standard chunk vault (the standard since Dec 2026): every chunk dug g-9..g-1 (Järngård
 # Y 84..92) before its building; outer row = hall (2-wide halls on every chunk line),
-# 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Mason
+# 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, one copper chest in a chest column. Mason
 # files in vault/ (the chunk vault words, a variant for each core and the examples); rules in vault/README.md.
 [[module]]
 id = "standard-vault"
 title = "Standard chunk vault"
-summary = "The vault a city digs under every chunk before its building goes up (Järngård builds every chunk on it): each chunk's outer row is hall, so neighbours join into 2-wide halls on every chunk line; a 1-thick ring seals a 12 x 12 golem vault (30 to 36 double chests) under a stair core that can sit in any corner, slide along a wall or go deep, with one copper chest a vault hidden in a wall slot picked by the main level (slot 13 at the stair top by default; its golem sorts the 10 double chests nearest it, the rest is hand-filled) and its deposit barrel anywhere on the building floor."
+summary = "The vault a city digs under every chunk before its building goes up (Järngård builds every chunk on it): each chunk's outer row is hall, so neighbours join into 2-wide halls on every chunk line; a 1-thick ring seals a 12 x 12 golem vault (30 to 36 double chests) under a stair core that can sit in any corner, slide along a wall or go deep, with one copper chest a vault inside the iron door, at the foot of the chest column the building picks from its main level, its hoppers coming down the wall behind it from a deposit barrel anywhere on the building floor (its golem sorts the 10 double chests nearest it, the rest is hand-filled)."
 scene = [
   "vault/standard_vault.mason.yaml",
   "vault/standard_vault_core_corner.variant.toml",
@@ -1197,7 +1197,7 @@ scene = [
   "vault/standard_vault_core_deep_straight.variant.toml",
   "vault/standard_vault_core_deep_u.variant.toml",
   "vault/standard_vault_orientations.mason.yaml",
-  "vault/standard_vault_slots.variant.toml",
+  "vault/standard_vault_copper_columns.variant.toml",
   "vault/standard_vault_feed.variant.toml",
   "vault/standard_vault_section.mason.yaml",
   "vault/standard_vault_network.mason.yaml",
@@ -1206,15 +1206,17 @@ scene = [
 ]
 outputs = [
   { glob = "out/standard_vault_sheet.png", caption = "The standard on one sheet: plan, cutaway, section, the 3 x 2 chunk network and the key rules" },
-  { glob = "out/standard_vault_plan.png", caption = "One chunk at vault level with the corner core: halls, ring, stair and landing, iron door, 30 double chests, the one copper chest in the default slot 13 beside the stair top and its golem-sorted bay (north at the bottom, east on the left)" },
-  { glob = "out/standard_vault_iso.png", caption = "Cutaway from the north-west, ceiling off: hall, arches, stair, iron door, chest bays and the stair core whose wall holds the copper chest (slot 13)" },
+  { glob = "out/standard_vault_plan.png", caption = "One chunk at vault level with the corner core: halls, ring, stair and landing, iron door, 29 double chests and an example copper column, A2, with its barrel and line (north at the bottom, east on the left)" },
+  { glob = "out/standard_vault_iso.png", caption = "Cutaway from the north-west, ceiling off: hall, arches, stair, iron door, chest bays and the stair core" },
   { glob = "out/standard_vault_section.png", caption = "Stepped section looking east with the level ruler: 2-wide halls, arch, iron door, stair headroom, chest column and sunken strip" },
   { glob = "out/standard_vault_network.png", caption = "3 x 2 chunks: identical vaults whose outer rows join into 2-wide halls on every chunk line, with 2 x 2 crossings at the chunk corners" },
   { glob = "out/standard_vault_core_options.png", caption = "The 7 core positions at one scale (corner, out 1, in 2, in 4, middle, deep straight, deep U-stair) with their chest counts, and the 8 orientations of the corner core" },
-  { glob = "out/standard_vault_copper_slots.png", caption = "The 13 standard copper chest slots of the corner vault (spacer, corner-pillar and core-wall slots), the menu a building picks its one copper chest from; the default, slot 13, ringed" },
-  { glob = "out/standard_vault_feed.png", caption = "Feed section: a barrel set in a wall over a slot needs no line; a barrel anywhere on the floor feeds through a hopper line at g-2 that shows in the vault ceiling" },
-  { glob = "out/standard_vault_farmhouse.png", caption = "Worked example: the greymantle farmhouse cottage on Järngård ward 1 plot (3, 2) unmoved, its own cellar stair as the core; main floor and vault plans (36 double chests, one copper chest CD beside the stair, fed straight down)" },
-  { glob = "out/standard_vault_farmhouse_iso.png", caption = "Worked example: the farmhouse lifted off its vault, its one deposit barrel dropping straight down to copper chest CD beside the stair" },
+  { glob = "out/standard_vault_copper_columns.png", caption = "The menu of copper columns: the 10 chest columns of the corner vault, A1 to D2, and the wall behind each where its hopper column comes down; a building turns one into its copper column" },
+  { glob = "out/standard_vault_feed.png", caption = "The example copper column A2 in plan: the deposit barrel in the room, the line at g-2, the hopper column in the ring behind A2, the copper chest at its foot and the iron door the golems stay behind (12 hoppers)" },
+  { glob = "out/standard_vault_feed_section.png", caption = "The example feed in section along its line: barrel, line at g-2 in the vault ceiling, the hopper column replacing the ring behind A2 (4 hoppers show on the hall side), the copper chest fed sideways from behind, its golem" },
+  { glob = "out/standard_vault_farmhouse.png", caption = "Worked example: the greymantle farmhouse cottage on Järngård ward 1 plot (3, 2) unmoved, its own cellar stair as the core; main floor and vault plans (35 double chests, copper column D1 on the core face beside the stair)" },
+  { glob = "out/standard_vault_farmhouse_iso.png", caption = "Worked example: the farmhouse lifted off its vault, its one deposit barrel feeding copper column D1 beside the stair" },
+  { glob = "out/standard_vault_farmhouse_feed.png", caption = "Worked example: the farmhouse's copper column D1 in plan: the deposit barrel beside the stair top, the hoppers down the core wall behind D1, the copper chest and the iron door (9 hoppers, none seen)" },
 ]
 hero = "standard_vault_sheet.png"
 readme = "vault/README.md"
@@ -1261,15 +1263,16 @@ readme = "dyehouse/README.md"
 [[module]]
 id = "kiln-house"
 title = "Kiln house (Färgargården)"
-summary = "The dye ward's kiln on the middle row's plot beside the wall shared with ward 1 (built mirrored there, the ward lying west of ward 1), 10 x 8 and kept 2 open blocks from the curtain: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), one copper chest and golem in slot 13 fed straight down from a deposit barrel at the stair top; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Written in Mason (kiln_house/kiln_house.mason.yaml)."
+summary = "The dye ward's kiln on the middle row's plot beside the wall shared with ward 1 (built mirrored there, the ward lying west of ward 1), 10 x 8 and kept 2 open blocks from the curtain: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 29 double chests (16 stained glass, 13 terracotta), one copper chest and golem at the foot of chest column D2 on the core face, fed through the core wall behind it from a deposit barrel beside the stair top; the last 3 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Written in Mason (kiln_house/kiln_house.mason.yaml)."
 scene = "kiln_house/kiln_house.mason.yaml"
 outputs = [
   { glob = "out/kiln_house_iso_front.png", caption = "From the front-west: the door, the gable vents and the chimney stack" },
   { glob = "out/kiln_house_iso_rear.png", caption = "From the back-east: the side toward the lane" },
   { glob = "out/kiln_house_front.png", caption = "Front elevation in in-game Y, the vault ring below grade" },
-  { glob = "out/kiln_house_plan_ground.png", caption = "Kiln room plan: 2 furnaces with a hopper above and one beside each, the barrel stacks, the crafting table, the one deposit barrel at the stair top, the vault stair" },
-  { glob = "out/kiln_house_plan_cellar.png", caption = "Vault plan: the standard chunk vault, 16 stained glass then 14 terracotta, one copper chest and golem in slot 13 at the stair top sorting the terracotta round the core face" },
-  { glob = "out/kiln_house_plan_hoppers.png", caption = "The feed: one deposit barrel at the stair top, 5 hoppers straight down to the copper chest in slot 13, none seen" },
+  { glob = "out/kiln_house_plan_ground.png", caption = "Kiln room plan: 2 furnaces with a hopper above and one beside each, the barrel stacks, the crafting table, the one deposit barrel beside the stair top, the vault stair" },
+  { glob = "out/kiln_house_plan_cellar.png", caption = "Vault plan: the standard chunk vault, 16 stained glass then 13 terracotta, the copper chest and golem at the foot of column D2 (the core face) sorting the terracotta round it" },
+  { glob = "out/kiln_house_plan_hoppers.png", caption = "The feed from above: the deposit barrel beside the stair top and its line at y=91 to the core wall behind column D2, none seen" },
+  { glob = "out/kiln_house_plan_copper.png", caption = "The copper column D2 in plan: the deposit barrel, the hopper column down the core wall behind D2, the copper chest at its foot and the iron door the golems stay behind (8 hoppers)" },
   { glob = "out/kiln_house_cutaway_kiln.png", caption = "The kiln room in 3D: 2 furnaces and their 4 hoppers in a brick chimney breast, the smoke hood, the barrel stacks" },
   { glob = "out/kiln_house_cutaway_cellar.png", caption = "The vault in 3D, the outer hall row sealed under the shared curtain" },
   { glob = "out/kiln_house_section.png", caption = "Section at z 6 through the furnaces, the chimney and the vault, in-game Y" },

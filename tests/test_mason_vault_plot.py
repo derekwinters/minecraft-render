@@ -55,14 +55,26 @@ class VaultPlot(unittest.TestCase):
                          {p: (k.name, k.props) for p, k in w.blocks.items() if p[1] < -1})
         self.assertEqual(b.vault_plot['vaults'][0]['double'], 30)
 
-    def test_one_copper_chest_in_slot_13_by_default(self):
-        b = build('        core: corner\n')
-        w, m = CV.placed('mirror x', (0, 0))
-        self.assertEqual(CV.DEFAULT_SLOTS, (13,))
-        self.assertEqual(list(b.vault_plot['vaults'][0]['coppers']), [13])
-        self.assertEqual(list(m['coppers']), [13])
+    def test_a_copper_column_is_the_library_vault_with_one_copper_chest(self):
+        b = build('        core: corner\n        copper column: C1 cell 2\n')
+        w, m = CV.placed('mirror x', (0, 0), coppers=(CV.Copper(column=('C', 1, 2)),))
+        self.assertEqual(list(b.vault_plot['vaults'][0]['coppers']), ['C1'])
+        self.assertEqual(list(m['coppers']), ['C1'])
         self.assertEqual({p: (k.name, k.props) for p, k in b.world.blocks.items() if p[1] < -1},
                          {p: (k.name, k.props) for p, k in w.blocks.items() if p[1] < -1})
+        self.assertEqual(sum(k.name == 'copper_chest' for k in b.world.blocks.values()), 2)
+        self.assertEqual(b.vault_plot['vaults'][0]['double'], 29)
+
+    def test_no_copper_column_named_builds_none(self):
+        b = build('        core: corner\n')
+        self.assertEqual(b.vault_plot['vaults'][0]['coppers'], {})
+        self.assertFalse(any(k.name in ('copper_chest', 'hopper') for k in b.world.blocks.values()))
+
+    def test_a_copper_column_the_vault_lacks_is_refused(self):
+        with self.assertRaisesRegex(MasonError, 'bay C has columns 1 to 2'):
+            build('        core: corner\n        copper column: C3\n')
+        with self.assertRaisesRegex(MasonError, 'one copper column'):
+            build('        core: corner\n        copper column: C1\n        coppers: [column A2]\n')
 
     def test_every_core(self):
         counts = {'corner': 30, 'out 1': 30, 'in 2': 36, 'in 4': 33, 'middle': 33, 'deep straight': 33, 'deep u': 33}

@@ -5,9 +5,10 @@
 # kiln room). Two furnaces against the back wall under a brick chimney
 # breast and stack, each with a hopper above (the items to smelt) and one
 # on its outer side (the fuel), loaded and emptied by hand; barrel stacks
-# for the glazed terracotta, the two terracotta the vault cannot take and
-# the raw stock; 1 deposit barrel at the stair top feeding the vault's one
-# copper chest (the standard's default slot 13, straight down).
+# for the glazed terracotta, the three terracotta the vault cannot take and
+# the raw stock; 1 deposit barrel beside the stair top feeding the vault's
+# one copper chest, at the foot of chest column D2 (the core face by the
+# stair top, inside the iron door), through the core wall behind it.
 # The site is the plot's chunk (ward x 0..15, z 16..31); every place
 # below is the house's own: x from its west wall (ward x 4), z from its
 # north wall (ward z 18), y the row over the walking level (Y 93).
@@ -38,7 +39,8 @@ buildings:
       salt: kit
     chunk vault:
       - corner: {x: -4, z: -2}         # x and z swapped: its stair climbs east along the front ring
-        turned: swap                   # slot 13 alone (the default): its core wall sits under the stair top
+        turned: swap
+        copper column: D2 cell 2       # the core face's column by the stair top, fed from behind through the core wall
     vault ground:
       yard: {block: grass block, from: -2 0, to: 9 11}   # the plot inside its lanes
       lanes: gravel
@@ -69,14 +71,16 @@ buildings:
       - block: barrel
         high: {high: 4, row: 0}
         columns: [+x at 1 1 then 1 2 then 1 3 then 1 4]
-      # magenta and pink terracotta, the 2 the vault cannot take, beside the fuel hopper
+      # purple, magenta and pink terracotta, the 3 the vault cannot take (the copper chest takes
+      # column D2's foot), beside the fuel hopper
       - block: barrel
-        high: {high: 2, row: 0}
+        high: {high: 3, row: 0}
         columns: [-z at 2 6]
       # raw stock on the east wall: sand, red sand, clay; clear glass, plain terracotta, fuel
       - block: barrel
         high: {high: 3, row: 0}
         columns: [-x at 8 5 then 8 6]
     deposit feed:
-      # the one copper chest (the standard's default slot 13): at the stair top, straight down
-      - {vault: 1, slot: 13, barrel: 5 2}
+      # the one copper chest (column D2): the barrel beside the stair top, a hopper under it, one west
+      # at g-2 in the vault ceiling to the core wall behind D2, then down it into the copper chest's back
+      - {vault: 1, column: D2, barrel: 5 2, line: [5 -1 2, 5 -2 2, 4 -2 2]}
