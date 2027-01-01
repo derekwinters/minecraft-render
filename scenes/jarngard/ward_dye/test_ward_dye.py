@@ -1,5 +1,6 @@
 """Färgargården (dye ward) checks, read from the built World: the ring stamped from its Mason
-file (ward_dye_curtain.mason.yaml) with the gate's passage in the right side at z 30..33 and the
+file (ward_dye_curtain.mason.yaml), ward 1's railed design (the walk at g + 7, the deepslate rail
+on diorite corbels, its lantern posts on the world grid, the railed corner towers), with the gate's passage in the right side at z 30..33 and the
 front wall closed; the plain shared left side; the curtain's inner faces and the corner towers
 where the ring file puts them; the clearance rule (every building keeps WALL_CLEARANCE open
 blocks to the curtain, the gate and every tower above ground); the ward edge below ground (the
@@ -27,8 +28,9 @@ RES = K.build()
 CL = K.clearances(RES)
 
 
-RING_COUNTS = {'corner_fl': 610, 'corner_fr': 610, 'corner_br': 610, 'corner_bl': 610}   # COUNT: the castle
-#                                                     kit's square_corner towers, as stamped from the file
+RING_COUNTS = {'corner_fl': 776, 'corner_fr': 776, 'corner_br': 776, 'corner_bl': 776}   # COUNT: ward 1's
+#                                                     railed corner towers, as stamped from the file
+TOWERS = ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
 
 
 class TestWardDye(unittest.TestCase):
@@ -37,11 +39,61 @@ class TestWardDye(unittest.TestCase):
             self.assertEqual(len(RES['own'][k]), n, k)
             self.assertTrue(RES['infos'][k]['mason'].endswith('ward_dye_curtain.mason.yaml'), k)
         self.assertNotIn('gatehouse', RES['own'])
-        w = RES['world'].blocks
-        accents = {k: {w[p].name for p in RES['own'][k] if w[p].name.endswith('_slab')}
-                   for k in ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')}
-        self.assertEqual(accents, {'corner_fl': {'polished_diorite_slab'}, 'corner_fr': {'deepslate_brick_slab'},
-                                   'corner_br': {'polished_diorite_slab'}, 'corner_bl': {'deepslate_brick_slab'}})
+        self.assertEqual(K.CURTAIN_VARIANT, 'railed')
+
+    def test_railed_curtain(self):
+        """Ward 1's current (railed) wall, not the earlier stone-rail one: the walk at g + 7 (its
+        floor at g + 6), the parapet on polished diorite corbels with a deepslate brick wall rail,
+        deepslate posts and buttresses, the diorite band; no stone brick rail or buttress left."""
+        w, g = RES['world'].blocks, RES['g']
+        cur = RES['own']['curtain']
+        names = {w[p].name for p in cur}
+        self.assertTrue({'deepslate_brick_wall', 'deepslate_bricks', 'polished_diorite',
+                         'polished_diorite_stairs', 'chiseled_stone_bricks'} <= names, names)
+        self.assertNotIn('stone_brick_stairs', names)          # the old corbels and plinth stair
+        self.assertNotIn('cobblestone_stairs', names)          # the old battered plinth
+        rail = {p[1] - g for p in cur if w[p].name == 'deepslate_brick_wall'}
+        self.assertEqual(min(rail), 8)                         # on the parapet, over the walk at g + 7
+        for x, z in ((20, 0), (47, 20), (20, 63)):             # the front, gate-side and back walks
+            self.assertIn((x, g + 6, z), w)                    # the walk's floor
+            self.assertNotIn((x, g + 7, z), w)                 # walked on at g + 7
+        self.assertNotIn((20, g + 8, 0), w)                    # 2 clear over the walk
+
+    def test_lantern_posts_on_the_world_grid(self):
+        """The wall's lantern posts stand on the world's grid, as ward 1's: world X ending in 0
+        on the front and back, world Z ending in 0 on the gate side (the frame mirrored east-west,
+        X = 2639 - x); a deepslate buttress under each, on the field face."""
+        w, g = RES['world'].blocks, RES['g']
+        lan = [p for p in RES['own']['curtain'] if w[p].name == 'lantern']
+        self.assertEqual({p[1] - g for p in lan}, {11})        # 4 over the walk
+        front = sorted(K.WORLD_X0 - x for x, y, z in lan if z < 0)
+        back = sorted(K.WORLD_X0 - x for x, y, z in lan if z > 63)
+        side = sorted(K.WORLD_Z0 + z for x, y, z in lan if x > 47)
+        self.assertEqual(front, [2600, 2610, 2620, 2630])
+        self.assertEqual(back, front)
+        self.assertEqual(side, [-220, -210, -200, -190, -180, -170])
+        for x, y, z in lan:
+            if z < 0:
+                self.assertEqual(w[(x, g + 3, -3)].name, 'deepslate_bricks', (x, z))   # the buttress
+        posts = sorted({K.WORLD_X0 - x for x, y, z in RES['own']['curtain']
+                        if z < 0 and y == g + 8 and w[(x, y, z)].name == 'deepslate_bricks'})
+        self.assertTrue(posts and all(X % 5 == 0 for X in posts), posts)
+
+    def test_railed_towers(self):
+        """The four corner towers are ward 1's railed towers: a polished diorite corbel ring
+        1 out under the deck's parapet, the diorite band, the smooth stone skirt, a lantern post
+        on each corner of the deck."""
+        w, g = RES['world'].blocks, RES['g']
+        for k in TOWERS:
+            c = RES['own'][k]
+            names = {w[p].name for p in c}
+            self.assertTrue({'polished_diorite', 'polished_diorite_stairs', 'smooth_stone',
+                             'deepslate_brick_wall', 'lantern'} <= names, (k, names))
+            self.assertEqual(sum(w[p].name == 'lantern' for p in c), 4, k)
+            xs, zs = [p[0] for p in c], [p[2] for p in c]
+            self.assertEqual(max(xs) - min(xs) + 1, 10, k)          # 8 wide, the corbel ring 1 out
+            self.assertEqual(max(zs) - min(zs) + 1, 10, k)
+            self.assertEqual(max(p[1] for p in c) - g, 17, k)       # the corner lantern posts' lanterns
 
     def test_ring_geometry(self):
         wall = K.ring_cells(RES)
@@ -66,7 +118,15 @@ class TestWardDye(unittest.TestCase):
             for y in range(g, g + 3):
                 b = w.blocks.get((x, y, z))
                 self.assertTrue(b is None or b.name in ('spruce_fence_gate', 'iron_bars'), (x, y, z, b))
-            self.assertIsNotNone(w.blocks.get((x, g + 5, z)))             # the walk carried over it
+            self.assertIsNotNone(w.blocks.get((x, g + 5, z)))             # 2 solid rows over the arch
+            self.assertIsNotNone(w.blocks.get((x, g + 6, z)))             # the walk carried over it
+        for x in (47, 48, 49):                           # walked at g + 7 over the passage
+            for z in range(K.GATE_Z[0], K.GATE_Z[1] + 1):
+                self.assertNotIn((x, g + 7, z), w.blocks)
+        torches = [p for p, b in w.blocks.items() if b.name in ('torch', 'wall_torch')
+                   and 44 <= p[0] <= 53 and 26 <= p[2] <= 37]
+        self.assertTrue(torches)
+        self.assertTrue(all(p[0] > 49 for p in torches), torches)   # on the field face only
         for z in range(K.GATE_Z[0], K.GATE_Z[1] + 1):   # the lane runs in from it
             self.assertEqual(w.blocks[(45, g - 1, z)].name, 'gravel')
 
@@ -75,9 +135,14 @@ class TestWardDye(unittest.TestCase):
         pl = RES['info']['plain']
         self.assertEqual(pl['face'], -2)
         z0, z1 = pl['z']
-        side = [p for p in w.blocks if p[0] < -2 and z0 <= p[2] <= z1]
+        self.assertEqual((z0, z1), (4, 59))              # the run between the towers' bodies
+        towers = set().union(*(RES['own'][k] for k in TOWERS))
+        side = [p for p in w.blocks if p[0] < -2 and z0 <= p[2] <= z1 and p not in towers]
         self.assertEqual(side, [])                       # no plinth, buttress, corbel, post or lantern
-        self.assertFalse([p for p in w.blocks if p[0] <= 1 and z0 <= p[2] <= z1 and w.blocks[p].name == 'lantern'])
+        self.assertFalse([p for p in w.blocks if p[0] <= 1 and z0 <= p[2] <= z1 and p not in towers
+                          and p[1] >= g and w.blocks[p].name in ('lantern', 'deepslate_brick_wall', 'deepslate_bricks')])
+        for z in (z0, 30, z1):                           # the plain parapet 2 high on the field face
+            self.assertEqual([w.blocks[(-2, g + y, z)].name for y in (7, 8)], ['stone_bricks'] * 2, z)
         east = [p for p in w.blocks if p[0] > 49 and z0 <= p[2] <= z1]
         self.assertTrue(east)                            # the right side keeps its dressing
 
@@ -87,6 +152,12 @@ class TestWardDye(unittest.TestCase):
             self.assertGreaterEqual(CL[name]['gate_gap'], K.WALL_CLEARANCE, name)
         self.assertEqual(CL['Dyehouse']['box'], (33, 43, 17, 28))     # x 34..43, z 18..28, banners 1 out
         self.assertEqual(CL['Kiln house']['box'], (4, 13, 18, 25))
+        # the railed towers' corbel rings stand 1 out (over x 4 / 43 and z 4 / 59): still far
+        # from every building (the nearest, the Kiln house, 13 from the front-left tower)
+        towers = K.tower_cells(RES)
+        for name, key, at in (('Dyehouse', 'dye', K.DYEHOUSE_AT), ('Kiln house', 'kiln', K.KILN_AT)):
+            above = K.module_cells(RES[key][0], at, y_min=K.GROUND)
+            self.assertGreaterEqual(K.gap(above, towers), 12, name)
         pen = CL['Sheep pens']
         self.assertEqual(pen['overlap'], [])            # the pens touch the walls, never stand in them
         self.assertEqual((pen['gap'], pen['gap_tower']), (0, 0))      # as built: on the curtain, round the towers
@@ -302,6 +373,10 @@ class TestWardDye(unittest.TestCase):
                     if q in shared or q[1] >= 92:       # nothing from ward 1's foundation row up
                         self.assertEqual(s, 'minecraft:structure_void', q)
             self.assertFalse([q for q in m.states if (q[0], q[2]) in cols and q[1] >= 92])
+            inside = [q for q in shared if q in seen]            # ward 1's cells in the tiles, the
+            self.assertTrue(inside)                              # railed towers' corbel rings too
+            self.assertTrue(all(seen[q] == 'minecraft:structure_void' for q in inside))
+            self.assertTrue([q for q in inside if (q[0], q[2]) not in cols])
             self.assertGreater(n, 1000)
             lit, _ = read_litematic(os.path.join(d, E.NAME + '.litematic'))
             got = {tuple(p[a] + m.min[a] for a in range(3)) for p in lit}

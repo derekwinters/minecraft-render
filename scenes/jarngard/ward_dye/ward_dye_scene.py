@@ -81,7 +81,7 @@ def main():
     gz = (gate[0][1], gate[-1][1])
     gx = (min(c[0] for c in gate), max(c[0] for c in gate))
     note = (f'PROPOSAL (layout v5, the pens as built in game). 3 x 4 plots of 16 x 16 (x 0..47, z 0..63), walking level Y 93; '
-            f'curtain and corner towers: ward 1\'s earlier ring, from a Mason file.\n'
+            f'curtain and corner towers: ward 1\'s railed ring (walk at g + 7, deepslate rail on diorite corbels), from a Mason file.\n'
             f'Gate (USER): a wall gate in the right side (x {gx[0]}..{gx[1]}), z {gz[0]}..{gz[1]}, on the lane. '
             f'Left side: the wall shared with ward 1, plain, to be taken down. '
             f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain, the gate and the towers: '
@@ -120,7 +120,7 @@ def main():
             side('2-wide cross path, lane to the back curtain', (23.5, g, 41), 'right'),
             side('Back-left pen leans on the corner tower', (4.5, g + 1, 58.5), 'right'),
             side(f'Dye garden: {len(K.DYE_PLANTS)} strips, one per plant dye (beetroot .. cocoa)', (strips[3]['x'][0] + 1, g + 1, 8.5), 'right'),
-            side('Front wall: closed, plain run', (12, g + 7, -1), 'right'),
+            side('Front wall: closed, no gate', (12, g + 7, -1), 'right'),
         ]
     pw = plan_world(w)
     tail = ('\nPens: front row white .. yellow, back row lime .. pink, from x 0 to x 47. Strips 2 x 8, one per plant dye: beetroot, '
@@ -146,6 +146,7 @@ def main():
         L('Dyehouse: 2 clear of the curtain and the gate', (K.DYEHOUSE_AT[0] + 10, g + 9, K.DYEHOUSE_AT[1] + 3), 'left'),
         L('Sheep pens: two rows the full width', (36, g + 1, 52), 'left'),
         L('Front wall: closed', (24, g + 8, -2), 'right'),
+        L('Railed corner tower: diorite corbel ring, lantern posts', (48, g + 14, -5), 'left'),
         L('Dye garden across the front row', (18.5, g + 1, 9), 'right'),
         L('Kiln house: chimney', (K.KILN_AT[0] + 4.5, g + 13, K.KILN_AT[1] + 6.5), 'right'),
     ]
@@ -197,7 +198,8 @@ def main():
         L('Arch: polished diorite voussoirs, a chiseled keystone', (gx[1] + 1, g + 4.5, gz[0] + 2), 'left'),
         L('Passage: 4 wide, 4 high, the walk carried over it', (gx[1] + 1, g + 1, gz[0] + 1.5), 'left'),
         L('Fence gates: a row 2 in', (gx[1] - 1.5, g + 0.5, gz[0] + 0.5), 'left'),
-        L('Torches either side, on the field face', (gx[1] + 1.5, g + 2.5, gz[1] + 1.5), 'right'),
+        L('Torches either side, on the field face (the right one on the buttress)', (gx[1] + 2.5, g + 2.5, gz[1] + 1.5), 'right'),
+        L('Walk at g + 7: deepslate rail and lantern posts on diorite corbels', (gx[1] + 1.5, g + 8.5, 24.5), 'left'),
         L('Face cleared below the corbels: no buttress or plinth in front', (gx[1] + 1, g + 6, gz[1] + 0.5), 'right'),
         L('Lane z 30..33 inside, from the gate across the ward', (44.5, g, 32), 'right'),
     ]

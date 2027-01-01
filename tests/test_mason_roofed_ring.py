@@ -1,8 +1,9 @@
 """The Mason words the dye ward's ring took (switch-over batch 20): a
 field face's `stair on the plinth`, a storeyed tower's own battered foot
 on a wall run, a tower's banner on a named face, and the gatehouse's
-`machicolated` top with its `hip` roof. The ring file
-(scenes/jarngard/ward_dye/ward_dye_curtain.mason.yaml) is checked in
+`machicolated` top with its `hip` roof. The ring is that earlier
+stone-rail ring as a fixture (tests/fixtures/mason/stone_rail_ring.mason.yaml):
+the dye ward now builds ward 1's railed ring, checked in
 scenes/jarngard/ward_dye/test_ward_dye.py; the roofed gatehouse
 (scenes/greymantle/gatehouse_roofed.mason.yaml) is here only, since the dye
 ward now has a wall gate.
@@ -20,7 +21,7 @@ sys.path.insert(0, ROOT)
 from blockrender.mason import compile_file, compile_text   # noqa: E402
 from blockrender.mason.reading import MasonError           # noqa: E402
 
-RING = os.path.join(ROOT, 'scenes', 'jarngard', 'ward_dye', 'ward_dye_curtain.mason.yaml')
+RING = os.path.join(HERE, 'fixtures', 'mason', 'stone_rail_ring.mason.yaml')
 GATE = os.path.join(ROOT, 'scenes', 'greymantle', 'gatehouse_roofed.mason.yaml')
 
 
