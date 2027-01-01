@@ -287,5 +287,12 @@ class TestTimings(FixtureCase):
         self.assertEqual(run('render-timings', '--root', self.root, '--renders', self.out)[0], 2)
 
 
+class TestRepoTimingsFile(unittest.TestCase):
+    def test_repo_timings_file_is_valid(self):
+        path = os.path.join(os.path.dirname(HERE), R.TIMINGS_FILE)
+        t = R.load_timings(path)
+        self.assertTrue(t['seconds'], f'{R.TIMINGS_FILE} is missing or empty')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -60,15 +60,17 @@ jobs:
       artifact-name: fixture-renders
       retention-days: 3
 
-  # Every real style, exactly as the deploy workflow renders it (about two
-  # minutes), so a scene or library change that breaks any real render fails
-  # the PR. Runs on every PR with no path filter: a skipped required check
-  # is more trouble than two minutes of runner time.
+  # Every real style, exactly as the deploy workflow renders it, so a scene or
+  # library change that breaks any real render fails the PR. Split across 4
+  # runners (jobs "Render shard I of 4"); the "Render" job merges them into
+  # one style-renders artifact. Runs on every PR with no path filter: a
+  # skipped required check is more trouble than the runner time.
   render-all:
     name: Render every style
     uses: ./.github/workflows/render.yml
     with:
       styles: all
+      shards: 4
       artifact-name: style-renders
       retention-days: 3
 
