@@ -47,7 +47,7 @@ buildings:
     floor: {under the roof: yes}      # a ceiling over the bedrooms (row 5), the lanterns hung from it
     stairs: {block: spruce, top step in the floor: yes}   # up the back-left corner, turning onto the back wall
     chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}
-    roof: {style: gable, steep: no, solid: yes}   # ROOF_PITCH; eaves to the street; solid: no dark loft
+    roof: {style: gable, pitch: normal, solid: yes}   # ROOF_PITCH; eaves to the street; solid: no dark loft
     tower: {where: front left and front right, wide: 3, storeys: 4, spire: yes, solid: yes}   # TOWER_WIDE, TOWER_STOREYS
     # Upstairs: a wall across 3 from the front with a door into each front bedroom, a wall between the
     # two, and a wall closing off the store room at the back right; the landing is the rest.

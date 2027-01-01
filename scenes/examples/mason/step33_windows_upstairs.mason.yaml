@@ -6,7 +6,10 @@ buildings:
   - name: house
     box: {wide: 7, deep: 5, tall per storey: 4}
     storeys: 2
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     cellar: 3 tall
     walls: stone bricks, cobblestone at the foot, calcite upstairs, weathered
     jetty: 1 block at the front
@@ -14,5 +17,5 @@ buildings:
     door: {wall: front, block: dark oak, wide: 2}
     windows: {per wall: 2, block: glass panes, tall: 2, per wall upstairs: 1}
     trim: deepslate bricks
-    roof: gable, deepslate tiles, steep, ridge front to back
+    roof: gable, deepslate tiles, pitch steep, ridge front to back
     chimney: {where: left, block: stone bricks, hearth: yes}

@@ -157,7 +157,7 @@ class GeneralWordForm(unittest.TestCase):
 
     def test_the_crow_stepped_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world
-        self.assertEqual((r.style, r.ridge_along, r.steep, r.crow), ('gable', M['axis'], True, True))
+        self.assertEqual((r.style, r.ridge_along, r.pitch, r.crow), ('gable', M['axis'], 'steep', True))
         self.assertEqual(r.flush, ('front', 'back', 'left', 'right'))     # no eaves or verge
         for z in (x.z0, x.z1):                # each column's step over the slope, past the turrets' spires
             for i in range(M['turret'] - 1, M['width'] // 2):

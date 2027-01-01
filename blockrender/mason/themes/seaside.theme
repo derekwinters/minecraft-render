@@ -4,7 +4,7 @@
 # a part is made of when a house's own file doesn't; a block in the
 # house's file wins. The roof is steep.
 stairs: birch
-raised: on smooth stone
+foundation: smooth stone
 walls: light blue terracotta, smooth stone at the foot
 corners: white concrete
 floor: birch
@@ -13,5 +13,5 @@ patio: birch
 balcony: birch
 windows: glass panes
 trim: quartz block
-roof: spruce, steep
+roof: spruce, pitch steep
 chimney: light blue terracotta

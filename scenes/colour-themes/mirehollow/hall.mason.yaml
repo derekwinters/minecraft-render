@@ -10,7 +10,9 @@ buildings:
   - name: house
     at: {left: 4, front: 6}
     box: {wide: 17, deep: 7, tall: 4}
-    raised: 3 blocks
+    foundation:
+      type: raised
+      height: 3
     walls: mud bricks, packed mud at the foot, mangrove log posts every 3
     door: front
     windows: {per wall: 3}

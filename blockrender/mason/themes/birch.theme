@@ -4,7 +4,7 @@
 # when a house's own file doesn't; a block in the house's file wins. The
 # roof is steep.
 stairs: spruce
-raised: on cobblestone
+foundation: cobblestone
 walls: birch planks, cobblestone at the foot
 corners: spruce log
 floor: spruce
@@ -13,5 +13,5 @@ patio: spruce
 balcony: spruce
 windows: glass panes
 trim: spruce planks
-roof: spruce, steep
+roof: spruce, pitch steep
 chimney: birch planks

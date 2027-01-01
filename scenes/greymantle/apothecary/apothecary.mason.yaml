@@ -41,7 +41,7 @@ buildings:
     doors: front and back, chiseled stone bricks head, back polished andesite head, front polished andesite stairs beside the head
     windows: 2 tall, front at 1 and 5, left at 2, pentice of deepslate tiles at the front over the door on polished andesite brackets
     trim: polished andesite round the windows
-    roof: hip, deepslate tiles, low pitched, full ridge
+    roof: hip, deepslate tiles, pitch low, full ridge
     furniture:
       - white bed, 0 from left, 1 from front, facing back
       - brewing stand, 1 from left, 2 from front

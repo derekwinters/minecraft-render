@@ -135,7 +135,7 @@ buildings:
 Step 83 of the language ladder builds the same three buildings, with a
 raised floor and log corners added:
 
-[![Step 83: the house, a shed in the back left corner and a room against the house](../styles/examples/mason-step83-open-to-the-house/mason_step83_open_to_the_house_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step83-open-to-the-house/index.md)
+[![Step 83: the house, a shed in the back left corner and a room against the house](../styles/examples/mason-step83-open-to-the-house/mason_step83_open_to_the_house_iso.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step83-open-to-the-house/index.md)
 
 ## 4. Change materials with a theme and `swap`
 
@@ -158,6 +158,14 @@ buildings:
 
 A block the building names itself wins over the theme's, part by part:
 `roof: {style: gable, block: oak}` is an oak roof on a greymantle house.
+The greymantle theme's roofs are `pitch steep`; a building's own
+`pitch` wins too. `pitch` takes `low` (a block up for every two in,
+slabs then full blocks), `normal` (the default, all stairs) or `steep`
+(two up for every one): `roof: {style: gable, block: oak, pitch: normal}`
+is a plain 45-degree oak gable on a greymantle house (step 137, the
+three pitches side by side):
+
+[![The same spruce gable at pitch steep, normal and low](../styles/examples/mason-step137-roof-pitch/mason_step137_roof_pitch_front.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step137-roof-pitch/index.md)
 
 `swap:` changes one block for another everywhere the build uses it,
 and everything made of it goes with it (the stairs and slabs of a roof,
@@ -181,7 +189,7 @@ That is the timber theme's house with quartz walls in place of calcite
 plaster, and dark oak in place of spruce (theme step 5, here beside the
 plain timber house):
 
-[![The timber house (left) and the same house with calcite swapped for quartz and spruce for dark oak (right)](../styles/examples/mason-theme05-swap/mason_theme05_swap_pair.png){ loading=lazy .no-lightbox }](../styles/examples/mason-theme05-swap/index.md)
+[![The timber house (left) and the same house with calcite swapped for quartz and spruce for dark oak (right)](../styles/examples/mason-theme05-swap/mason_theme05_swap_pair.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-theme05-swap/index.md)
 
 `swap:` also takes a list, `swap: [white concrete with pale oak]`. To try
 a swap without editing the file, `render` draws one unlabelled view:

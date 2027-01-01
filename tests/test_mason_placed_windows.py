@@ -45,7 +45,7 @@ class Step120AtChosenBlocks(unittest.TestCase):
 
     def test_the_yaml_twin_says_the_same(self):
         b = step('step120b_windows_at_chosen_blocks_in_yaml.mason.yaml')
-        line = compile_text(HOUSE.replace('11 wide', '11 wide').replace('box:', 'raised: 1 block on cobblestone\nbox:')
+        line = compile_text(HOUSE.replace('11 wide', '11 wide').replace('box:', 'foundation: raised, 1 high, cobblestone\nbox:')
                             + 'corners: oak logs\nroof: gable, oak\nwindows: front at 3 and 8, back at 5, '
                               '1 on each side, 2 tall, front at 3 and 7 upstairs, 2 wide upstairs\n')
         self.assertEqual(sorted(b.windows.cells), sorted(line.windows.cells))

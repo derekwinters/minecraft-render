@@ -9,7 +9,10 @@ buildings:
   - name: house
     at: {left: 3, front: 6}
     box: {wide: 7, deep: 5, tall: 4}
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: stone bricks
     corners: oak logs
     door: {wall: front, block: oak}
@@ -19,7 +22,10 @@ buildings:
   - name: smokehouse
     box: {wide: 4, deep: 5, tall: 6}
     at: right of the house
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: cobblestone
     corners: stone bricks
     door: {wall: left, block: spruce}

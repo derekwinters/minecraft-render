@@ -21,7 +21,11 @@ buildings:
     at: {left: 3, front: 3}          # the body's walls x 3..12, z 3..12
     box: {wide: 10, deep: 10, tall: 4}   # 4 clear rows a storey
     storeys: 3                       # the hall, the storage, the vault: walking levels Y 94, 100, 106
-    raised: 1 block on deepslate bricks, set into the ground   # the podium, Y 92..93 under the footprint
+    foundation:                                                # the podium, Y 92..93 under the footprint
+      type: raised
+      height: 1
+      block: deepslate bricks
+      set into ground: yes
     # a deepslate brick band at each floor's lower row (Y 98, 104, 110)
     walls:
       foot: none

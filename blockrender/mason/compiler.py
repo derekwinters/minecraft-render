@@ -21,7 +21,7 @@ line is read and how it is built. This file is the order they run in:
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
-ground and its walls start at y = 0, unless it is raised or sunk.
+ground and its walls start at y = 0, unless its foundation is raised or sunk.
 """
 import os
 import re
@@ -48,7 +48,7 @@ from . import vault as VA
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
-from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
+from .foundation import Foundation, build_front_steps, check_front_steps, front_xs, plinth_and_sunk, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_deck_roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate, pinnacle
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
@@ -86,7 +86,7 @@ class Build:
     box: Box
     world: World
     roof: Roof | None = None
-    plinth: Plinth | None = None
+    plinth: Foundation | None = None   # a raised foundation
     sunk: int = 0         # blocks the floor is below the ground
     door: Door | None = None
     windows: Windows | None = None
@@ -271,7 +271,7 @@ def _swaps(b, facts, looks):
     return b
 
 
-OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'frontispiece', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
+OVER_NOT = ('foundation', 'cellar', 'wing', 'door', 'passage', 'frontispiece', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
             'open to')   # what a building over others can't have so far (over.py)
 
 
@@ -564,8 +564,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     check_box_on_site(src, line.get('at', line['box']), site, box)
     if wing:
         join_wing(site, box, wing, fail)
-    plinth, sunk = got.get('raised'), got.get('sunk', 0)
-    set_floor_level(box, wing, plinth, sunk, line, fail)
+    plinth, sunk = plinth_and_sunk(got.get('foundation'))
+    set_floor_level(box, wing, plinth, sunk)
     if on_roof:                                         # its floor the deck's slabs, or the bridge's deck
         box.base = house.box.height if house.bridge else house.roof.ridge_y + 1
     if over:                                            # its floor where the next floor would be below it
@@ -888,7 +888,7 @@ def check_batter(box, wing, tower, sunk, fail):
     """A batter goes round a square box on the ground, or a tower standing on it."""
     if box.batter and (box.shape or wing or box.open or sunk):
         fail('walls', "a batter goes round a square box's walls on the ground so far: leave out the "
-                      f"{'plan' if box.shape else 'wing' if wing else 'open walls' if box.open else 'sunk line'}")
+                      f"{'plan' if box.shape else 'wing' if wing else 'open walls' if box.open else 'sunk foundation'}")
     if tower and tower.batter and not (tower.out or tower.outside):
         fail('tower', "a batter goes round a tower's foot on the ground: stand it 'outside' or 'standing out' "
                       "(a tower in the box's corner has the box's walls' batter)")
@@ -1905,7 +1905,7 @@ def _portal_hall(src, facts, got, line, theme, themed, name, site, title, fail):
 
 def given_by_theme(got, theme, looks, name, fail):
     """Give each part the file names no block for the theme's, and the
-    theme's marks (weathered, steep) where the file doesn't say, and say
+    theme's marks (weathered, its roof pitch) where the file doesn't say, and say
     which the theme gave -> {word: what the theme gave it, as written}."""
     themed = {word: looks[word][1] for word in ('corners',) if word in theme and not got.get(word, (None,))[0]}
     floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
@@ -1931,11 +1931,12 @@ def given_by_theme(got, theme, looks, name, fail):
     if roof and roof.deck_roof and roof.deck_roof_block is None:   # a roof on the deck: the theme's roof block
         roof.deck_roof_block = theme['roof']
         themed['roof'] = ', '.join(filter(None, (themed.get('roof'), f"{roof.deck_roof} of {looks['roof'][1]}")))
-    if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
-        slopes = roof.style not in ('flat', 'spire')     # a spire is steep already
-        roof.steep = bool(theme.get('steep')) and slopes
-        if 'steep' in theme and slopes:
-            themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['steep'][1])))
+    if roof and roof.pitch is None:                     # the theme's pitch, on a roof that can take it
+        pitch = theme.get('pitch', 'normal')
+        takes = roof.style in (('hip', 'gable') if pitch == 'low' else ('hip', 'gable', 'shed'))   # a spire is steep already
+        roof.pitch = pitch if takes else 'normal'
+        if 'pitch' in theme and takes:
+            themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['pitch'][1])))
     return themed
 
 

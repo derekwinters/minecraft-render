@@ -3,7 +3,7 @@
 # Left out: the corners and the floor (the corners are then the walls'
 # block, the ground floor too, and the floors between storeys oak), and
 # the stairs and trim (a house file names their block).
-raised: on cobblestone
+foundation: cobblestone
 walls: stone bricks
 door: oak
 patio: oak

@@ -500,7 +500,7 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     if tower.crenellated:                               # a flat top, merlons on its rim
         crenellate_top(w, tb, tower, tb.walls_of(tower.storeys - 1))
     elif roof:
-        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep, flush=roof.flush and not tower.spire,
+        r = Roof('spire' if tower.spire else 'hip', roof.block, pitch='steep' if roof.pitch == 'steep' else 'normal', flush=roof.flush and not tower.spire,
                  solid=tower.solid)
         (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y
@@ -715,7 +715,7 @@ def build_turret(src, n, w, box, tower, roof, windows=None):
     if tower.spire:
         check_spire(tb, None, lambda _, msg: _err(src, n, msg), what='turret')
     if roof:
-        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep)
+        r = Roof('spire' if tower.spire else 'hip', roof.block, pitch='steep' if roof.pitch == 'steep' else 'normal')
         (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y
 

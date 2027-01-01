@@ -10,8 +10,10 @@ side of the front steps). `railed` puts a fence round its edge, open at
 the front steps; the posts and the railing are one fence, of the deck's
 wood or `railed with oak`. `patio: left` (or `right`) lays it along that
 side wall instead, the whole depth of the box, its roof falling away
-from the wall and its posts at its outer corners. `steep` makes the roof
-climb a block for every one, all stairs. At the front, `3 wide` makes it
+from the wall and its posts at its outer corners. Its roof climbs a block
+for every two, stairs and slabs in turn (`pitch low`, the default);
+`pitch normal` makes it climb a block for every one, all stairs (a
+patio's lean-to has no steep pitch). At the front, `3 wide` makes it
 a porch that wide in the middle of the wall, at the front door;
 `roofed flat` a flat roof level with the floor over it (`2 storeys
 tall`: over the second storey), and `polished diorite columns` posts of
@@ -30,9 +32,11 @@ from dataclasses import dataclass, field
 from ..palette import STAIRS_FOR
 from .geometry import _fence, _lean_to, _pair, _posts
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _number, _parts, _phrases, _place
-from .roof import roof_block
+from .roof import read_pitch, roof_block
 from .walls import band_floors, band_rows
 
+PATIO_OLD_PITCH = {'steep': 'pitch normal', 'steeply roofed': 'pitch normal', 'steep roof': 'pitch normal'}   # what
+                              # the patio's roof once said, and its new spelling: its old steep was all stairs
 PATIO_DEPTH = 3               # a patio's depth (and a balcony's on posts) when the file gives none
 
 
@@ -55,7 +59,7 @@ class Patio:
     posts: list = field(default_factory=list)   # (x, z) of each post, set when built
     rails: list = field(default_factory=list)   # (x, y, z) of each block of railing, set when built
     side: str = 'front'   # the wall it is against: 'front', 'left' or 'right'
-    steep: bool = False   # its roof climbs a block for every one, all stairs
+    pitch: str = 'low'    # its roof: 'low', a block up for every two, stairs and slabs; 'normal', for every one, all stairs
     wide: int = 0         # along the wall, in its middle at the door; 0: the whole wall
     flat: bool = False    # its roof flat, level with the floor over it: a beam of the roof's block, slabs on it
     tall: int = 0         # the storeys its roof stands over (a giant order); 0: the ground storey
@@ -141,13 +145,18 @@ def read_patio(src, n, value):
         parts += [] if posts else [m[2] if m else p]
     roofed, value = _flag(src, n, ', '.join(parts), ('roofed', 'covered', 'with a roof'))
     railed, value = _flag(src, n, value, ('railed', 'fenced', 'with a railing', 'with railings'))
-    steep, value = _flag(src, n, value, ('steep', 'steeply roofed', 'steep roof'))
+    pitch, value = read_pitch(src, n, value, 'patio: left, 3 deep, roofed, pitch normal', PATIO_OLD_PITCH, 'patio',
+                              'pitch low')
     ground, value = _flag(src, n, value, ('on the ground', 'at ground level', 'at grade', 'level with the ground'))
-    _no_stray_not(src, n, value, ['roofed', 'railed', 'steep', 'on the ground'])
-    if steep and flat:
-        _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
-    if steep and not roofed:
-        _err(src, n, "'steep' is for the patio's roof: add 'roofed', like 'patio: left, 3 deep, roofed, steep'")
+    _no_stray_not(src, n, value, ['roofed', 'railed', 'on the ground'])
+    if pitch == 'steep':
+        _err(src, n, "a patio's lean-to climbs a block for every one at most: write 'pitch normal' (all stairs), "
+                     "or leave it out for 'pitch low' (stairs and slabs), like 'patio: left, 3 deep, roofed, pitch normal'")
+    if pitch and flat:
+        _err(src, n, f"a flat roof doesn't slope: leave out 'pitch {pitch}'")
+    if pitch and not roofed:
+        _err(src, n, f"'pitch {pitch}' is for the patio's roof: add 'roofed', like 'patio: left, 3 deep, roofed, "
+                     f"pitch normal'")
     parts = [_place(p, OUT) for p in _phrases(value)]
     sides = [p for p in parts if p in OUT]
     if 'back' in sides or len(sides) > 1:
@@ -187,7 +196,7 @@ def read_patio(src, n, value):
     return Patio(depth or PATIO_DEPTH, _block(src, n, block), bool(roofed),
                  said.get('roof') and roof_block(src, n, said['roof']) or '', bool(railed),
                  fence and (fence if fence.endswith('_fence') else _fence(fence)) or '', said.get('posts', 2),
-                 side=sides[0] if sides else 'front', steep=bool(steep), wide=wide, flat=flat, tall=tall,
+                 side=sides[0] if sides else 'front', pitch=pitch or 'low', wide=wide, flat=flat, tall=tall,
                  post_block=post_block, ground=bool(ground), base_block=caps.get('base', ''),
                  capital_block=caps.get('capital', ''),
                  cornice='' if cornice is None else (cornice and _block(src, n, cornice)) or 'yes',
@@ -203,8 +212,8 @@ def check_side_patio(site, box, patio, got, fail):
     out = box.x0 - patio.depth if patio.side == 'left' else box.x1 + patio.depth
     if not 0 <= out < site.width:
         fail('patio', f"there is no room on the site for the patio on the {patio.side}: move the box with at:")
-    for word, what in (('raised', 'a raised box'), ('sunk', 'a sunk box'), ('balcony', 'a balcony'),
-                       ('jetty', 'a jetty')):
+    for word, what in (('foundation', f"a {got['foundation'].type} box" if 'foundation' in got else ''),
+                       ('balcony', 'a balcony'), ('jetty', 'a jetty')):
         if word in got:
             fail('patio', f"a patio at a side can't go with {what} so far: put it at the front")
     wing, tower, ch = got.get('wing'), got.get('tower'), got.get('chimney')
@@ -379,7 +388,7 @@ def roof_and_posts(src, n, w, box, patio, gap):
         high = None
     else:
         high = box.top if box.storeys == k else box.storey_base(k) - bool(box.upper)
-        low = high - (patio.depth - 1 if patio.steep else patio.depth // 2)
+        low = high - (patio.depth - 1 if patio.pitch == 'normal' else patio.depth // 2)
     foot = deck_top(box, patio)                        # the posts' lowest block
     if low - foot < 2:
         _err(src, n, f'the roof over the patio would be {low - foot} block(s) above the deck at '
@@ -389,7 +398,7 @@ def roof_and_posts(src, n, w, box, patio, gap):
         patio.roof_y = (low, high)
     if patio.side != 'front':                           # falling away from a side wall
         cols = side_cells(box, patio)
-        _lean_to(w, cols, high, stairs, '+x' if patio.side == 'left' else '-x', patio.steep)
+        _lean_to(w, cols, high, stairs, '+x' if patio.side == 'left' else '-x', patio.pitch == 'normal')
         out = cols[0][0][0]
         corners = [(out, box.z0), (out, box.z1)]
         if patio.post_count == 4:                       # either side of the gap in the outer edge
@@ -400,7 +409,7 @@ def roof_and_posts(src, n, w, box, patio, gap):
         return low
     if high is not None:
         rows = [[(x, patio.z0 + k) for x in range(box.x0, box.x1 + 1)] for k in range(patio.depth)]
-        _lean_to(w, rows, high, stairs, '+z', patio.steep)
+        _lean_to(w, rows, high, stairs, '+z', patio.pitch == 'normal')
     if patio.post_count not in (2, 4):                  # a colonnade: evenly along the front edge
         n_, step = patio.post_count, box.width // patio.post_count
         if step < 2:

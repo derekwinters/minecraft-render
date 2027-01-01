@@ -37,7 +37,7 @@ buildings:
     door: {wall: front, move: 2 left}
     windows: 2 tall, 0 up upstairs, left at 3, front at 3 upstairs, back at 3 upstairs, open slits 2 tall in the front at 3, 4 and 5 at rows 1, lintel of dark oak log across the front, pentice of deepslate tiles at the front on stone brick brackets
     stairs: dark oak, climbing to the left, over the stairs down, top step in the floor, on stringers of dark oak planks
-    roof: {style: gable, ridge: front to back, steep: no, flush: at the sides, full ridge: yes}
+    roof: {style: gable, ridge: front to back, pitch: normal, flush: at the sides, full ridge: yes}
     furniture:
       - dark oak table, 2 from left, 1 from front, 2 long
       - item frame, holding raw chicken, 3 from left, 1 from front, floor +1
@@ -76,7 +76,7 @@ buildings:
     floor: stone bricks, cobblestone under the walls
     doors: back and left, left 1 back, left open, dark oak log head
     windows: {block: iron bars, tall: 2, up: 2, front: [2]}
-    roof: {style: hip, flush: yes, steep: no, full ridge: yes, valley closed: yes}
+    roof: {style: hip, flush: yes, pitch: normal, full ridge: yes, valley closed: yes}
     chimney: right, stone bricks, 3 wide, 1 back, cobblestone at the foot, with a hearth, with a hood, 3 deep above the roof, deepslate brick band at the top, fire on hay
     furniture:
       - fed smoker, 0 from left, 0 from front, facing front

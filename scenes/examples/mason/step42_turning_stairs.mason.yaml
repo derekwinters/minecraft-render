@@ -7,7 +7,10 @@ buildings:
     box: {wide: 7, deep: 5, tall: 4, tall upstairs: 2}
     storeys: 2
     stairs: {block: oak, turning: yes}
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: {block: stone bricks, upstairs: spruce}
     corners: oak logs
     door: {wall: front, block: oak, move: 1 right}

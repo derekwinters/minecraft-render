@@ -11,7 +11,10 @@ buildings:
     box: {wide: 11, deep: 11, tall: 4}
     plan: octagon
     storeys: 2
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
     floor: spruce, under the roof
     door: {wall: front, block: oak}
