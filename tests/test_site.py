@@ -29,6 +29,15 @@ FIXTURE_ROOT = os.path.join(HERE, 'fixtures', 'styles')
 REPO_URL = 'https://example.invalid/owner/repo'
 
 
+def decode_share(code):
+    """A live editor share-link code (after '#design=') -> (format, its JSON)."""
+    import base64
+    import zlib
+    fmt, kind, data = re.fullmatch(r'(\d+)([zj])\.([A-Za-z0-9_-]+)', code).groups()
+    raw = base64.urlsafe_b64decode(data + '=' * (-len(data) % 4))
+    return int(fmt), json.loads(zlib.decompress(raw, -15) if kind == 'z' else raw)
+
+
 def read(path):
     with open(path, encoding='utf-8') as f:
         return f.read()
@@ -236,6 +245,34 @@ class TestWithRenders(RenderedFixture):
         self.assertIn('<p class="mr-gap">Not yet available: this module is not written in '
                       'Mason yet.</p>', sec)
         self.assertNotIn('mr-source', s)
+
+    def test_live_editor_links(self):                                # module-page.md 1, 10
+        w = self.f['styles/fixture-tiny/wood-hut/index.md']
+        src = read(os.path.join(self.root, 'scenes', 'fixture-tiny', 'wood_hut.mason.yaml'))
+        links = re.findall(r'<a class="([^"]+)" href="([^"]+)">Open in the live editor</a>', w)
+        self.assertEqual([c for c, _ in links], ['md-button', 'mr-live-link'])   # the button, the source's
+        self.assertEqual(links[0][1], links[1][1])
+        self.assertLess(w.index('class="md-button"'), w.index('## Views'))    # under the summary
+        sec = w[w.index('## Mason source'):w.index('## Notes')]
+        self.assertIn('{ download } · <a class="mr-live-link"', sec)
+        link = links[0][1]
+        self.assertTrue(link.startswith('../../../mason/editor/#design=1z.'), link)
+        self.assertEqual(decode_share(link.split('#design=')[1]),
+                         (1, {'v': 1, 'n': 'Wood hut', 'b': src,
+                              'f': 'scenes/fixture-tiny/wood_hut.mason.yaml', 't': ''}))
+        tab = w[w.index('=== "Spruce"'):w.index('## Downloads')]
+        self.assertNotIn('live editor', tab)                          # a .variant.toml: not openable
+        self.assertNotIn('live editor', self.f['styles/fixture-tiny/stone-hut/index.md'])   # no Mason
+        flat = self.gen(directory_urls=False).files['styles/fixture-tiny/wood-hut/index.md']
+        self.assertIn('href="../../../mason/editor.html#design=1z.', flat)
+
+    def test_live_editor_link_names(self):
+        g = B.Group('module', 'm', 'Mill', scenes=[B.Scene('scenes/x/mill.mason.yaml'),
+                                                   B.Scene('scenes/x/granary.mason.yaml')],
+                    variants=[B.Variant('a', 'Dark', mason=['scenes/x/mill_dark.mason.yaml'])])
+        self.assertEqual(S.mason_titles(g), [('scenes/x/mill.mason.yaml', 'Mill'),
+                                             ('scenes/x/granary.mason.yaml', 'Mill (granary)'),
+                                             ('scenes/x/mill_dark.mason.yaml', 'Mill, Dark')])
 
     def test_mason_source_only_in_variants(self):                    # module-page.md
         self.assertEqual(S.MASON_IN_VARIANTS, 'the Mason source is in the variant tabs.')

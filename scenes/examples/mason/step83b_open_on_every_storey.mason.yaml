@@ -10,7 +10,10 @@ buildings:
     at: {left: 6, front: 6}
     box: {wide: 7, deep: 5, tall: 4}
     storeys: 2
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: stone bricks
     corners: oak logs
     door: {wall: front, block: oak}
@@ -28,7 +31,10 @@ buildings:
     box: {wide: 5, deep: 3, tall: 4}
     storeys: 2
     at: {against: house, wall: back right}
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: cobblestone
     corners: oak logs
     windows: {per wall: 1, block: glass panes}

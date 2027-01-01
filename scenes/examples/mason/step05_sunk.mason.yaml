@@ -5,7 +5,9 @@ site: 1x1 chunks
 buildings:
   - name: house
     box: {wide: 7, deep: 5, tall: 4}
-    sunk: 1 block
+    foundation:
+      type: sunk
+      height: 1
     walls: stone bricks
     corners: oak logs
     roof: {style: gable, block: oak}

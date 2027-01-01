@@ -7,7 +7,10 @@ buildings:
   - name: house
     box: {wide: 9, deep: 6, tall: 5}
     storeys: 2
-    raised: 1 block on cobblestone
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
     walls: stone
     corners: {block: stone bricks, standing out: yes}
     doors: {wall: front and back upstairs, block: oak, wide: 2, arched: yes}

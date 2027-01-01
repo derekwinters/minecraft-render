@@ -445,12 +445,24 @@ These are city code, not library code.
     `from_peak` (rock grown out of a peak without overhangs).
   - Clouds and views: `clouds`, `carve`, `front_point` (a label anchor the
     front-left camera can see), `render_city` (the front-left, front and
-    close views).
+    close views, or those named in `views`).
 - **`streetkit.py`:** the street life pass (`street_life`), its lane check
   (`lane_ok`, `lanes_kept`, `windows`) and its builders (lamps, benches,
   stalls, fountains, planters, the lighting pass).
 - **`peaktowers.py`:** `peaks` (the three lesser peaks), `heading` and
   `brace`.
+- **`citycache.py`:** `load_city()`, the built city shared by every scene and
+  test that needs it: the mountain's Terrain and `lothras.build_city`'s World,
+  anchors and peak needles. The first caller builds it (about a minute and a
+  half) and pickles it to `out/_lothras/city-<key>.pickle`; every later caller,
+  in the same process or another, loads it in about a second and gets a fresh
+  copy it may change. The key hashes every file in `scenes/lothras/`,
+  `scenes/highneedle/` and `blockrender/` (with the Python and numpy versions),
+  so any change builds afresh. Scenes that start together wait on a lock while
+  one of them builds; the file is written whole or not at all.
+  `LOTHRAS_CITY_CACHE=0` skips the disk cache. Its functions are partials, not
+  closures, so the city pickles (`rad` in `needle_city`, the bazaar's
+  `booth_frame` and `flight_cells`).
 
 ## Heights
 
@@ -508,3 +520,7 @@ python -m blockrender scenes/lothras/lothras.py
 ```
 
 or the whole city with `python -m blockrender.tools render --style lothras`.
+`lothras.py` renders every view, or only the views named on its command line
+(`iso`, `front`, `close`, `back`, `greens`, `section`, `cutaway`): the
+manifest runs them as a few scenes side by side, so the longest Lothras scene
+no longer holds up a parallel render, and each loads the one cached build.

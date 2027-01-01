@@ -14,7 +14,9 @@ demo) is a whole-style render on its style or city page instead
 consistency check `python -m blockrender.tools site-check` holds every
 module page to the sections below (C1) and fails when a Mason building is
 shown any other way (C3); it skips the dwarven style for now, which may be
-redone.
+redone. It also fails when a module has no Mason building the live editor
+can open (C6, the dwarven style included), apart from the Python-only
+modules it lists by name.
 
 Nobody writes these pages: the [site generator](site-pages.md) builds them
 from the module's `[[module]]` table in its
@@ -28,7 +30,7 @@ contract, `module_page()` in `blockrender/tools/site.py` implements it.
 
 | # | Section | Heading | What goes in it | Source |
 |---|---|---|---|---|
-| 1 | Title and summary | the page title | The module title and its one-line summary. | `title`, `summary` |
+| 1 | Title and summary | the page title | The module title and its one-line summary, then, when the module has a Mason building the live editor can open (a `.mason.yaml`; its own, else a variant's), an **Open in the live editor** button that opens it there (see [Site pages: Links to the live editor](site-pages.md#links-to-the-live-editor)). Every module must have one: `site-check` (C6) fails otherwise, except for the Python-only modules it lists by name, a list that may only shrink. | `title`, `summary`, `mason` or the Mason files in `scene` |
 | 2 | Hero | none | The headline render, full width. | `hero` (default: the first image) |
 | 3 | Views | `## Views` | Exterior views: isometric views, elevations, the module in its setting, comparison sheets. | `outputs` of kind `view` |
 | 4 | Plans | `## Plans` | Floor plans and top views, one per level. | `outputs` of kind `plan` |
@@ -37,7 +39,7 @@ contract, `module_page()` in `blockrender/tools/site.py` implements it.
 | 7 | Variants | `## Variants` | One tab per variant: its summary, then its images under the labels **Views**, **Plans**, **Sections and cutaways**, **Layer-by-layer build** (only the ones it has, in this order), then its **Downloads**, when it has a `*_viewer.html` export its **3D viewer (layer by layer)**, and when it names its own Mason file its **Mason source**: the same order as the page. | `[[module.variants]]` |
 | 8 | Downloads | `## Downloads` | A table of the module's 3D files: file, kind, size. | `exports` |
 | 9 | 3D viewer | `## 3D viewer` | The browser viewer of the first `*_viewer.html` export, embedded, with a link to open it full screen. | `exports` |
-| 10 | Mason source | `## Mason source` | The module's Mason building file, whole, as a code block titled with its path (it scrolls when long), with a link to download it and one to it in the repository; one block per file. A `.variant.toml` says first which building it is a variant of. | `mason`, else the Mason files in `scene` |
+| 10 | Mason source | `## Mason source` | The module's Mason building file, whole, as a code block titled with its path (it scrolls when long), with a link to download it, one to open it in the live editor (a `.mason.yaml` only) and one to it in the repository; one block per file. A `.variant.toml` says first which building it is a variant of. | `mason`, else the Mason files in `scene` |
 | 11 | Notes | `## Notes` | The module's hand-written prose: sizes and their sources, design decisions, placement, commands. Its headings are moved one level down so they sit under *Notes*. | `readme` |
 | 12 | Provenance | none | "Rendered from commit ... · blockrender ..." under a rule. | `index.json` |
 

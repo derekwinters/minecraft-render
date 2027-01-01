@@ -42,6 +42,9 @@ def load_check(renders):
     if not isinstance(check, dict) or not isinstance(check.get('unlisted'), list):
         return None, (f'{ipath} has no render_check: it was written by an older render CLI; '
                       're-render with python -m blockrender.tools render --all --clean')
+    if check.get('selection') == 'shard':
+        return None, (f'{ipath} comes from one shard (--shard I/N), so it cannot show every '
+                      'render; merge the shards first (python -m blockrender.tools render-merge)')
     if check.get('selection') != 'all':
         return None, (f'{ipath} comes from a partial render (--style or --module), so it '
                       'cannot show every render; re-render with --all --clean')

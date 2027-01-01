@@ -4,6 +4,12 @@ name: Render styles
 # render folder (with index.json) as an artifact. Called by ci.yml (fixture and
 # full renders) and by docs-deploy.yml; also runnable by hand from the
 # Actions tab. Inputs mirror .github/actions/render-styles.
+#
+# shards: 1 renders everything in the Render job. shards: N > 1 renders each
+# of N balanced shares of the scenes in its own runner (job "Render shard I of
+# N", render --shard I/N, a short-lived artifact each), then the Render job
+# merges them (merge-renders) and uploads the same artifact, with the same
+# outputs, as one runner would. Any failed shard fails the Render job.
 
 on:
   workflow_call:
@@ -28,6 +34,10 @@ on:
         description: Scenes to run at once (empty uses the CPU count)
         type: string
         default: ''
+      shards:
+        description: Runners to split the scenes across, 1 to 8 (1 renders on one runner; more renders each share in a matrix job and merges them)
+        type: number
+        default: 1
       keep-going:
         description: Run every scene even after one fails
         type: boolean
@@ -84,6 +94,10 @@ on:
         description: Scenes to run at once (empty uses the CPU count)
         type: string
         default: ''
+      shards:
+        description: Runners to split the scenes across, 1 to 8 (1 renders on one runner; more renders each share in a matrix job and merges them)
+        type: number
+        default: 1
       keep-going:
         description: Run every scene even after one fails
         type: boolean
@@ -113,13 +127,55 @@ permissions:
   contents: read
 
 jobs:
+  shard:
+    name: Render shard ${{ matrix.shard }} of ${{ inputs.shards }}
+    if: ${{ inputs.shards > 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      # Every shard runs to the end, as one runner would: the merge reports
+      # every failure and the logs of every scene are kept.
+      fail-fast: false
+      matrix:
+        # 1..shards. Expressions have no range(), so a table indexed by the
+        # input (entry 0 unused); more than 8 shards is not supported.
+        shard: ${{ fromJSON(fromJSON('["[1]","[1]","[1,2]","[1,2,3]","[1,2,3,4]","[1,2,3,4,5]","[1,2,3,4,5,6]","[1,2,3,4,5,6,7]","[1,2,3,4,5,6,7,8]"]')[inputs.shards]) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-blockrender
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - uses: ./.github/actions/render-styles
+        with:
+          styles: ${{ inputs.styles }}
+          modules: ${{ inputs.modules }}
+          root: ${{ inputs.root }}
+          out: ${{ inputs.out }}
+          jobs: ${{ inputs.jobs }}
+          keep-going: ${{ inputs.keep-going }}
+          shard: ${{ matrix.shard }}/${{ inputs.shards }}
+          clean: 'true'
+          fail-on-error: ${{ inputs.fail-on-error }}
+          # Only the Render job's merged artifact is for downloading.
+          artifact-name: ${{ inputs.artifact-name }}-shard-${{ matrix.shard }}
+          retention-days: 1
+
   render:
     name: Render
+    needs: shard
+    # Runs when the shards were skipped (shards: 1) and when one failed, so the
+    # merge reports it and uploads the logs; never after a cancel.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
-      status: ${{ steps.render.outputs.status }}
-      exit-code: ${{ steps.render.outputs.exit-code }}
+      status: ${{ steps.result.outputs.status }}
+      exit-code: ${{ steps.result.outputs.exit-code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,6 +187,7 @@ jobs:
           python-version: ${{ inputs.python-version }}
 
       - id: render
+        if: ${{ inputs.shards <= 1 }}
         uses: ./.github/actions/render-styles
         with:
           styles: ${{ inputs.styles }}
@@ -140,6 +197,42 @@ jobs:
           jobs: ${{ inputs.jobs }}
           keep-going: ${{ inputs.keep-going }}
           clean: 'true'
-          fail-on-error: ${{ inputs.fail-on-error }}
+          fail-on-error: 'false'
           artifact-name: ${{ inputs.artifact-name }}
           retention-days: ${{ inputs.retention-days }}
+
+      - if: ${{ inputs.shards > 1 }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ inputs.artifact-name }}-shard-*
+          path: ${{ runner.temp }}/shards
+
+      - id: merge
+        if: ${{ inputs.shards > 1 }}
+        uses: ./.github/actions/merge-renders
+        with:
+          shards: ${{ runner.temp }}/shards
+          root: ${{ inputs.root }}
+          out: ${{ inputs.out }}
+          fail-on-error: 'false'
+          artifact-name: ${{ inputs.artifact-name }}
+          retention-days: ${{ inputs.retention-days }}
+
+      - name: Result
+        id: result
+        if: ${{ always() }}
+        env:
+          RENDER_CODE: ${{ steps.render.outputs.exit-code }}
+          RENDER_STATUS: ${{ steps.render.outputs.status }}
+          MERGE_CODE: ${{ steps.merge.outputs.exit-code }}
+          MERGE_STATUS: ${{ steps.merge.outputs.status }}
+          FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        run: |
+          code="${RENDER_CODE:-${MERGE_CODE:-2}}"
+          status="${RENDER_STATUS:-${MERGE_STATUS:-error}}"
+          echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$FAIL_ON_ERROR" = true ] && [ "$code" != 0 ]; then
+            echo "::error::render exited $code ($status)"
+            exit 1
+          fi

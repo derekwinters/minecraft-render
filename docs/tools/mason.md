@@ -103,7 +103,7 @@ buildings:
   - name: house
     at: {left: 6, front: 6}
     box: {wide: 7, deep: 5, tall: 4}
-    raised: 1 block on cobblestone
+    foundation: {type: raised, height: 1, block: cobblestone}
     walls: stone bricks
     corners: oak logs
     door: {wall: front, block: oak}
@@ -120,7 +120,7 @@ buildings:
   - name: room
     box: {wide: 5, deep: 3, tall: 3}
     at: {against: house, wall: back right}
-    raised: 1 block on cobblestone
+    foundation: {type: raised, height: 1, block: cobblestone}
     walls: cobblestone
     corners: oak logs
     windows: {per wall: 1, block: glass panes}
@@ -134,7 +134,7 @@ buildings:
 site: 1x1 chunks
 at: 6 from left, 6 from front
 box: 7 wide, 5 deep, 4 tall
-raised: 1 block on cobblestone
+foundation: raised, 1 high, cobblestone
 walls: stone bricks
 corners: oak logs
 door: front, oak
@@ -148,7 +148,7 @@ shed door: front, spruce
 shed roof: shed, spruce
 room box: 5 wide, 3 deep, 3 tall
 room at: against the house, back right
-room raised: 1 block on cobblestone
+room foundation: raised, 1 high, cobblestone
 room walls: cobblestone
 room corners: oak logs
 room windows: 1 per wall, glass panes
@@ -333,7 +333,7 @@ site: 1x1 chunks
 box: 7 wide, 5 deep, 4 tall per storey
 storeys: 2
 stairs: oak
-raised: 1 block on cobblestone
+foundation: raised, 1 high, cobblestone
 walls: stone bricks
 corners: oak logs
 door: front, oak
@@ -551,8 +551,7 @@ whole mapping.
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. `outside at the sides` puts the stairs outside instead, with storeys set back: on each terrace that has a terrace over it, a straight flight against each side of the tier standing on it, climbing from the back toward the front, solid under, to a landing level with the terrace above, the parapet open beside the landing and a door out of the tier under it; the ladder stays the way up inside (`stairs: stone bricks, outside at the sides`; `outside on the left`, `outside`; see [How storeys set back are built](#how-storeys-set-back-are-built)). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. `over the door` lets a straight flight pass over the block just inside a door or in front of a hearth once a stair is 3 rows up (`stairs: spruce, over the door`). Also `climbing to the left`, `over the stairs down`, `top step in the floor`, `on stringers of spruce planks`, `curved`, `with barrels under it, 2 high`, `railed with spruce fence`: see [How shops, taverns and kilns are said](#how-shops-taverns-and-kilns-are-said). `switching back` runs the first storey's flight along the inside of the back wall climbing to the right (`2 from the left` starts it that far in) and each next a row in front, climbing the other way; `from storey 3` starts them there, a stair tower the way up below; each flight is its own storey's rise, so storeys of other heights work, and a set-back tier's flight stays inside its walls (YAML `stairs: {block: stone bricks, switching back: yes, from storey: 3, from the left: 9, top step in the floor: yes}`). |
 | `flight` | `flight: stone bricks, 0 from left, 7 from front, 8 to the right, railed with stone brick wall`; YAML a list of those lines | Optional, once for each flight (in place of the ladder). A flight of stairs from that place in the room (`upstairs` or `on storey 2` from that floor), in legs that each climb a tread a block (`8 to the right`, `5 to the front, 1 to the right`), each tread facing the next; `off to the back` steps off the top that way; `solid under` fills under the treads; `railed with X` sets a rail of that block round the opening above. Three rows over each tread stay clear. |
 | `at` | YAML `at: {left: 2, front: 3}`; line `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck, or on a bridge's deck (`on the bridge`, its floor the deck, its walls on the deck's edges when as big; see [How a second building is built](#how-a-second-building-is-built)). `over the house, back right` stands it over the house and every building that opens into it, a storey on them, its back right corner on their plan's: the roofs below stop round it and a ladder climbs to it (see [How a storey over part of the plan is built](#how-a-storey-over-part-of-the-plan-is-built)). |
-| `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). `set into the ground` carries the podium down into the ground's row too. `stone brick steps` makes the front steps of that block. |
-| `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
+| `foundation` | YAML `foundation: {type: raised, height: 1, block: cobblestone}` or the same keys on lines of their own; line `foundation: raised, 1 high, cobblestone` (sunk, `foundation: sunk, 1 deep`) | Optional. What the box stands on. `type: raised` lifts it onto a solid plinth `height` blocks above the ground, with a step up at the front; `block` is the plinth's block, the theme's `foundation:` block when left out (plain: cobblestone); `set into ground: yes` (line `set into the ground`) carries the podium down into the ground's row too; `steps: stone brick` (line `stone brick steps`) makes the steps of that block's stairs. `type: sunk` sets the box `height` blocks into the ground: the floor is that far below the grass; a sunk foundation has no `block`, `steps` or `set into ground`. `height` is needed either way. (`raised:` and `sunk:` were this word's two old halves: either now stops with a message saying how to write it.) |
 | `cellar` | YAML `cellar: {tall: 3, stairs down: yes}`; line `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder, or with `stairs down` by a flight of stairs along the back wall (`spruce stairs down` of that block; see [How a cellar is built](#how-a-cellar-is-built)). The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls and floor of that block, not the house's walls' and floor's (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:` and `undercroft:` are `cellar:`; a storage vault of chests under a farm is `vault:`. Also `climbing to the left`, `along the left wall`, `railed with spruce fence`, `closed with cobblestone`, its own floor, courses at the foot and top and `dark oak beams at 2 and 5 from left`: see [How shops, taverns and kilns are said](#how-shops-taverns-and-kilns-are-said). |
 | `vault` | `vault: 6 deep` | Optional, in a yard, once. A storage vault dug under the whole site, its walk this many rows under the ground (y -6), its ring of walls on the site's edge of deepslate bricks (`of stone bricks`), a course of the trim (deepslate tiles; `deepslate tile trim`) at the walk and the cornice and a band (polished diorite; `polished diorite band`) between, a floor of polished deepslate on a stone brick slab (`polished deepslate floor`, `stone brick slab`), the slab its ceiling too, under each building's rooms its walls' block. The chests, the stair and the rest are the lines below (see [How a storage vault is built](#how-a-storage-vault-is-built)). |
 | `chest walls` | `chest walls: left 4 to 11, 3 high, frames holding potato, wheat`; YAML a list of those lines | With `vault:`, said once for each run. Chests against that wall of the vault from 4 to 11 along it: two chests, a post of the trim, two chests, each column 3 high (`2 high`) under an item frame (`frames holding ...`, an item in each frame in turn); a run ending 3 blocks or fewer from a corner fills the rest with posts; in front of the chests the walk is sunk a row, an item frame in it under each pair (`strip frames holding sugar, paper`, an item in each in turn), a step up out of it by the last post. `chest wall:` is the same. |
@@ -619,7 +618,7 @@ whole mapping.
 | `woodpile`, `lantern pole`, `drying rack`, `spruce tree` | `woodpile: from 2 to 8 at 9, 2 tall, logs along x`; `lantern pole: at 6 -5, 3 tall`; `drying rack: from -4 to -2 at 2, 2 tall, hung with leather`; `spruce tree: at 3 9, 7 tall` | On a Norse site, each said as often as wanted: the yard's dressing, counted from the hall's corner. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
-after a number may be left out (`raised: 1` is the same).
+after a number may be left out (`storeys: 2 storeys` is `storeys: 2`).
 
 ### How the box is built
 
@@ -657,7 +656,7 @@ gable, hip or shed roof: each stops with a message.
 
 ### How a raised box is built
 
-The plinth fills the box's footprint from the ground up, and the floor is
+`foundation: {type: raised, height: 1}`: the plinth fills the box's footprint from the ground up, and the floor is
 its top layer (the floor's block inside the walls, the plinth's block
 under them). `4 tall` still means 4 blocks of wall above the floor, so
 the whole box and its roof move up. A stair of the plinth's block (or the
@@ -666,7 +665,7 @@ the front, one per block of height.
 
 ### How a sunk box is built
 
-The site gets dirt under its grass, down to the box's floor. The floor is
+`foundation: {type: sunk, height: 1}`: the site gets dirt under its grass, down to the box's floor. The floor is
 that many blocks below the grass, the walls start on it (so the lowest
 wall blocks stand where the grass was), and the inside is dug out. `4
 tall` still counts from the floor, so less of the wall shows above the
@@ -2270,7 +2269,7 @@ a ladder hangs on. A door or window in that wall goes with it.
 
 The two floors must be level ("the room's floor (y = 1) and the house's
 (y = 0) must be level to open into each other: raise one with
-'raised:'"), the two must share a wall ("share no wall to open: stand the
+'foundation: {type: raised, height: 1}'"), the two must share a wall ("share no wall to open: stand the
 room against it"), and a chimney in the wall stops it ("the house's
 chimney stands in the wall between the room and the house"). Either
 building may say it, of the house or of any other building; said by
@@ -2518,7 +2517,7 @@ walls and roof lines, how they look):
 ```
 # scenes/greymantle/greymantle.theme
 stairs: spruce
-raised: on cobblestone
+foundation: cobblestone
 walls: stone bricks, cobblestone at the foot, weathered
 corners: dark oak logs
 floor: smooth stone, spruce upstairs
@@ -2599,8 +2598,8 @@ chimney: deepslate bricks
   windows may be `open` (`windows: open`): that is the windows' block,
   so a house's own `windows: 2 per wall, glass panes` glazes them, and
   `open` in the house's line opens a theme's glass. The words a
-  theme can set: `stairs`, `raised` (its block, `raised: on
-  cobblestone`), `walls`, `corners`, `floor`, `door` (and the balcony's
+  theme can set: `stairs`, `foundation` (the block a raised box stands
+  on, `foundation: cobblestone`), `walls`, `corners`, `floor`, `door` (and the balcony's
   door), `patio`, `balcony` (its fence is the block's wood), `windows`,
   `trim`, `roof` (the tower's and the wing's roof too) and `chimney`.
 
@@ -3170,7 +3169,10 @@ buildings:
     at: {left: 3, front: 3}
     box: {wide: 10, deep: 10, tall: 4}
     storeys: 3
-    raised: 1 block on deepslate bricks
+    foundation:
+      type: raised
+      height: 1
+      block: deepslate bricks
     walls: no foot, deepslate brick band 1 high at every floor
     corners: stone bricks
     floor: polished andesite, stone bricks upstairs, 2 thick, under the roof
@@ -3977,7 +3979,7 @@ its error messages) and how it is built (where its blocks go).
 | `ground.py` | `ground:`: a cliff and water, or a river and its banks (`place_river`, where it lies); `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
 | `plan.py` | `plan:`: the shape of a round or octagonal plan, its wall ring, inside and flat faces, which every word building round the walls asks for (`rim`, `inside`, `faces`), and what a plan can't have yet. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
-| `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
+| `foundation.py` | `foundation:`: raised on a plinth or sunk into the ground, the floor's level, and the steps outside the doors. |
 | `cellar.py` | `cellar:`: the room under the ground floor (or the whole site) and its ladder. |
 | `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs, weathering, corners standing out, and open walls on posts. |
 | `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too, and a cross wing behind the box). |
@@ -12128,3 +12130,36 @@ now writes its 3D files too. The words they took:
 | `palisade:` with `run from A to B` or `ring N across` | yes | One word for the straight module and the village's ring, the same logs, walk and gap. |
 | `walls 4 tall` counting the yard's row | yes | The builders' own number (the wall's top row is 3 on the site): the files read as the designs' constants did. |
 | `deck on row 7` for the watchtower | yes | A site row, as every other line counts. |
+
+### Foundation: one word for raised and sunk
+
+`raised:` and `sunk:` were two words for one thing, where the floor sits,
+and `raised: 1 block on cobblestone` packed its height and block into a
+phrase of its own. They are now one word, `foundation:`, with a key for
+each part, as `roof: {style, block}` and `door: {wall, block}` have:
+
+```yaml
+    foundation:
+      type: raised        # or sunk
+      height: 1
+      block: cobblestone  # raised only; left out, the theme's
+      steps: stone brick  # raised only; left out, the plinth's block
+      set into ground: yes   # raised only
+```
+
+or `foundation: {type: raised, height: 1, block: cobblestone}` on one
+line (as a Mason line, `foundation: raised, 1 high, cobblestone`; a
+sunk one, `foundation: sunk, 1 deep`). A
+theme's line names the block alone: `foundation: cobblestone`. Every
+building file and theme was rewritten to it, and every building builds
+block for block what it built before.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `foundation:` with `type: raised` or `type: sunk` | yes | One word for where the floor sits; a box has one foundation, so "raised or sunk, not both" needs no rule of its own (a second `foundation:` is "already set"). |
+| `height:` needed, with no default | yes | A foundation of no height is no foundation; the file says how far up or down. |
+| `block:`, `steps:` or `set into ground:` on a sunk foundation | no: an error | A sunk box is dug out, its steps cut in the walls' block, so none of them means anything there. |
+| `raised:` and `sunk:` kept as old spellings | no | Each now stops with a message saying how to write it with `foundation:` (and, in a theme, `foundation: cobblestone`). |
+| `height: 1` as `1 high` on a Mason line | yes | Reads back to the same key; `1 block` and `height 1` read too. |
+| a sunk foundation's height as `1 deep` | yes | The line and its label say how far down (`foundation: sunk, 1 deep`); a raised one stays `1 high`. `1 high` still reads on a sunk line. |
+

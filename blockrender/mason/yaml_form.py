@@ -51,7 +51,7 @@ from .reading import MasonError, _err, _hint
 from .roof import OLD_PITCH
 from .theme import LOOKS
 from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, lower_outside_quotes, parse
-from .yaml_parts import PARTS, alias, example, keys as parts_of, split as split_parts
+from .yaml_parts import PARTS, WORDING, alias, example, keys as parts_of, split as split_parts
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
 
 BUILDINGS = 'buildings'
@@ -471,7 +471,7 @@ def _parts_text(src, word, node, parts=None, group=''):
             _err(src, k.line, f"'{name}:' in the {whose} mapping doesn't read: write it like "
                               f"{example(word, name, parts)}")
         out += got
-    return ', '.join(out)
+    return WORDING.get(word, str)(', '.join(out)) if parts is None else ', '.join(out)
 
 
 def _form_text(src, word, node, written):

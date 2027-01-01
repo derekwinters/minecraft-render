@@ -28,7 +28,10 @@ buildings:
   - name: house
     at: {left: 1, front: 14}           # design choice: nave x 1..8, tower x 9..13
     box: {wide: 8, deep: 11, tall: 6}  # design choice: the nave, one tall storey; even, so the double door is centred
-    raised: 1 block on cobblestone     # design choice
+    foundation:                        # design choice
+      type: raised
+      height: 1
+      block: cobblestone
     walls:
       block: stone bricks
       foot: cobblestone

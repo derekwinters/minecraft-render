@@ -862,7 +862,7 @@ def _labels(b, view):
                      else (x.x0, x.top + 0.5, (x.z0 + x.z1 + 1) / 2), side='left'))
     if pl is not None:
         if view == 'iso' or (view == 'front' and not b.patio):   # a patio hides it from the front
-            out.append(L(line(b, 'raised'),
+            out.append(L(line(b, 'foundation'),
                          (x.x1 + 0.5, 0.7, x.z0) if view == 'front' else (x.x0, x.base / 2, x.z0 + 1.5),
                          side='right' if view == 'front' else 'left'))
         sx, sy, sz = b.steps[-1]                      # the lowest step
@@ -907,7 +907,7 @@ def _labels(b, view):
     if x.cellar and not top:                          # behind the dirt at the site's front edge
         out.append(L(line(b, 'cellar', 'its walls on the site\'s edge' if x.cellar_whole else 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
     if b.sunk and not top:                            # aim above the grass, where the leader shows
-        out.append(L(line(b, 'sunk', 'the walls start below the grass'),
+        out.append(L(line(b, 'foundation', 'the walls start below the grass'),
                      (x.x1 + 0.5 if view == 'front' else x.x1 - 0.5, 0.4, x.z0), side='right'))
     if b.door and not (top and roof is not None):   # under the eaves from above
         # the back door shows from behind; a side door from its own side, in the iso view
@@ -1612,14 +1612,14 @@ def upper_labels(b):
 COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Panels: recessed', 'walls'), ('Belfry openings:', 'roof'), ('Drum rings:', 'roof'), ('Between the columns', 'windows'), ('Slit at row', 'windows'), ('Open slits ', 'windows'), ('Slits ', 'windows'), ('Frontispiece arch ring:', 'frontispiece'), ('Frontispiece parapet:', 'frontispiece'),
             ('Window at row', 'windows'), ('2 up:', 'windows'), ('3 up:', 'windows'), ('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
-            ('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
+            ('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'foundation'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
-            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),
+            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'foundation'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Stairs down', 'cellar'), ('Ladder up', 'storeys'),
-            ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
+            ('Plinth', 'foundation'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Top stair in view', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),

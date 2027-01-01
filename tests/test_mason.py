@@ -204,22 +204,22 @@ class Step4Raised(unittest.TestCase):
         self.assertNotIn((6, 0, box.z0 - 1), w)
 
     def test_two_high_has_two_steps(self):
-        b = compile_text(BOX + 'raised: 2 blocks\n')
+        b = compile_text(BOX + 'foundation: raised, 2 high\n')
         self.assertEqual((b.plinth.height, b.plinth.block, b.box.base), (2, 'cobblestone', 2))
         self.assertEqual(b.world.get(7, 1, 4).name, 'cobblestone_stairs')
         self.assertEqual(b.world.get(7, 0, 3).name, 'cobblestone_stairs')
         self.assertEqual(b.world.get(7, 0, 4).name, 'cobblestone')        # solid under the top step
 
-    def test_raised_spellings(self):
-        for said in ('1 block on cobblestone', '1, cobblestone', '1 on cobblestone',
-                     'cobblestone, 1', '1', '1 block'):
-            p = compile_text(BOX + f'raised: {said}\n').plinth
+    def test_foundation_spellings(self):
+        for said in ('raised, 1 high, cobblestone', 'cobblestone, 1 high, raised', 'raised, 1 block, on cobblestone',
+                     'type raised, height 1', 'raised, 1', 'raised, 1 high'):
+            p = compile_text(BOX + f'foundation: {said}\n').plinth
             self.assertEqual((p.height, p.block), (1, 'cobblestone'), said)
-        self.assertEqual(compile_text(BOX + 'raised: 2 blocks on stone bricks\n').plinth.block,
+        self.assertEqual(compile_text(BOX + 'foundation: raised, 2 high, stone bricks\n').plinth.block,
                          'stone_bricks')
 
     def test_plinth_without_stairs_uses_the_block(self):
-        b = compile_text(BOX + 'raised: 1, glass\n')
+        b = compile_text(BOX + 'foundation: raised, 1 high, glass\n')
         self.assertEqual(b.world.get(7, 0, 4).name, 'glass')
 
 
@@ -289,14 +289,14 @@ class Step6DoorAndWindows(unittest.TestCase):
         self.assertEqual(changed, {(7, 1, 5), (7, 2, 5)} | set(self.b.windows.cells))
 
     def test_sunk_door_gets_a_step_down(self):
-        b = compile_text(BOX + 'sunk: 1\ndoor: front\n')
+        b = compile_text(BOX + 'foundation: sunk, 1 deep\ndoor: front\n')
         self.assertEqual(b.door.at['front'][:2], (7, -1))
         step = b.world.get(7, -1, 4)                       # where the grass was
         self.assertEqual((step.name, step.get('facing')), ('stone_brick_stairs', '-z'))
         self.assertEqual(b.world.get(6, -1, 4).name, 'grass_block')
 
     def test_two_blocks_sunk_two_steps(self):
-        b = compile_text(BOX + 'sunk: 2\ndoor: front\n')
+        b = compile_text(BOX + 'foundation: sunk, 2 deep\ndoor: front\n')
         self.assertEqual(b.world.get(7, -2, 4).name, 'stone_brick_stairs')
         self.assertEqual(b.world.get(7, -1, 3).name, 'stone_brick_stairs')
         self.assertNotIn((7, -1, 4), b.world)               # dug out over the lower step
@@ -442,13 +442,13 @@ class Step9Patio(unittest.TestCase):
         self.assertEqual(b.steps, [])
 
     def test_two_blocks_raised_deck_on_solid_plinth_two_steps(self):
-        b = compile_text(BOX + 'raised: 2 blocks\npatio: 2 deep\n')
+        b = compile_text(BOX + 'foundation: raised, 2 high\npatio: 2 deep\n')
         self.assertEqual(b.world.get(4, 1, 3).name, 'oak_planks')
         self.assertEqual(b.world.get(4, 0, 3).name, 'cobblestone')
         self.assertEqual(b.steps, [(7, 1, 2), (7, 0, 1)])
 
     def test_sunk_patio_is_dug_out_with_steps_up(self):
-        b = compile_text(BOX + 'sunk: 1\npatio: 2 deep, spruce planks\n')
+        b = compile_text(BOX + 'foundation: sunk, 1 deep\npatio: 2 deep, spruce planks\n')
         self.assertEqual(b.world.get(4, -2, 3).name, 'spruce_planks')
         self.assertNotIn((4, -1, 3), b.world)                            # dug out
         step = b.world.get(7, -1, 2)
@@ -661,7 +661,7 @@ class Step12Wing(unittest.TestCase):
         self.assertNotIn((6, 0, 7), b.world)                                # opened on the left
 
     def test_wing_on_a_raised_two_storey_house(self):
-        b = compile_text(BOX + 'raised: 1\nstoreys: 2\nwing: right, 4 wide, 5 deep\nwindows: 1 per wall\n')
+        b = compile_text(BOX + 'foundation: raised, 1 high\nstoreys: 2\nwing: right, 4 wide, 5 deep\nwindows: 1 per wall\n')
         wb = b.wing.box
         self.assertEqual(b.world.get(wb.x1, 0, wb.z0).name, 'cobblestone')  # on the plinth
         self.assertEqual(b.world.get(wb.x0 + 2, 5, wb.z0 + 2).name, 'oak_planks')   # a floor between
@@ -749,7 +749,7 @@ class Step13WingDoorAndWindows(unittest.TestCase):
         self.assertIn((6, 7, 9), b.windows.cells)                           # the upper storey keeps it
 
     def test_wing_door_on_a_raised_house_gets_a_step(self):
-        b = compile_text(BOX + 'raised: 1\nwing: right, 4 wide, 3 deep\ndoors: wing front, spruce\n')
+        b = compile_text(BOX + 'foundation: raised, 1 high\nwing: right, 4 wide, 3 deep\ndoors: wing front, spruce\n')
         self.assertEqual(b.door.cells, [(10, 1, 7)])
         self.assertEqual(b.world.get(10, 0, 6).name, 'cobblestone_stairs')
         self.assertEqual(b.world.get(5, 1, 5).name, 'stone_bricks')    # no front door: wall
@@ -849,7 +849,7 @@ class RefinementAfterStep14(unittest.TestCase):
         self.assertEqual(b.door.places, ['wing front'])
 
     def test_count_lines(self):
-        self.assertEqual(compile_text(BOX + 'sunk: 2 blocks\nstoreys: 2 storeys\n').sunk, 2)
+        self.assertEqual(compile_text(BOX + 'foundation: sunk, 2 deep\nstoreys: 2 storeys\n').sunk, 2)
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'storeys: 2 floors\n')
         self.assertIn("like 'storeys: 2'", str(cm.exception))
@@ -902,7 +902,7 @@ class Step16BackDoor(unittest.TestCase):
         self.assertEqual(back, [(5, 2, 9), (9, 2, 9)])
 
     def test_sunk_back_door_has_a_step_cut_up(self):
-        b = compile_text(BOX + 'sunk: 1\ndoors: front, back\n')
+        b = compile_text(BOX + 'foundation: sunk, 1 deep\ndoors: front, back\n')
         step = b.world.get(7, -1, 10)
         self.assertEqual((step.name, step.props['facing']), ('stone_brick_stairs', '+z'))
         self.assertEqual(b.world.get(7, -1, 11).name, 'grass_block')   # one step up to the grass
@@ -920,7 +920,7 @@ class Step16BackDoor(unittest.TestCase):
 
     def test_no_room_behind(self):
         with self.assertRaises(MasonError) as cm:
-            compile_text(BOX + 'at: 2 from left, 11 from front\nraised: 1\ndoors: front, back\n')
+            compile_text(BOX + 'at: 2 from left, 11 from front\nfoundation: raised, 1 high\ndoors: front, back\n')
         self.assertIn('back step', str(cm.exception))
 
 
@@ -988,7 +988,7 @@ class Step18RoofedPatio(unittest.TestCase):
         self.assertEqual(changed(nine.world, self.b.world), expect)
 
     def test_one_storey_meets_the_eaves(self):
-        b = compile_text(BOX + 'raised: 1\nroof: gable\npatio: front, 3 deep, roofed\n')
+        b = compile_text(BOX + 'foundation: raised, 1 high\nroof: gable\npatio: front, 3 deep, roofed\n')
         self.assertEqual(b.patio.roof_y, (3, 4))        # the top row is the gable's front eave row
         self.assertEqual(b.world.get(7, 4, 4).name, 'oak_stairs')
         self.assertEqual(b.world.get(4, 1, 2).name, 'oak_fence')
@@ -1049,7 +1049,7 @@ class Step19SideDoor(unittest.TestCase):
         self.assertFalse([p for p in self.b.windows.cells if p[0] == 4])
 
     def test_right_door_and_sunk_step(self):
-        b = compile_text('box: 7 wide, 9 deep, 4 tall\nsunk: 1\ndoors: right\nwindows: 2 per wall\n')
+        b = compile_text('box: 7 wide, 9 deep, 4 tall\nfoundation: sunk, 1 deep\ndoors: right\nwindows: 2 per wall\n')
         x, y, z = b.door.at['right']
         self.assertEqual((x, z), (b.box.x1, 7))
         self.assertEqual(b.world.get(x, 0, z).props['facing'], '+x')
@@ -1072,7 +1072,7 @@ class Step19SideDoor(unittest.TestCase):
 
     def test_errors(self):
         for text, said in ((BOX + 'wing: right, 4 wide, 3 deep\ndoors: right\n', 'shared with the wing'),
-                           (BOX + 'at: 0 from left, 4 from front\nraised: 1\ndoors: left\n', 'left step'),
+                           (BOX + 'at: 0 from left, 4 from front\nfoundation: raised, 1 high\ndoors: left\n', 'left step'),
                            (BOX + 'doors: wing left\n', 'front, back, left or right wall')):
             with self.assertRaises(MasonError) as cm:
                 compile_text(text)
@@ -1108,7 +1108,7 @@ class Step20BalconyOnPosts(unittest.TestCase):
         self.assertEqual(changed(eight.world, self.b.world), expect)
 
     def test_over_the_patio_unchanged_and_posts_on_the_deck(self):
-        base = BOX + 'raised: 1\nstoreys: 2\npatio: front\n'
+        base = BOX + 'foundation: raised, 1 high\nstoreys: 2\npatio: front\n'
         plain = compile_text(base + 'balcony: oak\n')
         self.assertEqual(plain.balcony.posts, [])
         posts = compile_text(base + 'balcony: oak, on posts\n')
@@ -1301,7 +1301,7 @@ class Step23Cellar(unittest.TestCase):
         self.assertEqual(compile_text(BOX + 'cellar: 2 blocks tall\n').box.cellar, 2)
 
     def test_errors(self):
-        for text, said in (('sunk: 1\ncellar: 3 tall\n', 'sunk or have a cellar, not both'),
+        for text, said in (('foundation: sunk, 1 deep\ncellar: 3 tall\n', 'sunk or have a cellar, not both'),
                            ('cellar: deep\n', "like 'cellar: 3 tall'")):
             with self.assertRaises(MasonError) as cm:
                 compile_text(BOX + text)
@@ -1399,7 +1399,7 @@ class Step25BaseCourse(unittest.TestCase):
 
 class RefinementAfterStep25(unittest.TestCase):
     def test_a_sunk_box_has_its_foot_at_the_grass(self):
-        b = compile_text(BOX.replace('stone bricks', 'stone bricks, cobblestone at the foot') + 'sunk: 1\n')
+        b = compile_text(BOX.replace('stone bricks', 'stone bricks, cobblestone at the foot') + 'foundation: sunk, 1 deep\n')
         self.assertEqual(b.world.get(4, 0, 5).name, 'cobblestone')    # the lowest row that shows
         self.assertEqual(b.world.get(4, -1, 5).name, 'stone_bricks')  # below the grass
 
@@ -1655,14 +1655,14 @@ class Step31DoubleDoor(unittest.TestCase):
         self.assertEqual(diff, door | gone | {(6, 0, 4), (6, 3, 5)})   # the window at x = 5, a step, a lintel
 
     def test_centred_on_an_even_wall_and_every_place(self):
-        b = compile_text('box: 8 wide, 6 deep, 4 tall\nraised: 1\ndoors: front, back and left, 2 wide\n')
+        b = compile_text('box: 8 wide, 6 deep, 4 tall\nfoundation: raised, 1 high\ndoors: front, back and left, 2 wide\n')
         self.assertEqual(b.door.cells, [(7, 1, 5), (8, 1, 5), (7, 1, 10), (8, 1, 10), (4, 1, 7), (4, 1, 8)])
         self.assertEqual(len(b.steps), 6)
         self.assertEqual([b.world.get(4, 1, z).props['hinge'] for z in (7, 8)], ['right', 'left'])
         self.assertEqual([b.world.get(x, 1, 10).props["hinge"] for x in (7, 8)], ['right', 'left'])
 
     def test_with_a_patio_the_steps_are_under_the_pair(self):
-        b = compile_text(BOX + 'raised: 1\npatio: front\ndoor: front, 2 wide\n')
+        b = compile_text(BOX + 'foundation: raised, 1 high\npatio: front\ndoor: front, 2 wide\n')
         self.assertEqual(b.steps, [(6, 0, 1), (7, 0, 1)])
 
     def test_words(self):
@@ -2291,7 +2291,7 @@ class Step43Porch(unittest.TestCase):
         self.assertEqual(self.b.steps, [(8, 0, 2)])
 
     def test_words(self):
-        two = 'box: 7 wide, 5 deep, 4 tall\nraised: 1\n'
+        two = 'box: 7 wide, 5 deep, 4 tall\nfoundation: raised, 1 high\n'
         b = compile_text(two + 'patio: 2 deep, oak, covered with spruce, railed with oak fence\n')
         self.assertEqual((b.patio.roof_block, b.patio.fence), ('spruce_stairs', 'oak_fence'))
         b = compile_text(two + 'patio: 2 deep, birch, roofed, fenced with spruce\n')
@@ -2311,7 +2311,7 @@ class Step43Porch(unittest.TestCase):
 
 class RefinementAfterStep43(unittest.TestCase):
     def test_porch_is_patio(self):
-        box = 'box: 7 wide, 5 deep, 4 tall\nraised: 1\n'
+        box = 'box: 7 wide, 5 deep, 4 tall\nfoundation: raised, 1 high\n'
         a, b = compile_text(box + 'porch: 2 deep, roofed\n'), compile_text(box + 'patio: 2 deep, roofed\n')
         self.assertEqual(list(a.world.items()), list(b.world.items()))
         self.assertTrue(compile_text(box + 'patio: oak, with a roof, with railings\n').patio.railed)
@@ -4123,7 +4123,7 @@ class Step74PatioAtASide(unittest.TestCase):
 
     def test_errors(self):
         for said, msg in (('back', 'at the front or at one side'), ('left and right', 'at one side'),
-                          ('left, 3 deep\nraised: 1', 'a raised box'), ('left\nwing: left, 3 wide, 3 deep', 'the wing'),
+                          ('left, 3 deep\nfoundation: raised, 1 high', 'a raised box'), ('left\nwing: left, 3 wide, 3 deep', 'the wing'),
                           ('right\nchimney: right', 'the chimney'), ('left, 9 deep', 'no room on the site')):
             with self.subTest(said), self.assertRaises(MasonError) as cm:
                 compile_text(BOX + f'patio: {said}\n')
@@ -4555,7 +4555,7 @@ class Step82ByTheLotCorner(unittest.TestCase):
         self.assertEqual((b.box.x0, b.box.z0), (10, 10))           # no roof, no eaves: on the lane's edge
 
     def test_room_for_a_patio_steps_and_a_chimney(self):
-        b = compile_text('box: 4 wide, 4 deep, 3 tall\nraised: 1\npatio: front, 2 deep\nchimney: left\n'
+        b = compile_text('box: 4 wide, 4 deep, 3 tall\nfoundation: raised, 1 high\npatio: front, 2 deep\nchimney: left\n'
                          'at: front left\n')
         self.assertEqual((b.box.x0, b.box.z0), (1, 3))             # the chimney; the patio and a step
 
@@ -4660,7 +4660,7 @@ class Step83OpenToTheHouse(unittest.TestCase):
         for text, said in ((base + 'room at: 0 from left, 0 from front\nroom open to: house\n', 'share no wall'),
                            (base + 'room at: against the house, back\nroom open to: hose\n', "Did you mean 'house'?"),
                            (base + 'room at: against the house, back\nroom open to: room\n', "can't open into itself"),
-                           (base + 'room at: against the house, back\nroom raised: 1\nroom open to: house\n',
+                           (base + 'room at: against the house, back\nroom foundation: raised, 1 high\nroom open to: house\n',
                             'must be level'),
                            (base + 'room at: against the house, back\nroom open to:\n', 'needs something'),
                            ('box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 5 from front\nchimney: back, with a hearth\n'
@@ -5203,7 +5203,7 @@ class Step94BatteredFoot(unittest.TestCase):
         for text, msg in (('box: 9 wide, 5 deep, 4 tall\nwalls: battered, battered 3 high\n', 'once'),
                           ('box: 9 wide, 9 deep, 4 tall\nplan: round\nwalls: battered\nroof: flat, oak\n',
                            'square box'),
-                          ('box: 9 wide, 5 deep, 4 tall\nsunk: 1 block\nwalls: battered\n', 'on the ground'),
+                          ('box: 9 wide, 5 deep, 4 tall\nfoundation: sunk, 1 deep\nwalls: battered\n', 'on the ground'),
                           ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\ntower: front left, 3 wide, 3 storeys, '
                            'battered\n', "tower's foot")):
             with self.subTest(text), self.assertRaises(MasonError) as cm:
@@ -5631,16 +5631,16 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'roof: gabel, oak\n', 'house.mason:4:', "Did you mean 'gable'")
 
     def test_raised_needs_a_height(self):
-        self.check(BOX + 'raised: cobblestone\n', 'house.mason:4:', 'how high')
+        self.check(BOX + 'foundation: raised, cobblestone\n', 'house.mason:4:', 'how high')
 
     def test_no_room_for_the_step(self):
-        self.check(BOX + 'at: 2 from left, 0 from front\nraised: 1\n', 'house.mason:5:', 'front step')
+        self.check(BOX + 'at: 2 from left, 0 from front\nfoundation: raised, 1 high\n', 'house.mason:5:', 'front step')
 
-    def test_raised_and_sunk(self):
-        self.check(BOX + 'raised: 1\nsunk: 1\n', 'house.mason:5:', 'raised or sunk, not both')
+    def test_one_foundation(self):
+        self.check(BOX + 'foundation: raised, 1 high\nfoundation: sunk, 1 deep\n', 'house.mason:5:', 'already set')
 
     def test_sunk_words(self):
-        self.check(BOX + 'sunk: deep\n', 'house.mason:4:', "like 'sunk: 1'")
+        self.check(BOX + 'foundation: sunk, deep\n', 'house.mason:4:', "no block called 'deep'")
 
     def test_door_only_in_front(self):
         self.check(BOX + 'door: wing back, oak\n', 'house.mason:4:', 'front, back, left or right wall')

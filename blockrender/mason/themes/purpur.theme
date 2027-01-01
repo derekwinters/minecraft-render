@@ -4,7 +4,7 @@
 # made of when a house's own file doesn't; a block in the house's file
 # wins. The roof is steep.
 stairs: birch
-raised: on end stone bricks
+foundation: end stone bricks
 walls: purpur block, end stone bricks at the foot
 corners: end stone bricks
 floor: birch

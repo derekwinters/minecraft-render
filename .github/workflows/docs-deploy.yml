@@ -5,7 +5,7 @@ name: Deploy docs
 # tools on the commit being deployed, so improving a render tool regenerates
 # every picture on the site. Renders are never committed to main.
 #
-# render (contents: read)  -> render.yml on every style, uploads renders
+# render (contents: read)  -> render.yml on every style (4 shards, merged), uploads renders
 # build  (contents: read)  -> build-docs --strict from those renders, uploads site
 # publish (contents: write) -> ghp-import the site onto gh-pages and push
 #
@@ -36,6 +36,9 @@ jobs:
     uses: ./.github/workflows/render.yml
     with:
       styles: all
+      # Four runners, each rendering a balanced share of the scenes; any failed
+      # shard fails the merge, so nothing is published.
+      shards: 4
       # Empty: one scene per runner core.
       jobs: ''
       keep-going: false

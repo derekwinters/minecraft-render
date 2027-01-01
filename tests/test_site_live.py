@@ -76,7 +76,20 @@ class TestBuild(unittest.TestCase):
         self.assertIn(HOUSE, names)
         self.assertIn('scenes/greymantle/bakery/bakery.mason.yaml', names)
         self.assertFalse([n for n in names if n.startswith('blockrender/tools/') or '__pycache__' in n
-                          or not n.endswith(('.py', '.theme', '.mason', '.mason.yaml', '.mason.yml'))])
+                          or not n.endswith(('.py', '.theme', '.mason', '.mason.yaml', '.mason.yml',
+                                             '.variant.toml'))])
+        # every building a module page links to, with its folder's themes and the files it stamps
+        self.assertIn('scenes/colour-themes/azurhold/azurhold.theme', names)
+        self.assertIn('scenes/palespire/castle/tower.mason.yaml', names)
+        self.assertIn('scenes/greymantle/farmhouse_ranch/cottage_white_pale_oak.variant.toml', names)
+        self.assertFalse([n for n in names if n.startswith('scenes/') and n.endswith('.py')])
+
+    def test_folder_themes(self):
+        ft = self.manifest['folder_themes']
+        with open(os.path.join(REPO, 'scenes', 'colour-themes', 'azurhold', 'azurhold.theme'), encoding='utf-8') as f:
+            self.assertEqual(ft['scenes/colour-themes/azurhold'], {'azurhold': f.read()})
+        self.assertIn('harbour', ft['scenes/examples/mason'])
+        self.assertNotIn('scenes/greymantle', ft)                 # a style's own: in theme_texts
 
     def test_same_files_same_bytes(self):
         again = site_live.build(REPO, EXAMPLES)
@@ -141,6 +154,94 @@ class TestBuild(unittest.TestCase):
     def test_bad_example_fails(self):
         with self.assertRaises(FileNotFoundError):
             site_live.build(REPO, ['scenes/examples/mason/no_such_step.mason'])
+
+
+def decode_share(code):
+    """A share-link code -> its JSON, as designs.js decodeShare reads it."""
+    import base64
+    import zlib
+    fmt, kind, data = re.fullmatch(r'(\d+)([zj])\.([A-Za-z0-9_-]+)', code).groups()
+    raw = base64.urlsafe_b64decode(data + '=' * (-len(data) % 4))
+    return int(fmt), json.loads(zlib.decompress(raw, -15) if kind == 'z' else raw)
+
+
+class TestShareCode(unittest.TestCase):
+    """site_live.share_code: the links the Styles pages give each Mason
+    building to open it in the live editor (docs/tools/site-pages.md)."""
+
+    BAKERY = 'scenes/greymantle/bakery/bakery.mason.yaml'
+
+    def test_round_trip(self):
+        text = yaml_of(self.BAKERY)
+        code = site_live.share_code('Bakery ✓', text, self.BAKERY)
+        self.assertTrue(code.startswith('1z.'))
+        self.assertNotIn('=', code)
+        fmt, o = decode_share(code)
+        self.assertEqual(fmt, site_live.SHARE_FORMAT)
+        self.assertEqual(o, {'v': 1, 'n': 'Bakery ✓', 'b': text, 'f': self.BAKERY, 't': ''})
+        self.assertEqual(code, site_live.share_code('Bakery ✓', text, self.BAKERY))   # deterministic
+
+    def test_format_is_the_pages(self):
+        with open(os.path.join(REPO, 'docs', 'mason', 'live', 'designs.js'), encoding='utf-8') as f:
+            js = f.read()
+        self.assertEqual(int(re.search(r'export const FORMAT = (\d+);', js)[1]), site_live.SHARE_FORMAT)
+
+    def test_the_pages_decoder_opens_it(self):
+        """designs.js decodeShare, run in Node, reads the code back."""
+        import shutil
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('node is not installed')
+        text = yaml_of(self.BAKERY)
+        code = site_live.share_code('Bakery ✓', text, self.BAKERY)
+        js = os.path.join(REPO, 'docs', 'mason', 'live', 'designs.js')
+        script = ('const { decodeShare } = await import(process.argv[1]);'
+                  'console.log(JSON.stringify(await decodeShare(process.argv[2])));')
+        r = subprocess.run([node, '--input-type=module', '-e', script, 'file://' + js, code],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = json.loads(r.stdout)
+        self.assertEqual(got['name'], 'Bakery ✓')
+        self.assertEqual(got['content'], {'building': text, 'file': self.BAKERY, 'title': '', 'theme': '',
+                                          'themeName': '', 'themeText': None})
+
+    def test_every_linked_building_builds_from_the_bundle_as_here(self):
+        """Each Mason building a module page links to, compiled from the
+        editor's bundle the way the worker compiles it (its text as
+        building.mason.yaml, in its file's folder), gives the same blocks as
+        compiled in the repository: the bundle holds every theme and file it
+        needs."""
+        from blockrender import style as B
+        from blockrender.tools.site import mason_titles
+        linked = sorted({p for b in B.discover(REPO) for g in b.modules for p, _ in mason_titles(g)
+                         if p.endswith(site_live.LINKABLE)})
+        self.assertGreater(len(linked), 200)
+        script = textwrap.dedent('''
+            import hashlib, json, os, sys
+            sys.path.insert(0, os.getcwd())
+            from blockrender.mason import compile_text
+            out = {}
+            for f in json.loads(sys.argv[1]):
+                with open(os.path.join(sys.argv[2], f), encoding='utf-8') as fh:
+                    text = fh.read()
+                try:
+                    b = compile_text(text, 'building.mason.yaml', os.path.join(os.getcwd(), os.path.dirname(f)))
+                except Exception as e:
+                    out[f] = f'{type(e).__name__}: {e}'
+                    continue
+                blocks = sorted((p, b.name, sorted(map(str, b.props.items()))) for p, b in b.world.blocks.items())
+                out[f] = hashlib.sha256(repr(blocks).encode()).hexdigest()
+            print(json.dumps(out))
+        ''')
+        with tempfile.TemporaryDirectory() as tmp:
+            zipfile.ZipFile(io.BytesIO(site_live.zip_bytes(site_live.bundle_files(REPO)))).extractall(tmp)
+            got = {}
+            for name, cwd in (('bundle', tmp), ('repo', REPO)):
+                r = subprocess.run([sys.executable, '-c', script, json.dumps(linked), REPO],
+                                   capture_output=True, text=True, cwd=cwd)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                got[name] = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual({f: h for f, h in got['bundle'].items() if h != got['repo'][f]}, {})
 
 
 class TestGlue(unittest.TestCase):

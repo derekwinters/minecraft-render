@@ -44,8 +44,7 @@ class LothrasInteriorsTest(unittest.TestCase):
         cls.K = _load('citykit')
         cls.I = _load('lothras_interiors')
         cls.armory = _load('lothras_armory')
-        M, t = cls.K.load_mountain()
-        cls.w, cls.a, cls.towers = cls.city.build_city(M, t)
+        _, cls.w, cls.a, cls.towers = _load('citycache').load_city()   # one build, shared
         cls.idx = cls.I.Index(cls.w)
         cls.needles = [('central', cls.a)] + [(name, ta) for name, (p, spec, ta) in cls.towers.items()]
         cls.interiors = [(name, b) for name, n in cls.needles for b in n['buildings'] if 'interior' in b]

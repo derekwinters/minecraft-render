@@ -36,6 +36,7 @@ import os
 import re
 
 from .doors import door_block
+from .foundation import read_theme_foundation
 from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
 from .roof import read_pitch, roof_block
 from .swap import read_swap, swap_blocks, swapped_text
@@ -47,7 +48,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 PLACES = (os.path.join(ROOT, 'scenes', '*'), os.path.join(HERE, 'themes'))
 LOOKS = {                 # the words a theme can set, in the order of the word table, and how each is read
     'stairs': _stair_block,
-    'raised': lambda src, n, value: _block(src, n, value.removeprefix('on ')),   # 'on cobblestone'
+    'foundation': read_theme_foundation,   # 'cobblestone': what a raised box stands on
     'walls': read_walls,
     'corners': _block,
     'floor': read_floor,
@@ -59,7 +60,7 @@ LOOKS = {                 # the words a theme can set, in the order of the word 
     'roof': roof_block,
     'chimney': _block,
 }
-EXAMPLE = {'raised': 'on cobblestone', 'corners': 'oak logs', 'stairs': 'spruce', 'door': 'dark oak',
+EXAMPLE = {'foundation': 'cobblestone', 'corners': 'oak logs', 'stairs': 'spruce', 'door': 'dark oak',
            'patio': 'spruce', 'balcony': 'spruce', 'windows': 'glass panes', 'trim': 'polished diorite',
            'roof': 'deepslate tiles', 'chimney': 'cobblestone'}   # a block for each, for messages
 MARKS = {'walls': ('weathered', WEATHERED)}   # how a part looks, the one mark a theme may carry on a

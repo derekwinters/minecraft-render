@@ -7,7 +7,9 @@ buildings:
     box: {wide: 7, deep: 5, tall per storey: 4}
     storeys: 2
     stairs: yes
-    raised: 1 block
+    foundation:
+      type: raised
+      height: 1
     door: front
     patio: {wall: front, deep: 3}
     balcony: front

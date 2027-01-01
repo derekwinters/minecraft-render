@@ -356,7 +356,10 @@ async function main() {
   showTab('building');
 
   // ---- the theme in the Theme tab
-  const themeText = name => (S.example && S.example.themes && S.example.themes[name]) ?? manifest.theme_texts[name];
+  // Mason's order: the building's folder (an example's themes, or the folder's, for a building
+  // opened by a module page's link), then the shared themes
+  const themeText = name => (S.example && S.example.themes && S.example.themes[name]) ??
+    ((manifest.folder_themes || {})[S.file.replace(/\/[^/]*$/, '')] || {})[name] ?? manifest.theme_texts[name];
   function themeLabel() {
     $('ml-theme-name').textContent = T.name + (T.edited ? ' (edited)' : '');
     $('ml-theme-reset').hidden = S.tab !== 'theme' || !T.edited;
