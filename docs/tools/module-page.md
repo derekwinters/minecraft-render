@@ -14,7 +14,9 @@ demo) is a whole-style render on its style or city page instead
 consistency check `python -m blockrender.tools site-check` holds every
 module page to the sections below (C1) and fails when a Mason building is
 shown any other way (C3); it skips the dwarven style for now, which may be
-redone.
+redone. It also fails when a module has no Mason building the live editor
+can open (C6, the dwarven style included), apart from the Python-only
+modules it lists by name.
 
 Nobody writes these pages: the [site generator](site-pages.md) builds them
 from the module's `[[module]]` table in its
@@ -28,7 +30,7 @@ contract, `module_page()` in `blockrender/tools/site.py` implements it.
 
 | # | Section | Heading | What goes in it | Source |
 |---|---|---|---|---|
-| 1 | Title and summary | the page title | The module title and its one-line summary, then, when the module has a Mason building the live editor can open (a `.mason.yaml`; its own, else a variant's), an **Open in the live editor** button that opens it there (see [Site pages: Links to the live editor](site-pages.md#links-to-the-live-editor)). | `title`, `summary`, `mason` or the Mason files in `scene` |
+| 1 | Title and summary | the page title | The module title and its one-line summary, then, when the module has a Mason building the live editor can open (a `.mason.yaml`; its own, else a variant's), an **Open in the live editor** button that opens it there (see [Site pages: Links to the live editor](site-pages.md#links-to-the-live-editor)). Every module must have one: `site-check` (C6) fails otherwise, except for the Python-only modules it lists by name, a list that may only shrink. | `title`, `summary`, `mason` or the Mason files in `scene` |
 | 2 | Hero | none | The headline render, full width. | `hero` (default: the first image) |
 | 3 | Views | `## Views` | Exterior views: isometric views, elevations, the module in its setting, comparison sheets. | `outputs` of kind `view` |
 | 4 | Plans | `## Plans` | Floor plans and top views, one per level. | `outputs` of kind `plan` |

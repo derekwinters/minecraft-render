@@ -178,6 +178,17 @@ reads the hand-written pages, and fails with one line per problem:
   overview), and each render it shows is one its group declares, as a link
   to that group's page:
   `[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`.
+- C6. Every module has a Mason building the live editor can open (a
+  `.mason.yaml` among its own or its variants' Mason files), so its page
+  has an **Open in the live editor** link
+  ([Links to the live editor](#links-to-the-live-editor)). This is checked
+  in every style and city, the dwarven style included. The only exceptions
+  are the modules still built in Python alone, listed by name in
+  `PYTHON_ONLY` in `blockrender/tools/site_check.py` (the dwarven bridge,
+  five highneedle modules and four palespire ones). That list may only
+  shrink: a new module is written in Mason, and an entry whose module now
+  has a Mason building, or no longer exists, fails the check until it is
+  removed.
 
 One named exception, `EXCLUDED_STYLES` in `blockrender/tools/site_check.py`:
 the dwarven style may be redone, so the check skips it for now. C3 has no
@@ -477,7 +488,9 @@ page (`../../../mason/editor/#design=...`, `editor.html` without
 
 A file the editor can't open gets no link: a `.variant.toml` (a building
 and its changes) and Mason lines (`.mason`). A module built only in Python
-(no Mason file) has neither the button nor the link.
+(no Mason file) has neither the button nor the link; the consistency check
+(C6) allows that only for the modules in its `PYTHON_ONLY` list, which may
+only shrink.
 
 ## Python API
 
