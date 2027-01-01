@@ -21,7 +21,10 @@ put too many things close together with no room to walk", with good, themed ligh
   holds the upper shops and the tea house;
 - every cell a player stands on, both levels, the flights and every shop, has block light
   lothras_interiors.MIN_LIGHT or more;
-- every block is a Bedrock block (villagers and item frames are entities, placed by hand).
+- every block is a Bedrock block (villagers and item frames are entities, placed by hand);
+- the export loads straight into the built city: in its .mcstructure tiles every cell of the box outside the market
+  tier's disc is structure void (the lowest ring round the hall is left as it is), every empty cell inside is air
+  (the old hall is cleared), and the pack's functions load every tile, 95 lower for a Flat world.
 """
 import importlib
 import math
@@ -303,6 +306,57 @@ class LothrasBazaarTest(unittest.TestCase):
                     if c.issue:
                         bad.add((bl.name, c.issue))
         self.assertEqual(sorted(bad), [])
+
+    # ---- the export
+    def test_the_pack_loads_into_the_city_without_clearing_the_ring(self):
+        import tempfile
+        import zipfile
+        from blockrender import nbt
+        R = _load('bazaar_render')
+        cx, cz = self.a['cx'], self.a['cz']
+        nr = self.a['tiers'][1][1]
+        piece, void, disc, y0, y1 = R.bazaar_cells(self.w, self.a, self.b)
+        with tempfile.TemporaryDirectory() as d:
+            res = R.export_bazaar(self.w, self.a, self.b, prefix=os.path.join(d, 'lothras_bazaar'), quiet=True)
+            tiles = res['bedrock_tiles']
+            cells = {}
+            for path, lo, size in tiles:
+                root = nbt.read(path, little=True)
+                sx, sy, sz = root['size']
+                pal = [e['name'] for e in root['structure']['palette']['default']['block_palette']]
+                for n, v in enumerate(root['structure']['block_indices'][0]):
+                    p = (lo[0] + n // (sy * sz), lo[1] + (n // sz) % sy, lo[2] + n % sz)
+                    cells[p] = 'void' if v < 0 else pal[v]
+            with zipfile.ZipFile(os.path.join(d, 'lothras_bazaar_bedrock.mcpack')) as z:
+                fn = {n: z.read(n).decode() for n in z.namelist() if n.endswith('.mcfunction')}
+        xs, ys, zs = zip(*cells)
+        self.assertEqual((min(ys), max(ys)), (y0, y1))
+        for x in (min(xs), max(xs)):
+            for z in (min(zs), max(zs)):
+                for y in (y0, y1):
+                    self.assertEqual(cells[(x, y, z)], 'void', (x, y, z))
+        outside = [p for p in cells if (p[0], p[2]) not in disc]
+        self.assertGreater(len(outside), 10000)
+        self.assertEqual(sorted({cells[p] for p in outside}), ['void'])
+        inside = [p for p in cells if (p[0], p[2]) in disc]
+        self.assertEqual(len(inside), len(disc) * (y1 - y0 + 1))
+        self.assertNotIn('void', {cells[p] for p in inside})
+        empty = [p for p in inside if p not in piece.blocks]
+        self.assertGreater(len(empty), 20000)
+        self.assertEqual({cells[p] for p in empty}, {'minecraft:air'})
+        self.assertNotEqual(cells[(cx + 20, y0, cz)], 'minecraft:air')             # the hall's floor
+        loaded = res['loaded_tiles']
+        self.assertEqual({t[0] for t in tiles} - {t[0] for t in loaded},
+                         {t[0] for t in tiles if all(cells[p] == 'void' for p in cells
+                                                     if all(t[1][i] <= p[i] < t[1][i] + t[2][i] for i in range(3)))})
+        for kind, drop in (('normal', 0), ('flat', R.FLAT_DROP)):
+            text = fn[f'functions/lothras_bazaar/{kind}/build.mcfunction']
+            for path, (x, y, z), _ in loaded:
+                sid = 'blockrender:' + os.path.splitext(os.path.basename(path))[0]
+                self.assertIn(f'structure load {sid} {x} {y - drop} {z}', text)
+            self.assertIn('block 0 -61 0 grass_block', text)
+            self.assertIn(f'functions/lothras_bazaar/{kind}/prepare.mcfunction', fn)
+        self.assertEqual(R.FLAT_DROP, 95)
 
 
 if __name__ == '__main__':

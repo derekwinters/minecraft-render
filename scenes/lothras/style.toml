@@ -64,7 +64,7 @@ outputs = [
 ]
 exports = [
   { glob = "out/lothras_bazaar_3d/lothras_bazaar_tile_*.mcstructure", caption = "The bazaar: Bedrock structure tiles" },
-  { glob = "out/lothras_bazaar_3d/lothras_bazaar_bedrock.mcpack", caption = "The bazaar: Bedrock behaviour pack (import it, then /structure load; see the placement notes)" },
+  { glob = "out/lothras_bazaar_3d/lothras_bazaar_bedrock.mcpack", caption = "The bazaar: Bedrock behaviour pack that loads straight into the built city (the box round the hall is structure void): /function lothras_bazaar/normal/build, or lothras_bazaar/flat/build in a Flat world; see the placement notes" },
   { glob = "out/lothras_bazaar_3d/lothras_bazaar.litematic", caption = "The bazaar: Litematica schematic" },
   { glob = "out/lothras_bazaar_3d/lothras_bazaar_viewer.html", caption = "The bazaar: 3D viewer" },
   { glob = "out/lothras_bazaar_3d/lothras_bazaar_placement.txt", caption = "The bazaar: placement notes, with every vendor and item frame to place by hand" },
