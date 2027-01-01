@@ -61,16 +61,39 @@ runner) `under a hopper chute` up to the next floor and the bin over it,
 floor, a chain up through every floor to under the ridge), and
 `ladders` ('at 0 right and 2 behind on a post behind', one for each floor
 in turn: through the floor over it, its post up to that floor's slabs).
+
+`stone bricks chimney 4 right and 2 behind of the axis rising 5` (on the
+`windmill:` line) stands a stack of that block on the base's wall, from
+the skirt's eaves row up 5 rows, a wall of the block on top (or, in a
+corner of the base outside the tower's walls, from the skirt's upper
+ring); an oven's hood against it inside is furniture (`stone bricks,
+..., floor +1, 3 high`).
+
+`cellar: 3 tall, cobblestone, stone brick floor, stone brick stairs down,
+along the left wall, railed with spruce fence, closed with cobblestone`
+digs a cellar under the base's octagon with 3 rows of headroom under the
+base's floor, which is its ceiling: its walls (the line's block, else the
+base's foot) under the base's walls, its floor inside them. `stairs down`
+is a straight flight, a stair a row, its top stair in the base floor's
+row: `along the left wall` down the inside of the left wall from the
+front end of its straight (stepped off sideways, toward the room, from
+the top stair's high half), descending toward the back to a block of
+the cellar's floor straight on; otherwise along the inside of the back
+wall, climbing toward the right (`climbing to the left`). The floor is
+open over every stair, `railed with` a fence on the room's side of the
+opening (not beside the top stair, where it is stepped off) and across
+its far end, and `closed with` a block under each stair. Furniture `in the cellar` stands
+on its floor, counted from the inside of the base's front-left corner.
 """
 import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE, STAIRS_FOR
-from .reading import _block, _err, _phrases
+from .reading import MasonError, _block, _err, _phrases
 
 EXAMPLE = 'windmill: base 9 across with chamfers of 2, 4 tall, tower 7 across with chamfers of 1'
 MILL_WORDS = ('theme', 'site', 'yard', 'at', 'windmill', 'walls', 'floor', 'windows', 'door', 'roof',
-              'sails', 'machinery', 'furniture')
+              'sails', 'machinery', 'furniture', 'cellar')
 STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 SIDES = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 WAY = {'front': '-z', 'back': '+z', 'left': '-x', 'right': '+x'}
@@ -101,6 +124,8 @@ class Mill:
     cap_posts: str = 'dark_oak_log'
     cap_deck: str = 'spruce_planks'
     cap_roof: str = ''        # '' the theme's roof
+    chimney: tuple = ()       # (block, (dx, dz), rows over the skirt's upper ring)
+    cellar: object = None     # a cellar.Cellar under the base, or None
     cells: dict = field(default_factory=dict)
 
 
@@ -158,7 +183,9 @@ def read_windmill(src, n, value):
     value = re.sub(r'floors at rows? ([\d, and]+?)(?=, (?!\d)|$)', lambda g: 'floors at rows ' + g[1].replace(',', ''), value)
     for p in _phrases(value.replace(' and ', ' & ')):
         p = p.replace(' & ', ' and ')
-        if g := re.fullmatch(r'base (\d+) across with chamfers of (\d+)', p):
+        if g := re.fullmatch(r'(?:(.+?) )?chimney (.+?) of the axis rising (\d+)', p):
+            m.chimney = (_block(src, n, g[1]) if g[1] else 'stone_bricks', _offset(g[2]), int(g[3]))
+        elif g := re.fullmatch(r'base (\d+) across with chamfers of (\d+)', p):
             m.base, m.base_chamfer = int(g[1]), int(g[2])
         elif g := re.fullmatch(r'(\d+) (?:tall|high)', p):
             m.base_tall = int(g[1])
@@ -316,6 +343,22 @@ def build_mill(w, box, m, s, k, walls, foot, floor, roof, door, glass):
         sx, sz = SIDES[side]
         for y in (f0 + 1, f0 + 2):
             put(sx * rb, y, sz * rb, glass)
+    if m.chimney:                                     # a stack in a corner of the base, beside the tower
+        block, (cx, cz), rows = m.chimney
+        if (cx, cz) in ring(rb, m.base_chamfer):      # on the base's wall, from the skirt's eaves row
+            low = wall_top + 1
+        elif (cx, cz) in octagon(rb - 1, m.base_chamfer) - octagon(rl, m.chamfer):   # beside the tower
+            low = wall_top + 2
+        else:
+            raise MasonError('chimney: it rises from the base\'s wall or a corner of the base outside the '
+                             'tower\'s walls, where the skirt is: like \'4 right and 2 behind of the axis\'')
+        for y in range(low, low + rows):
+            put(cx, y, cz, block)
+        cap = block.removesuffix('s') + '_wall'
+        if cap in PALETTE:
+            put(cx, low + rows, cz, cap)
+    if m.cellar:
+        _cellar(put, w, xc, zc, m, rb, f0, foot, floor)
     # the tower
     foot_row = wall_top + 3
     course = m.step_row or (m.floors[-1] - slab)
@@ -427,9 +470,60 @@ def build_mill(w, box, m, s, k, walls, foot, floor, roof, door, glass):
     if k.spur:
         for dx, dz in ((-1, 0), (1, 0), (-sx, -sz)):
             put(dx, k.spur, dz, k.gear, half='top', facing='+z')
-    m.cells = dict(axis=(xc, zc), ridge=ridge, hub=hub_y, rooms=_rooms(xc, zc, m, rb, rl, rh, x0, x1, z0, z1),
+    m.cells = dict(m.cells, axis=(xc, zc), ridge=ridge, hub=hub_y, rooms=_rooms(xc, zc, m, rb, rl, rh, x0, x1, z0, z1),
                    sails=sail_z)
     return m
+
+
+def cellar_floor(m):
+    """The row of a windmill cellar's floor blocks: its headroom under the
+    base's floor."""
+    return m.floors[0] - 2 - m.cellar.height
+
+
+def _cellar(put, w, xc, zc, m, rb, f0, foot, floor):
+    """The cellar under the base's octagon and the flight down into it."""
+    c = m.cellar
+    cf, top = cellar_floor(m), f0 - 2                 # its floor's row; its top row, under the base's floor
+    walls = c.block or foot
+    inner = octagon(rb - 1, m.base_chamfer)
+    for dx, dz in ring(rb, m.base_chamfer):
+        for y in range(cf, top + 1):
+            put(dx, y, dz, walls)
+    for dx, dz in inner:
+        put(dx, cf, dz, c.floor or c.block or floor)
+        for y in range(cf + 1, top + 1):
+            w.remove(xc + dx, y, zc + dz)
+    stairs = []
+    if c.stairs:
+        block = c.stairs if c.stairs != 'yes' else _stairs(walls)
+        rise, ch, r = f0 - (cf + 1), m.base_chamfer, rb - 1
+        if rise > 2 * ch:                             # the foot's landing inside the straight too
+            raise MasonError(f"cellar: the stairs down climb {rise} rows, a block along for each, and step off: "
+                             f"a straight side of the base is {2 * ch + 1} long inside; make the cellar lower")
+        for i in range(rise):
+            if c.side:                                # down the left wall, descending toward the back
+                dx, dz, facing, rail = -r, -ch + i, '-z', (1, 0)
+            elif c.left:                              # along the back wall, climbing toward the left
+                dx, dz, facing, rail = -ch + i, r, '-x', (0, -1)
+            else:                                     # along the back wall, climbing toward the right
+                dx, dz, facing, rail = ch - i, r, '+x', (0, -1)
+            y = f0 - 1 - i
+            for yy in range(y + 1, f0):               # the floor open over the stair
+                w.remove(xc + dx, yy, zc + dz)
+            put(dx, y, dz, block, facing=facing, half='bottom')
+            stairs.append((xc + dx, y, zc + dz))
+            for yy in range(cf + 1, y) if c.under else ():
+                put(dx, yy, dz, c.under)
+            ex, ez = dx + rail[0], dz + rail[1]
+            if c.rail and i and w.get(xc + ex, f0, zc + ez) is None and w.get(xc + ex, f0 - 1, zc + ez) is not None:
+                put(ex, f0, ez, c.rail)
+        if c.rail:                                    # across the opening's far end, over the foot's landing
+            ax, az = (dx, dz + 1) if c.side else (dx + (1 if c.left else -1), dz)
+            if w.get(xc + ax, f0, zc + az) is None and w.get(xc + ax, f0 - 1, zc + az) is not None:
+                put(ax, f0, az, c.rail)
+    m.cells['cellar'] = (xc - rb + 1, xc + rb - 1, zc - rb + 1, zc + rb - 1, cf + 1)
+    m.cells['stairs_down'] = stairs
 
 
 def _rooms(xc, zc, m, rb, rl, rh, x0, x1, z0, z1):
@@ -452,6 +546,18 @@ def build_works(w, m, k, furniture, fail):
     f = m.floors
     put = lambda dx, y, dz, b, **pr: w.put(xc + dx, y, zc + dz, b, **pr)   # noqa: E731
     rooms = m.cells['rooms']
+    if 'cellar' in m.cells:                           # the cellar's things, on its floor
+        rooms = rooms + [m.cells['cellar']]
+        down = [(k_, t) for k_, t in furniture if t.cellar]
+        for _, t in down:
+            t.storey = len(rooms) - 1
+        _furnish(w, rooms, [ft for ft in down if ft[1].what != 'lantern'], thing_cells, fail)
+        _furnish(w, rooms, [ft for ft in down if ft[1].what == 'lantern'], thing_cells, fail)
+        for _, t in down:
+            t.storey = -1
+        furniture = [ft for ft in furniture if not ft[1].cellar]
+    elif any(t.cellar for _, t in furniture):
+        fail('furniture', "there is no cellar under the windmill: add one, like 'cellar: 3 tall, stairs down'")
     for i, lv in enumerate(f):
         mine = [ft for ft in furniture if ft[1].storey == i]
         if i == 0:

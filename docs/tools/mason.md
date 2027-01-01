@@ -449,7 +449,7 @@ whole mapping.
 | `gap` | YAML `gap: {wide: 12, move: 8 right}`; line `gap: 12 wide, 8 right of the middle` | Optional, on a wall run. A gap in the front wall for a building of its own (a gatehouse): the wall, its walk and its rail stop either side; `right` or `left of the middle` as seen from inside, looking out the front (+x or -x). |
 | `bridge` | YAML `bridge: {long: 45, wide: 5, high: 4}`; line `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
 | `gatehouse` | `gatehouse: 12 wide, 7 deep, 12 tall, floors at 7 and 12, towers 3 wide 2 out 18 tall, railed on polished diorite corbels` | In place of `box:`: a gatehouse, its body `12 wide`, `7 deep` and `12 tall` from the ground to its deck, floors 2 thick under the rows named by `floors at`, and a tower at each front corner, `3 wide`, standing `2 out` of the body's front and flush at its sides, `18 tall` (more than the body). `tower slits 2 tall at rows 1, 8 and 13` opens a slit in each tower's outer faces at those rows; `walk doors 2 wide at row 7 2 from the front` opens the side walls where a curtain's walk comes in; `windows 2 tall over the jambs at row 8` and `red banners over the passage at row 10` dress the front and back upstairs. `railed on polished diorite corbels` tops the body and both towers with a parapet on corbels, `deepslate brick wall rail` and `deepslate bricks posts` its rail and its corner lantern posts' block; `cobblestone foundation` a row under it. `machicolated on polished diorite corbels` tops them crenellated instead: a corbel course a block out in each top row, a parapet of the walls on it and merlons on that from each corner, every other block; `hip of deepslate tiles` then lays a low hipped roof of that block on the body's deck behind its front row, a ring of stairs a row stepping in. A `passage:` line goes through the middle of the body. |
-| `windmill` | `windmill: base 9 across with chamfers of 2, 4 tall, raised 1, skirt of deepslate tiles, tower 7 across with chamfers of 1, stepping in to 5 across at row 11 on a course, polished andesite band, dark oak planks curb, floors at rows 1, 7, 13 and 19, cap 5 wide 6 deep 3 tall` | In place of `box:`: a tower mill round the middle of its `at:` square. The base an octagon `9 across` (`chamfers of 2`: \|x\| + \|z\| within its half-width + 2), its walls the foot's block `4 tall`, its floor at row 0 (`raised 1`); `skirt of deepslate tiles` slopes its roof (stairs on the wall's top row, a full tile on the chamfers, a second ring round the tower's foot). The tower (the walls' block) rises out of it, `stepping in to 5 across at row 11 on a course` of the walls' stairs, up to the `band` and the `curb` (the cap floor's two rows). `floors at rows` are walked on (the base's first), each inside the ring round it. `windows 2 tall on the four faces of each storey`, `base windows on the left and back`, `doors front and right` (the theme's door, `chiseled stone bricks lintels`, `cobblestone steps` outside); `cap 5 wide 6 deep 3 tall` on the curb, flush with the tower's front, its `cap walls`, `cap posts`, `cap deck` and `cap roof` (the theme's) and `panes in its sides 3 from the front`. Its rooms take `furniture:` lines, counted from the inside of each floor's ring (`upstairs`, `on storey 3`, the cap's `on storey 4`). |
+| `windmill` | `windmill: base 9 across with chamfers of 2, 4 tall, raised 1, skirt of deepslate tiles, tower 7 across with chamfers of 1, stepping in to 5 across at row 11 on a course, polished andesite band, dark oak planks curb, floors at rows 1, 7, 13 and 19, cap 5 wide 6 deep 3 tall` | In place of `box:`: a tower mill round the middle of its `at:` square. The base an octagon `9 across` (`chamfers of 2`: \|x\| + \|z\| within its half-width + 2), its walls the foot's block `4 tall`, its floor at row 0 (`raised 1`); `skirt of deepslate tiles` slopes its roof (stairs on the wall's top row, a full tile on the chamfers, a second ring round the tower's foot). The tower (the walls' block) rises out of it, `stepping in to 5 across at row 11 on a course` of the walls' stairs, up to the `band` and the `curb` (the cap floor's two rows). `floors at rows` are walked on (the base's first), each inside the ring round it. `windows 2 tall on the four faces of each storey`, `base windows on the left and back`, `doors front and right` (the theme's door, `chiseled stone bricks lintels`, `cobblestone steps` outside); `cap 5 wide 6 deep 3 tall` on the curb, flush with the tower's front, its `cap walls`, `cap posts`, `cap deck` and `cap roof` (the theme's) and `panes in its sides 3 from the front`; `stone bricks chimney 4 right and 2 behind of the axis rising 5` stands a stack on the base's wall from the skirt's eaves row, 5 rows up, a wall of its block on top (or, in a corner of the base outside the tower, from the skirt's upper ring). Its rooms take `furniture:` lines, counted from the inside of each floor's ring (`upstairs`, `on storey 3`, the cap's `on storey 4`). A `cellar:` line digs a cellar under the base's octagon (see [How a cellar is built](#how-a-cellar-is-built)), its things `in the cellar`. |
 | `sails` | `sails: 4, 6 long, cloth 2 wide from 2 out, hub 2 in front of the cap, turning anticlockwise, spruce log stocks, white wool cloth, spruce fence lattice, dark oak log hub` | With `windmill:`. A windshaft out of the cap's front gable at the cap's middle row to a hub `2 in front of the cap`, four stocks `6 long`, the cloth `2 wide` on each stock's trailing side `from 2 out` a block behind them, a lattice on its outer edge, every other bar and the tip. |
 | `machinery` | `machinery: dark oak log upright shaft from row 7, spur wheel at row 10, wallower under the windshaft, spruce trapdoor gears, spruce planks brake wheel 2 behind the axis, millstones 1 in front of the axis under a hopper chute, sack hoist 1 left and 1 in front of the axis, ladder at 2 behind on a post behind` | With `windmill:`. The upright shaft up the axis to the windshaft, the spur wheel and wallower (trapdoors round the shaft), the brake wheel (a ring round the windshaft), the millstones (a smooth stone bed and runner on the first storey) under a chute of hoppers to the next floor and a bin over it, the sack hoist (a sack on the base's floor, its chain up through every floor to under the ridge), and a `ladder at` each floor in turn through the floor over it, `on a post behind` (a post of the `posts` block up to that floor's slabs) or `on the left wall`. |
 | `portal hall` | `portal hall: 9 wide, 6 deep, walls 7 tall, plinth 2 rows, polished diorite quoins every 2 rows, polished diorite band, overhang 1, windows 2 tall from row 2 under chiseled stone bricks heads, front windows at 1 and 7, side windows at 2 and 3, gable windows from row 7, door hood at row 3, polished diorite door surround, torches beside the door, dark oak beams at 2 and 6 with lanterns 3 in, stone brick wall rail` | In place of `box:`: a stone hall (an odd number wide) where `at:` puts it, its walls `7 tall` of the walls line's block on its foot (`plinth 2 rows`), quoins on the corners (two rows on, two off), a band on the top row, under a 45-degree gable of the theme's roof along x (`overhang 1`), the side gables filled. Windows have a head block over them, front ones counted from the hall's left corner, side ones (and the `gable windows` over them) from its front corner; the theme's door in the middle of the front in a `door surround` round a key of the heads' block, a gabled hood on two corbels `at row 3`, `torches beside the door`; tie `beams` front to back on the top row, a lantern under each `3 in` from the front wall; the `rail` round the stair opening. It has its `portal bay:`, `portal:`, `storage vault:` and `apron:` lines, and may have a `display:`; its things stand by `furniture:` lines, counted from the inside of the hall's front-left corner, or `in the cellar` from the inside of the vault's walls. |
@@ -713,6 +713,22 @@ stairs (the floor's, else stone brick stairs), or the line's (`spruce
 stairs down`). The room must be a block longer inside than the flight is
 high; the block in front of the top step stays clear of furniture and
 partitions.
+
+Under a windmill (`windmill:`) the cellar is the base's octagon dug
+down, its walls under the base's walls: `cellar: 3 tall, cobblestone,
+stone brick floor, stone brick stairs down, along the left wall, railed
+with spruce fence, closed with cobblestone` (the greymantle windmill).
+The flight runs along the inside of one straight side, a stair a row,
+its top stair in the base floor's row: `along the left wall` from the
+front end of that side (stepped off sideways, toward the room, from the
+top stair's high half) down toward the back, its foot landing straight
+on inside the same side; otherwise along the back wall, climbing toward
+the right (`climbing to the left`). The side must be a block longer than
+the flight is high (a base 9 across with chamfers of 2 has sides 5 long
+inside: a cellar 3 tall). The floor is open over every stair, the rail
+on the room's side (not beside the top stair) and across the far end. A
+windmill's cellar is under its base only, with its own block, floor,
+stairs, rail and `closed with`.
 
 ### How a storage vault is built
 
@@ -11923,6 +11939,31 @@ What stays Python after this batch:
   planting, not buildings.
 - `vision.py` keeps only its builder, the reference the castle kit's
   identity checks rebuild.
+
+### Greymantle 122: the windmill's cellar and oven chimney
+
+The greymantle windmill took in the Palespire mill's food processing and
+storage, so the style has one windmill building: a cool cellar under
+the base and a bake oven corner in it. Both are said in Mason.
+
+The words it took:
+
+- `cellar:` with `windmill:` (the box's cellar words: its block, its
+  floor, `stairs down`, `along the left wall`, `railed with`, `closed
+  with`): the base's octagon dug down, the flight along a straight side,
+  its foot landing straight on; things `in the cellar` stand on its floor.
+- `stone bricks chimney 4 right and 2 behind of the axis rising 5` on the
+  `windmill:` line: a stack on the base's wall (or in a corner outside
+  the tower) through the skirt, a wall of its block on top. The smoker,
+  the furnace and the hood under it are `furniture:` lines.
+- A `furniture:` line's own caption (`label "..."`) now names its thing in
+  a sidecar cut, word for word, where a cut otherwise shortens each line
+  to its block ("Barrel").
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the box's `cellar:` line for the windmill | yes | One word for a cellar everywhere; the windmill reads the same phrases, under its octagon. |
+| the chimney on the `windmill:` line, not a `chimney:` line | yes | The box's `chimney:` stands outside a box's wall and climbs past its roof; the mill's stack stands on the base's ring, placed by the axis like the machinery. |
 
 ### Palespire 1: the workshops
 

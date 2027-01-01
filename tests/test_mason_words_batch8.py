@@ -104,6 +104,42 @@ class Checks(unittest.TestCase):
         self.check('its cap', body=MILL.replace(', cap 5 wide 6 deep 3 tall', ''))
 
 
+
+class WindmillCellarAndChimney(unittest.TestCase):
+    """A windmill's `cellar:` under its base (a flight down a side) and a chimney on its base's wall."""
+    CELLAR = 'cellar: 3 tall, cobblestone, stone brick floor, stone brick stairs down, along the left wall, ' \
+             'railed with spruce fence, closed with cobblestone\n'
+
+    def test_the_cellar_and_its_stairs(self):
+        b = mill(self.CELLAR + 'furniture: barrel, 3 from left, 3 from front, in the cellar\n')
+        self.assertEqual(at(b, 7, -4, 7), 'stone_bricks')                          # the floor, 3 clear rows
+        self.assertEqual([at(b, 6, y, 7) for y in (-3, -2, -1)], [None] * 3)
+        self.assertEqual(at(b, 3, -2, 7), 'cobblestone')                           # walls under the base's
+        self.assertEqual([at(b, 4, 0 - i, 5 + i) for i in range(4)], ['stone_brick_stairs'] * 4)
+        self.assertEqual(at(b, 5, 1, 7), 'spruce_fence')
+        self.assertEqual(at(b, 7, -3, 7), 'barrel')                                # its furniture on its floor
+
+    def test_a_flight_that_does_not_fit(self):
+        self.check('make the cellar lower', extra=self.CELLAR.replace('3 tall', '4 tall'))
+
+    def test_things_in_the_cellar_need_one(self):
+        self.check('no cellar under the windmill', extra='furniture: barrel, 3 from left, 3 from front, in the cellar\n')
+
+    def test_the_chimney(self):
+        b = mill(body=MILL.replace(', cap 5 wide', ', stone bricks chimney 4 right and 2 behind of the axis rising 5, '
+                                                  'cap 5 wide'))
+        self.assertEqual([at(b, 11, y, 9) for y in range(4, 9)], ['stone_bricks'] * 5)
+        self.assertEqual(at(b, 11, 9, 9), 'stone_brick_wall')
+
+    def test_a_chimney_in_the_tower(self):
+        self.check('outside the tower', body=MILL.replace(', cap 5 wide', ', stone bricks chimney 1 right of the axis '
+                                                                          'rising 5, cap 5 wide'))
+
+    def check(self, words, **kw):
+        with self.assertRaises(MasonError) as e:
+            mill(**kw)
+        self.assertIn(words, str(e.exception))
+
 HALL = ('theme: greymantle\nsite: 1x1 chunks\nat: 3 from left, 3 from front\n'
         'portal hall: 9 wide, 6 deep, walls 7 tall, plinth 2 rows, front windows at 1 and 7, '
         'dark oak beams at 2 and 6 with lanterns 3 in\n'
