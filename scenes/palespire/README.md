@@ -44,6 +44,19 @@ On `main` the style holds these modules:
   piles, and a small 7 x 7 quarry house on the rim (a workshop hall written in
   Mason, `quarry/quarry_house.mason.yaml`, with a stonecutter for a mason),
   stamped into the scene `quarry/quarry.py`. See `quarry/README.md`.
+- **Cottage**, **Family house**, **Townhouse** and **Apartments** (`homes/`):
+  four homes written in Mason (`homes/<name>.mason.yaml`), one family of stone houses
+  (corner pilasters, pointed doors and windows, 45-degree deepslate brick
+  roofs, storeys of 4 rows) told apart by size, shape and height: a 9 x 9
+  cottage with a corbelled corner turret (spire tip y 18), a 12 x 9 family
+  house with twin corner towers (spires y 24), a narrow 8 x 11 townhouse
+  of 3 storeys with a round stair turret (spire tip y 32) and a 13 x 8
+  mini apartment building of three flats for three tenants, crow-stepped
+  gables and a shared stair turret on its front (spire tip y 27). Furnished (beds,
+  kitchen and hearth, storage, a table), with clear walkways and every
+  walking cell lit to 8 or more. See `homes/README.md`.
+- **Homes side by side**: the four homes along a path, the tower hall at one
+  end for scale (`homes/homes_street.py`).
 
 Mason buildings take their blocks from the style's theme,
 `palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
@@ -58,6 +71,8 @@ python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.y
 python -m blockrender.mason build scenes/palespire/workshops/
 python -m blockrender scenes/palespire/workshops/workshop_street.py
 python -m blockrender scenes/palespire/quarry/quarry.py
+python -m blockrender.mason build scenes/palespire/homes/
+python -m blockrender scenes/palespire/homes/homes_street.py
 ```
 
 ## What makes it Palespire
@@ -96,8 +111,10 @@ rules (numbers from `castle/tower.mason.yaml` and `castle/castle.mason.yaml`):
   under one-row stair heads, machicolation corbels, a 1-row stone brick band
   and a deepslate brick crenellation, lower than the towers and set back.
 - **Open windows.** Every window is an open hole with no glass; only the
-  belfry and turret slits are lit glass. The glassmaker (`workshops/`) is the one
-  exception: its windows are stained glass, to show off its work.
+  belfry and turret slits are lit glass. The glassmaker (`workshops/`) is one
+  exception: its windows are stained glass, to show off its work. The homes
+  (`homes/`) are the other: lived-in rooms, so their windows are glazed with
+  glass panes to keep the lit rooms mob-safe.
 
 ## Palette roles
 
@@ -126,10 +143,10 @@ the picture.
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
 
-The workshops, written in Mason, take their walls, foot, trim, roof, floor
+The workshops and the homes, written in Mason, take their walls, foot, trim, roof, floor
 and door from `palespire.theme` and name their other blocks (stained glass,
 kilns, casks, the stone yard's stock) on their own lines
-(`workshops/*.mason.yaml`).
+(`workshops/*.mason.yaml`, `homes/*.mason.yaml`).
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone

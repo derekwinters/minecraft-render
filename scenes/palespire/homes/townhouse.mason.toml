@@ -1,0 +1,212 @@
+# The townhouse's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/homes/townhouse.mason.yaml).
+name = "palespire_townhouse"
+title = "Palespire townhouse"
+views = ["iso", "rear", "front", "section", "plan_ground", "plan_storey2", "plan_storey3", "plan_lookout",
+         "cutaway_ground", "cutaway_storey2", "cutaway_storey3"]
+exports = ["litematic", "nbt", "html"]
+
+# GROUND_Y 64 (ESTIMATE: no site given yet): the house's own frame, its front-left corner at X 0, Z 0
+[placement]
+offset = [-1, 64, -2]
+ground = false
+folder = "palespire_townhouse_3d"
+note = """
+The Palespire townhouse: an 8 x 11 stone house of 3 storeys (ridge y 18) with a round stair turret 7 across on its
+right side, 5 storeys to a deepslate brick cone spire (tip y 32). Sizes are proposals (ESTIMATE). No site is given
+yet: the house's front-left corner (the front wall's left end, not the pilaster) at X 0, Z 0, its floor course at
+Y 64 (the floors' walking levels Y 64, 69 and 74). The front faces north. Every room has lanterns; nothing to place
+by hand."""
+
+# Every place below is in the plot's frame: x and z the house's plus 1 and 2, y from the floor course.
+
+[cuts.iso]
+as_written = true
+camera = "iso front-right"
+title = "from the front-right: the stair turret on the right side"
+note = "8 x 11 house, 3 storeys of 4 rows (ridge y 18); round turret 7 across, 5 storeys, spire tip y 32. All sizes ESTIMATE."
+
+[cuts.rear]
+as_written = true
+camera = "iso back-left"
+title = "from the back-left: the chimney up the left side"
+note = "8 x 11 house, 3 storeys of 4 rows (ridge y 18); round turret 7 across, 5 storeys, spire tip y 32. All sizes ESTIMATE."
+
+[cuts.front]
+as_written = true
+camera = "ortho front"
+title = "front elevation"
+
+# SECTION_Z 7: through the turret's newel and its doorways, seen from the front
+[cuts.section]
+camera = "ortho front"
+clip = {z = [7, ""]}
+title = "section through the turret's newel (z = 7), seen from the front: the stair round the newel, the three floors and the lookout"
+
+[cuts.plan_ground]
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan of the ground floor, cut at y 1: kitchen and dining room"
+
+[cuts.plan_storey2]
+camera = "ortho top"
+clip = {y = [4, 6]}
+title = "plan of storey 2, cut at y 6: the parlour and study"
+
+[cuts.plan_storey3]
+camera = "ortho top"
+clip = {y = [9, 11]}
+title = "plan of storey 3, cut at y 11: the bedroom"
+
+[cuts.plan_lookout]
+camera = "ortho top"
+clip = {y = [19, 21], x = [8, 14]}
+title = "plan of the turret's lookout, cut at y 21: the stair's top and the lantern on the newel"
+
+[cuts.cutaway_ground]
+camera = "iso front-right"
+pitch = 45
+clip = {y = [-1, 2]}
+walls_away = "front and right"
+title = "the ground floor cut away above y 2: kitchen, table and hearth, the doorway onto the stair"
+
+[cuts.cutaway_storey2]
+camera = "iso front-right"
+pitch = 45
+clip = {y = [4, 7]}
+walls_away = "front and right"
+title = "storey 2 cut away above y 7: the parlour and study"
+
+[cuts.cutaway_storey3]
+camera = "iso front-right"
+pitch = 45
+clip = {y = [9, 12]}
+walls_away = "front and right"
+title = "storey 3 cut away above y 12: the bedroom"
+
+# ---- labels
+[[labels]]
+text = "Round cone spire, deepslate bricks: tip y 32"
+at = [11.5, 27, 6]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stair turret, round, 7 across: 5 storeys"
+at = [15, 17.5, 7.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Slit windows light the stair on every storey"
+at = [15, 6.5, 7.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "45-degree deepslate brick gable to the street, ridge y 18"
+at = [5, 16.5, 2.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed windows, 2 wide, 3 tall, glazed"
+at = [5, 7, 2]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilasters, 2 x 2 stone bricks"
+at = [10, 9, 1.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed double door"
+at = [5, 1, 2]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Chimney: the kitchen hearth at its foot"
+at = [0.5, 19, 7.5]
+side = "right"
+views = ["rear"]
+
+[[labels]]
+text = "Windows either side of the chimney"
+at = [1, 7, 4.5]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Back windows, one on each storey"
+at = [4.5, 12, 13]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Turret spire over the ridge"
+at = [11.5, 27, 8]
+side = "left"
+views = ["rear"]
+
+[[labels]]
+text = "Corner pilasters run to the eaves"
+at = [0, 6, 12.5]
+side = "right"
+views = ["rear"]
+
+[[labels]]
+text = "Spire tip y 32"
+at = [11.5, 32.5, 7.5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Stair turret: 5 storeys"
+at = [12, 11.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Ridge y 18"
+at = [5, 18.5, 2]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Chimney"
+at = [0.5, 19, 7]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pointed window, 2 wide, 3 tall"
+at = [5, 12, 2]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pilaster"
+at = [0.5, 6, 1]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pointed double door"
+at = [5, 1, 2]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Hearth in the left wall"
+at = [1, 0.5, 7.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Doorway onto the turret stair"
+at = [8.5, 0.5, 7.5]
+side = "left"
+views = ["plan_ground"]
