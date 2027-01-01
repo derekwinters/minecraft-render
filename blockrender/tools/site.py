@@ -21,6 +21,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from blockrender import style as B
+from blockrender.tools import site_live
 
 DOCS_DIR = 'styles'          # style pages (and the files they show) go under styles/
 CITIES_DIR = 'cities'        # city pages (and the files they show) go under cities/
@@ -68,6 +69,8 @@ IN_TABS = {'view': 'the views are', 'plan': 'the plans are',
 MASON_GAP = 'this module is not written in Mason yet.'
 MASON_IN_VARIANTS = 'the Mason source is in the variant tabs.'
 SOURCE_DIR = 'source'      # a module page's copies of its Mason files, under its folder
+EDITOR_PAGE = 'mason/editor'   # the live Mason editor's page (docs/mason/editor.md), from the site root
+EDITOR_TEXT = 'Open in the live editor'
 # (file ending, the code block's language), first match wins
 SOURCE_LANGS = [('.yaml', 'yaml'), ('.yml', 'yaml'), ('.toml', 'toml'), ('.mason', 'text')]
 LINK_RE = re.compile(r'(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))')
@@ -172,6 +175,17 @@ def mason_sources(g):
     claimed = {p for v in g.variants for p in v.mason}
     own = [p for p in g.mason_files if p not in claimed]
     return own, {v.id: list(v.mason) for v in g.variants}
+
+
+def mason_titles(g):
+    """[(Mason file, the name the live editor opens it as)] in page order: the
+    module's own files (the first named as the module, the others with their
+    file's stem), then each variant's (the module and variant titles)."""
+    own, vmason = mason_sources(g)
+    out = [(p, g.title if i == 0 else f'{g.title} ({os.path.basename(p).split(".")[0]})')
+           for i, p in enumerate(own)]
+    vtitles = {v.id: v.title for v in g.variants}
+    return out + [(p, f'{g.title}, {vtitles[vid]}') for vid, ps in vmason.items() for p in ps]
 
 
 def code_fence(text):
@@ -368,10 +382,38 @@ class _Gen:
                 '</iframe>', '</div>', '',
                 f'[Open the 3D viewer full screen]({link}){{ .md-button }}', '']
 
-    def source_block(self, rel, page_dir):
+    def editor_link(self, rel, name, page_dir):
+        """The live editor's address, from the page in `page_dir`, that opens the
+        Mason building `rel` (relative to the root) as an unsaved design called
+        `name`: a share link (site_live.share_code) holding the file's text and
+        its path, so Mason looks in its folder for themes and the files it names.
+        None for a file the editor can't open (Mason lines, a `.variant.toml`)."""
+        if not rel.endswith(site_live.LINKABLE):
+            return None
+        try:
+            with open(os.path.join(self.root, rel), encoding='utf-8') as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError):
+            return None
+        up = '../' * (len(f'{self.base}/{page_dir}'.strip('/').split('/')))
+        page = EDITOR_PAGE + ('/' if self.directory_urls else '.html')
+        return f'{up}{page}#design={site_live.share_code(name, text, rel.replace(os.sep, "/"))}'
+
+    def editor_button(self, g, page_dir):
+        """The button under a module page's summary that opens the module's first
+        Mason building the editor can open (its own, else a variant's)."""
+        for rel, name in mason_titles(g):
+            link = self.editor_link(rel, name, page_dir)
+            if link:
+                return [f'<p class="mr-live"><a class="md-button" href="{esc(link)}">{EDITOR_TEXT}</a></p>', '']
+        return []
+
+    def source_block(self, rel, page_dir, title_as=None):
         """One Mason building file shown whole: a code block titled with its path
-        (scrolls when long), a link to download it and, with a repository URL, to it
-        there. The file is copied next to the page (`source/<name>`)."""
+        (scrolls when long), a link to download it, one to open it in the live
+        editor (as a design called `title_as`, when the editor can open it) and, with
+        a repository URL, one to it there. The file is copied next to the page
+        (`source/<name>`)."""
         src = os.path.join(self.root, rel)
         try:
             with open(src, encoding='utf-8') as f:
@@ -392,6 +434,9 @@ class _Gen:
         out += [f'{fence} {{ .{lang} .mr-source title="{title}" }}', *text.splitlines(),
                 fence, '']
         links = [f'[Download `{name}`]({SOURCE_DIR}/{name}){{ download }}']
+        live = self.editor_link(rel, title_as or name, page_dir)
+        if live:
+            links.append(f'<a class="mr-live-link" href="{esc(live)}">{EDITOR_TEXT}</a>')
         if self.repo_url:
             links.append(f'[See it in the repository]'
                          f'({self.repo_url.rstrip("/")}/blob/main/{rel})')
@@ -535,6 +580,7 @@ class _Gen:
         ge = self.group_entry(b.slug, g.id)
         out = [f'# {g.title}', '', g.summary, '']
         out += self.problems(ge, g.title)
+        out += self.editor_button(g, d)
         if ge is None:
             out += self.not_rendered('module')
         else:
@@ -582,7 +628,8 @@ class _Gen:
             vviewer and 'each variant tab has its own 3D viewer.')
         out += ['## Mason source', '']
         own, vmason = mason_sources(g)
-        blocks = [line for p in own for line in self.source_block(p, d)]
+        titles = dict(mason_titles(g))
+        blocks = [line for p in own for line in self.source_block(p, d, titles[p])]
         out += blocks or self.gap(MASON_GAP, any(vmason.values()) and MASON_IN_VARIANTS)
         out += ['## Notes', '']
         prose = read_prose(self.root, g.readme, self.repo_url)
@@ -615,7 +662,8 @@ class _Gen:
             # The iframe is lazy: it loads when its tab is first shown.
             body += ['**3D viewer (layer by layer)**', '']
             body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
-        blocks = [line for p in mason or () for line in self.source_block(p, page_dir)]
+        titles = dict(mason_titles(g))
+        blocks = [line for p in mason or () for line in self.source_block(p, page_dir, titles.get(p))]
         if blocks:
             body += ['**Mason source**', ''] + blocks
         return body

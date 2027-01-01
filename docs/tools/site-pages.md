@@ -76,7 +76,9 @@ The `site` command takes the same values as `--root` and `--renders`.
   summary, hero, Views, Plans, Sections and cutaways, Layer-by-layer build
   (the images sorted by their kind), Variants (one tab per variant),
   Downloads, 3D viewer, Mason source (the module's Mason building file,
-  read from the repository and copied beside the page under `source/`),
+  read from the repository and copied beside the page under `source/`,
+  each `.mason.yaml` with a link that opens it in the live editor; see
+  [Links to the live editor](#links-to-the-live-editor)),
   Notes (the module's `readme`) and the provenance footer. A section with nothing to show keeps its heading and says
   *Not yet available: ...* in one line. The viewer goes where its export
   is: a module-level viewer under the `## 3D viewer` heading, a variant's
@@ -234,8 +236,8 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 
 | File | Holds |
 |---|---|
-| `manifest.json` | The file names below, the examples (each in the YAML form: its file, the file `mkdocs.yml` names as `source`, label, text and its folder's own themes), the theme names, and each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them). |
-| `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every style's `scenes/<style>/*.theme`, each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes as it does here. |
+| `manifest.json` | The file names below, the examples (each in the YAML form: its file, the file `mkdocs.yml` names as `source`, label, text and its folder's own themes), the theme names, each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them), and the themes of each folder below a style's (`folder_themes`: `{folder: {name: text}}`, such as `scenes/colour-themes/azurhold`), for the Theme tab of a building opened from a module page. |
+| `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every Mason, theme and `.variant.toml` file under `scenes/` (each style's `scenes/<style>/*.theme` among them, and the files a building stamps or names, such as a twin-tower castle's tower file), each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes and files as it does here. |
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
 | `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel when the page puts it in the picture-in-picture. |
@@ -283,7 +285,7 @@ How the page works:
 - **The Theme tab** holds the theme the building is built in: the one
   picked in **Theme**, else the one the building's `theme:` line names
   (loaded once it has built), its text from the manifest (the example's
-  folder first). Editing it marks the tab *(edited)* and shows **Reset**,
+  folder, or the building's folder's `folder_themes`, first). Editing it marks the tab *(edited)* and shows **Reset**,
   which loads the text again. An edited theme is built like this: the
   worker writes it beside the building, in the example's folder in
   Pyodide's file system, as `<name>-live.theme`, reads it on its own
@@ -338,6 +340,8 @@ How the page works:
     no `CompressionStream`). The fragment never reaches the server. The
     page opens the link as an unsaved design and then takes the fragment
     out of the address, so a reload keeps the visitor's working copy.
+  The address bar never follows the typing: a link is made only when
+  asked for (**Copy share link**) or by a module page (below).
 - **Render now** starts a second worker the first time, loads numpy and
   Pillow into it (`pyodide.loadPackage`), and draws what
   `python -m blockrender.mason render` draws (iso from the front left, no
@@ -451,6 +455,30 @@ pyodide.mjs>` and `?codemirror=<URL pattern with {name}, {version} and
 {path}>` (or `?codemirror=none` for the plain text box); serve the built
 site with `python -m http.server`.
 
+### Links to the live editor
+
+Every module page with a Mason building in the YAML form links to the
+live editor: an **Open in the live editor** button under the summary (the
+module's first such file, its own, else a variant's) and, in *Mason
+source*, a link beside each `.mason.yaml` file's download link (in a
+variant's tab for the variant's file). Each link is a share link made at
+site-build time (`site_live.share_code`, the same format as **Copy share
+link**: `#design=1z.` and the raw-deflated JSON `{v, n, b, f, t}` in
+base64url), so it needs no server and nothing new in the page: `n` is the
+module's title (`<module> (<file stem>)` for a module's second file,
+`<module>, <variant>` for a variant's), `b` the file's text, `f` its path
+from the repository root and `t` empty ("As the file says"). The editor
+opens it as an unsaved design, compiled in the file's folder, where the
+bundle has every theme and file that folder has, so it builds the same
+blocks as `python -m blockrender.mason build` (a test compiles every
+linked building from the bundle and compares). The link is relative to the
+page (`../../../mason/editor/#design=...`, `editor.html` without
+`use_directory_urls`). The longest is about 5,600 characters.
+
+A file the editor can't open gets no link: a `.variant.toml` (a building
+and its changes) and Mason lines (`.mason`). A module built only in Python
+(no Mason file) has neither the button nor the link.
+
 ## Python API
 
 ```python
@@ -469,4 +497,5 @@ from blockrender.tools import site_live
 
 site_live.build(root=REPO, examples=())   # {file name: bytes}, manifest.json included
 site_live.write(out_dir, root=REPO, examples=())
+site_live.share_code(name, building, file='', theme='')   # '1z.<data>': after '#design=' in the editor's address
 ```
