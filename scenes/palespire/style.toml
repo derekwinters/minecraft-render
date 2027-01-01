@@ -3,12 +3,12 @@
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
 # and deepslate brick roofs (USER). Its own palette (roles.py, which the Mason theme follows) and Mason theme
-# (palespire.theme): the castle, its tower, the tower hall, the workshops and the homes are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
+# (palespire.theme): the castle, its tower, the tower hall, the workshops, the homes and the animal farm are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and four furnished homes (a cottage with a corbelled corner turret, a family house with twin corner towers, a tall townhouse with a round stair turret and a mini apartment building of three flats with a stair turret on its front), shown side by side by the tower hall."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and four furnished homes (a cottage with a corbelled corner turret, a family house with twin corner towers, a tall townhouse with a round stair turret and a mini apartment building of three flats with a stair turret on its front), shown side by side by the tower hall, and a small animal farm: a stone byre-barn with a hay loft and a corbelled corner turret behind four fenced pens for cows, pigs, sheep and chickens."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -337,3 +337,32 @@ outputs = [
 ]
 hero = "palespire_homes_street.png"
 readme = "homes/README.md"
+
+# ------------------------------------------------------------------ the animal farm
+# A small village livestock farm (animal_farm/animal_farm.mason.yaml): a stone byre-barn with a hay loft and a
+# corbelled corner turret behind four fenced pens either side of a path. USER: an animal farm for Palespire, the
+# animals not named; cows, pigs, sheep and chickens are a proposal. Storeys of 4 rows and the 45-degree gable
+# follow the tower hall (USER); every other size is an ESTIMATE (see animal_farm/README.md).
+[[module]]
+id = "animal-farm"
+title = "Animal farm"
+summary = "A small village livestock farm on a 31 x 30 site. At its head an 11 x 9 stone byre-barn of 2 storeys with its 45-degree deepslate brick gable to the street (ridge y 14), stone brick corner pilasters, pointed barn doors and a pointed hay door over them onto a ledge under a hoist beam, pointed windows (open in the loft, barred in the byre) and a 3 x 3 turret corbelled out of the front-right corner under a deepslate brick spire at y 17. Inside, four cow stalls with hay racks and water troughs either side of a 3-wide aisle, a ladder to a hay loft stacked with bales. In front, a 3-wide path from the street to the barn doors between four spruce-fenced pens of 10 x 7 inside, each with a gate onto the path: cows (hay rack, trough), pigs (mud wallow, swill composter, trough), sheep on grass and chickens round a little stone and timber coop with a pointed roof and a spire finial."
+scene = ["animal_farm/animal_farm.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_animal_farm_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/palespire_animal_farm_iso_back.png", caption = "From the back-right: the barn's back and right side, the coop and the pig pen" },
+  { glob = "out/palespire_animal_farm_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_animal_farm_plan.png", caption = "Plan cut at y 1: the pens by animal, the byre's stalls and the path" },
+  { glob = "out/palespire_animal_farm_section.png", caption = "Section through the barn's aisle (x = 14): the stalls, the hay loft, the hay door and the hoist" },
+  { glob = "out/palespire_animal_farm_cutaway.png", caption = "The byre cut away above y 2: the four stalls, the aisle and the ladder" },
+]
+hero = "palespire_animal_farm_iso.png"
+exports = [
+  "out/palespire_animal_farm_3d/palespire_animal_farm.litematic",
+  "out/palespire_animal_farm_3d/palespire_animal_farm*.nbt",
+  "out/palespire_animal_farm_3d/palespire_animal_farm.mcstructure",
+  "out/palespire_animal_farm_3d/palespire_animal_farm_bedrock.mcpack",
+  "out/palespire_animal_farm_3d/palespire_animal_farm_viewer.html",
+  "out/palespire_animal_farm_3d/palespire_animal_farm_placement.txt",
+]
+readme = "animal_farm/README.md"

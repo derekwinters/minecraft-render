@@ -57,6 +57,14 @@ On `main` the style holds these modules:
   walking cell lit to 8 or more. See `homes/README.md`.
 - **Homes side by side**: the four homes along a path, the tower hall at one
   end for scale (`homes/homes_street.py`).
+- **Animal farm** (`animal_farm/`): a small village livestock farm written in
+  Mason (`animal_farm/animal_farm.mason.yaml`): an 11 x 9 stone byre-barn of 2
+  storeys (ridge y 14) with corner pilasters, pointed barn and hay doors, a
+  hoist beam and a 3 x 3 corbelled corner turret (spire tip y 17); four cow
+  stalls and a ladder to a hay loft inside; in front a 3-wide path between
+  four fenced pens for cows, pigs, sheep and chickens (a little coop with a
+  pointed roof and spire finial), each with a gate onto the path. The animals
+  are a proposal (the user named none). See `animal_farm/README.md`.
 
 Mason buildings take their blocks from the style's theme,
 `palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
@@ -73,6 +81,7 @@ python -m blockrender scenes/palespire/workshops/workshop_street.py
 python -m blockrender scenes/palespire/quarry/quarry.py
 python -m blockrender.mason build scenes/palespire/homes/
 python -m blockrender scenes/palespire/homes/homes_street.py
+python -m blockrender.mason build scenes/palespire/animal_farm/animal_farm.mason.yaml
 ```
 
 ## What makes it Palespire
@@ -114,7 +123,9 @@ rules (numbers from `castle/tower.mason.yaml` and `castle/castle.mason.yaml`):
   belfry and turret slits are lit glass. The glassmaker (`workshops/`) is one
   exception: its windows are stained glass, to show off its work. The homes
   (`homes/`) are the other: lived-in rooms, so their windows are glazed with
-  glass panes to keep the lit rooms mob-safe.
+  glass panes to keep the lit rooms mob-safe. The animal farm's byre
+  (`animal_farm/`) keeps its loft windows open but sets iron bars in the
+  ground-floor ones, so the cows can't step out.
 
 ## Palette roles
 
@@ -143,10 +154,10 @@ the picture.
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
 
-The workshops and the homes, written in Mason, take their walls, foot, trim, roof, floor
+The workshops, the homes and the animal farm, written in Mason, take their walls, foot, trim, roof, floor
 and door from `palespire.theme` and name their other blocks (stained glass,
-kilns, casks, the stone yard's stock) on their own lines
-(`workshops/*.mason.yaml`, `homes/*.mason.yaml`).
+kilns, casks, the stone yard's stock, the farm's fences, hay and coop) on their own lines
+(`workshops/*.mason.yaml`, `homes/*.mason.yaml`, `animal_farm/animal_farm.mason.yaml`).
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone

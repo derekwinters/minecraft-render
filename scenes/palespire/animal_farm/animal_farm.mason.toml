@@ -1,0 +1,388 @@
+# The Palespire animal farm's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/animal_farm/animal_farm.mason.yaml).
+# Every place below is in the site's frame: x and z the barn's plus 10 and 20, y from the barn's floor
+# course (the barn's and the pens' walking level y 0, the grass y -1). Scales, yaws and pitches: view only (ESTIMATE).
+name = "palespire_animal_farm"
+title = "Palespire animal farm"
+views = ["iso", "iso_back", "front", "plan", "section", "cutaway"]
+exports = ["litematic", "nbt", "html"]   # the Bedrock .mcstructure and .mcpack come by default
+
+# GROUND_Y 64 (ESTIMATE: no site given yet): the barn's own frame, the site's corner at X -10, Z -20
+[placement]
+offset = [-10, 64, -20]
+ground = false
+folder = "palespire_animal_farm_3d"
+note = """
+The Palespire animal farm: an 11 x 9 stone byre-barn of 2 storeys (ridge y 14) with a corbelled corner turret
+under a deepslate brick spire (tip y 17): four cow stalls below, a hay loft above reached by a ladder, a hay door
+under a hoist beam. In front of it a 3-wide path between four fenced pens (10 x 7 inside each): cows and pigs
+at the front, sheep and chickens (with a coop) behind. Sizes are proposals (ESTIMATE). No site is given yet:
+the barn's front-left corner (its front wall's left end, not the pilaster) at X 0, Z 0, its floor course and the
+pens' ground at Y 63, the walking level Y 64. The front faces north; the path runs north from the barn doors to
+the street. The grass is left out of the files (ground = false): the path, coarse dirt and mud stand at Y 63 in
+place of it. The animals are not exported: lead or tempt them in, or use spawn eggs (7 cows, 4 pigs, 5 sheep,
+one of them black, 6 chickens)."""
+
+[cuts.iso]
+labels = false                 # only the labels below
+as_written = true
+camera = "iso front-left"
+title = "from the front-left"
+note = "11 x 9 byre-barn (ridge y 14, turret spire tip y 17) behind four pens of 10 x 7 inside either side of a 3-wide path; 31 x 30 over all. All sizes ESTIMATE."
+
+[cuts.iso_back]
+labels = false
+as_written = true
+camera = "iso back-right"
+title = "from the back-right: the barn's back and right side, the coop and the pig pen"
+note = "11 x 9 byre-barn (ridge y 14, turret spire tip y 17) behind four pens of 10 x 7 inside either side of a 3-wide path; 31 x 30 over all. All sizes ESTIMATE."
+
+[cuts.front]
+labels = false
+as_written = true
+camera = "ortho front"
+title = "front elevation (y 0 the walking level, the grass y -1)"
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+scale = 40
+title = "plan cut at y 1: the pens by animal, the byre's stalls and the path (the street at the bottom)"
+
+# SECTION_X 14: through the barn's aisle, seen from the left: the right-hand stalls, the loft, the ladder, the hay door
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho left"
+clip = {x = [14, 22], z = [17, 29]}
+title = "section through the barn's aisle (x = 14), seen from the left: the stalls, the hay loft and the hay door"
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+pitch = 40
+clip = {x = [8, 22], y = ["", 2], z = [17, 29]}
+walls_away = "front and left"
+scale = 56
+title = "the byre cut away above y 2, its front and left walls taken off: the four stalls, the aisle and the ladder"
+
+# ------------------------------------------------------------------ labels: iso
+
+[[labels]]
+text = "Corbelled corner turret, deepslate brick spire (tip y 17)"
+at = [20.5, 14, 20.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Hay door onto a ledge, a hoist beam over it"
+at = [14.5, 6, 20]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Chickens: coop with a pointed roof and spire finial"
+at = [26.5, 1.5, 11]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Pigs: mud wallow, swill composter, trough"
+at = [25.5, 0, 4.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "45-degree deepslate brick gable, ridge y 14"
+at = [12.5, 11.5, 24]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilasters: stone bricks"
+at = [9.5, 4, 19]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed windows: open to the loft, iron bars to the byre"
+at = [10, 7, 23]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed barn doors, 2 wide"
+at = [14.5, 1, 20]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Feed barrels"
+at = [11.5, 1, 18.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Sheep on grass"
+at = [5, 1, 13]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Cows: hay rack and trough"
+at = [5, 1, 5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Path 3 wide, a lantern post each side"
+at = [15.5, 0, 1]
+side = "left"
+views = ["iso"]
+
+# ------------------------------------------------------------------ labels: iso_back
+
+[[labels]]
+text = "Turret spire, tip y 17"
+at = [20.5, 15, 20.5]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Back windows beside the ladder: open above, barred below"
+at = [16, 2, 29]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Right wall: two pointed windows a storey, barred below"
+at = [20, 2, 25.5]
+side = "right"
+views = ["iso_back"]
+
+[[labels]]
+text = "Coop: stone brick foot, spruce walls"
+at = [26.5, 2, 13.5]
+side = "right"
+views = ["iso_back"]
+
+[[labels]]
+text = "Pig pen"
+at = [24, 1, 5]
+side = "right"
+views = ["iso_back"]
+
+# ------------------------------------------------------------------ labels: front
+
+[[labels]]
+text = "Spire tip y 17"
+at = [20.5, 17.5, 20]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Corbelled turret"
+at = [20.5, 8, 19]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Coop's spire finial"
+at = [26.5, 7.5, 12]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Ridge y 14"
+at = [15.5, 14.5, 20]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Hoist beam, chain and bale"
+at = [15.5, 9.5, 18]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Hay door onto the loft's ledge"
+at = [14.5, 6, 19]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Barn doors, 2 wide, pointed head"
+at = [14.5, 1, 19]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Corner pilaster"
+at = [9.5, 4, 19]
+side = "right"
+views = ["front"]
+
+# ------------------------------------------------------------------ labels: plan
+
+[[labels]]
+text = "Cow pen: 4 cows, hay rack, trough"
+at = [5, 1, 5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Sheep pen: 5 sheep on grass, trough"
+at = [5, 1, 13]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Cow stalls, left: 2 cows, hay and water each"
+at = [12.5, 1, 22.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Ladder to the hay loft"
+at = [14.5, 1, 27.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Path, 3 wide, from the street"
+at = [15.5, 0, 0.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Gates onto the path"
+at = [12.5, 1, 5.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Pig pen: 4 pigs, mud wallow, composter, trough"
+at = [25, 1, 5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Chicken run: 6 hens, coop with nests"
+at = [23, 1, 13]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Cow stalls, right: 1 cow, one stall free"
+at = [18.5, 1, 26.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Feed barrels and composter"
+at = [19, 1, 18.5]
+side = "left"
+views = ["plan"]
+
+# ------------------------------------------------------------------ labels: section
+
+[[labels]]
+text = "Spire tip y 17"
+at = [20, 17.5, 20.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Hoist beam, chain and a bale"
+at = [15, 7, 18.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Hay door onto the ledge"
+at = [14, 5.5, 20]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Barn doors"
+at = [14, 1, 20]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Hay loft: bales along both sides, floor y 4"
+at = [18, 6, 24]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Ladder up the back wall (edge-on) through the loft floor"
+at = [14.5, 3, 27.9]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Stall fences and gates, hay and water"
+at = [17, 0.5, 22]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Lanterns hung from the loft floor"
+at = [15, 3.5, 22.5]
+side = "right"
+views = ["section"]
+
+# ------------------------------------------------------------------ labels: cutaway
+
+[[labels]]
+text = "Right stalls: one cow, one stall free"
+at = [18.5, 1, 26]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Hay rack in each stall"
+at = [19.5, 1, 21.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Stall gates onto the aisle"
+at = [17.5, 1, 22.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Iron bars in the byre windows"
+at = [20.5, 2, 25.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Ladder to the hay loft"
+at = [14.5, 1.5, 27.8]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Left stalls: two cows milked here"
+at = [12, 1, 26]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Water trough (cauldron) in each stall"
+at = [11.5, 1, 23.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Aisle, 3 wide, from the barn doors"
+at = [15.5, 0, 21]
+side = "right"
+views = ["cutaway"]
