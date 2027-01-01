@@ -1,0 +1,179 @@
+# The Frosthaven farm: a fenced farmstead plot of four crop beds and a field barn.
+# The barn is one `norse hall:` 11 long and 7 wide at the back of the plot, its door in
+# the middle of the front wall under a gabled porch facing the fields, a hooded gable
+# door on the right; inside, hay at the left end, chests of seed under a tool rack on
+# the back wall, a farmer's bed beside them, a grindstone and barrels by the gable
+# door, the middle of the floor kept clear: the bed, the composter by the door and the
+# fields are what a farmer villager needs to live here. In front of it four beds of
+# 9 x 9 farmland, wheat and carrots at the front, potatoes and beetroot behind, each with a water channel down its middle
+# (every cell within 4 of the water) and two lanterns on stones in the channel (every
+# crop within 6 blocks of a lantern: light 9 or more, so the crops grow at night). A
+# path 3 wide runs from the gate to the porch and another across between the beds, a
+# walk 1 wide round them; lantern posts on the beds' corners at the crossing, lanterns
+# on the fence's corners, gate and sides. A scarecrow in the wheat, composters and a
+# hay stack left of the barn, hay bales and a barrel right of it. The fence is spruce
+# (the wattle look), a 3 wide gate on the middle path.
+# Places are counted from the barn's front-left corner (its front wall's left end),
+# y 0 the footing course (the floor, the farmland, the water and the yard's grass
+# y -1); the fields lie in front of the barn, at negative z. Every size: ESTIMATE
+# (design concept, no build yet):
+#   farmer's bed x 7, z 4 (foot) and 5 (head), against the back wall
+#   barn 11 x 7 (x 0 to 10, z 0 to 6), walls to row 3, ridge row 7 (8 over the end
+#     bays and overhangs: sheer 1 and 1), eaves 2, overhang 1; door x 5 with a porch
+#     (x 2 to 8, z -4 to -1); gable door right (x 10, z 3)
+#   beds 9 x 9: left x -5 to 3, right x 7 to 15; back z -15 to -7, front z -27 to -19;
+#     channels x -1 and x 11; lanterns in them 2 and 6 from each bed's front
+#   middle path x 4 to 6 (z -30 to -5), cross path z -18 to -16, walks 1 wide
+#     (x -6, x 16, z -28) and 2 wide in front of the barn (z -6 to -5)
+#   fence x -7 to 17, z -29 to 10; gate x 4 to 6 on z -29
+# The `blocks:` lines are the beds, the paths, the fence and the fittings no word says.
+theme: frosthaven
+site: 29x44 blocks
+
+buildings:
+  - name: house
+    at: {left: 9, front: 32}
+    norse hall:   # the field barn
+      long: 11
+      wide: 7
+      walls: 4
+      eaves: 2
+      overhang: 1
+      sheer: 1 and 1
+      posts: 4
+      side door: 5
+      porch: yes
+      gable doors: right
+      inner posts: no
+      smoke louvre: no
+      finials: small
+      seed: 13
+    woodpile:   # ESTIMATE: along the barn's back eave line
+      - from: {from: 2, to: 4, at: 8}
+        tall: 1
+        logs along: x
+    blocks:
+      # the yard: trodden earth round the barn and inside the fence
+      - coarse dirt at -6 -1 -4 to -1 -1 9
+      - coarse dirt at 11 -1 -4 to 16 -1 9
+      - coarse dirt at 0 -1 7 to 10 -1 9
+      - coarse dirt at 0 -1 -4 to 2 -1 -1
+      - coarse dirt at 8 -1 -4 to 10 -1 -1
+      # the walks: the middle path from the gate to the porch, the cross path, a walk round the beds
+      - coarse dirt at -6 -1 -28 to 16 -1 -28
+      - coarse dirt at -6 -1 -27 to -6 -1 -7
+      - coarse dirt at 16 -1 -27 to 16 -1 -7
+      - dirt path at 4 -1 -30 to 6 -1 -5
+      - dirt path at -6 -1 -18 to 16 -1 -16
+      - dirt path at -6 -1 -6 to 16 -1 -5
+      # the wheat bed: 9 x 9 of farmland, a water channel down its middle, two lanterns on stones in the channel
+      - farmland at -5 -1 -27 to 3 -1 -19
+      - wheat at -5 0 -27 to 3 0 -19
+      - water at -1 -1 -27 to -1 -1 -19
+      - air at -1 0 -27 to -1 0 -19
+      - mossy cobblestone at -1 -1 -25
+      - lantern at -1 0 -25
+      - mossy cobblestone at -1 -1 -21
+      - lantern at -1 0 -21
+      # the carrots bed: 9 x 9 of farmland, a water channel down its middle, two lanterns on stones in the channel
+      - farmland at 7 -1 -27 to 15 -1 -19
+      - carrots at 7 0 -27 to 15 0 -19
+      - water at 11 -1 -27 to 11 -1 -19
+      - air at 11 0 -27 to 11 0 -19
+      - mossy cobblestone at 11 -1 -25
+      - lantern at 11 0 -25
+      - mossy cobblestone at 11 -1 -21
+      - lantern at 11 0 -21
+      # the potatoes bed: 9 x 9 of farmland, a water channel down its middle, two lanterns on stones in the channel
+      - farmland at -5 -1 -15 to 3 -1 -7
+      - potatoes at -5 0 -15 to 3 0 -7
+      - water at -1 -1 -15 to -1 -1 -7
+      - air at -1 0 -15 to -1 0 -7
+      - mossy cobblestone at -1 -1 -13
+      - lantern at -1 0 -13
+      - mossy cobblestone at -1 -1 -9
+      - lantern at -1 0 -9
+      # the beetroot bed: 9 x 9 of farmland, a water channel down its middle, two lanterns on stones in the channel
+      - farmland at 7 -1 -15 to 15 -1 -7
+      - beetroots at 7 0 -15 to 15 0 -7
+      - water at 11 -1 -15 to 11 -1 -7
+      - air at 11 0 -15 to 11 0 -7
+      - mossy cobblestone at 11 -1 -13
+      - lantern at 11 0 -13
+      - mossy cobblestone at 11 -1 -9
+      - lantern at 11 0 -9
+      # lantern posts on the beds' corners at the crossing, so the cross path is lit
+      - coarse dirt at 3 -1 -19
+      - spruce fence at 3 0 -19 to 3 1 -19
+      - lantern at 3 2 -19
+      - coarse dirt at 7 -1 -19
+      - spruce fence at 7 0 -19 to 7 1 -19
+      - lantern at 7 2 -19
+      - coarse dirt at 3 -1 -15
+      - spruce fence at 3 0 -15 to 3 1 -15
+      - lantern at 3 2 -15
+      - coarse dirt at 7 -1 -15
+      - spruce fence at 7 0 -15 to 7 1 -15
+      - lantern at 7 2 -15
+      # the scarecrow in the wheat: a post, a hay bale body with fence arms, a pumpkin head
+      - coarse dirt at 1 -1 -23
+      - spruce fence at 1 0 -23
+      - hay block at 1 1 -23
+      - spruce fence at 0 1 -23
+      - spruce fence at 2 1 -23
+      - pumpkin at 1 2 -23
+      # the fence round the plot (wattle in spruce fence), a 3 wide gate on the middle path
+      - spruce fence at -7 0 -29 to 17 0 -29
+      - spruce fence at -7 0 -29 to -7 0 10
+      - spruce fence at 17 0 -29 to 17 0 10
+      - spruce fence at -7 0 10 to 17 0 10
+      - spruce fence gate at 4 0 -29 to 6 0 -29, facing front
+      - spruce fence at 3 1 -29
+      - spruce fence at 7 1 -29
+      # lanterns on the fence: the corners, the gate posts, along the sides and the back
+      - lantern at -7 1 -29
+      - lantern at 17 1 -29
+      - lantern at -7 1 10
+      - lantern at 17 1 10
+      - lantern at 3 2 -29
+      - lantern at 7 2 -29
+      - lantern at -7 1 -17
+      - lantern at 17 1 -17
+      - lantern at -7 1 0
+      - lantern at 17 1 0
+      - lantern at 5 1 10
+      # left of the barn: three composters by the beds, a stack of hay
+      - composter at -5 0 1 to -3 0 1
+      - hay block at -5 0 5 to -3 1 6
+      # right of the barn: the path out of the gable door, hay bales and a water barrel
+      - dirt path at 11 -1 2 to 16 -1 4
+      - hay block at 13 0 6 to 15 0 7
+      - hay block at 14 1 7
+      - barrel at 13 0 0, facing up
+      # inside the barn: hay at the left end, chests of seed under the tool rack on the back wall, a grindstone and barrels by the gable door
+      - hay block at 1 0 1 to 1 1 2
+      - hay block at 1 0 4 to 1 1 5
+      - hay block at 2 0 5
+      - chest at 4 0 5, facing front
+      - chest at 5 0 5, facing front
+      - chest at 6 0 5, facing front
+      - item frame at 3 2 5, item hoe, wall +z
+      - item frame at 4 2 5, item shovel, wall +z
+      - item frame at 5 2 5, item hoe, wall +z
+      - item frame at 6 2 5, item axe, wall +z
+      - item frame at 2 2 5, item shears, wall +z
+      - item frame at 5 2 1, item wheat_seeds, wall -z
+      - grindstone at 8 0 1, axis x
+      - barrel at 9 0 1, facing up
+      - barrel at 9 0 5, facing up
+      - barrel at 8 0 5, facing up
+      - composter at 2 0 1
+      # the farmer's bed (back wall, right of the seed chests), head to the wall, headroom clear above it:
+      # one bed, the composter (the job site) and the fields are what a farmer villager needs to live here
+      - blue bed at 7 0 4, facing back, part foot
+      - blue bed at 7 0 5, facing back, part head
+      # lanterns hung from the ridge over the floor
+      - chain at 3 6 3
+      - lantern at 3 5 3, hanging
+      - chain at 7 6 3
+      - lantern at 7 5 3, hanging

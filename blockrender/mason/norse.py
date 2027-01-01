@@ -53,7 +53,11 @@ finial. `open left gable` leaves the left gable open under a lintel (a
 workshop); `no smoke louvre` closes the ridge over the hearth (otherwise
 lifted on fence posts); `no inner posts` leaves out the two rows of roof posts
 and tie beams a hall 9 wide or more has; `dragon finials` (or `small`, `no`)
-cross the bargeboards at each apex. A second hall (`norse hall 2:`) is a wing:
+cross the bargeboards at each apex. `raised 3 on stilts` lifts the whole hall
+3 rows (its floor on row 2, the footing course on row 3) onto dark oak stilts
+on cobble pads, one under every corner and wall post, its props carried down
+to the yard the same way (a granary kept off the damp; no porch, so the
+file's `blocks:` lines lay the steps up to its door). A second hall (`norse hall 2:`) is a wing:
 `from 11 1` puts its front-left corner there.
 
 `long fire:` is a cobble-kerbed fire on a hall's centre line `at` its middle,
@@ -137,6 +141,7 @@ class Hall:
     fascia: bool = True
     bands: bool = True
     seed: int = 0
+    raised: int = 0                   # rows the hall stands on stilts above the yard (0: on the ground)
     at: tuple = (0, 0)
 
 
@@ -269,6 +274,7 @@ def read_hall(src, n, value):
         (r'no fascia', lambda g: put(fascia=False)),
         (r'no bands', lambda g: put(bands=False)),
         (r'seed (\d+)', lambda g: put(seed=int(g[1]))),
+        (r'raised (\d+) on stilts', lambda g: put(raised=int(g[1]))),
         (rf'from {N} {N}', lambda g: put(at=_two(g))),
     ], HALL)
     if not k.length or not k.width:
@@ -277,6 +283,11 @@ def read_hall(src, n, value):
         _err(src, n, 'a norse hall is an odd number of blocks wide, so its ridge is one block')
     if k.porch and k.side_door is None:
         _err(src, n, "a porch stands over the side door: say where it is, like 'side door at 10, porch'")
+    if k.raised and k.porch:
+        _err(src, n, "a hall raised on stilts has no porch (its posts would stand in the air): "
+                     "lay steps up to its door in the file's blocks: lines")
+    if k.raised == 1:
+        _err(src, n, "a hall raised 1 would stand on its own floor: say 'raised 2 on stilts' or more")
     return k
 
 
@@ -429,7 +440,8 @@ def parts():
                        P('finials', '{~dragon|small|no} finials'), P('open left gable', 'open left gable'),
                        P('inner posts', 'no inner posts = no'), P('smoke louvre', 'no smoke louvre = no'),
                        P('daub', 'no daub = no'), P('props', 'no props = no'), P('fascia', 'no fascia = no'),
-                       P('bands', 'no bands = no'), P('seed', 'seed {n}')],
+                       P('bands', 'no bands = no'), P('seed', 'seed {n}'),
+                       P('raised', 'raised {n} on stilts')],
         'long fire': [P('at', f'at {{~{I} {I}}}'), P('each way', '{n} each way')],
         'lantern pole': [P('at', f'at {{~{I} {I}}}'), TALL],
         'woodpile': [P('from', f'from {{from=~{I}}} to {{to=~{I}}} at {{at=~{I}}}'), TALL,
@@ -470,12 +482,16 @@ def build(w, got):
     info = {'halls': [], 'water': []}
     for k in _every(got, 'norse hall'):
         x0, z0 = k.at
+        into = World() if k.raised else w
         info['halls'].append(K.hall(
-            w, x0, z0, k.length, k.width, wall_top=k.tall, eave=k.eaves, gable_oh=k.overhang, bow=k.bow,
+            into, x0, z0, k.length, k.width, wall_top=k.tall, eave=k.eaves, gable_oh=k.overhang, bow=k.bow,
             bow_len=k.bow_len, sheer=k.sheer, post_step=k.posts, inner_posts=k.inner_posts,
             open_gable=k.open_gable, gable_doors=k.gable_doors,
             side_door=None if k.side_door is None else x0 + k.side_door, porch=k.porch, smoke_hole=k.louvre,
             finials=k.finials, infill=k.daub, ext_posts=k.props, fascia=k.fascia, bands=k.bands, seed=k.seed))
+        info['halls'][-1]['raised'] = k.raised
+        if k.raised:
+            info['halls'][-1]['stilts'] = K.on_stilts(w, into, k.raised)
     for k in _every(got, 'long fire'):
         K.long_hearth(w, k.at[0], k.at[1], k.half)
     if 'palisade' in got:

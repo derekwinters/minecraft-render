@@ -1,0 +1,474 @@
+# The Frosthaven granary's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/granary/granary.mason.yaml).
+# Every place below is in the site's frame: x and z the granary's plus 8 and 10, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_granary"
+title = "Frosthaven granary and food store"
+views = ["iso_front", "iso_rear", "front", "cutaway", "cutaway_store", "section", "plan", "plan_granary"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-8, 65, -10]
+folder = "frosthaven_granary_3d"
+note = """
+The Frosthaven granary and food store: an 11 x 7 timber granary raised 3 on dark oak stilts over cobble
+pads, steps up to its left gable door, bins of hay, composters, barrels and chests either side of a clear
+aisle; beside it a 13 x 9 store house with a porch, barrels and chests of food round a smoking hearth.
+Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at Y 64, the granary's left
+gable at X 0 and its front wall at Z 0. The front faces north. Item frames (the fish and meat on the racks,
+the wheat and food signs) are not exported: hang them by hand."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+scale = 40
+title = "from the front-left"
+note = "Granary 11 x 7 raised 3 on stilts (floor row 2, walls to row 6, ridge row 10); store house 13 x 9 on the ground (walls to row 3, ridge row 8); rows counted from a ground hall's footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 40
+scale = 40
+title = "from the back-right"
+note = "Granary 11 x 7 raised 3 on stilts (floor row 2, walls to row 6, ridge row 10); store house 13 x 9 on the ground (walls to row 3, ridge row 8); rows counted from a ground hall's footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.front]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 34
+title = "front elevation"
+note = "Granary 11 x 7 raised 3 on stilts (floor row 2, walls to row 6, ridge row 10); store house 13 x 9 on the ground (walls to row 3, ridge row 8); rows counted from a ground hall's footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 58
+scale = 60
+away = [{y = [7, ""]}, {z = ["", 10], y = [3, ""]}, {z = [17, ""], y = [3, ""]}, {x = ["", 2]}, {x = [21, ""]}, {z = ["", 5]}, {z = [19, ""]}]
+title = "granary cutaway: roof and front wall taken off, the yard cropped"
+note = "Granary 11 x 7 raised 3 on stilts: floor row 2, the aisle 3 wide down the middle between the bins. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.cutaway_store]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 58
+scale = 60
+away = [{y = [4, ""]}, {z = ["", 10], y = [0, ""]}, {x = ["", 24]}, {x = [42, ""]}, {z = ["", 5]}, {z = [22, ""]}]
+title = "store house cutaway: roof and front wall taken off, the yard cropped"
+note = "Store house 13 x 9: stores along the walls, the smoking hearth under the louvre, aisles along both long walls. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 44
+clip = {x = ["", 21], z = [13, ""]}
+title = "long section through the granary's aisle, looking at the back wall"
+note = "Granary raised 3: stilts on rows 0 and 1, floor row 2, walls rows 3 to 6, ridge row 10. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan cut at row 1 (front at the bottom): the store house, the granary's stilts and steps"
+note = "Granary 11 x 7 on stilts; store house 13 x 9. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan_granary]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 4], x = ["", 21], z = [5, 19]}
+title = "the granary's floor, cut at row 4 (front at the bottom)"
+note = "Granary floor row 2: bins along both long walls, a clear aisle 3 wide from the door to the far gable. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+# ------------------------------------------------------------------ labels
+
+[[labels]]
+text = "Granary raised 3 on dark oak stilts over cobble pads"
+at = [8.5, 0.5, 10.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Steps 3 wide up to a landing at the door"
+at = [5.5, 1.5, 13.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Hooded gable door at floor level"
+at = [8, 4, 13.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Banded spruce-shingle roof, dragon-head finials"
+at = [13.5, 8.5, 11]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lantern poles at the steps and the paths"
+at = [23.5, 3.5, 7.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Fish racks: cod and salmon"
+at = [12.5, 2.5, 4.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Store house: porch with a carved lintel"
+at = [29.5, 2.5, 8]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Smoke louvre over the smoking hearth"
+at = [32.5, 9.5, 14.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Store house gable door under a hood"
+at = [38.9, 1.5, 14.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Woodpile for the smoking hearth"
+at = [29.5, 1, 21.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "A stilt under every corner and wall post"
+at = [12.5, 0.5, 16.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Eave props carried down to the yard"
+at = [16.5, 1.5, 17.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Dragon-head finials"
+at = [19.5, 12.5, 13.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Dry gravel bed under the granary"
+at = [10.5, -0.5, 15.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Dark oak stilts on cobble pads"
+at = [9, 0.5, 10]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Steps to the gable door"
+at = [5.5, 1.5, 12]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Granary floor on row 2"
+at = [13.5, 2.5, 10]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Dragon-head finials"
+at = [7, 12.5, 13.5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Store house porch"
+at = [29.5, 2.5, 6]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Smoke louvre"
+at = [32.5, 9.5, 14.5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Fish racks"
+at = [18.5, 2.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Hay bales two high"
+at = [11.5, 4.8, 11.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Composters: grain bins"
+at = [13.5, 3.8, 11.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Barrels of grain"
+at = [15.5, 4.8, 11.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Chests of seed at the far gable"
+at = [17.5, 3.8, 14.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Clear aisle 3 wide from the door"
+at = [15.5, 3, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Steps and landing to the gable door"
+at = [5.5, 1.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Gravel bed under the floor, lit by two lanterns"
+at = [10.5, -0.5, 10.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Stilt on a cobble pad"
+at = [12.5, 0.5, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Smoking hearth: campfire on a cobble kerb"
+at = [32.5, 0.5, 14.5]
+side = "left"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Smoking racks: fish and pork over the fire"
+at = [32.5, 2.5, 13.5]
+side = "left"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Smoker and cauldron"
+at = [33, 0.8, 17.5]
+side = "left"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Chests of food along the back wall"
+at = [35.5, 0.8, 17.5]
+side = "left"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Barrels and chests along the left gable"
+at = [27.5, 1.5, 12.5]
+side = "right"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Barrels along the front wall"
+at = [35.5, 0.8, 11.5]
+side = "left"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Gable door out to the back path"
+at = [38.5, 1, 14.5]
+side = "left"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Porch door"
+at = [29.5, 0.5, 10.5]
+side = "right"
+views = ["cutaway_store"]
+
+[[labels]]
+text = "Stilt on a cobble pad"
+at = [12.5, 0.5, 16.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Granary floor on row 2"
+at = [14.5, 2.5, 13.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Steps up to the door"
+at = [5.5, 1.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Gable door"
+at = [8.5, 3.5, 13]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Lantern on a chain from the ridge"
+at = [11.5, 7.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Hay, composters, barrels along the back wall"
+at = [14.5, 3.8, 15.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Chest of seed at the far gable"
+at = [17.5, 3.5, 14.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Lantern under the floor"
+at = [11.5, 0.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Granary stilts on cobble pads"
+at = [12.5, 1, 16.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Granary steps"
+at = [6, 1, 13.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Lanterns under the granary floor"
+at = [11.5, 1, 13.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Smoking hearth between the racks"
+at = [32.5, 1, 14.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Chests of food, smoker"
+at = [33.5, 1, 17.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Barrels along the walls"
+at = [27.5, 1, 11.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Porch"
+at = [29.5, 1, 8]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Fish racks"
+at = [12.5, 1, 4]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Woodpile"
+at = [29.5, 1, 21.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Hay bales, two high"
+at = [11.5, 4, 11.5]
+side = "right"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Composters: grain bins"
+at = [13.5, 4, 11.5]
+side = "right"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Barrels of grain"
+at = [15.5, 4, 11.5]
+side = "left"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Hay, composters, barrels"
+at = [15.5, 4, 15.5]
+side = "left"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Chests of seed"
+at = [17.5, 4, 14.5]
+side = "left"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Aisle 3 wide"
+at = [13.5, 4, 13.5]
+side = "left"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Steps and landing"
+at = [6, 4, 13.5]
+side = "right"
+views = ["plan_granary"]
+
+[[labels]]
+text = "Gable door"
+at = [8, 4, 13.5]
+side = "right"
+views = ["plan_granary"]
