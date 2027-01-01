@@ -1635,6 +1635,9 @@ def label_word(b, lb):
     label, the line that made it ('Post' belongs to the balcony or patio)."""
     said = {written: word for word, written in b.words.items()}
     said.update({o.words[word]: f'{title} {word}' for title, o in b.others.items() for word in o.words})
+    own = next((word for word, c in getattr(b, 'captions', {}).items() if c == lb.text), None)
+    if own:                                           # a line's own caption, as a cut labels it word for word
+        return own
     head = lb.text.split(':')[0].removesuffix(' (theme)')
     twice = [word for word, written in b.words.items() if written == head and word in b.said]
     if len(twice) > 1:                                # a line said more than once: the one it quotes

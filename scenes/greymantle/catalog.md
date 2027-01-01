@@ -1168,21 +1168,25 @@ and the notes in `windmill.mason.yaml`). The tower is the grange's
 tower windmill's width (an octagon 7 x 7) but twice as tall, with its own
 interior; redesigned after review from an 11-across drum that held the
 grain store, then (second review) the side granary folded into a low base
-round the tower's foot for more green space.
+round the tower's foot for more green space, then (third review) the
+Palespire mill's food processing and storage brought in: a bake oven
+corner in the base and a cool cellar under it.
 
 | Item | Value |
 |---|---|
 | Frame | plot frame x 0..15, z 0..15 from the plot's north-west corner; gravel lane in the 2-block border, usable x 2..13, z 2..13; walking level Y 93 on the grass, the base's floor Y 94 a step up; 73 of the 144 usable cells open grass (71 built on) |
 | Base | octagon round x 7, z 7 (chamfer 2): x 3..11, z 3..11, one storey; floor Y 93, cobblestone walls Y 93..96, deepslate-tile roof ring: stairs on the wall Y 97 (full tiles on the chamfers), stairs round the tower's foot Y 98; front door (7, 3) and farm door (11, 7) with steps (7, 2) and (12, 7); windows (3, 7) and (7, 11) |
-| Base store (Y 94) | hay bales 2 high (4, 8), (4, 9), (5, 10), (6, 10); grain barrels 2 high (4, 5), (4, 6), (8, 10), (9, 10); meal sacks (10, 8), (10, 9); store barrels (5, 4), (6, 4); chests (8, 4), (9, 4), (10, 5), (10, 6); a sack on the hoist chain (6, 6); ladder A (7, 9) on a dark-oak post (7, 10) |
+| Base store (Y 94) | bake oven corner: lit smoker (10, 9) and lit furnace (9, 10) under a stone-brick hood Y 95..97 with a lip of upside-down stairs; composter (10, 8); meal sacks (10, 5), (10, 6); flour barrels (5, 4), (6, 4); chests (8, 4), (9, 4); hay bales 2 high (5, 10), (6, 10); stairs down along x 4 (z 5..8), railed (5, 6..8) and (4, 9); a sack on the hoist chain (6, 6); ladder A (7, 9) on a dark-oak post (7, 10); three lanterns |
+| Chimney | stone-brick stack (11, 9) on the base's back-right chamfer wall, Y 97..101, a stone-brick wall on top |
+| Cellar (Y 90) | under the base's octagon: stone-brick floor Y 89, cobblestone walls, 3 clear rows under the base's floor; four stone-brick stairs (4, 93..90, 5..8) closed under; barrels on packed ice (5..9, 4), a double chest (10, 5..6) and a barrel (10, 7), grain barrels 2 high (10, 8..9), (7..9, 10), hay bales 2 high (5..6, 10); three lanterns |
 | Tower | octagon round x 7, z 7 (chamfer 1) rising out of the base roof: x 4..10, z 4..10, stone brick Y 99..103, sloped course Y 104; x 5..9, z 5..9, stone brick Y 104..109, polished-andesite band Y 110, dark-oak curb Y 111; floors Y 98..99, 104..105, 110..111 |
 | Cap | dark-oak walls x 5..9, z 5..10, Y 112..114, corner posts, a pane each side; deepslate-tile gable roof along z, eaves Y 114, ridge slab Y 117, 1 over at the back |
 | Sails | windshaft Y 114 from the hub (7, 114, 3) to the cap's back wall; four spruce-log stocks 6 long, white-wool cloth 2 wide (z 4) behind a spruce-fence lattice (z 3), a pinwheel turning anticlockwise from the front; sweep x 1..13, Y 108..120 (lowest tip 15 above the ground, 10 above the base roof) |
 | Milling floor (Y 100) | one pair of millstones (smooth stone + slab runner) at (7, 6) under a hopper chute Y 102..105; meal barrel; upright shaft (7, 7) with spur wheel; grindstone; ladder B on a post |
 | Bin floor (Y 106) | the grain bin over the chute; ladder C |
 | Cap floor (Y 112) | brake wheel on the windshaft (z 9); wallower; the hoist head, its chain from the roof to the base |
-| Site | not chosen yet; 3D files in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z; farm door east (mirror for a farm to the west) |
-| Files | renders `out/windmill_*.png`, `out/windmill/windmill.litematic`, `.nbt`, `_viewer.html`, placement note; 1039 blocks incl. the pad and lane |
+| Site | not chosen yet; 3D files in the plot frame, paste corner = the plot's north-west corner X, Y 89, Z (the cellar 3 under the grass); farm door east (mirror for a farm to the west) |
+| Files | renders `out/windmill_*.png`, `out/windmill/windmill.litematic`, `.nbt`, `.mcstructure`, `_bedrock.mcpack`, `_viewer.html`, placement note; 1717 blocks incl. the pad, lane and the earth round the cellar |
 
 ## Not in this round
 

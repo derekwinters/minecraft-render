@@ -1108,9 +1108,24 @@ def _windmill(src, facts, got, line, theme, themed, name, site, title, fail):
     check_box_fits(site, box, lambda _, msg: fail('windmill', msg.replace('the box', 'the windmill')))
     place_house(site, box, None, at)
     check_box_on_site(src, line.get('at', line['windmill']), site, box)
+    m.cellar = got.get('cellar')
+    if m.cellar:
+        c = m.cellar
+        if c.whole:
+            fail('cellar', "a windmill's cellar is under its base: leave out 'under the whole site'")
+        if c.side and c.left:
+            fail('cellar', "'along the left wall' runs the stairs down by the left wall: leave out 'climbing to the left'")
+        if (c.rail or c.under or c.side or c.left) and not c.stairs:
+            fail('cellar', "'railed with', 'closed with', 'along the left wall' and 'climbing to the left' go with "
+                           "the stairs down: say 'stairs down' too")
+        if c.courses or c.beams or c.low:
+            fail('cellar', "a windmill's cellar has its block, its floor, its stairs down, a rail and 'closed with' so far")
     w = World()
     if not title:
         lay_ground(w, site, box, 0)
+        if m.cellar:                                    # earth under the grass down to the cellar's floor
+            from .site import EARTH
+            w.fill(0, MILL.cellar_floor(m), 0, site.width - 1, -2, site.depth - 1, EARTH)
         if got.get('yard'):
             build_yard_ground(w, site, got['yard'])
     ground = dict(w.items())

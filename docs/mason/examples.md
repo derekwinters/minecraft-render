@@ -195,7 +195,7 @@ as step 113, `step113_yaml.mason.yaml`.
 
     [![Windmill](../styles/greymantle/windmill/windmill_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/windmill/index.md)
 
-    A slender tower mill on a low octagonal store: the tower stepping in, the dark oak cap, four sails, the millstones, shafts and sack hoist inside. The module itself, written in Mason.
+    A slender tower mill on a low octagonal store: the tower stepping in, the dark oak cap, four sails, the millstones, shafts and sack hoist inside, a bake oven corner with its chimney in the base and a cool cellar under it down a railed flight (the windmill's `cellar:` line). The module itself, written in Mason.
 
     `scenes/greymantle/windmill/windmill.mason.yaml`
 

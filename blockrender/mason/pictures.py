@@ -534,7 +534,7 @@ def cut_views(b, s, title, only):
     for name, cut in sorted(s.cuts.items()):
         kind, corner = cut['camera'].split()
         clip = {axis: tuple(None if v == '' else v for v in span) for axis, span in cut.get('clip', {}).items()}
-        labs = within(furniture_labels(b) + site_labels(b), clip) if cut.get('labels', True) else []
+        labs = within(furniture_labels(b, own=True) + site_labels(b), clip) if cut.get('labels', True) else []
         opts = {'clip': clip} if clip else {}
         away = cut.get('away') or []                  # a box taken away, like a quarter of a tower (or a list of boxes)
         for box in ([away] if isinstance(away, dict) else away):
@@ -586,7 +586,8 @@ def cut_views(b, s, title, only):
             continue
         out.append(View(name, (kind, corner), head,
                         ordered(only(labs, name, own=True), (kind, corner),
-                                {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])}, b.mirror_view), opts,
+                                {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])} | own_captions(b),
+                                b.mirror_view), opts,
                         standard=False, by_name=True))
     return out
 
@@ -902,11 +903,12 @@ def thing_point(t):
     return (x, top + lift, z)
 
 
-def furniture_labels(b, storeys=None, right=False, ground=False):
+def furniture_labels(b, storeys=None, right=False, ground=False, own=False):
     """A label quoting each 'furniture:' line on the storeys `storeys`
     (all when None), at its thing; the left half of the site's things on
     the left (with `right`, seen from behind... the camera's right side
-    first)."""
+    first). With `own`, a line that gives its caption (`label "..."`) is
+    labelled with the caption, word for word."""
     out = []
     for o in furnished(b):
         if ground and o.on_roof:                      # on the ground only: not a building on a roof
@@ -916,8 +918,14 @@ def furniture_labels(b, storeys=None, right=False, ground=False):
                 continue
             at = thing_point(t)
             mid = (o.box.x0 + o.box.x1 + 1) / 2
-            out.append(L(T.line(o, key), at, side='left' if at[0] < mid else 'right'))
+            text = (own and getattr(o, 'captions', {}).get(key)) or T.line(o, key)
+            out.append(L(text, at, side='left' if at[0] < mid else 'right'))
     return out
+
+
+def own_captions(b):
+    """The captions the 'furniture:' lines give (`label "..."`), kept word for word in a cut."""
+    return {c for o in furnished(b) for key, _ in o.furniture for c in [getattr(o, 'captions', {}).get(key)] if c}
 
 
 def sign_labels(b):
