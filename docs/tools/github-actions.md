@@ -9,7 +9,7 @@ new workflow, or later another repository, reuses the same steps.
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | every pull request (any base branch, so stacked PRs too) and pushes to `main` | The pull request gate (below), including a full render and a site preview |
+| `ci.yml` | every pull request (any base branch, so stacked PRs too) and pushes to `main` | The pull request gate (below), including a full render and a site preview; on `main` only the quick jobs run |
 | `render.yml` | `workflow_call` from another workflow, or by hand (`workflow_dispatch`, Actions tab > Render styles > Run workflow) | Checkout, `setup-blockrender`, `render-styles`, upload the render folder as an artifact |
 | `docs-deploy.yml` | every push to `main`, or by hand (Actions tab > Deploy docs > Run workflow) | Renders every style, builds this site and publishes it to the `gh-pages` branch ([below](#deploy-workflow-docs-deployyml)) |
 
@@ -24,14 +24,19 @@ when a new commit arrives; deploys never cancel each other.
 | Unit tests | `python -m unittest discover -s tests` with the docs toolchain installed, so the end-to-end site test runs too |
 | Style manifests | `python -m blockrender.style check` on the repository and on the fixture root, then `python -m blockrender.tools site-check`, the docs site's consistency check ([Site pages](site-pages.md#consistency-check)) |
 | Render smoke test | Calls `render.yml` on the fixture style (`tests/fixtures/styles`) and uploads `fixture-renders` |
-| Render every style | Calls `render.yml` on every real style (about two minutes) and uploads `style-renders`, so a scene or library change that breaks any render fails the PR |
-| Docs build (strict) and site preview | Downloads `style-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |
+| Render every style | Pull requests only. Calls `render.yml` on every real style (about 20 minutes) and uploads `style-renders`, so a scene or library change that breaks any render fails the PR |
+| Docs build (strict) and site preview | Pull requests only. Downloads `style-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |
 | Docs build from fixture renders | Downloads `fixture-renders` and builds the site from the fixture style and its renders with `--strict` |
-| Docs site includes every render | Downloads `style-renders` and runs `python -m blockrender.tools site-coverage --github`: fails when a scene of a style writes an image under `out/` that no `outputs` glob in its `style.toml` lists (so it would never appear on the site). Each missing render is printed with its scene, style and the fix, annotated on the `style.toml` and listed in the job summary ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)) |
+| Docs site includes every render | Pull requests only. Downloads `style-renders` and runs `python -m blockrender.tools site-coverage --github`: fails when a scene of a style writes an image under `out/` that no `outputs` glob in its `style.toml` lists (so it would never appear on the site). Each missing render is printed with its scene, style and the fix, annotated on the `style.toml` and listed in the job summary ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)) |
 
 The full render and site build run on every pull request, with no path
-filter: they take a few minutes, and a check that is sometimes skipped is
-harder to require than one that always runs.
+filter: a check that is sometimes skipped is harder to require than one
+that always runs. They take about 20 minutes, so they do not run again on
+the push to `main` after a merge: the
+[deploy workflow](#deploy-workflow-docs-deployyml) renders that commit
+anyway and refuses to publish if any render fails, so each merge renders
+every style once, not twice. On `main`, `ci.yml` runs the unit tests, the
+style manifests, the render smoke test and the fixture docs build.
 
 To look at a pull request's site: open the CI run's summary page, download
 `site-preview` under Artifacts, unzip it and serve the folder

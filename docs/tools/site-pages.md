@@ -273,7 +273,7 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 | `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every style's `scenes/<style>/*.theme`, each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes as it does here. |
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
-| `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel when the page puts it in the picture-in-picture. |
+| `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel (and its fold tab) when the page puts it in the picture-in-picture and keeps its compact hover box clear of the 3D view's fold button. |
 | `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
@@ -476,7 +476,21 @@ How the page works:
     picture-in-picture and while typing.
 
   With a mouse the three panes sit side by side, the Reference a column
-  on the right.
+  on the right. Each folds to a 28 px strip (its name written down it
+  and a chevron) with its fold button (‹ beside Download, ›‹ over the
+  3D view's top right corner, › beside the Reference's ✕); the strip, a
+  button, opens it again, and the focus moves between the two. The grid
+  takes its columns from `--ml-c1` to `--ml-c3`, which a folded pane
+  sets to 28 px (`ml-fold-left`, `ml-fold-right`, `ml-fold-ref` on the
+  app), so the others share the room and the 3D frame resizes. The last
+  pane open can't fold (its button is disabled), and closing the
+  Reference (✕) when the others are folded opens the 3D view. Reference
+  in the bar opens a folded Reference; Docs does too. The folds are
+  kept in `localStorage` (`…:folds`); the touch layout ignores them and
+  hides the fold buttons. While the 3D view is folded, My designs keeps
+  no thumbnail. The viewer's own panel folds too (Exports, Browser
+  viewer); the viewer's hover box in the compact layout stops short of
+  the ›‹ button (`VIEWER_PIP` in `site_live.py`).
 - Without CodeMirror (the CDN blocked) the editor is a plain text box: the
   problems are listed but not underlined; the Reference pane, the key bar
   and the fixes in the list still work.

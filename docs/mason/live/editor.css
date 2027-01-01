@@ -6,10 +6,15 @@
                  background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
 .ml-bar .md-button { margin: 0; padding: .3em 1em; font-size: .75rem; }
 .ml-bar .md-button[disabled] { opacity: .5; cursor: progress; }
-.ml-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 4fr); gap: 1em; position: relative; }
-.ml-ref-closed .ml-main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.ml-main { --ml-c1: minmax(0, 5fr); --ml-c2: minmax(0, 6fr); --ml-c3: minmax(0, 4fr);
+           display: grid; grid-template-columns: var(--ml-c1) var(--ml-c2) var(--ml-c3); gap: 1em; position: relative; }
+.ml-ref-closed .ml-main { grid-template-columns: var(--ml-c1) var(--ml-c2); }
 .ml-ref-closed .ml-ref { display: none; }
-@media (max-width: 1219px) { .ml-main, .ml-ref-closed .ml-main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+/* a folded pane (layout.js, with a mouse): a slim strip that opens it again; the others take its width */
+.ml-fold-left .ml-main { --ml-c1: 28px; }
+.ml-fold-right .ml-main { --ml-c2: 28px; }
+.ml-fold-ref .ml-main { --ml-c3: 28px; }
+@media (max-width: 1219px) { .ml-main, .ml-ref-closed .ml-main { grid-template-columns: var(--ml-c1) var(--ml-c2); }
                              .ml-ref { grid-column: 1 / -1; max-height: 60vh; } }
 @media (max-width: 960px) { .ml-main, .ml-ref-closed .ml-main { grid-template-columns: 1fr; } }
 .ml-left { display: flex; flex-direction: column; min-width: 0; }
@@ -52,6 +57,33 @@
 .ml-bar .ml-fill { flex: 1; }
 .ml-right { position: relative; min-width: 0; }
 .ml-switch, .ml-touch-only, .ml-keybar, .ml-pip-open, .ml-ref-grab { display: none; }
+
+/* ---- folding a pane to a strip (layout.js; with a mouse only: the touch layout has its switcher) */
+.ml-strip { display: none; }
+.ml-folded > :not(.ml-strip) { display: none !important; }
+.ml-folded > .ml-strip { display: flex; flex-direction: column; align-items: center; gap: .6em; flex: 1; box-sizing: border-box; width: 100%;
+                         height: 100%; min-height: 200px; margin: 0; padding: .7em 0; border: 1px solid var(--md-default-fg-color--lighter);
+                         border-radius: 4px; background: var(--md-default-fg-color--lightest); color: var(--md-default-fg-color--light);
+                         font: 600 .7rem var(--md-text-font-family, sans-serif); cursor: pointer; }
+.ml-strip:hover, .ml-strip:focus-visible { border-color: var(--md-accent-fg-color); color: var(--md-primary-fg-color); }
+.ml-chev { font-size: 1.3em; line-height: 1; color: var(--md-primary-fg-color); }
+.ml-strip-lab { writing-mode: vertical-rl; letter-spacing: .05em; }
+.ml-ref.ml-folded { border: 0; background: none; }
+.ml-fold { padding: .15em .55em; font-weight: 700; line-height: 1.2; }
+.ml-right > .ml-fold { position: absolute; z-index: 2; top: 6px; right: 6px; opacity: .8; }
+.ml-right > .ml-fold:hover, .ml-right > .ml-fold:focus-visible { opacity: 1; }
+.ml-fold[disabled] { opacity: .35 !important; cursor: default; border-color: var(--md-default-fg-color--lighter); }
+.ml-touch .ml-fold, .ml-touch .ml-strip { display: none !important; }
+/* where the Reference is a row under the others (and, narrower, every pane): the strip lies across */
+@media (max-width: 1219px) {
+  .ml-ref.ml-folded { height: auto; min-height: 0; }
+  .ml-ref.ml-folded > .ml-strip { flex-direction: row; min-height: 0; padding: .4em .8em; }
+  .ml-ref.ml-folded .ml-strip-lab { writing-mode: horizontal-tb; }
+}
+@media (max-width: 960px) {
+  .ml-folded > .ml-strip { flex-direction: row; min-height: 0; padding: .4em .8em; }
+  .ml-folded .ml-strip-lab { writing-mode: horizontal-tb; }
+}
 
 /* ---- the Reference pane */
 .ml-ref { display: flex; flex-direction: column; min-width: 0; height: 62vh; min-height: 320px; border: 1px solid var(--md-default-fg-color--lighter);

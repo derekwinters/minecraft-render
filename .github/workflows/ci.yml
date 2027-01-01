@@ -1,7 +1,10 @@
 name: CI
 
 # Pull request gate. No branch filter, so stacked pull requests (based on
-# another feature branch) are checked too.
+# another feature branch) are checked too. On a push to main only the quick
+# jobs run: the full render, the real site build and the coverage check are
+# pull request only, since docs-deploy.yml renders every style again for the
+# same commit and refuses to publish if any render fails.
 
 on:
   pull_request:
@@ -60,12 +63,17 @@ jobs:
       artifact-name: fixture-renders
       retention-days: 3
 
-  # Every real style, exactly as the deploy workflow renders it (about two
-  # minutes), so a scene or library change that breaks any real render fails
-  # the PR. Runs on every PR with no path filter: a skipped required check
-  # is more trouble than two minutes of runner time.
+  # Every real style, exactly as the deploy workflow renders it (about 20
+  # minutes: 19 on a pull request, 26 on main), so a scene or library change
+  # that breaks any real render fails the PR. Runs on every PR with no path
+  # filter: a skipped required check is more trouble than the runner time.
+  # Pull requests only: on main, docs-deploy.yml renders the same commit
+  # again and fails before publishing if any render fails, so repeating it
+  # here would render every style twice per merge. docs and site-coverage
+  # need this job, so they are pull request only too.
   render-all:
     name: Render every style
+    if: github.event_name == 'pull_request'
     uses: ./.github/workflows/render.yml
     with:
       styles: all
@@ -78,6 +86,7 @@ jobs:
   docs:
     name: Docs build (strict) and site preview
     needs: render-all
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30  # the WebP conversion of the renders adds about 9 minutes on a full site
     steps:
@@ -107,6 +116,7 @@ jobs:
   site-coverage:
     name: Docs site includes every render
     needs: render-all
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

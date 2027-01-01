@@ -37,13 +37,15 @@ what you have saved; see [Saving your designs](#saving-your-designs).
     <button id="ml-full" class="ml-small ml-touch-only ml-full" type="button" aria-pressed="false">⛶<span>Full screen</span></button>
   </div>
   <div class="ml-main">
-    <div class="ml-left">
+    <div class="ml-left" id="ml-left">
+      <button class="ml-strip" type="button" aria-expanded="false" aria-controls="ml-left" title="Open the editor"><span class="ml-chev" aria-hidden="true">›</span><span class="ml-strip-lab">Editor</span></button>
       <div class="ml-tabs" role="tablist">
         <button id="ml-tab-building" class="ml-tab" role="tab" type="button" aria-selected="true">Building</button>
         <button id="ml-tab-theme" class="ml-tab" role="tab" type="button" aria-selected="false">Theme: <span id="ml-theme-name">plain</span></button>
         <span class="ml-tools">
           <button id="ml-theme-reset" class="ml-small" type="button" hidden title="Back to the theme as it was">Reset</button>
           <button id="ml-download" class="ml-small" type="button" title="Save the text shown as a file">Download</button>
+          <button class="ml-small ml-fold" data-fold="left" type="button" aria-expanded="true" aria-controls="ml-left" title="Fold the editor to a strip" aria-label="Fold the editor">‹</button>
         </span>
       </div>
       <div id="ml-editor" class="ml-editor"></div>
@@ -54,18 +56,22 @@ what you have saved; see [Saving your designs](#saving-your-designs).
       <ul id="ml-problems" class="ml-problems"></ul>
     </div>
     <div class="ml-div" role="separator" aria-orientation="vertical" title="Drag to widen a column; double-tap for the usual widths"></div>
-    <div class="ml-right">
+    <div class="ml-right" id="ml-right">
+      <button class="ml-strip" type="button" aria-expanded="false" aria-controls="ml-right" title="Open the 3D view"><span class="ml-chev" aria-hidden="true">‹›</span><span class="ml-strip-lab">3D view</span></button>
+      <button class="ml-small ml-fold" data-fold="right" type="button" aria-expanded="true" aria-controls="ml-right" title="Fold the 3D view to a strip" aria-label="Fold the 3D view">›‹</button>
       <iframe id="ml-view" class="ml-view" title="3D view of the building"></iframe>
       <button class="ml-pip-open" type="button"><span>3D · tap to open</span></button>
     </div>
     <div class="ml-div" role="separator" aria-orientation="vertical" title="Drag to widen a column; double-tap for the usual widths"></div>
     <aside id="ml-ref" class="ml-ref" aria-label="Reference">
+      <button class="ml-strip" type="button" aria-expanded="false" aria-controls="ml-ref" title="Open the Reference"><span class="ml-chev" aria-hidden="true">‹</span><span class="ml-strip-lab">Reference</span></button>
       <div class="ml-ref-head">
         <button class="ml-ref-grab" type="button" title="Open or fold the Reference" aria-label="Open or fold the Reference"></button>
         <button class="ml-ref-back ml-small" type="button" hidden title="Back to all the words" aria-label="Back to all the words">‹</button>
         <span class="ml-ref-name"></span>
         <input class="ml-ref-search" type="search" placeholder="Find a word" aria-label="Find a word" autocapitalize="off" autocomplete="off">
         <button class="ml-ref-pin ml-small" type="button" aria-pressed="false" title="Keep this word, wherever the cursor goes">Pin</button>
+        <button class="ml-small ml-fold" data-fold="ref" type="button" aria-expanded="true" aria-controls="ml-ref" title="Fold the Reference to a strip" aria-label="Fold the Reference">›</button>
         <button class="ml-ref-close ml-small" type="button" title="Close the Reference" aria-label="Close the Reference">✕</button>
       </div>
       <div class="ml-ref-body"><p class="ml-ref-empty">Loading the reference…</p></div>
@@ -80,6 +86,25 @@ what you have saved; see [Saving your designs](#saving-your-designs).
   </div>
 </div>
 <script src="LIVE_BASE/boot.js"></script>
+
+## Folding the panes
+
+With a mouse, each of the three panes folds out of the way: **‹** beside
+**Download** folds the editor, **›‹** at the top right of the 3D view folds
+it, and **›** beside ✕ folds the Reference. A folded pane stays as a slim
+strip with its name and a chevron; click the strip to open it again. The
+other panes take the room, and the 3D view frames the building again in
+its new shape. The last pane open can't fold, so something always shows.
+**Reference** in the bar opens a folded Reference too; ✕ still closes it
+altogether. The page remembers which panes are folded in this browser.
+On a touch screen the **Edit / 3D / Docs** switcher does this instead.
+
+The 3D view's own panel, with the layer slider, folds too. Where the view
+is wide, **‹** at the panel's top right folds it to a strip down the left
+edge (**Layers & controls**) that opens it again; where it is narrow
+(the usual widths, with all three panes open), **▾** beside **Controls**
+hides the bar with the layer slider behind a small **▴ Layers & controls**
+tab at the bottom. The viewer remembers the choice.
 
 ## The Reference
 
@@ -219,7 +244,7 @@ Pillow). A Web Worker loads them into Pyodide and, for each change, runs
 the same check and compiler as `python -m blockrender.mason build`; the
 3D view is the same viewer the build writes as `<name>_viewer.html`,
 with the same controls (its **Grid** button, or `G`, draws block edges
-for counting blocks; see
+for counting blocks, and its panel folds away; see
 [Exports, Browser viewer](../tools/exports.md#browser-viewer)).
 Checking and compiling a building usually takes a few milliseconds; the
 picture takes several seconds, which is why it waits for the button, and

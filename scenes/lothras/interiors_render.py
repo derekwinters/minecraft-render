@@ -20,9 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
 
+import citycache                        # noqa: E402  (the built city, shared)
 import citykit as K                     # noqa: E402
 import lothras_interiors as I                   # noqa: E402
-import lothras as C                     # noqa: E402
 import lothras_armory as armory                         # noqa: E402
 from blockrender import World, L, render, iso, ortho   # noqa: E402
 
@@ -132,8 +132,7 @@ def find(needles, kind):
 
 
 def main():
-    M, t = K.load_mountain()
-    w, a, towers = C.build_city(M, t)
+    _, w, a, towers = citycache.load_city()   # built once, shared by the Lothras scenes
     needles = [a] + [ta for _, _, ta in towers.values()]
     out = f'out/{SLUG}'
 
