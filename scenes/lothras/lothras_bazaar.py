@@ -43,6 +43,7 @@ light. Every size is an ESTIMATE (a design choice) unless marked; the hall's own
 """
 from __future__ import annotations
 
+import functools
 import heapq
 import math
 
@@ -254,11 +255,11 @@ def booth_frame(cu, cv, face):
     """cell(a, d) of a booth whose middle is (cu, cv) and whose front looks toward `face`: a across (-2..2), d in
     from the front (0: the posts and the customers' row, 1: counter, 2: vendor, 3: job block, 4: back wall)."""
     fx, fz = face
-    tx, tz = -fz, fx
+    return functools.partial(_booth_cell, cu, cv, -fz, fx, fx, fz)   # a partial, not a closure: the city is pickled
 
-    def cell(a, d):
-        return (cu + tx * a - fx * (d - 2), cv + tz * a - fz * (d - 2))
-    return cell
+
+def _booth_cell(cu, cv, tx, tz, fx, fz, a, d):
+    return (cu + tx * a - fx * (d - 2), cv + tz * a - fz * (d - 2))
 
 
 def inward(th):
@@ -391,9 +392,7 @@ def flight_cells(cx, cz, side, v0, band):
     Returns the stairs [((x, z), k)] (k: rise), the landing, the approach rows at its foot, the rows' cells under the
     landing out to the wall (solid), and the gap (every cell of the rows in the ring)."""
     d, t = side_axes(side)
-
-    def at(r, s):
-        return (cx + d[0] * r + t[0] * s, cz + d[1] * r + t[1] * s)
+    at = functools.partial(_flight_at, cx, cz, d, t)   # a partial, not a closure: the city is pickled
     rows = [s for s in range(v0, v0 + FLIGHT_W)] if side in ('+x', '-z') else [-s for s in range(v0, v0 + FLIGHT_W)]
     foot = max(next(r for r in range(0, 40) if at(r, s) in band) for s in rows)
     land = foot + BAL_RISE
@@ -405,6 +404,10 @@ def flight_cells(cx, cz, side, v0, band):
     top = {c for c, k in stairs if k == BAL_RISE - 1}
     return dict(side=side, stairs=stairs, landing=landing, approach=approach, top=top, under=under, gap=gap,
                 cells={c for c, _ in stairs}, rows=rows, at=at, land=land, foot=foot)
+
+
+def _flight_at(cx, cz, d, t, r, s):
+    return (cx + d[0] * r + t[0] * s, cz + d[1] * r + t[1] * s)
 
 
 # ------------------------------------------------------------------ the mall: cutting the ring into shops

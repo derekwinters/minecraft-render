@@ -41,8 +41,7 @@ class LothrasWalkableTest(unittest.TestCase):
         cls.city = _load('lothras')
         cls.K = _load('citykit')
         cls.R = _load('routes')
-        M, cls.t = cls.K.load_mountain()
-        cls.w, cls.a, cls.towers = cls.city.build_city(M, cls.t)
+        cls.t, cls.w, cls.a, cls.towers = _load('citycache').load_city()   # one build, shared
         cls.full = cls.K.copy(cls.t.world)                  # the stairwells start on the hillside
         cls.full.blocks.update(cls.w.blocks)
         cls.K.carve(cls.full, cls.w)

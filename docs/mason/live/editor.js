@@ -494,7 +494,7 @@ async function main() {
     thumb() {
       try {
         const cv = frame.contentDocument.getElementById('gl');
-        if (!cv || !cv.width || !cv.height || !stats.builds) return null;
+        if (!cv || cv.width < 16 || cv.height < 16 || !stats.builds) return null;   // none while the 3D view is folded
         const W = 160, H = 120, t = document.createElement('canvas');
         t.width = W; t.height = H;
         const g = t.getContext('2d');
