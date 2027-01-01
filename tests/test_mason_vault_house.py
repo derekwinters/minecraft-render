@@ -5,7 +5,8 @@ Kiln house (scenes/greymantle/kiln_house/kiln_house.mason.yaml).
 
 The counts and fingerprints were first those of the Python builders they
 replaced (switch-over batch 17); they changed with the dye ward's layout v5
-(the Kiln house on plot (0, 1), the Dyehouse's two vaults side by side).
+(the Kiln house on plot (0, 1), the Dyehouse's two vaults side by side), and
+with the Dyehouse shrunk to 10 x 11 (the user's size).
 
     python -m pytest -q tests/test_mason_vault_house.py
 """
@@ -79,16 +80,16 @@ class TheDyehouse(Common, unittest.TestCase):
 
     def test_the_counts(self):
         w = self.b.world
-        self.assertEqual(len(w), 4201)
-        self.assertEqual(fingerprint(module(self.b)), 'a20d9f1abe24bbbee93b125d5ec142129a267384')
+        self.assertEqual(len(w), 4148)
+        self.assertEqual(fingerprint(module(self.b)), '257cc48b890f85d9e856c01ed141da67a7258394')
         c = Counter(blk.name for blk in w.blocks.values())
         self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['item_frame']),
-                         (93, 168, 8, 8, 12, 116))
+                         (96, 168, 8, 8, 12, 116))
 
     def test_the_feeds(self):
         fd = self.b.vault_house['feeds']
-        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 93)
-        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 29)
+        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 96)
+        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 32)
         self.assertEqual(max(len(f['chain']) for f in fd.values()), 20)
         self.assertEqual([m['double'] for m in self.b.vault_house['vaults']], [30, 30])
 

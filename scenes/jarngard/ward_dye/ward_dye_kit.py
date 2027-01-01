@@ -138,7 +138,7 @@ APIARY_MIRROR = True        # ESTIMATE: the module mirrored left-right on the pl
 #                             is built in game exactly as its module draws it
 HATCH = 'spruce_trapdoor'   # FILE (dyehouse.mason.yaml): the yard vault's hatch
 GROUND_BLOCKS = ('grass_block', 'gravel', 'dirt_path')   # CODE: the ground row (g-1) a plot module may relay
-DYEHOUSE_AT = (34, 18)      # PLAN (v5): x 34..43, z 18..29 on plot (2, 1); its vaults fill (1, 1) + (2, 1);
+DYEHOUSE_AT = (34, 18)      # PLAN (v5): x 34..43, z 18..28 on plot (2, 1) (10 x 11, USER); its vaults fill (1, 1) + (2, 1);
 #                             2 clear of the gate-side (west) curtain and of the gate (x 46, z 30..33)
 MIDDLE_PLOTS = ((2, 13), (18, 29), (34, 45))   # COUNT: the three plots' x inside their lanes, z 18..29
 
@@ -445,14 +445,15 @@ def build(modules=True):
 
 def mason_module(path):
     """A vault house's Mason file -> (World in its module frame: x and z from the house's
-    front-left corner, y world Y; dict(sealed=the sealed hall cells, module (x, z)))."""
+    front-left corner, y world Y; dict(sealed=the sealed hall cells, module (x, z); size=the
+    house's (wide, deep), from the file))."""
     b = compile_file(path)
     vh = b.vault_house
     cx, cz = vh['corner']
     w = World()
     for (x, y, z), blk in b.world.blocks.items():
         w.blocks[(x - cx, y + vh['level'], z - cz)] = blk
-    return w, dict(sealed=vh['sealed'])
+    return w, dict(sealed=vh['sealed'], size=(b.box.width, b.box.depth))
 
 
 # ================================================================= clearance

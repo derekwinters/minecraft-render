@@ -1216,7 +1216,7 @@ outputs = [
 hero = "standard_vault_sheet.png"
 readme = "vault/README.md"
 
-# The Dyehouse (Dec 2026): Färgargården's workshop, 10 x 12 on the gate-side plot of the dye ward's
+# The Dyehouse (Dec 2026): Färgargården's workshop, 10 x 11 on the gate-side plot of the dye ward's
 # middle row, kept 2 blocks clear of the curtain and the gate (USER rule). Its cellar is the full chunks of
 # plots (2, 1) and (1, 1) (USER rule), a standard vault in each, side by side and joined by their hall: one column
 # per colour, dye / wool / concrete, 8 copper chests fed from deposit barrels in the building;
@@ -1225,7 +1225,7 @@ readme = "vault/README.md"
 [[module]]
 id = "dyehouse"
 title = "Dyehouse (Färgargården)"
-summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults side by side, one under the building and one under the free yard beside it, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. In Färgargården, west of ward 1, it is built mirrored east-west. Written in Mason (dyehouse/dyehouse.mason.yaml)."
+summary = "The dye ward's workshop, 10 x 11 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults side by side, one under the building and one under the free yard beside it, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. In Färgargården, west of ward 1, it is built mirrored east-west. Written in Mason (dyehouse/dyehouse.mason.yaml)."
 scene = "dyehouse/dyehouse.mason.yaml"
 outputs = [
   { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the banners on the west wall and the gable, the flush deepslate-tile roof, the yard across the lane with the second vault's hatch" },
