@@ -162,7 +162,10 @@ def themes_of(files):
 
 # The editor's picture-in-picture (portrait tablets) shows the building alone: the
 # page sets this class on the viewer's body (docs/mason/live/layout.js).
-VIEWER_PIP = '<style>body.ml-pip #side, body.ml-pip #tip, body.ml-pip #help { display: none; }</style>\n'
+# The hover box in the compact layout stops short of the editor's fold button,
+# which sits over the view's top right corner (docs/mason/live/editor.css).
+VIEWER_PIP = ('<style>body.ml-pip #side, body.ml-pip #fold, body.ml-pip #tip, body.ml-pip #help { display: none; }\n'
+              '@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) { #tip { right: 46px; } }</style>\n')
 STEP_IMAGE = 'mason_{stem}_iso.png'                         # mason.toml: name = "mason_{stem}"
 
 
