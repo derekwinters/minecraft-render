@@ -2822,6 +2822,29 @@ def frame_wood():
     return done(t)
 
 
+def sign_board(base=(116, 84, 50), ink=(44, 30, 18), name='sign'):
+    """A wooden sign's board: planks of the wood's colour with a darker rim
+    and four short rows of dark 'writing' (no letters) in the middle rows,
+    the part a wall sign's front face shows (rows 4..11)."""
+    rng = rng_for(name)
+    t = planks(base, tuple(c - 30 for c in base), rng, board=16)
+    t[4, :, :3] -= 24; t[11, :, :3] -= 24; t[4:12, 0, :3] -= 24; t[4:12, -1, :3] -= 24
+    for r, (c0, c1) in zip((5, 7, 9, 10), ((3, 13), (2, 14), (4, 12), (5, 11))):
+        if r == 10:
+            continue
+        cols = [c for c in range(c0, c1) if rng.random() > 0.18]
+        t[r, cols, :3] = ink
+    return done(t)
+
+
+def spruce_sign_board():
+    return sign_board((116, 84, 50), (40, 26, 14), 'spruce_sign')
+
+
+def oak_sign_board():
+    return sign_board((170, 136, 82), (52, 36, 20), 'oak_sign')
+
+
 def filled_map():
     rng = rng_for('map')
     t = solid((222, 206, 156))
@@ -2936,6 +2959,12 @@ ICON_SHAPES = {
     'shovel': ['   ##', '  ####', '  ####', '  ####', '   #+', '   #+', '   #+', '   #+', '   #+'],
     'hoe': ['  ####### ', ' ##     ##', '#    #+', '     #+', '     #+', '     #+', '     #+'],
     'fish': ['      # ', '  #### ##', ' ##+####', '#########', ' ####### ', '  #### ##', '      # '],
+    'ingot': ['    ####', '  ##++###', ' #+++####', '#########', '########-', ' ######- ', '  ####-  '],
+    'lump': ['  ## #  ', ' ####### ', '##+####-', '#+###+##', '######-#', ' ##-###  ', '  ###   '],
+    'gem': ['  ####  ', ' #++### ', '#++#####', '########', ' ###### ', '  ####  ', '   ##   '],
+    'helmet': ['  ####  ', ' ###### ', '########', '##    ##', '##    ##', '#      #'],
+    'leggings': ['########', '########', '###  ###', '##    ##', '##    ##', '##    ##', '##    ##'],
+    'boots': ['##    ##', '##    ##', '##    ##', '###   ###', '####  ####'],
     'feather': ['      ##', '     ###', '    ### ', '   ###  ', '  ###   ', ' ###    ', '###     ',
                 '#       '],
 }
@@ -2977,6 +3006,14 @@ ICONS = {   # name: (shape, colour)
     'cod': ('fish', (176, 150, 110)), 'salmon': ('fish', (170, 70, 60)),
     'cooked_cod': ('fish', (214, 186, 130)), 'porkchop': ('food', (226, 140, 140)),
     'beef': ('food', (180, 50, 50)),
+    # smithing goods
+    'iron_ingot': ('ingot', (214, 214, 218)), 'gold_ingot': ('ingot', (242, 200, 60)),
+    'copper_ingot': ('ingot', (214, 122, 80)), 'netherite_ingot': ('ingot', (76, 66, 70)),
+    'raw_iron': ('lump', (200, 170, 140)), 'raw_gold': ('lump', (230, 180, 60)),
+    'coal': ('lump', (48, 48, 52)), 'charcoal': ('lump', (74, 62, 50)),
+    'diamond': ('gem', (100, 226, 220)), 'emerald': ('gem', (60, 190, 90)),
+    'helmet': ('helmet', (210, 214, 222)), 'leggings': ('leggings', (210, 214, 222)),
+    'boots': ('boots', (210, 214, 222)),
 }
 # wood goods: <wood>_log, stripped_<wood>_log and <wood>_planks for each wood, in the
 # wood's plank colour (the log's bark ring is drawn darker)

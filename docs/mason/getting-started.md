@@ -165,7 +165,7 @@ slabs then full blocks), `normal` (the default, all stairs) or `steep`
 is a plain 45-degree oak gable on a greymantle house (step 137, the
 three pitches side by side):
 
-[![The same spruce gable at pitch steep, normal and low](../styles/examples/mason-step137-roof-pitch/mason_step137_roof_pitch_front.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step137-roof-pitch/index.md)
+[![The same spruce gable at pitch steep, normal and low](../styles/examples/mason-step137-roof-pitch/mason_step137_roof_pitch_front.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step137-roof-pitch/index.md)
 
 `swap:` changes one block for another everywhere the build uses it,
 and everything made of it goes with it (the stairs and slabs of a roof,
