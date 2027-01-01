@@ -12,6 +12,8 @@ python -m blockrender.tools render --style greymantle --module logging-hut
 python -m blockrender.tools render --style jarngard            # one city
 python -m blockrender.tools render --all --jobs 4 --out site-renders --keep-going
 python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp/r
+python -m blockrender.tools render --all --shard 2/4 --out /tmp/s2   # one quarter of the scenes
+python -m blockrender.tools render-merge /tmp/s1 /tmp/s2 /tmp/s3 /tmp/s4 --out site-renders
 ```
 
 `python -m blockrender <scene.py>` is unchanged; this CLI is an addition.
@@ -28,6 +30,8 @@ python -m blockrender.tools render --root tests/fixtures/styles --all --out /tmp
 | `--root DIR` | the repo root | The folder that holds `scenes/` (tests use the fixture root). |
 | `--keep-going` | off | Run every scene even after one fails. |
 | `--clean` | off | Delete the whole output folder first, so nothing from an earlier run is kept. |
+| `--shard I/N` | all | Run only shard `I` of `N` (1-based) of the selected scenes, for rendering on several machines at once; merge the `N` folders with `render-merge` (R13). |
+| `--timings FILE` | `<root>/scenes/render-timings.json` | Scene times that shards are balanced with and scenes are started in (R3, R13). A missing file is fine. |
 
 One of `--all` or `--style` is required.
 
@@ -41,9 +45,11 @@ One of `--all` or `--style` is required.
   on `PYTHONPATH`, `sys.argv = [scene, *args]` and the manifest's `env` added
   to the environment. `OUT` is removed from the inherited environment (scenes
   read it as their output folder); only the manifest's `env` can set it. A crash in one scene does not stop the others.
-- R3. **Parallel.** Up to `--jobs` scenes run at once. Files are collected
-  only after every scene has finished, so a parallel and a serial run give the
-  same files and the same `index.json`.
+- R3. **Parallel.** Up to `--jobs` scenes run at once, started longest first
+  by the timings file (R13; scene order when it has no times), so the slowest
+  scenes do not start last. Files are collected only after every scene has
+  finished, so a parallel and a serial run give the same files and the same
+  `index.json` (apart from the times of R14).
 - R4. **Logs.** Each scene's stdout and stderr go to
   `<out>/_logs/<scene path with / as __>.log` (plus a short hash when the
   scene has args or env). The log starts with the command line and ends with
@@ -94,6 +100,35 @@ One of `--all` or `--style` is required.
   environment). Unlisted renders do not change the exit status (R10); the
   `site-coverage` command below fails on them.
 
+- R13. **Shards.** `--shard I/N` splits the selected scenes into `N` shards
+  and runs only shard `I`, so `N` machines can render one selection at once.
+  The split is a pure function of the selected scenes and the timings file,
+  so every shard computes the same one:
+  - Scenes that must run together form one unit: the scenes of one group
+    (its files are collected together) and the scenes whose paths match one
+    entry of the timings file's `together` list (scenes that share an on-disk
+    cache, such as a city built once and read by several scenes).
+  - Each unit's expected time is the sum of its scenes' `seconds` in the
+    timings file; a scene missing from it counts as the median of the file
+    (1 second when the file is empty or missing).
+  - Units are taken longest first, each onto the shard with the least
+    expected time so far (the lowest-numbered on a tie).
+
+  A shard writes its folder like any run, with only its groups, and an
+  `index.json` whose `render_check.selection` is `shard` (so `site-coverage`
+  refuses it) and whose extra `shard` entry records the split, the groups it
+  rendered, their warnings and the writers of unlisted images.
+  `render-merge` (below) combines the `N` folders into the folder and
+  `index.json` one unsharded run would write.
+  Groups on different shards must not collect the same file: a glob that
+  matches a file another group's scene writes finds nothing on a shard
+  without that scene. Such overlaps are already a duplicate claim warning
+  (R9).
+- R14. **Times.** Each scene's wall time in seconds is recorded in
+  `render_check.scene_seconds` (by scene name, see the timings file below)
+  and the whole run's in `render_check.wall_seconds`; these are the only
+  parts of `index.json` that differ between two runs of the same scenes.
+
 ## `index.json`
 
 Paths are relative to the output folder with `/` separators. Titles,
@@ -113,7 +148,9 @@ summaries and order always come from the current manifests.
       {"source": "out/fixture_yard_back.png", "scenes": ["scenes/fixture-tiny/yard.py"],
        "styles": ["fixture-tiny"], "groups": ["fixture-tiny/yard", "fixture-tiny/stone-hut"]}
     ],
-    "scratch": ["out/_tiles/a.png"]
+    "scratch": ["out/_tiles/a.png"],
+    "scene_seconds": {"scenes/fixture-tiny/yard.py": 1.52, "scenes/fixture-town/street.py": 0.97},
+    "wall_seconds": 2.1
   },
   "styles": [
     {
@@ -203,9 +240,74 @@ A `GROUP` (render or module):
 - `warnings` lists duplicate claims, stale files, heroes that matched
   nothing and unlisted renders.
 - `render_check` describes this run only (R12): `selection` is `all`, or
-  `partial` when `--style` or `--module` limited it; `unlisted` and
-  `scratch` are sorted by path. An unlisted image that was not saved through
+  `partial` when `--style` or `--module` limited it, or `shard` for one shard
+  (R13); `unlisted` and `scratch` are sorted by path. `scene_seconds` maps
+  each scene that ran (`path args...`, plus `[NAME=value]` for a manifest
+  `env`) to its wall time and `wall_seconds` is the run's (R14).
+- `shard` is only in the `index.json` of one shard (R13), for `render-merge`. An unlisted image that was not saved through
   Pillow has empty `scenes`, `styles` and `groups`.
+
+## Sharded renders (`render-merge`, `render-timings`)
+
+CI renders every style on four runners at once ([GitHub Actions](github-actions.md)):
+each runs one shard, and a last job merges them.
+
+```
+python -m blockrender.tools render --all --clean --shard 1/4 --out /tmp/s1   # ... up to 4/4
+python -m blockrender.tools render-merge /tmp/s1 /tmp/s2 /tmp/s3 /tmp/s4 --out site-renders
+python -m blockrender.tools site-coverage --renders site-renders
+```
+
+`render-merge SHARD_DIR... --out DIR [--root DIR] [--clean]` takes the
+folders of all `N` shards of one selection, rendered from one commit, and
+writes `DIR` (which must be empty, or use `--clean`) with every group's
+folder, every scene log and the `index.json` an unsharded run of the same
+selection would write into an empty folder: the same groups, statuses,
+problems, warnings (duplicate claims across shards included) and
+`render_check`, with `selection` `all` when the shards covered every style.
+Only the times (R14) differ; `wall_seconds` is the slowest shard's. The
+summary prints each shard's wall time.
+
+| Exit | Meaning |
+|---|---|
+| `0` | Every scene of every shard succeeded and every glob matched. |
+| `1` | A scene failed, a glob matched nothing or a group was skipped in any shard (R10). |
+| `2` | A shard is missing (no `index.json`: it did not finish), appears twice, comes from another commit, split or selection, or the manifests under `--root` select other scenes. |
+
+### The timings file
+
+`scenes/render-timings.json` (in the root; `--timings` names another file)
+holds the seconds each scene took, which the split (R13) and the start order
+(R3) use:
+
+```json
+{
+  "schema": 1,
+  "note": "...",
+  "together": [["scenes/lothras/lothras.py", "scenes/lothras/*_render.py"]],
+  "seconds": {"scenes/examples/blocks_demo.py": 3.1, "...": 0.0}
+}
+```
+
+`together` is a list of lists of scene path patterns (`fnmatch`, relative to
+the root); the scenes one entry matches always run on one shard. It is
+edited by hand, for scenes that share an on-disk cache under `out/_<name>/`,
+so the cache is built once instead of on every shard.
+
+The times need only be roughly right: a new scene counts as the median
+until the file is updated, and a stale time only makes the shards less even.
+To update it after scenes were added or got much slower or faster:
+
+```
+python -m blockrender.tools render --all --clean          # records scene_seconds
+python -m blockrender.tools render-timings                # [--renders DIR] [--timings FILE]
+```
+
+`render-timings` copies `render_check.scene_seconds` from the index into the
+file (rounded to 0.1 s), keeps the times of scenes the index lacks, drops
+scenes no manifest lists and keeps `together`. The merged `style-renders`
+artifact of a CI run works too (`--renders` its unzipped folder); CI runners
+are slower than a laptop, but only the ratios matter.
 
 ## Every render on the site (`site-coverage`)
 
@@ -234,7 +336,7 @@ manifests ([Style manifest](style-manifest.md), R9).
 |---|---|
 | `0` | Every image the scenes wrote is listed by an `outputs` glob (scratch images under `out/_*` excepted). |
 | `1` | At least one render is missing from the site. Each is printed with its file, the scene that wrote it, its style and `style.toml`, and the groups it can be added to, followed by how to fix it. |
-| `2` | The index cannot answer: no `index.json`, one from an older render CLI (no `render_check`), or a partial render (`--style` / `--module`). Re-render with `--all --clean`. |
+| `2` | The index cannot answer: no `index.json`, one from an older render CLI (no `render_check`), a partial render (`--style` / `--module`) or one shard (`--shard`; merge the shards first). Re-render with `--all --clean`. |
 
 With `--github` (the default when `GITHUB_ACTIONS` is `true`), each missing
 render is also an `::error` annotation on its `style.toml`, and a table of
@@ -252,13 +354,16 @@ it on the site.
 ## Python API
 
 ```python
-from blockrender.tools.render import render_styles
+from blockrender.tools.render import merge_renders, render_styles
 
 code = render_styles(root=None, out='site-renders', styles=['fixture-tiny'],
-                         modules=None, jobs=4, keep_going=False, clean=False)
+                         modules=None, jobs=4, keep_going=False, clean=False,
+                         shard=None, timings=None)
+code = merge_renders(['/tmp/s1', '/tmp/s2'], 'site-renders', root=None, clean=False)
 ```
 
-`styles=None` renders every style and `modules=None` every group.
+`styles=None` renders every style and `modules=None` every group;
+`shard=(2, 4)` renders shard 2 of 4 and `timings` names the timings file.
 It returns the exit status (R10) and prints the same summary as the CLI.
 
 Scenes are started with `python -m blockrender.tools.run_scene <scene.py>
@@ -312,4 +417,6 @@ pixels. Compare pixels, not bytes, across machines.
 `tests/test_determinism.py` renders and exports a small scene twice in
 separate processes with different `PYTHONHASHSEED` values and asserts
 identical bytes; `tests/test_render_cli.py` checks that a serial and a
-parallel run of the fixture style give the same files and `index.json`.
+parallel run of the fixture style give the same files and `index.json`, and
+`tests/test_render_shards.py` that 2 and 3 shards, merged, give the same
+files and `index.json` as one unsharded run (times aside).

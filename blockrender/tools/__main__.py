@@ -2,6 +2,12 @@
 
 Commands:
     render   render styles from their manifests (docs/tools/render-cli.md)
+    render-merge
+             merge the folders of a sharded render (render --shard I/N) into one
+             (docs/tools/render-cli.md)
+    render-timings
+             update the scene timings file that shards are balanced with from a
+             render's index.json (docs/tools/render-cli.md)
     site     write the generated Styles pages (docs/tools/site-pages.md)
     site-live
              write the live Mason editor's bundle and viewer data (docs/tools/site-pages.md)
@@ -18,6 +24,8 @@ import sys
 
 COMMANDS = {
     'render': 'blockrender.tools.render',
+    'render-merge': 'blockrender.tools.render_merge',
+    'render-timings': 'blockrender.tools.render_timings',
     'site': 'blockrender.tools.site',
     'site-live': 'blockrender.tools.site_live',
     'site-coverage': 'blockrender.tools.site_coverage',
