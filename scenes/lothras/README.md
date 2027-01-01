@@ -110,12 +110,13 @@ quartz brick houses alternating under one low warped hip.
   a steep front gable, a steep side gable, a side gable with a dormer gable over the door (fronts 8
   wide) and a flat roof with a parapet and roof garden (small lots). The gable, dormer and turret face
   the house's door side, away from the needle's axis.
-- **Picking** (`varied_house` in `lothras.py`): deterministic per house from the needle's seed, tier
-  and lot (as `K.rnd`), re-picked first while a house within 12 blocks on the same floor (on any needle) has the same set, then only
-  while one has the same set and roof. A roof that
-  would run into anything already built above its eave course (a terrace wall, a market turret, a
-  neighbour's roof) becomes a low hip; an eave cell that meets a wall is left out. Roofs start above the
-  walls, so doors, rooms, lights and furniture are as before.
+- **Picking** (`varied_house` in `lothras.py`): deterministic per house from the needle's seed, tier and
+  lot (as `K.rnd`), re-picked first while a house within 12 blocks on the same floor (on any needle) has
+  the same set, then only while one has the same set and roof. A roof that would run into anything
+  already built above its eave course (a terrace wall, a market turret, a neighbour's roof) becomes a
+  low hip; an eave cell that meets a wall is left out. Roofs start above the walls, so doors, rooms,
+  lights and furniture are as before; where a gable end or dormer leaves a door with no eave over it,
+  the door pass adds a slab hood of the roof's material for its lantern.
 - **In the city now:** 22 ring and market houses: 17 hip-family roofs (7 low, 4 rounded, 3 mid, 2 with a
   needle turret, 1 steep) and 5 accents (3 side gables, a front gable, a dormer gable); no flat roof
   garden is placed (none of the small lots drew one that fits). Sets: quartz bricks 6, stem corners 5,

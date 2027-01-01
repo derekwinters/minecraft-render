@@ -320,11 +320,13 @@ def house_front(x0, z0, x1, z1, cx, cz):
 
 
 def varied_house(w, a, hx, hz, wx, wz, fy, hh, cx, cz, key):
-    """A house on the lot (hx, hz, wx, wz), walls hh high on floor top fy, in a material set and roof shape
-    picked from HOUSE_SET_WEIGHTS and HOUSE_ROOF_WEIGHTS, deterministically from `key` (as K.rnd): the roof
-    only where it suits the lot (house_sets.eligible), re-picked while a neighbour within HOUSE_NEAR has the
-    same set (the first half of HOUSE_PICK_TRIES) or the same set and roof, and a low hip wherever the roof would run into anything already built above its eave
-    course (a terrace wall, a turret, a neighbour's roof); an eave cell that meets a wall is left out. Records (set, roof) in a['house_looks']; returns the front side."""
+    """A house on the lot (hx, hz, wx, wz), walls hh high on floor top fy, in a material set and roof shape picked from
+    HOUSE_SET_WEIGHTS and HOUSE_ROOF_WEIGHTS, deterministically from `key` (as K.rnd): the roof only where it
+    suits the lot (house_sets.eligible), re-picked while a neighbour within HOUSE_NEAR has the same set (the
+    first half of HOUSE_PICK_TRIES) or the same set and roof, and a low hip wherever the roof would run into
+    anything already built above its eave course (a terrace wall, a turret, a neighbour's roof); an eave cell
+    that meets a wall is left out. Records (set, roof) in a['house_looks']; returns the front side and the set's
+    slab, the hood the door pass hangs over a door that no eave covers."""
     x1, z1 = hx + wx - 1, hz + wz - 1
     front = house_front(hx, hz, x1, z1, cx, cz)
     fw = HS.front_width(wx, wz, front)
@@ -351,7 +353,7 @@ def varied_house(w, a, hx, hz, wx, wz, fy, hh, cx, cz, key):
     HS.put_roof(w, hx, hz, x1, z1, fy, fy + hh, s, rk, front, only_empty=True)
     looks.append(((hx, hz, x1, z1), sk, rk))
     w.house_looks.append(((hx, hz, x1, z1), fy, sk, rk))
-    return front
+    return front, HS.SLAB[s['cap']]
 
 
 def small_house(w, hx, hz, fy, key):
@@ -454,9 +456,10 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     if ring else []
                 for j, (hx, hz, wx, wz) in enumerate(lots):
                     hh = 5 + int(K.rnd(seed, i, j) * 3)
-                    front = varied_house(w, a, hx, hz, wx, wz, fy, hh, cx, cz, (seed, i, j))
+                    front, hood = varied_house(w, a, hx, hz, wx, wz, fy, hh, cx, cz, (seed, i, j))
                     building(a, 'market house' if kind == 'market' else 'house', fy,
                              box=(hx, hz, hx + wx - 1, hz + wz - 1), h=hh, prefer=(front,))
+                    a['buildings'][-1]['hood'] = hood
             else:                            # a small tier: tiny flat-roofed houses between its rim and the wall above
                 d = (r + inner_r - 2) / 2 + 0.3
                 for j in range(SMALL_HOUSES):
@@ -907,6 +910,9 @@ def doors(w, needles):
                     continue
                 w.door(dx, fy, dz, DOOR, facing=side)
                 b.update(door=(dx, fy, dz), outside=o, inside=(ix, fy, iz), facing=side)
+                hy = fy + (b.get('h') or 0)
+                if b.get('hood') and w.get(o[0], hy, o[2]) is None:   # a gable end or dormer gives no eave over the
+                    w.put(o[0], hy, o[2], b['hood'], half='top')      # door: a slab hood there, for its lantern
                 break
 
 
