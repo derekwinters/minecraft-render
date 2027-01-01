@@ -56,11 +56,11 @@ the same buildings in them.
 Places count from the hall's front-left corner (the file's `at:`), y 0 the
 footing course. What no word says (the furniture, the yard's paths and
 gardens, the smithy's forge and lean-to, the outpost's shaft, gallery and cart
-shed, the enchanting house's lantern and bookshelf ring, the farm's beds and channels, the granary's steps and bins, the porch's posts) is in each file's
+shed, the enchanting house's lantern and bookshelf ring, the animal pens' fences, gates and lean-tos, the farm's beds and channels, the granary's steps and bins, the porch's posts) is in each file's
 `blocks:` lines, grouped under comments. Each file builds block for block the
 design the Python builders made before the switch
-(tests/test_mason_frosthaven.py); the mining outpost, the enchanting house, the farm
-and the granary came later and were written in Mason from the start.
+(tests/test_mason_frosthaven.py); the mining outpost, the enchanting house, the
+animal pens, the farm and the granary came later and were written in Mason from the start.
 
 ## Modules and renders
 
@@ -78,6 +78,12 @@ and the granary came later and were written in Mason from the start.
   seer's house with a timber lantern rising through the ridge over the
   enchanting table and its ring of 15 bookshelves; rune stones in the yard.
   The village stamps it at its head, behind the longhouse.
+- **Animal pens** (`animal_pens/animal_pens.mason.yaml`): a pig pen and a
+  sheep fold either side of a lantern-lit walking path, each entered through
+  a 3 x 3 airlock between two fence gates (the sheep's doubles as the
+  shearing stall), each with a lean-to shelter, a trough and hay; a small
+  feed byre at the path's head. Not in the village yet: its README suggests
+  a spot just outside the palisade, east of the gate.
 - **Farm** (`farm/farm.mason.yaml`): a fenced farmstead plot of four crop
   beds, each watered by a channel and lit by lanterns in it so the crops
   grow at night, paths between them, a scarecrow and a field barn with a

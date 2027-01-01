@@ -302,6 +302,113 @@ class EnchantingHouse(unittest.TestCase):
         self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)
 
 
+class AnimalPens(unittest.TestCase):
+    """The animal pens (animal_pens/animal_pens.mason.yaml): each pen's ring is
+    closed (fences, gates, the lean-to's wall), nothing an animal could jump on
+    stands by a fence inside it, each gate onto the path opens into a 3 x 3
+    airlock before the pen's own gate, the path runs clear from the entrance to
+    the byre door, and every cell an animal or a player walks on is lit."""
+
+    PENS = {'sheep': ((-11, -3), (-15, -5)), 'pigs': ((11, 17), (-13, -5))}      # inside x, z (inclusive)
+    AIRLOCKS = {'sheep': ((-1, 1), (-10, -8), (2, -2)), 'pigs': ((7, 9), (-10, -8), (6, 10))}  # cells, gates' x
+    PATH = ((3, 5), (-20, -1))
+    PASSABLE = {'pig', 'sheep', 'white_carpet'}
+
+    def setUp(self):
+        self.b = compile_file(path('animal_pens/animal_pens'))
+        self.at = (self.b.box.x0, self.b.box.z0)
+
+    def get(self, x, y, z):
+        return self.b.world.get(x + self.at[0], y, z + self.at[1])
+
+    def open_(self, x, z):
+        s = self.get(x, 0, z)
+        return s is None or s.name in self.PASSABLE
+
+    @staticmethod
+    def cells(xs, zs):
+        return {(x, z) for x in range(xs[0], xs[1] + 1) for z in range(zs[0], zs[1] + 1)}
+
+    def reach(self, start):
+        seen, todo = {start}, [start]
+        while todo:
+            x, z = todo.pop()
+            for q in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if q not in seen and self.open_(*q) and len(seen) < 5000:
+                    seen.add(q)
+                    todo.append(q)
+        return seen
+
+    def test_each_pen_is_closed_by_its_ring(self):
+        for name, (xs, zs) in self.PENS.items():
+            with self.subTest(pen=name):
+                inside = self.cells(xs, zs)
+                got = self.reach((xs[0] + 3, zs[0] + 3))
+                self.assertLessEqual(got, inside)
+                self.assertGreater(len(got), 40)                  # room for a handful of animals
+
+    def test_nothing_to_jump_on_by_a_fence_inside_a_pen(self):
+        for name, (xs, zs) in self.PENS.items():
+            for x, z in self.cells(xs, zs) | self.cells(*self.AIRLOCKS[name][:2]):
+                s = self.get(x, 0, z)
+                if s is None or s.name in self.PASSABLE:
+                    continue
+                for qx, qz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                    n = self.get(qx, 0, qz)
+                    with self.subTest(pen=name, at=(x, z), by=(qx, qz)):
+                        self.assertFalse(n is not None and 'fence' in n.name and self.get(qx, 1, qz) is None
+                                         and self.get(x, 1, z) is None, f'{s.name} by a fence')
+
+    def test_every_gate_onto_the_path_opens_into_an_airlock(self):
+        for name, (xs, zs, gates) in self.AIRLOCKS.items():
+            with self.subTest(pen=name):
+                for gx in gates:
+                    self.assertEqual(self.get(gx, 0, -9).name, 'spruce_fence_gate')
+                cells = self.cells(xs, zs)
+                self.assertTrue(all(self.open_(*c) for c in cells))
+                self.assertEqual(self.reach((xs[0] + 1, zs[0] + 1)), cells)   # closed: only its gates lead out
+
+    def test_the_path_runs_clear_from_the_entrance_to_the_byre_door(self):
+        for x, z in self.cells(*self.PATH):
+            with self.subTest(at=(x, z)):
+                self.assertTrue(self.open_(x, z))
+                head = self.get(x, 1, z)                          # under the byre's eave: its door hood, frames
+                self.assertTrue(head is None or z == -1 and head.name in ('item_frame', 'dark_oak_trapdoor'))
+                self.assertEqual(self.get(x, -1, z).name, 'dirt_path')
+        self.assertEqual(self.get(4, 0, 0).name, 'spruce_door')
+
+    def test_every_walked_cell_is_lit(self):
+        # block light: 15 at each lantern, one less a step through anything not opaque
+        from blockrender.palette import material
+        world = self.b.world
+        light, todo = {}, []
+        for (x, y, z), s in world.items():
+            if s.name == 'lantern':
+                light[(x, y, z)] = 15
+                todo.append((x, y, z))
+        while todo:
+            nxt = []
+            for p in todo:
+                v = light[p] - 1
+                if v <= 0:
+                    continue
+                x, y, z = p
+                for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+                    s = world.get(*q)
+                    if (s is None or not material(s.name).opaque) and light.get(q, 0) < v:
+                        light[q] = v
+                        nxt.append(q)
+            todo = nxt
+        walked = set(self.cells(*self.PATH))
+        for name, (xs, zs) in self.PENS.items():
+            walked |= self.cells(xs, zs) | self.cells(*self.AIRLOCKS[name][:2])
+        low = min(light.get((x + self.at[0], 0, z + self.at[1]), 0) for x, z in walked if self.open_(x, z))
+        self.assertGreaterEqual(low, 7)          # Bedrock and Java spawn hostiles only at block light 0
+
+    def test_every_block_is_vanilla(self):
+        self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)
+
+
 class RaisedHall(unittest.TestCase):
     """`raised N on stilts` (norse_kit.on_stilts): the whole hall lifted N rows, a stilt on a
     pad under every corner and wall post, the props carried down to the yard."""
