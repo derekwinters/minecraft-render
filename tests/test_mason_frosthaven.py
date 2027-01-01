@@ -387,5 +387,19 @@ class Farm(unittest.TestCase):
         for x, y, z in crops:                 # light falls 1 a block, counted along x, y and z: 15 - 6 = 9
             self.assertTrue(any(abs(x - lx) + abs(y - ly) + abs(z - lz) <= 6 for lx, ly, lz in lights), (x, y, z))
 
+    def test_a_farmer_can_live_in_the_barn(self):
+        # one bed with headroom, the composter (the job site) inside the barn, the floor between them clear
+        x0, z0 = self.b.box.x0, self.b.box.z0
+        get = lambda x, y, z: self.b.world.get(x + x0, y, z + z0)      # noqa: E731
+        self.assertEqual([get(7, 0, z).props.get('part') for z in (4, 5)], ['foot', 'head'])
+        self.assertTrue(all(get(7, 0, z).name.endswith('_bed') for z in (4, 5)))
+        for z in (4, 5):
+            for y in (1, 2):
+                self.assertIsNone(get(7, y, z), (7, y, z))
+        self.assertEqual(get(2, 0, 1).name, 'composter')
+        for x in range(3, 8):                                           # the floor's middle row, door to bed
+            for y in (0, 1):
+                self.assertIsNone(get(x, y, 3), (x, y, 3))
+
     def test_every_block_is_vanilla(self):
         self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)

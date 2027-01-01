@@ -2,9 +2,10 @@
 # The barn is one `norse hall:` 11 long and 7 wide at the back of the plot, its door in
 # the middle of the front wall under a gabled porch facing the fields, a hooded gable
 # door on the right; inside, hay at the left end, chests of seed under a tool rack on
-# the back wall, a grindstone and barrels by the gable door, the middle of the floor
-# kept clear. In front of it four beds of 9 x 9 farmland, wheat and carrots at the
-# front, potatoes and beetroot behind, each with a water channel down its middle
+# the back wall, a farmer's bed beside them, a grindstone and barrels by the gable
+# door, the middle of the floor kept clear: the bed, the composter by the door and the
+# fields are what a farmer villager needs to live here. In front of it four beds of
+# 9 x 9 farmland, wheat and carrots at the front, potatoes and beetroot behind, each with a water channel down its middle
 # (every cell within 4 of the water) and two lanterns on stones in the channel (every
 # crop within 6 blocks of a lantern: light 9 or more, so the crops grow at night). A
 # path 3 wide runs from the gate to the porch and another across between the beds, a
@@ -16,6 +17,7 @@
 # y 0 the footing course (the floor, the farmland, the water and the yard's grass
 # y -1); the fields lie in front of the barn, at negative z. Every size: ESTIMATE
 # (design concept, no build yet):
+#   farmer's bed x 7, z 4 (foot) and 5 (head), against the back wall
 #   barn 11 x 7 (x 0 to 10, z 0 to 6), walls to row 3, ridge row 7 (8 over the end
 #     bays and overhangs: sheer 1 and 1), eaves 2, overhang 1; door x 5 with a porch
 #     (x 2 to 8, z -4 to -1); gable door right (x 10, z 3)
@@ -159,13 +161,17 @@ buildings:
       - item frame at 4 2 5, item shovel, wall +z
       - item frame at 5 2 5, item hoe, wall +z
       - item frame at 6 2 5, item axe, wall +z
-      - item frame at 7 2 5, item shears, wall +z
+      - item frame at 2 2 5, item shears, wall +z
       - item frame at 5 2 1, item wheat_seeds, wall -z
       - grindstone at 8 0 1, axis x
       - barrel at 9 0 1, facing up
       - barrel at 9 0 5, facing up
       - barrel at 8 0 5, facing up
       - composter at 2 0 1
+      # the farmer's bed (back wall, right of the seed chests), head to the wall, headroom clear above it:
+      # one bed, the composter (the job site) and the fields are what a farmer villager needs to live here
+      - blue bed at 7 0 4, facing back, part foot
+      - blue bed at 7 0 5, facing back, part head
       # lanterns hung from the ridge over the floor
       - chain at 3 6 3
       - lantern at 3 5 3, hanging

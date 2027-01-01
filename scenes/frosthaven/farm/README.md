@@ -17,7 +17,7 @@ it, at negative z.
 | Paths | the middle path 3 wide (x 4 to 6) from the gate to the barn's porch, a cross path 3 wide (z -18 to -16) between the front and back beds, a walk 1 wide round the beds and 2 wide along the barn's front; lantern posts (2 tall) on the four beds' corners at the crossing |
 | Scarecrow | in the wheat at x 1, z -23: a fence post, a hay bale body with fence arms, a pumpkin head |
 | Barn | 11 x 7 (x 0 to 10, z 0 to 6), walls to row 3, eaves 2, overhang 1, ridge row 7 (8 over the end bays and the overhangs), small finials, no smoke louvre; its door at x 5 under a gabled porch facing the fields, a hooded gable door on the right (x 10, z 3) |
-| Inside the barn | hay at the left end, a composter by the door, three chests of seed on the back wall under a tool rack (hoes, a shovel, an axe, shears in frames), a grindstone and barrels by the gable door; the middle of the floor kept clear; two lanterns hung from the ridge |
+| Inside the barn | hay at the left end, a composter by the door, three chests of seed on the back wall under a tool rack (hoes, a shovel, an axe, shears in frames), the farmer's bed beside them (x 7, foot at z 4, head against the back wall at z 5; two rows clear over it), a grindstone and barrels by the gable door; the middle of the floor kept clear; two lanterns hung from the ridge |
 | Outside the barn | three composters and a stack of hay on its left, by the beds; hay bales and a water barrel on its right, a path out of the gable door; a woodpile along the back eave line |
 
 The views: an iso from the front-left (the gate nearest) and one from the
@@ -25,7 +25,13 @@ back-right (the barn nearest), the front elevation from the gate, a cutaway of
 the barn with its roof and front wall taken off, a section through the front
 beds at the scarecrow (the channels, the lanterns on their stones) and a plan.
 
-The light and water rules are checked in tests/test_mason_frosthaven.py.
+A farmer can live here: one bed, the barn's composter (a farmer's job site)
+and the farmland are what one farmer villager needs. Bring a villager in and
+it claims the bed and the composter, works the beds and walks the clear
+floor, the porch door and the paths between them.
+
+The light and water rules, the bed and its headroom are checked in
+tests/test_mason_frosthaven.py.
 The crops are pasted fully grown. The item frames (the tools and the seed
 sign) are entities: the 3D files leave them out and the placement note lists
 them. No animal pens: those are a separate design.

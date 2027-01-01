@@ -16,7 +16,9 @@ beetroot), each with a water channel and two lanterns in it, paths between them,
 with a porch at the back. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at
 Y 64, the barn's left gable at X 0 and its front wall at Z 0; the fields lie north of it, toward -Z, and the
 barn's porch faces them (north). Item frames (the tools on the barn's back wall, the seed sign) are not
-exported: hang them by hand. The crops are pasted fully grown."""
+exported: hang them by hand. The crops are pasted fully grown. One bed, the barn's composter (the job site)
+and the farmland are what one farmer villager needs: bring a villager in (or let one claim the bed and the
+composter) and it lives and works here."""
 
 [cuts.iso_front]
 labels = false
@@ -56,7 +58,7 @@ pitch = 58
 scale = 60
 away = [{y = [4, ""]}, {z = ["", 32], y = [0, ""]}, {z = ["", 30]}, {x = ["", 6]}, {x = [22, ""]}, {z = [41, ""]}]
 title = "barn cutaway: roof and front wall taken off, the yard cropped"
-note = "Barn 11 x 7: hay at the left end, chests of seed under the tool rack, a grindstone and barrels by the gable door, the floor's middle clear. All sizes ESTIMATE (design concept)."
+note = "Barn 11 x 7: hay at the left end, chests of seed under the tool rack, a farmer's bed, a grindstone and barrels by the gable door, the floor's middle clear. All sizes ESTIMATE (design concept)."
 style = {label_size = 24, ao = 0.3}
 
 [cuts.section]
@@ -243,10 +245,22 @@ side = "right"
 views = ["cutaway"]
 
 [[labels]]
-text = "Composter"
+text = "Composter: the farmer's job site"
 at = [11.5, 0.8, 33.5]
 side = "right"
 views = ["cutaway"]
+
+[[labels]]
+text = "Farmer's bed, headroom clear"
+at = [16.5, 0.6, 36.8]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Farmer's bed"
+at = [16.5, 1, 36.5]
+side = "left"
+views = ["plan"]
 
 [[labels]]
 text = "Scarecrow: hay body, fence arms, pumpkin head"
@@ -339,7 +353,7 @@ side = "left"
 views = ["plan"]
 
 [[labels]]
-text = "Barn: hay, seed chests, tool rack"
+text = "Barn: hay, seed chests, tool rack, composter"
 at = [12.5, 1, 35.5]
 side = "right"
 views = ["plan"]
