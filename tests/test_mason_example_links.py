@@ -25,11 +25,12 @@ def read(path):
 
 class TestMasonExampleLinks(unittest.TestCase):
     """docs/mason/examples.md: each card links to its module's page, and its picture is
-    one of that module's renders; the inventory's module names link to module pages."""
+    one of that module's renders (the site's WebP of it); the inventory's module names
+    link to module pages."""
 
     LINK = re.compile(r'\]\(\.\./styles/([a-z0-9-]+)/([a-z0-9-]+)/index\.md\)')
     IMAGE = re.compile(r'!\[[^\]]*\]\(\.\./styles/([a-z0-9-]+)/([a-z0-9-]+)/(?:([a-z0-9-]+)/)?'
-                       r'([^)/]+\.png)\)')
+                       r'([^)/]+\.webp)\)')
 
     @classmethod
     def setUpClass(cls):
@@ -55,7 +56,8 @@ class TestMasonExampleLinks(unittest.TestCase):
             self.assertEqual((slug, gid), key, title)                # its own module's picture
             outs = g.outputs if vid is None else next(
                 v.outputs for v in g.variants if v.id == vid)
-            self.assertTrue(any(fnmatch.fnmatchcase(name, o.glob.rsplit('/', 1)[-1])
+            png = name[:-len('.webp')] + '.png'                  # the site shows out/<file>.png as .webp
+            self.assertTrue(any(fnmatch.fnmatchcase(png, o.glob.rsplit('/', 1)[-1])
                                 for o in outs), title)
             path = re.search(r'`(scenes/[^`]+\.mason\.yaml)`', card).group(1)
             self.assertTrue(os.path.isfile(os.path.join(REPO, path)), path)

@@ -36,7 +36,7 @@ made from its line (or the line's own `label`). Here is
 step 113 of the language ladder, a house, a shed, a back room and a
 workshop on one plot, written in YAML:
 
-[![Step 113: four buildings on one plot, written as a YAML list of buildings](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)
+[![Step 113: four buildings on one plot, written as a YAML list of buildings](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)
 
 YAML is Mason's default form: every step of the language ladder and
 every greymantle module is a `.mason.yaml` file. A value may be a short

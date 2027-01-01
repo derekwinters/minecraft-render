@@ -5,19 +5,23 @@
 `mkdocs build` runs docs/gen_pages.py (mkdocs-gen-files), which calls
 `generate()` and writes its pages and file copies into the virtual docs folder.
 The specification, with a requirement per behaviour, is docs/tools/site-pages.md.
-Standard library only.
+Standard library only, but for the WebP conversion of the renders a page shows
+(S14), which imports Pillow when it runs.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
 import re
 import shutil
 import sys
+import tempfile
 import tomllib
 import unicodedata
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 
 from blockrender import style as B
@@ -73,6 +77,16 @@ EDITOR_PAGE = 'mason/editor'   # the live Mason editor's page (docs/mason/editor
 EDITOR_TEXT = 'Open in the live editor'
 # (file ending, the code block's language), first match wins
 SOURCE_LANGS = [('.yaml', 'yaml'), ('.yml', 'yaml'), ('.toml', 'toml'), ('.mason', 'text')]
+# S14: a render a page shows (hero, gallery, card) is published as lossless WebP,
+# converted from the PNG in the renders folder while the site is built; the
+# renders themselves stay PNG. Exports are copied as they are.
+WEBP_FROM = ('.png',)
+# lossless and exact: every pixel (and the colour under a transparent one) as in
+# the PNG. method 1 at quality 80 measured about half the PNG's size at under a
+# second for a typical render; a higher method or quality cost seconds for little.
+WEBP_OPTIONS = {'lossless': True, 'exact': True, 'method': 1, 'quality': 80}
+WEBP_MODES = {'RGB': 'RGB', 'RGBA': 'RGBA', 'L': 'RGB', 'LA': 'RGBA', '1': 'RGB',
+              'P': None, 'PA': 'RGBA'}      # P: RGBA with transparency, else RGB
 LINK_RE = re.compile(r'(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))')
 SCHEME_RE = re.compile(r'^[a-zA-Z][a-zA-Z0-9+.-]*:')
 
@@ -140,6 +154,61 @@ def rel_to(path, page_dir):
     """`path` (relative to the renders folder, i.e. to styles/) relative to the
     page folder `page_dir` (also relative to styles/)."""
     return os.path.relpath(path, page_dir or '.').replace(os.sep, '/')
+
+
+def site_image(path):
+    """The path the site shows the render `path` at: a PNG as .webp (S14), any
+    other image as it is."""
+    stem, ext = os.path.splitext(path)
+    return stem + '.webp' if ext.lower() in WEBP_FROM else path
+
+
+def to_webp(src, dest):
+    """Write the image `src` as lossless WebP at `dest`, pixel for pixel; raises
+    ValueError for an image WebP cannot hold exactly (16-bit, float, CMYK)."""
+    from PIL import Image                   # only the conversion needs Pillow
+    with Image.open(src) as im:
+        mode = WEBP_MODES.get(im.mode, False)
+        if mode is False:
+            raise ValueError(f'{src}: a {im.mode} image has no lossless WebP form')
+        if mode is None:
+            mode = 'RGBA' if 'transparency' in im.info else 'RGB'
+        im.load()
+        out = im if im.mode == mode else im.convert(mode)
+        tmp = f'{dest}.tmp{os.getpid()}'
+        out.save(tmp, 'WEBP', **WEBP_OPTIONS)
+    os.replace(tmp, dest)
+    return dest
+
+
+def _to_webp(pair):
+    return to_webp(*pair)
+
+
+def convert_images(pairs, jobs=None):
+    """Convert each (source, destination) pair with to_webp, on `jobs` processes
+    (default: every core). Returns the number converted."""
+    pairs = list(pairs)
+    for _, dest in pairs:
+        os.makedirs(os.path.dirname(dest) or '.', exist_ok=True)
+    jobs = max(1, min(jobs or os.cpu_count() or 1, len(pairs)))
+    if jobs == 1:
+        for p in pairs:
+            _to_webp(p)
+    else:
+        with ProcessPoolExecutor(jobs) as ex:
+            list(ex.map(_to_webp, pairs))
+    return len(pairs)
+
+
+def webp_cache_dir(renders):
+    """A folder under the system temp folder that keeps the WebP copies of one
+    renders folder between builds (mkdocs serve rebuilds the site on every
+    edit), one subfolder per conversion setting and Pillow version."""
+    import PIL
+    key = hashlib.sha256(f'{os.path.abspath(renders)}\n{sorted(WEBP_OPTIONS.items())}'
+                         f'\n{PIL.__version__}'.encode()).hexdigest()[:16]
+    return os.path.join(tempfile.gettempdir(), 'blockrender-site-webp', key)
 
 
 def image_kind(im):
@@ -245,9 +314,31 @@ def read_prose(root, rel, repo_url):
 class Pages:
     files: dict = field(default_factory=dict)     # docs path -> text
     copies: dict = field(default_factory=dict)    # docs path -> absolute source path
+    images: dict = field(default_factory=dict)    # docs path (.webp) -> absolute source PNG
 
-    def write(self, out):
-        """Write the pages and copies into the folder `out` (as if it were docs/)."""
+    def convert(self, cache, jobs=None):
+        """Make the WebP of every shown render in the folder `cache`, in parallel,
+        keeping each one already there that is as new as its PNG. Returns
+        {docs path: path of its .webp}."""
+        made, todo = {}, []
+        for rel, src in self.images.items():
+            dest = os.path.join(cache, rel)
+            made[rel] = dest
+            try:
+                if os.stat(dest).st_mtime_ns == os.stat(src).st_mtime_ns:
+                    continue
+            except OSError:
+                pass
+            todo.append((src, dest))
+        convert_images(todo, jobs)
+        for src, dest in todo:
+            st = os.stat(src)
+            os.utime(dest, ns=(st.st_atime_ns, st.st_mtime_ns))   # marks it current
+        return made
+
+    def write(self, out, jobs=None):
+        """Write the pages, copies and WebP images into the folder `out` (as if it
+        were docs/)."""
         for rel, text in self.files.items():
             p = os.path.join(out, rel)
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -257,6 +348,8 @@ class Pages:
             p = os.path.join(out, rel)
             os.makedirs(os.path.dirname(p), exist_ok=True)
             shutil.copyfile(src, p)
+        convert_images(((src, os.path.join(out, rel)) for rel, src in self.images.items()),
+                       jobs)
 
 
 class _Gen:
@@ -295,6 +388,23 @@ class _Gen:
         self.pages.copies[f'{self.base}/{path}'] = src
         return True
 
+    def show(self, path):
+        """Mark a render from the renders folder to be shown: its WebP (S14), or a
+        copy of an image that is not a PNG. Returns the path the page links to
+        (relative to the docs folder, like `path`), or None when the file is not
+        there."""
+        if not path:
+            return None
+        src = os.path.join(self.renders, path)
+        if not os.path.isfile(src):
+            return None
+        shown = site_image(path)
+        if shown == path:
+            self.pages.copies[f'{self.base}/{path}'] = src
+        else:
+            self.pages.images[f'{self.base}/{shown}'] = src
+        return shown
+
     def href(self, page_dir_rel):
         """Link to another generated page folder, as raw-HTML href."""
         return page_dir_rel.rstrip('/') + ('/' if self.directory_urls else '/index.html')
@@ -302,22 +412,23 @@ class _Gen:
     # ---- building blocks
 
     def hero(self, path, caption, page_dir):
-        if not self.use(path):
+        shown = self.show(path)
+        if not shown:
             return []
         return ['<div class="mr-hero" markdown>', '',
-                f'![{alt(caption)}]({rel_to(path, page_dir)})', '', '</div>', '']
+                f'![{alt(caption)}]({rel_to(shown, page_dir)})', '', '</div>', '']
 
     def gallery(self, images, page_dir, wide=False):
         """A grid of figures in plain HTML (one block, no blank lines), so it lays out
         the same at the top level and inside a variant tab."""
-        imgs = [im for im in images or [] if self.use(im.get('path'))]
+        imgs = [(im, shown) for im in images or [] if (shown := self.show(im.get('path')))]
         if not imgs:
             return []
         cls = 'mr-gallery mr-gallery--wide' if wide else 'mr-gallery'
         out = [f'<div class="{cls}">']
-        for im in imgs:
+        for im, shown in imgs:
             cap = im.get('caption') or im.get('view') or im.get('file')
-            out.append(f'<figure><img src="{esc(rel_to(im["path"], page_dir))}" '
+            out.append(f'<figure><img src="{esc(rel_to(shown, page_dir))}" '
                        f'alt="{esc(alt(cap))}" loading="lazy">'
                        f'<figcaption>{esc(cap)}</figcaption></figure>')
         out += ['</div>', '']
@@ -340,8 +451,9 @@ class _Gen:
         return groups
 
     def card(self, href, img, title, summary, chips=(), page_dir=''):
-        if img and self.use(img):
-            pic = f'<img src="{esc(rel_to(img, page_dir))}" alt="" loading="lazy" class="no-lightbox">'
+        shown = self.show(img)
+        if shown:
+            pic = f'<img src="{esc(rel_to(shown, page_dir))}" alt="" loading="lazy" class="no-lightbox">'
         else:
             pic = '<span class="mr-card__placeholder">Not rendered yet</span>'
         chip = ''.join(f'<span class="mr-chip">{esc(c)}</span>' for c in chips)
@@ -825,14 +937,17 @@ def main(argv=None):
     ap.add_argument('--renders', help=f'render CLI output folder (default: ${RENDERS_ENV} '
                                       f'or <root>/{DEFAULT_RENDERS})')
     ap.add_argument('--repo-url', help='repository URL for links in README prose')
+    ap.add_argument('--jobs', type=int, help='processes converting renders to WebP '
+                                             '(default: CPU count)')
     a = ap.parse_args(argv)
     try:
         pages = generate(a.root, a.renders, a.repo_url)
     except B.ManifestError as e:
         print(e, file=sys.stderr)
         return 2
-    pages.write(a.out)
-    print(f'wrote {len(pages.files)} page(s) and {len(pages.copies)} file(s) to {a.out}')
+    pages.write(a.out, a.jobs)
+    print(f'wrote {len(pages.files)} page(s), {len(pages.copies)} file(s) and '
+          f'{len(pages.images)} WebP image(s) to {a.out}')
     return 0
 
 
