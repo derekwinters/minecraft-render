@@ -17,6 +17,7 @@ as deep as a sunk box or a cellar needs.
 import re
 from dataclasses import dataclass
 
+from .foundation import plinth_and_sunk
 from .reading import OUT, _err, _phrases, _spot
 
 CHUNK = 16                    # blocks along one side of a Minecraft chunk
@@ -144,10 +145,11 @@ def on_lot(site, yard, box, got, spot):
     edge, with room for what stands out of its box (the eaves, a patio and
     the steps off it, a chimney, corners or towers standing out) -> (x, z) of its
     front-left corner, as `at: 4 from left, 5 from front` gives it."""
-    wing, tower, patio, door, ch, plinth = (got.get(k) for k in ('wing', 'tower', 'patio', 'door', 'chimney', 'raised'))
+    wing, tower, patio, door, ch = (got.get(k) for k in ('wing', 'tower', 'patio', 'door', 'chimney'))
+    plinth, sunk = plinth_and_sunk(got.get('foundation'))
     wide = (wing.wide if wing and not wing.cross else 0) + (tower.wide if tower and tower.outside else 0)
     deep = wing.deep if wing and wing.cross else 0
-    rise = plinth.height if plinth else got.get('sunk', 0)
+    rise = plinth.height if plinth else sunk
     out = dict.fromkeys(OUT, 1 if box.corners_out or (tower and (tower.out or tower.corbelled)) else 0)
     places = door.places if door else []
     fp = patio.depth if patio and patio.side == 'front' else 0

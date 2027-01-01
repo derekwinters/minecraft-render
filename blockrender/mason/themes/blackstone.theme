@@ -4,7 +4,7 @@
 # blackstone roof. Each line says what a part is made of when a house's
 # own file doesn't; a block in the house's file wins. The roof is steep.
 stairs: dark oak
-raised: on blackstone
+foundation: blackstone
 walls: polished blackstone bricks, blackstone at the foot, weathered
 corners: gold block
 floor: dark oak
@@ -13,5 +13,5 @@ patio: dark oak
 balcony: dark oak
 windows: glass panes
 trim: polished blackstone
-roof: blackstone, steep
+roof: blackstone, pitch steep
 chimney: polished blackstone bricks

@@ -28,7 +28,11 @@ buildings:
       tall: [6, 4, 4, 4]
     # the floors at Y 94, 102, 108 and 114; the attic x 11..20, z 4..12
     storeys: {count: 4, set back: 8 at the sides every 3 storeys}
-    raised: 1 block on deepslate bricks, set into the ground
+    foundation:
+      type: raised
+      height: 1
+      block: deepslate bricks
+      set into ground: yes
     # deepslate bricks in each floor's lower row (Y 100, 106, 112), round the towers too; at the
     # attic's floor round the walls below it
     walls:

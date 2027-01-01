@@ -11,7 +11,9 @@ buildings:
     box: {wide: 9, deep: 9, tall: 4}
     plan: round
     storeys: 5
-    raised: 1 block
+    foundation:
+      type: raised
+      height: 1
     walls: white concrete, smooth stone at the foot, light blue terracotta band at every floor
     door: front
     windows: {per wall: 1, tall: 2}

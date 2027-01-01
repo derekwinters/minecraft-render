@@ -4,4 +4,4 @@
 # and flattens the roofs into wide warped caps that overhang the walls,
 # over round stalk-like plans.
 theme: endstone
-roof: warped, not steep
+roof: warped, pitch normal

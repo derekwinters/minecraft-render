@@ -41,7 +41,7 @@ buildings:
       left upstairs: [1, 2]
       right upstairs: [1, 2, 5]
     stairs: spruce, climbing to the left, over the stairs down, top step in the floor, on stringers of spruce planks
-    roof: {style: gable, steep: no, full ridge: yes, gable posts: dark oak log, gable windows: right}
+    roof: {style: gable, pitch: normal, full ridge: yes, gable posts: dark oak log, gable windows: right}
     chimney:
       where: left
       block: stone bricks

@@ -4,7 +4,7 @@
 # house's own file doesn't; a block in the house's file wins. The roof is
 # steep.
 stairs: cherry
-raised: on quartz block
+foundation: quartz block
 walls: calcite, quartz block at the foot
 corners: cherry planks
 floor: pale oak
@@ -13,5 +13,5 @@ patio: cherry
 balcony: cherry
 windows: glass panes
 trim: cherry planks
-roof: cherry, steep
+roof: cherry, pitch steep
 chimney: calcite

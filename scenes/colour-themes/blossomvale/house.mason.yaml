@@ -10,8 +10,10 @@ buildings:
   - name: house
     at: {left: 2, front: 4}
     box: {wide: 11, deep: 7, tall: 4}
-    raised: 1 block
+    foundation:
+      type: raised
+      height: 1
     door: {wall: front, wide: 2}
     windows: {per wall: 2, tall: 2, wide: 2}
     patio: front, 3 deep, roofed, railed
-    roof: {style: hip, low pitched: yes}
+    roof: {style: hip, pitch: low}

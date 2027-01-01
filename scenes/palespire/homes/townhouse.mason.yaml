@@ -44,7 +44,7 @@ buildings:
     trim: yes                         # stone brick lintels and sills (theme)
     floor: {under the roof: yes}      # a ceiling over the bedroom too (row 5), the lanterns hung from it
     chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}   # the kitchen hearth
-    roof: {style: gable, ridge: front to back, steep: no, solid: yes}                 # ROOF_PITCH: the gable to the street
+    roof: {style: gable, ridge: front to back, pitch: normal, solid: yes}                 # ROOF_PITCH: the gable to the street
     # The rooms. Ground floor: the kitchen and dining room. A clear way runs from the door to the turret
     # doorway (right wall, 4 from front) and round the table; nothing stands in front of the hearth.
     furniture:

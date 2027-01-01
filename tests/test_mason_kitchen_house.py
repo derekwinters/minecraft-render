@@ -55,7 +55,7 @@ class MasonKitchenHouse(unittest.TestCase):
 
     def test_the_roof(self):
         r = self.b.roof
-        self.assertEqual((r.style, r.ridge_along, r.steep), ('gable', 'x', True))
+        self.assertEqual((r.style, r.ridge_along, r.pitch), ('gable', 'x', 'steep'))
         self.assertEqual(r.ridge_y, 13)                 # the Python steep_gable's top row (its "ridge" 14 is the row above)
         self.assertEqual(r.ridge_y, STOREY + 1 + 2 * ((M['depth'] - 1) // 2))   # from y 7 on the wall, two rows up for each one in
 

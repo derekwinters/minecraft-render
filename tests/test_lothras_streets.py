@@ -37,8 +37,7 @@ class LothrasStreetsTest(unittest.TestCase):
         cls.city = _load('lothras')
         cls.K = _load('citykit')
         cls.S = _load('streetkit')
-        M, t = cls.K.load_mountain()
-        cls.w, cls.a, cls.towers = cls.city.build_city(M, t)
+        _, cls.w, cls.a, cls.towers = _load('citycache').load_city()   # one build, shared
         cls.st = cls.a['street']
         cls.floors = cls.st['floors']
 

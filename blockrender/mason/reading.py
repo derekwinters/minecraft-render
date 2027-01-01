@@ -209,7 +209,7 @@ def _stair_block(src, n, words):
 
 def _count(word, unit, example, then=''):
     """A reader for a line that is one number, its unit optional: for
-    'sunk: 1 block', _count('sunk', 'block', 1) reads 1. `then` is a
+    'storeys: 2 storeys', _count('storeys', 'storey', 2) reads 2. `then` is a
     pattern for words that may follow ('tall')."""
     def read(src, n, value):
         got = _number(rf'(\d+)(\s+{unit}s?)?{then}')(value)

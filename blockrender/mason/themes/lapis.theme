@@ -4,7 +4,7 @@
 # is made of when a house's own file doesn't; a block in the house's file
 # wins. The roof is steep.
 stairs: pale oak
-raised: on quartz bricks
+foundation: quartz bricks
 walls: lapis block, quartz bricks at the foot
 corners: quartz pillar
 floor: birch
@@ -13,5 +13,5 @@ patio: pale oak
 balcony: pale oak
 windows: glass panes
 trim: quartz block
-roof: quartz, steep
+roof: quartz, pitch steep
 chimney: lapis block

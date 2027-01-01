@@ -44,7 +44,7 @@ buildings:
     floor: {under the roof: yes}      # a ceiling over the bedroom (row 5), the lanterns hung from it
     stairs: {block: spruce, top step in the floor: yes}   # one straight flight up the back wall
     chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}
-    roof: {style: gable, ridge: front to back, steep: no, solid: yes}   # ROOF_PITCH; solid: no dark loft
+    roof: {style: gable, ridge: front to back, pitch: normal, solid: yes}   # ROOF_PITCH; solid: no dark loft
     tower: {where: front right, wide: 3, tall: 9, corbelled: yes, spire: yes}   # TURRET_WIDE, TURRET_TALL
     furniture:
       # Ground floor: the kitchen along the right wall

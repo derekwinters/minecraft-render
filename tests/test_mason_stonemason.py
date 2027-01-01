@@ -69,7 +69,7 @@ class StonemasonForm(unittest.TestCase):
 
     def test_the_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world
-        self.assertEqual((r.style, r.ridge_along, r.steep), ('gable', 'x', True))
+        self.assertEqual((r.style, r.ridge_along, r.pitch), ('gable', 'x', 'steep'))
         self.assertEqual(r.ridge_y, 15)                 # the Python steep_gable's top row (its "ridge" 16 is the row above)
         self.assertIsNotNone(w.get(7, x.top, x.z0 - M['roof_eaves']))              # eaves over the front
         self.assertIsNone(w.get(x.x0 - 1, x.top + 1, 7))                           # none at the gable ends

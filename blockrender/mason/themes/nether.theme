@@ -4,7 +4,7 @@
 # made of when a house's own file doesn't; a block in the house's file
 # wins. The roof is steep.
 stairs: crimson
-raised: on blackstone
+foundation: blackstone
 walls: nether bricks, blackstone at the foot
 corners: red nether bricks
 floor: crimson
@@ -13,5 +13,5 @@ patio: crimson
 balcony: crimson
 windows: glass panes
 trim: red nether bricks
-roof: crimson, steep
+roof: crimson, pitch steep
 chimney: nether bricks

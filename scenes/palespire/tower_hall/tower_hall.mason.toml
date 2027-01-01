@@ -82,7 +82,7 @@ side = "left"
 views = ["iso"]
 
 [[labels]]
-text = "roof: gable, ridge front to back, not steep  (ridge at y = 8)"
+text = "roof: gable, ridge front to back, pitch normal  (ridge at y = 8)"
 at = [7.5, 8.5, 2]
 side = "left"
 views = ["iso"]
@@ -124,7 +124,7 @@ side = "left"
 views = ["iso_back"]
 
 [[labels]]
-text = "roof: gable, ridge front to back, not steep  (the normal pitch: the theme's steep turned off)"
+text = "roof: gable, ridge front to back, pitch normal  (the normal pitch: the theme's steep turned off)"
 at = [9, 7.5, 7]
 side = "left"
 views = ["iso_back"]
@@ -172,7 +172,7 @@ side = "left"
 views = ["front"]
 
 [[labels]]
-text = "roof: gable, ridge front to back, not steep  (ridge at y = 8)"
+text = "roof: gable, ridge front to back, pitch normal  (ridge at y = 8)"
 at = [7.5, 8.5, 2]
 side = "left"
 views = ["front"]
@@ -214,7 +214,7 @@ side = "left"
 views = ["side"]
 
 [[labels]]
-text = "roof: gable, ridge front to back, not steep  (ridge at y = 8)"
+text = "roof: gable, ridge front to back, pitch normal  (ridge at y = 8)"
 at = [4, 6.5, 9.5]
 side = "left"
 views = ["side"]

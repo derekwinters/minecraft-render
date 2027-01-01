@@ -24,7 +24,11 @@ buildings:
       tall: [6, 4, 5]
     # the mess hall at Y 94, the bunks at Y 102, the kit room at Y 108; the watch platform Y 115
     storeys: {count: 3, set back: 4 then 3 at the sides, front: 1}
-    raised: 1 block on deepslate bricks, stone brick steps
+    foundation:
+      type: raised
+      height: 1
+      block: deepslate bricks
+      steps: stone brick
     walls: stone bricks, deepslate bricks at the foot, battered 3 high, deepslate brick band 1 high at every floor, band below the set-backs
     corners: stone bricks
     floor:

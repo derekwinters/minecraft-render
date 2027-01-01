@@ -11,7 +11,9 @@ buildings:
     box: {wide: 7, deep: 7, tall: 4}
     plan: round
     storeys: 4
-    raised: 2 blocks
+    foundation:
+      type: raised
+      height: 2
     walls: mud bricks, packed mud at the foot, mangrove planks band at every floor
     door: front
     windows: {per wall: 1}

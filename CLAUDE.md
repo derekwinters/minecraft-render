@@ -28,6 +28,10 @@ This repo renders Minecraft-style block builds as PNG images with the
   style's folder. Only genuinely generic library changes go into
   `blockrender/`, in their own commit or PR.
 - Never commit rendered PNGs; `out/` is git-ignored.
+- Every module needs a `.mason.yaml` the live editor can open (its page's
+  "Open in the live editor" link); `python -m blockrender.tools site-check`
+  enforces it in CI. The Python-only exception list (`PYTHON_ONLY` in
+  `blockrender/tools/site_check.py`) must not grow, only shrink.
 - Every render must be on the docs site: each image a style's scenes
   write under `out/` needs an `outputs` entry in its `style.toml`
   (intermediate tiles go under `out/_<name>/`). CI's "Docs site includes

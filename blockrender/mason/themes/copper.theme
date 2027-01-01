@@ -4,7 +4,7 @@
 # roof. Each line says what a part is made of when a house's own file
 # doesn't; a block in the house's file wins. The roof is steep.
 stairs: spruce
-raised: on cobbled deepslate
+foundation: cobbled deepslate
 walls: deepslate bricks, cobbled deepslate at the foot, weathered
 corners: polished deepslate
 floor: spruce
@@ -13,5 +13,5 @@ patio: spruce
 balcony: spruce
 windows: glass panes
 trim: weathered cut copper
-roof: oxidized cut copper, steep
+roof: oxidized cut copper, pitch steep
 chimney: deepslate bricks

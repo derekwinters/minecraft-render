@@ -35,6 +35,9 @@ Renders go to `out/`, which is ignored by git. PNGs are never committed.
   `python -m blockrender.tools render --all` (or `--style SLUG`): every
   render, module and variant lands in `site-renders/<style>/<module>/`
   with an `index.json` (spec: [docs/tools/render-cli.md](docs/tools/render-cli.md)).
+  `--shard I/N` renders one of N balanced shares (CI uses four runners) and
+  `render-merge` joins them; the shares are balanced by the scene times in
+  `scenes/render-timings.json`.
 - Every image a style's scenes write must be listed by an `outputs` glob
   in its `style.toml`, so it is on the docs site; the pull request check
   `python -m blockrender.tools site-coverage` fails on any that is not.
@@ -128,6 +131,7 @@ blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __ma
                    bedrock.py  bedrock_blocks.json   (Java -> Bedrock blocks)
                    style.py       (style.toml loader: list / check)
 blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
+                   render_merge.py, render_timings.py (render-merge, render-timings: sharded renders),
                    site.py (Styles pages for the docs site), run_scene.py,
                    site_coverage.py (fails when a render is missing from the site),
                    label_report.py (label-report: label counts, crossings, leader over Mason pictures),
@@ -136,6 +140,7 @@ tests/             unit tests (exporters, manifest loader, render CLI, site page
                    tiny test style
 scenes/examples/   blocks_demo.py and a tiny style.toml (the smallest manifest; generic examples)
 scenes/<style>/    one folder per style, with its style.toml
+scenes/render-timings.json  seconds per scene, for balancing sharded renders (render-timings)
 out/               rendered PNGs (git-ignored)
 site-renders/      render CLI output and index.json (git-ignored)
 docs/              docs site pages (mason/, tools/), gen_pages.py (generates styles/),

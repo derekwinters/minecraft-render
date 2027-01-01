@@ -4,7 +4,7 @@
 # when a house's own file doesn't; a block in the house's file wins. The
 # roof is steep.
 stairs: warped
-raised: on end stone
+foundation: end stone
 walls: end stone bricks, end stone at the foot
 corners: warped planks
 floor: warped
@@ -13,5 +13,5 @@ patio: warped
 balcony: warped
 windows: glass panes
 trim: warped planks
-roof: warped, steep
+roof: warped, pitch steep
 chimney: end stone bricks

@@ -160,7 +160,7 @@ foot.
 
 Steps 73 to 75 closed three gaps: a cellar under the whole plot (#170,
 `cellar: 4 tall, under the whole site, deepslate bricks`), a patio at a
-side (`patio: left, 3 deep, roofed, steep`) and towers at several
+side (`patio: left, 3 deep, roofed, steep`, since step 137 `pitch normal`) and towers at several
 corners (#200, `tower: every corner`, `the front corners`). The
 **stonemason** and the **logging hut** are written. New gaps found on
 the way: a side patio's roof past the house's front (#212), a door of

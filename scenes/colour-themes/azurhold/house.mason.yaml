@@ -14,4 +14,4 @@ buildings:
     windows: {per wall: 2, tall: 3, wide: 2, arched: yes}
     trim: yes
     patio: front, 2 deep, 4 wide, on the ground, roofed flat with quartz block, 2 storeys tall, 2 quartz pillar columns
-    roof: {style: hip, low pitched: yes}
+    roof: {style: hip, pitch: low}
