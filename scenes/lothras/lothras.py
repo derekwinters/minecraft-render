@@ -45,6 +45,11 @@ that but not everywhere"): four lawns in the cherry garden's look, grass and che
 walks through and round them, in a chosen few places: the east and south crowns' rings and two open stretches of the
 central lowest ring (GREENS, greens()). out/lothras_greens_plan.png shows them from above.
 
+Street life (USER: "The city walkways need more on them. Flowers, benches, street lamps, etc. it needs to feel more loved in
+and busy"): the last pass, streetkit.py, lines every walk with street lamps, benches, planters, market stalls, fountains,
+banners and lanterns, keeps every walking lane as wide as it was and lights every open street cell to level 8
+(tests/test_lothras_streets.py); streets_render.py draws it close up.
+
 Massing level (ESTIMATE throughout). The materials are the Highneedle style's roles in its
 palette (Nightstone Moon, USER: scenes/highneedle/roles.py): the city takes its blocks from
 roles.palette(), so a change of the style's palette recolours the city in one edit. The
@@ -68,6 +73,7 @@ import lothras_interiors as I                   # noqa: E402  (furnishing, light
 import lothras_arcanum as arcanum                        # noqa: E402  (the enchanting and potions hall)
 import lothras_armory as armory                         # noqa: E402  (the armory, smithy, archery range and lounge)
 import lothras_chapel as chapel                         # noqa: E402  (the chapel in the hall under the turret ring)
+import streetkit                                         # noqa: E402  (street life along the walks: lamps, benches, stalls)
 import roles as style_roles             # noqa: E402  (the Highneedle style's role palettes)
 from blockrender import World, L        # noqa: E402
 
@@ -349,6 +355,8 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
     if stairs:
         flights(w, cx, cz, tiers, stairs, blocked, a)
         gateway(w, cx, cz, tiers, blocked)
+    a['ways'] = set(blocked) - corridors                # the flights and gateways with their margins (street life keeps
+                                                        # clear of them; build_city adds the bridge corridors)
 
     # what stands on each tier
     for i, (fy, r, kind) in enumerate(tiers):
@@ -918,7 +926,9 @@ def greens(w, needles):
                                                front=(fx + 0.5, fy, fz + 0.5), back=(bx + 0.5, fy, bz + 0.5)))
 
 
-def build_city(M, t):
+def build_city(M, t, street=True):
+    """The city World, the central needle's anchors and the peak needles (towers). street=False leaves out the street
+    life (streetkit.py), the city as it was before it."""
     w = World()
     sx, sy, sz = K.summit_point(t)
     assert sy == SUMMIT_Y
@@ -926,6 +936,7 @@ def build_city(M, t):
 
     # plan the bridges first, so the houses keep clear of them
     plans = []
+    corr_c = set()                                       # the bridge corridors on the central tiers
     blocked_c = set()
     blocked_p = {n: set() for n in peaks}
     for name, ti, ci, turn in BRIDGES:
@@ -938,6 +949,7 @@ def build_city(M, t):
         start = K.rim_toward((p['x'], p['z']), pr, land, 1)
         plans.append((name, ti, ci, fy, start, land))
         c = corridor(start, land, CORRIDOR)
+        corr_c |= c
         blocked_c |= c
         blocked_p[name] |= c
 
@@ -959,6 +971,9 @@ def build_city(M, t):
         ta = needle_city(w, t, p['x'], p['z'], p['top'] - FOOT_DEPTH, spec['r'], p['top'], spec['waist_y'],
                          spec['tiers'], spec['keep'], 40, 800 + p['x'], blocked_p[name], stairs=STAIR_SIDE[name])
         towers[name] = (p, spec, ta)
+    a['ways'] |= corr_c | arcanum.plaza(sx, sz)         # street life keeps clear of the bridges and the Arcanum's plaza
+    for name, (p, spec, ta) in towers.items():
+        ta['ways'] |= blocked_p[name]
 
     # joined districts: open the parapets where a peak crown and a central tier share a floor
     for name, pi, ci in MERGES:
@@ -1036,6 +1051,11 @@ def build_city(M, t):
         lambda w_, ns, idx: arcanum.build(w_, a, idx),
         lambda w_, ns, idx: armory.build(w_, towers[ARMORY_NEEDLE][2], idx),
         lambda w_, ns, idx: chapel.build(w_, a, idx)])
+    # street life along the walks (USER: "The city walkways need more on them. Flowers, benches, street lamps, etc. it
+    # needs to feel more loved in and busy"): lamps, benches, planters, stalls, fountains, kept off the walking lanes
+    if street:
+        a['street'] = streetkit.street_life(w, needles, PARAPET, (PAVE, PAVE_ALT, PAVE_EDGE), PROMENADE,
+                                           (TERRACE, TERRACE_BAND))
     return w, a, towers
 
 

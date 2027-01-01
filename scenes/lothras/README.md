@@ -25,6 +25,8 @@ The city's folder holds:
 - **The site** (`mountain/`): the mountain under the city, terrain only,
   built by the city's terrain generator `terrain.py`. See `mountain/README.md`.
 - **The city** (`lothras.py`): the needles, crowns, bridges and stairwells.
+- **The street life** (`streetkit.py`, drawn by `streets_render.py`): lamps, benches, planters, stalls and fountains
+  along every walk.
 - **The routes** (`routes.py`): the walks through the city that the walkability test checks.
   It uses the builders in `citykit.py` and the lesser-peak helpers in
   `peaktowers.py`.
@@ -204,6 +206,49 @@ but not everywhere." The lawn up there is the cherry garden (y 255): grass with 
   gateways and bridges paved, and that the lawns stay under a tenth of the floors; the walk, door and light checks
   run on the city with its lawns. `out/lothras_greens_plan.png` shows them from above.
 
+### Street life
+
+The user: "The city walkways need more on them. Flowers, benches, street lamps, etc. it needs to feel more loved in and
+busy." And, standing feedback, leave walking paths and light everything well, with creative, themed light. The last pass
+of `build_city`, `streetkit.street_life`, furnishes the open paving of every floor of every needle (rings, market tier,
+garden, turret ring, keep terraces, the peak crowns) round the houses, doors, lawns and interiors already built. Every
+spacing is an ESTIMATE, a named constant at the top of `streetkit.py`; every block is a Bedrock block; the stall vendors
+are villagers, entities placed by hand.
+
+| Street life | Where | Count (about) |
+|---|---|---|
+| Street lamps: a lantern on a post of the parapet's own blackstone brick wall (2 high), in the parapet line | every 7 blocks round every floor; every third a soul lantern from the garden up | 213 |
+| Sea lanterns set flush into the terrace walls, at head height | every 6 blocks of terrace wall facing a floor | 120 |
+| Lanterns hung under the eaves (over every door and at the eave corners) and on the bridge rails | houses and shops; bridges every 5 rail blocks | 90; 7 |
+| Lamp posts (as the street lamps) and lamp stones (a sea lantern flush in the paving), lanterns in the cherry trees | wherever the floor was still darker than light 8, posts first | 125; 60; 30 |
+| Benches: two warped stairs between two moss planters of flowers | facing out over the view 5 to 6 blocks in from the rim, or backs to a wall | 25 |
+| Planters of mixed flowers (moss, 2 or 3 long) along house and terrace walls; flowers in the lawns and the cherry garden | walls off the walk; a tenth of the grass | 30; 1 in 10 |
+| Market stalls: three quartz counters with wares, a vendor between warped fence posts, a striped wool awning over the stall and its customers' row, a hanging lantern (florist, grocer, apothecary, baker, weaver, jeweller) | in clusters on the market tier and the lowest ring, with barrels beside them | 6 |
+| Barrels, hay and composters against walls | beside stalls and houses | 20 |
+| Moonwell fountains: a quartz brick basin round water, soul lanterns on chiseled blackstone corners | the widest open spots of the lowest ring and the market tier | 2 |
+| Banners (cyan, purple, light blue) on the terrace walls; a signpost at a flight | every 9 blocks of wall | 55; 1 |
+
+- **Lanes kept by construction:** nothing goes on the promenade inside the parapet (the 2 walk rows), on a flight,
+  gateway, bridge corridor or the Arcanum's plaza (with a block's margin), within 2 of a door's outside cell or on the
+  3-wide run 4 out from it, or on a lawn or the row round it. Stalls keep 2 rows clear in front for their customers,
+  fountains a walk 2 wide round the basin.
+- **Lanes kept by check:** a prop is placed only if `lane_ok`: on the floor's grid of open cells, every cell a 2 x 2 or a
+  3 x 3 window of open cells covered before still is, and the windows round it stay connected. So no prop narrows a walk
+  that was 3 wide below 3 (or a 2-wide one below 2) or cuts an area off. The walks were 3 wide or more nearly
+  everywhere; they are 2 wide only on the promenade where a house stands close to it, as before the street life.
+- **Light:** every open street cell has block light 8 or more (no hostile mob spawns), from the lamps above; the
+  lighting pass adds lamp posts where they cover most dark cells, and where no post fits a lantern in a tree, a lantern
+  on the grass or a lamp stone.
+- **Check:** `tests/test_lothras_streets.py` checks the lanes on every floor (`lanes_kept`, 2 and 3 wide), that no prop
+  stands where it must not, the light, the lamps' rhythm, that the street life is there and that every block exists in
+  Bedrock; `tests/test_lothras_walkable.py` walks every route and door with it in place, and
+  `tests/test_lothras_interiors.py` checks the interiors with it.
+
+`streets_render.py` writes `out/lothras_streets_{market,ring}_{iso,plan,lanes}.png`, the before and after sheet
+`out/lothras_streets_before_after.png` (its halves under `out/_lothras_streets/`) and exports the city's crowns from
+y 228 up with their street life in `out/lothras_streets_3d/` (Litematica, 9 Bedrock structure tiles and a behaviour
+pack, the 3D viewer, placement notes, in the city's world coordinates).
+
 ### Doors and light
 
 The user, in game: "none of the buildings have doors yet", and of a pitch-dark
@@ -291,6 +336,9 @@ These are city code, not library code.
   - Clouds and views: `clouds`, `carve`, `front_point` (a label anchor the
     front-left camera can see), `render_city` (the front-left, front and
     close views).
+- **`streetkit.py`:** the street life pass (`street_life`), its lane check
+  (`lane_ok`, `lanes_kept`, `windows`) and its builders (lamps, benches,
+  stalls, fountains, planters, the lighting pass).
 - **`peaktowers.py`:** `peaks` (the three lesser peaks), `heading` and
   `brace`.
 
