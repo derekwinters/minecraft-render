@@ -297,7 +297,7 @@ and the Arcanum.
 | Lounge and library | west crown hall above (y 255) | two fireplaces (campfires in blackstone hearths, chimney breasts outside the wall), armchairs and a table at each, a round reading table with 8 chairs, bookshelves and lecterns | the fires, lanterns on bookshelves and chains |
 | Chapel | hall under the turret ring, door from the cherry garden | pews either side of a centre aisle 3 wide (cyan carpet), altar of chiseled blackstone and gold, lecterns, blue and yellow glass | candles, lanterns on chains |
 | Keeps | every needle's top | central keep: great hall (long table, chairs, throne on a dais, banners); the peak keeps: guard rooms (beds, table, chests, armour stand) | lanterns on chains |
-| Covered bazaar | central hall under the market tier (y 230), four gateways | 16 booths in two rings round the stair house (counter, awning, job block, vendor, item frames), a plaza, a loop aisle 4 wide, aisles 5 wide to the gateways, a balcony with a tea house; see *The covered bazaar* | lanterns on long chains, lanterns under the balcony, a lantern and candles in each booth, the kitchen fires |
+| Covered bazaar | central hall under the market tier (y 230), four gateways | a ring of 8 open huts round the plaza (counter, awning, job block, vendor, item frames), a loop and a mall walk 4 wide, 15 walk-in mall shops against the wall, a gallery on their roofs with 4 upper shops and a tea house; see *The covered bazaar* | lamp posts, lanterns on long chains, a lantern and candles in each hut, each shop's own lanterns and candles, the kitchen fires |
 | Turrets, keep turrets | rings and keep rims | lookouts and stores (chests, barrels) | a lantern |
 | Tiny houses (3 x 3) | round the keeps | wayshrines: candles on a bracket, a banner | candles |
 
@@ -319,59 +319,77 @@ and the 8 tiny houses are wayshrines, and 5 shops (15 market houses before).
 ### The covered bazaar
 
 The user: "What could we fill the bottom floor of the large central building with? Like y230 or 229. Feels like a
-large market or little shops could be interesting." The bottom floor is the hall round the central stair house:
-floor top y 230 (floor blocks y 229), inside the market tier's terrace wall (73 across), 12 high under the market
-floor (y 242). It held only the stair house, floor lamps and one gateway; `lothras_bazaar.py` makes it a covered
-bazaar, laid out round its walks first (the standing feedback: "leave walking paths ... Sometimes you have put too
-many things close together with no room to walk"). Every size is an ESTIMATE.
+large market or little shops could be interesting." Then: "Can you make a bazaar with like inside buildings and shops
+inside it, around the outside sections? Like a mall inside around the sides, if there is room. Then the little huts
+like you have, on the inside section". The bottom floor is the hall round the central stair house: floor top y 230
+(floor blocks y 229), inside the market tier's terrace wall (73 across), 12 high under the market floor (y 242).
+`lothras_bazaar.py` makes it a covered bazaar, laid out round its walks first (the standing feedback: "leave walking
+paths ... Sometimes you have put too many things close together with no room to walk"). From the middle out: the
+plaza, one ring of open huts, the loop, lamp posts, the mall walk, then the mall of walk-in shops against the wall,
+with a gallery on their roofs. Every size is an ESTIMATE.
 
 | Part | What | Size |
 |---|---|---|
 | Plaza | clear floor round the stair house and its door | 5 blocks all round (to 9.5 from the axis) |
-| Loop aisle | round the hall between the two rings of booths | 4 wide (17 to 21 from the axis) |
-| Aisles | straight from the plaza to each gateway | 5 wide |
-| Gateways | the old one on -z and three new ones (+x, +z, -x), each 3 wide and 3 high under a chiseled blackstone band, with three warped doors under a quartz brick transom; a new one moves along the wall until the lowest ring's walk in front of it is clear | +x moved 5 blocks and +z 4 (a house and a cherry tree stood in front of the middle); -x in the middle; none skipped |
-| Booths | open-front booths in two rings, the inner facing the plaza, the outer facing the loop: fence posts and warped plank walls, a counter (candles and wares on it), the vendor's place, the trade's job block between its stock, three item frames on the back wall showing the wares, a lantern, a striped wool awning (cyan, purple, blue, black, magenta, light blue, grey with white) over the booth and its customers' row; 2 rows kept clear in front of every counter | 16, each 5 x 5 |
-| Balcony | a gallery round the outer wall behind a warped fence railing, on quartz brick pillars, reached by two straight flights of smooth quartz stairs (3 wide, on polished blackstone bricks) | floor y 236, 5 to 6 wide (9 at the tea house); 5 rows of headroom under it |
-| Tea house | on the balcony's widened +x side: a kitchen against the wall (lit smokers, barrels, kettles: cauldrons over campfires) behind a quartz counter, two cooks, six tea tables with spruce chairs along the railing, a walk 3 wide between | 15 either side of the axis |
+| Huts | one ring of open-front huts facing the plaza: fence posts and warped plank walls, a counter (candles and wares on it), the vendor's place, the trade's job block between its stock, three item frames on the back wall showing the wares, a lantern, a striped wool awning over the hut and its customers' row; 2 rows kept clear in front of every counter | 8, each 5 x 5, within 17 of the axis |
+| Loop | round the hall outside the huts | 4 wide (17 to 21 from the axis) |
+| Lamp posts | warped fence posts with a lantern on top between the loop and the mall walk (none near the diagonals, where a post would pinch the way 2 wide) | 9 |
+| Mall walk | in front of the shopfronts, all the way round | 4 wide (22 to 26 from the axis) |
+| Mall shops | every hall cell from 26 out to the wall, drawn on a grid of 3 x 3 blocks (so every shopfront is straight runs of 3 or more) and cut by party walls of smooth quartz along rays from the axis, about one shop per 21 degrees; each a room behind a shopfront of polished blackstone pilasters, display windows of cyan glass panes and a quartz brick lintel, a warped door with an item frame over it showing the trade; inside, placed round a walk 2 wide from the door by the interiors kit: the trade's job block and its vendor, a counter of goods, two barrels of wares under item frames, storage (shelves for the scribes and chart-makers) | 15 rooms of 69 to 105 floor cells (8 to 15 across), 5 high under the gallery deck |
+| Aisles and gateways | straight aisles 5 wide from the plaza to each gateway, through the shop ring as a passage under the deck; the old gateway on -z and three new ones (+x, +z, -x), each 3 wide and 3 high under a chiseled blackstone band, with three warped doors under a quartz brick transom; a new one moves along the wall until the lowest ring's walk in front of it is clear | +x moved 5 blocks and +z 4 (a house and a cherry tree stood in front of the middle); -x in the middle; none skipped |
+| Gallery | the shops' roofs (warped planks) round the wall, railed with warped fence, reached by two straight flights of smooth quartz stairs (3 wide, on polished blackstone bricks) that climb through gaps in the shop ring | floor y 236, about 10 wide; 6 blocks of headroom under the market floor |
+| Upper shops | walk-in shops against the wall off the gallery, kept 3 clear of the railing | 4, of 37 to 39 floor cells, 6 high |
+| Tea house | on the gallery's +x side, its deck reaching out over the mall walk: a kitchen against the wall (lit smokers, barrels, kettles: cauldrons over campfires) behind a quartz counter, two cooks, five tea tables with spruce chairs along the railing, a walk 4 wide between | 15 either side of the axis |
 
-The trades are new to the city (the street stalls sell flowers, groceries, potions, bread, cloth and jewels). Each
-booth's job block gives its vendor a profession in Bedrock, so all thirteen professions work here (butcher, cleric and
-leatherworker twice, for trades with no profession of their own):
+The trades are new to the city (the street stalls sell flowers, groceries, potions, bread, cloth and jewels) and none
+repeats. Each job block gives its vendor a profession in Bedrock, so all thirteen professions work here:
 
-| Inner ring (facing the plaza) | Job block (profession) | Outer ring (facing the loop) | Job block (profession) |
-|---|---|---|---|
-| Butcher | smoker (butcher) | Stonemason | stonecutter (mason) |
-| Poulterer | smoker (butcher) | Toolsmith | smithing table (toolsmith) |
-| Spice and tea merchant | composter (farmer) | Armourer | blast furnace (armorer) |
-| Chandler and charms | brewing stand (cleric) | Cutler and bladesmith | grindstone (weaponsmith) |
-| Scribe and bookbinder | lectern (librarian) | Fletcher | fletching table (fletcher) |
-| Cartographer | cartography table (cartographer) | Leatherworker | cauldron (leatherworker) |
-| Dyer | loom (shepherd) | Saddler and farrier | cauldron (leatherworker) |
-| Curio dealer | brewing stand (cleric) | Provisioner | barrel (fisherman) |
+| Huts (round the plaza) | Job block (profession) |
+|---|---|
+| Butcher, poulterer | smoker (butcher) |
+| Spice and tea merchant | composter (farmer) |
+| Chandler and charms, curio dealer | brewing stand (cleric) |
+| Scribe and bookbinder | lectern (librarian) |
+| Cartographer | cartography table (cartographer) |
+| Dyer | loom (shepherd) |
 
-Light ("be creative with sources to match the theme"): no floor lamps here. About 90 lanterns hang on long chains
-from the ceiling over the plaza, the loop and the aisles, about 40 under the balcony and the tea deck and about 40
-on chains over the balcony; each booth has a lantern and three candles on its counter, the tea tables candles, the
-kitchen its fires. The lanterns are hung on lines over the walks first and the fewest are used (a greedy cover)
-until every cell a player stands on, on both levels and the flights, has block light 8 or more.
+| Mall shops (round the wall, from +x toward +z) | Job block (profession) |
+|---|---|
+| Stonemason | stonecutter (mason) |
+| Toolsmith, ironmonger | smithing table (toolsmith) |
+| Armourer, bellfounder and lampsmith | blast furnace (armorer) |
+| Cutler and bladesmith | grindstone (weaponsmith) |
+| Fletcher and bowyer, crossbow and trident maker | fletching table (fletcher) |
+| Leatherworker, saddler and farrier | cauldron (leatherworker) |
+| Provisioner, fishmonger | barrel (fisherman) |
+| Seed and grain merchant | composter (farmer) |
+| Glassblower and bottler | brewing stand (cleric) |
+| Tailor and hatter | loom (shepherd) |
+| *Upper shops:* enchanted books and scrolls; rare curios and relics; charts and globes; fine tack and harness | lectern; brewing stand; cartography table; cauldron |
 
-The vendors (16) and the two cooks are villagers, and the item frames entities: `bazaar_render.py`'s export lists
-each with its position and item at the end of `out/lothras_bazaar_3d/lothras_bazaar_placement.txt`.
-`tests/test_lothras_bazaar.py` checks the booths (16, each with its job block, vendor, frames and lantern, no street
-trade), the 2 clear rows in front of every counter, every counter reached 2 wide from every gateway, the plaza clear,
-the loop and the aisles to all four gateways walked by a 4 x 4 window, the gateways reached from the stair house,
-the balcony reached by two straight flights with 2 of headroom over and under it, the tea house, the light, and that
-every block exists in Bedrock. `bazaar_render.py` writes `out/lothras_bazaar_{iso,plan,balcony_plan,section,lanes}.png`
-and `out/lothras_bazaar_3d/` (litematic, mcstructure tiles, behaviour pack, 3D viewer, placement notes).
+Light ("be creative with sources to match the theme"): no floor lamps here. 9 lamp posts stand between the loop and
+the mall walk; 69 lanterns hang on long chains from the ceiling over the plaza, the loop and the walks, 8 under the
+deck in the gateways' passages and 57 on chains over the gallery, and 14 stand on the railing posts over the stairs
+(nothing hangs over a flight, where it would catch a climbing player's head). Each hut has a lantern and three candles
+on its counter. Each shop is lit by its trade's own sources first (forge lanterns on chains for the smiths, soul
+lanterns on the stock for the brewers, candles on the counter for the scribes and chart-makers, lanterns on the stock
+for the rest), then lanterns on chains where still dark: 76 lanterns, 2 soul lanterns and 13 sets of candles in all,
+with the smiths' lit blast furnaces. The fewest are placed (a greedy cover) until every cell a player stands on, on
+both levels, the flights and in every shop, has block light 8 or more.
 
-The renders place only visible blocks, so the section and the cutaway fill
-the cut rock with dark deepslate. Stairwells and tunnels remove the
-mountain's blocks through `city.carve` (citykit's `carve`).
-
-`lothras.py` writes
-`out/lothras_{iso,iso_back,front,close,greens_plan,section_needle,cutaway_needles}.png`.
-The mountain scene writes `out/lothras_site_{iso,iso_back,front,plan,headroom}.png`.
+The vendors (8 in the huts, 19 in the shops) and the two cooks are villagers, and the item frames entities:
+`bazaar_render.py`'s export lists each with its position and item at the end of
+`out/lothras_bazaar_3d/lothras_bazaar_placement.txt`. `tests/test_lothras_bazaar.py` checks the huts (one ring of 8
+inside the loop, each with its job block, vendor, frames and lantern), that no trade repeats nor repeats a street
+stall's, the 2 clear rows in front of every hut counter, every hut counter and every shop door's step reached 2 wide
+from every gateway, the mall shops (12 or more round the wall, each with a door, display windows, an item frame over
+the door, its job block and vendor, room 4 x 4 inside), that each shop is closed but for its door and lit to 8, the
+plaza clear, the loop, the mall walk and the aisles to all four gateways walked by a 4 x 4 window, the gateways
+reached from the stair house, the gallery and its upper shops reached by two straight flights with 2 of headroom, the
+tea house, the light, and that every block exists in Bedrock; `tests/test_lothras_interiors.py` walks and lights
+every shop's furniture with the other interiors. `bazaar_render.py` writes
+`out/lothras_bazaar_{iso,mall_iso,plan,balcony_plan,section,lanes}.png` and `out/lothras_bazaar_3d/` (litematic,
+mcstructure tiles, behaviour pack, 3D viewer, placement notes).
 
 ## City builders (`citykit.py`, `peaktowers.py`)
 

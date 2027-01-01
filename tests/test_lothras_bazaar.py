@@ -1,19 +1,26 @@
-"""Lothras's covered bazaar: booths, room to walk, four gateways, the balcony and its light.
+"""Lothras's covered bazaar: the mall of walk-in shops, the huts, room to walk, four gateways, the gallery and light.
 
 The user asked what could fill the bottom floor of the central building ("Feels like a large market or little shops
-could be interesting"), and, standing feedback on every interior: "make sure to leave walking paths through the areas.
-Sometimes you have put too many things close together with no room to walk", with good, themed lighting. This builds
-the city (scenes/lothras/lothras.py, whose central hall is furnished by scenes/lothras/lothras_bazaar.py) and checks:
+could be interesting"), then: "Can you make a bazaar with like inside buildings and shops inside it, around the outside
+sections? Like a mall inside around the sides, if there is room. Then the little huts like you have, on the inside
+section". Standing feedback on every interior: "make sure to leave walking paths through the areas. Sometimes you have
+put too many things close together with no room to walk", with good, themed lighting. This builds the city
+(scenes/lothras/lothras.py, whose central hall is built by scenes/lothras/lothras_bazaar.py) and checks:
 
-- 16 booths, each with its trade's villager job block, a vendor, item frames showing its wares and a lantern; no
-  trade repeats a street stall's;
-- nothing stands in front of a counter for 2 blocks, and every counter is reached on a walk 2 wide from every gateway;
-- the loop aisle and the aisles to the gateways are 4 wide or more (a 4 x 4 window walks them), and the plaza round
-  the stair house is clear;
+- the mall: walk-in shops round the outer wall, each a room with a warped door in a shopfront of glass panes, an item
+  frame over the door, the trade's villager job block and its vendor inside; every door's step is reached 2 wide from
+  every gateway, and the way through the door leads inside; each shop is lit (its furniture is walked 2 wide and lit
+  by tests/test_lothras_interiors.py with every other interior);
+- the huts: one ring of 8 round the plaza, inside the loop, each with its job block, vendor, item frames and lantern,
+  nothing in front of a counter for 2 blocks, every counter reached 2 wide from every gateway;
+- no trade repeats, nor repeats a street stall's;
+- the loop, the mall walk and the aisles to the gateways are 4 wide or more (a 4 x 4 window walks them), and the
+  plaza round the stair house is clear;
 - all four gateways (the old one and three new) are reached from the stair house, and lead out onto the city;
-- the balcony is reached by at least two straight flights (no stair turns), with 2 blocks of headroom over it and
-  under it, and holds the tea house;
-- every cell a player stands on, both levels and the flights, has block light lothras_interiors.MIN_LIGHT or more;
+- the gallery on the shops' roofs is reached by two straight flights (no stair turns), with 2 blocks of headroom, and
+  holds the upper shops and the tea house;
+- every cell a player stands on, both levels, the flights and every shop, has block light
+  lothras_interiors.MIN_LIGHT or more;
 - every block is a Bedrock block (villagers and item frames are entities, placed by hand).
 """
 import importlib
@@ -57,16 +64,17 @@ class LothrasBazaarTest(unittest.TestCase):
     def _reach(self, p, wide=False):
         return self.wk.reach(p, wide=wide)
 
-    # ---- booths
-    def test_sixteen_booths_each_with_job_block_vendor_frames_and_lantern(self):
-        booths = self.info['booths']
-        self.assertEqual(len(booths), 16)
-        self.assertEqual(len({bo['trade'][0] for bo in booths}), 16)
-        street = {s['trade'] for s in self.S.STALLS}
-        for bo in booths:
+    # ---- huts
+    def test_one_ring_of_eight_huts_round_the_plaza(self):
+        huts = self.info['huts']
+        self.assertEqual(len(huts), self.B.PER_RING)
+        self.assertEqual(len(self.B.RINGS), 1)
+        cx, cz = self.a['cx'], self.a['cz']
+        for bo in huts:
             name, job = bo['trade'][0], bo['trade'][1]
-            with self.subTest(booth=name):
-                self.assertNotIn(name, street)
+            with self.subTest(hut=name):
+                self.assertTrue(all(self.B.PLAZA_R < math.hypot(x - cx, z - cz) <= self.B.LOOP[0]
+                                    for x, z in bo['foot']), 'a hut out of the inner section')
                 self.assertEqual(self.w.get(*bo['job']).name, job)
                 self.assertEqual(self.w.get(*bo['vendor']).name, 'villager')
                 self.assertEqual(self.w.get(*bo['lantern']).name, 'lantern')
@@ -75,23 +83,92 @@ class LothrasBazaarTest(unittest.TestCase):
                     f = self.w.get(*p)
                     self.assertEqual((f.name, f.get('item')), ('item_frame', icon))
 
-    def test_nothing_in_front_of_a_counter_for_two_blocks(self):
-        for bo in self.info['booths']:
+    def test_no_trade_repeats_nor_repeats_a_street_stall(self):
+        names = [bo['trade'][0] for bo in self.info['huts']] + \
+                [s['trade'][0] for s in self.info['shops'] + self.info['uppers']]
+        self.assertEqual(len(names), len(set(names)), names)
+        street = {s['trade'] for s in self.S.STALLS}
+        self.assertEqual(sorted(set(names) & street), [])
+
+    def test_nothing_in_front_of_a_hut_counter_for_two_blocks(self):
+        for bo in self.info['huts']:
             cell = bo['cell']
             front = [cell(a, 0) for a in (-1, 0, 1)] + [cell(a, d) for a in (-1, 0, 1) for d in (-1, -2)]
-            with self.subTest(booth=bo['trade'][0]):
+            with self.subTest(hut=bo['trade'][0]):
                 for x, z in front:
                     for y in (self.fy, self.fy + 1):
                         self.assertIsNone(self.w.get(x, y, z), (x, y, z))
 
-    def test_every_counter_is_reached_two_wide_from_every_gateway(self):
+    def test_every_counter_and_shop_door_is_reached_two_wide_from_every_gateway(self):
         for side, g in self.info['gates'].items():
             reach = self._reach(g['inside'], wide=True)
             self.assertTrue(reach, f'{side} gateway: nowhere to stand 2 wide inside')
-            for bo in self.info['booths']:
+            for bo in self.info['huts']:
                 x, z = bo['use']
-                with self.subTest(gateway=side, booth=bo['trade'][0]):
+                with self.subTest(gateway=side, hut=bo['trade'][0]):
                     self.assertTrue(any(q in reach for q in self.wk.positions((x, self.fy, z), True)))
+            for s in self.info['shops'] + self.info['uppers']:
+                with self.subTest(gateway=side, shop=s['trade'][0]):
+                    self.assertTrue(any(q in reach for q in self.wk.positions(s['outside'], True)))
+
+    # ---- the mall
+    def test_a_ring_of_walk_in_shops_round_the_wall(self):
+        shops = self.info['shops']
+        self.assertGreaterEqual(len(shops), 12)
+        cx, cz = self.a['cx'], self.a['cz']
+        angles = sorted(s['angle'] for s in shops)
+        gaps = [(angles[(i + 1) % len(angles)] - a) % 360 for i, a in enumerate(angles)]
+        self.assertLess(max(gaps), 60, 'a long stretch of wall with no shop')
+        panes = 0
+        for s in shops + self.info['uppers']:
+            name, job = s['trade'][0], s['trade'][1]
+            fy = s['fy']
+            with self.subTest(shop=name):
+                self.assertTrue(self.w.get(*s['door']).name.endswith('_door'))
+                self.assertEqual(self.w.get(*s['job']).name, job)
+                self.assertEqual(self.w.get(*s['vendor']).name, 'villager')
+                (fx, fy_, fz), icon = s['sign']
+                f = self.w.get(fx, fy_, fz)
+                self.assertEqual((f.name, f.get('item')), ('item_frame', icon))
+                xs = [x for x, _ in s['cells']]
+                zs = [z for _, z in s['cells']]
+                self.assertTrue(any(all((x + i, z + j) in s['cells'] for i in range(4) for j in range(4))
+                                    for x, z in s['cells']), 'no room 4 x 4 inside')
+                self.assertGreaterEqual(min(max(xs) - min(xs), max(zs) - min(zs)) + 1, 5)
+                if s['kind'] == 'mall shop':
+                    self.assertTrue(all(math.hypot(x - cx, z - cz) >= self.B.MALL_FRONT for x, z in s['cells']))
+                panes += sum(1 for x, z in s['front'] for y in range(fy, fy + 3)
+                             if (b := self.w.get(x, y, z)) is not None and b.name == self.B.SHOP_GLASS)
+                wk = self.Walker(self.w, box=s['plan_box'])
+                self.assertTrue(wk.connected(s['outside'], s['inside']), 'cannot walk in through the door')
+        self.assertGreater(panes, 4 * len(shops), 'shopfronts with no display windows')
+
+    def test_every_shop_is_lit_and_closed_but_for_its_door(self):
+        from blockrender.light import block_light, feet_cell
+        for s in self.info['shops'] + self.info['uppers']:
+            with self.subTest(shop=s['trade'][0]):
+                box = s['plan_box']
+                wk = self.Walker(self.w, box=box)
+                reach = wk.reach(s['inside'])
+                cells = {feet_cell(*p) for p in reach}
+                cells = {c for c in cells if c[1] == s['fy'] and (c[0], c[2]) in s['cells']}
+                self.assertGreater(len(cells), 20)
+                lit = block_light(self.w, box=box)
+                dark = sorted((lit.get(c, 0), c) for c in cells if lit.get(c, 0) < self.I.MIN_LIGHT)
+                self.assertEqual(dark[:5], [], f'{len(dark)} dark places to stand')
+                # closed: with the door cell blocked, nothing inside reaches the walk outside
+                x, y, z = s['door']
+                saved = [self.w.get(x, y + k, z) for k in (0, 1)]
+                try:
+                    for k in (0, 1):
+                        self.w.put(x, y + k, z, 'stone')
+                    blocked = self.Walker(self.w, box=box)
+                    self.assertFalse(blocked.connected(s['inside'], s['outside']), 'a way in past the door')
+                finally:
+                    for k, bl in enumerate(saved):
+                        self.w.remove(x, y + k, z)
+                        if bl is not None:
+                            self.w.blocks[(x, y + k, z)] = bl
 
     # ---- walking room
     def _free(self):
@@ -119,7 +196,7 @@ class LothrasBazaarTest(unittest.TestCase):
                     q.append(n)
         return {(x + i, z + j) for x, z in seen for i in range(k) for j in range(k)}
 
-    def test_aisles_and_the_loop_are_four_wide(self):
+    def test_aisles_the_loop_and_the_mall_walk_are_four_wide(self):
         free = self._free()
         sh = next(b for b in self.a['buildings'] if b['kind'] == 'stair house')
         o = sh['outside']
@@ -128,13 +205,16 @@ class LothrasBazaarTest(unittest.TestCase):
             with self.subTest(gateway=side):
                 self.assertIn((g['inside'][0], g['inside'][2]), reach, f'the aisle to the {side} gateway')
         cx, cz = self.a['cx'], self.a['cz']
-        r = sum(self.B.LOOP) / 2
-        for deg in range(0, 360, 5):
-            c = (int(round(cx + r * math.cos(math.radians(deg)))), int(round(cz + r * math.sin(math.radians(deg)))))
-            with self.subTest(loop_angle=deg):
-                self.assertIn(c, reach)
+        for what, r in (('loop', sum(self.B.LOOP) / 2), ('mall walk', sum(self.B.MALL_WALK) / 2)):
+            for deg in range(0, 360, 5):
+                c = (int(round(cx + r * math.cos(math.radians(deg)))),
+                     int(round(cz + r * math.sin(math.radians(deg)))))
+                with self.subTest(walk=what, angle=deg):
+                    self.assertIn(c, reach)
         self.assertEqual(self.B.AISLE_HALF * 2 + 1, 5)
         self.assertGreaterEqual(self.B.LOOP[1] - self.B.LOOP[0], 4)
+        self.assertGreaterEqual(self.B.MALL_WALK[1] - self.B.MALL_WALK[0], 4)
+        self.assertEqual(self.B.MALL_WALK[1], self.B.MALL_FRONT)
 
     def test_the_plaza_round_the_stair_house_is_clear(self):
         free = self._free()
@@ -155,8 +235,8 @@ class LothrasBazaarTest(unittest.TestCase):
                 for p in (g['inside'], g['outside']):
                     self.assertTrue(any(q in reach for q in big.positions(p, True)), f'{side} gateway: {p}')
 
-    # ---- balcony
-    def test_the_balcony_is_reached_by_two_straight_flights(self):
+    # ---- the gallery
+    def test_the_gallery_is_reached_by_two_straight_flights(self):
         from blockrender.walk import stair_turns
         self.assertGreaterEqual(len(self.info['flights']), 2)
         reach = self._reach(self.it['start'], wide=True)
@@ -167,8 +247,13 @@ class LothrasBazaarTest(unittest.TestCase):
         lo, hi = self.box
         self.assertEqual(stair_turns(self.w, box=(lo, hi), names={self.B.STEP}), [])
         self.assertIn('tea house', self.it['rooms'])
+        self.assertGreaterEqual(len(self.info['uppers']), 3)
+        for s in self.info['uppers']:
+            with self.subTest(upper_shop=s['trade'][0]):
+                self.assertEqual(s['fy'], self.by)
+                self.assertTrue(any(q in reach for q in self.wk.positions(s['outside'], True)))
 
-    def test_headroom_over_and_under_the_balcony(self):
+    def test_headroom_on_the_gallery_and_under_the_deck(self):
         upper = self.it['levels'][self.by] - self.it['furniture'][self.by]
         for x, z in upper:
             for y in (self.by, self.by + 1):
@@ -176,7 +261,7 @@ class LothrasBazaarTest(unittest.TestCase):
                 self.assertTrue(b is None or b.name in ('candle', 'item_frame'), (x, y, z, b and b.name))
         ground = self.it['levels'][self.fy]
         under = [c for c in self.info['balcony'] if c in ground]
-        self.assertGreater(len(under), 500)
+        self.assertGreater(len(under), 100)                # the gateways' passages through the shop ring
         for x, z in under:
             for y in range(self.fy, self.fy + 2):
                 self.assertIsNone(self.w.get(x, y, z), (x, y, z))

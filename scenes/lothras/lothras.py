@@ -38,7 +38,8 @@ houses as dwellings, market houses as shops, keeps, turrets and small houses; lo
 (enchanting, alchemy, library) in the hall under the garden, lothras_armory.py the armory, smithy, archery range and
 lounge in the west crown's halls, lothras_chapel.py the chapel in the hall under the turret ring, lothras_bazaar.py a
 covered bazaar in the hall under the market tier (USER: "Feels like a large market or little shops could be
-interesting": 16 booths, four gateways, a balcony with a tea house; bazaar_render.py draws it). Every interior
+interesting", then "a mall inside around the sides"): a ring of huts, a mall of walk-in shops against the wall, four
+gateways, a gallery with upper shops and a tea house; bazaar_render.py draws it. Every interior
 keeps 2-wide walks and is lit to level 8 or more with themed lights (tests/test_lothras_interiors.py);
 interiors_render.py draws them.
 
