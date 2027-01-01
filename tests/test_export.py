@@ -386,6 +386,21 @@ class TestFiles(unittest.TestCase):
         self.assertIn("'uGrid'), lines && !pick ? 1 : 0", html)
         self.assertIn('uPick < 0.5 && uGrid > 0.5 && vF < 5.5', html)
 
+    def test_viewer_panel_folds(self):
+        """The panel folds away: to a strip in the wide layout (#fold), behind a tab
+        in the compact one (#hide in its bar), both buttons with aria-expanded, the
+        choice kept in localStorage behind a guard."""
+        with tempfile.TemporaryDirectory() as d:
+            export(self.world(), os.path.join(d, 'hut'), ('html',), quiet=True)
+            with open(os.path.join(d, 'hut_viewer.html')) as f:
+                html = f.read()
+        self.assertIn('<button id="fold" aria-controls="side" aria-expanded="true">', html)
+        self.assertIn('<button id="hide" aria-controls="side" aria-expanded="true"', html)
+        self.assertIn("document.body.classList.toggle('folded', folded);", html)
+        self.assertIn("try { folded = window.localStorage.getItem(FOLD_KEY) === '1'; } catch (_) {}", html)
+        self.assertIn('body.folded #view { left: 28px; }', html)
+        self.assertIn('fold: setFolded,', html)
+
     def test_snapshot_round_trip(self):
         w = self.world()
         with tempfile.TemporaryDirectory() as d:
