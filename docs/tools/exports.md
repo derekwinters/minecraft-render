@@ -246,6 +246,16 @@ on an otherwise empty top layer), only the layer slider's range grows to
 reach it. `Model.extras` holds them (position -> library name); the files
 never do.
 
+The panel folds away to give the view the room. In the wide layout a
+**‹** button at the panel's top right folds it to a slim strip down the
+left edge, labelled "Layers & controls"; clicking the strip opens it
+again, and the canvas takes the width in between. In the compact (phone
+and narrow-pane) layout a **▾** button beside **Controls** hides the
+whole sheet, layer stepper included, behind a small "▴ Layers &
+controls" tab at the bottom, which opens it again. Both buttons say
+whether the panel is open (`aria-expanded`), and the choice is
+remembered in the browser (`localStorage`) where it allows that.
+
 A "Grid lines on blocks (G)" checkbox under "this layer only" draws thin
 dark lines along every block's edges on each visible face, so blocks can
 be told apart and counted; it is off by default, as the build reads as in
