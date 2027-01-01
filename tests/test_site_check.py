@@ -40,6 +40,15 @@ class TestRepository(unittest.TestCase):
             self.assertEqual(main(['site-check']), 0)
         self.assertIn('skipped: dwarven', buf.getvalue())
 
+    def test_python_only_is_the_ten_modules_and_only_shrinks(self):     # C6
+        # The list may only shrink: a new entry here is a new module with no
+        # live-editor link, which the rule forbids.
+        self.assertLessEqual(C.PYTHON_ONLY, {
+            'dwarven/dwarven-bridge', 'highneedle/chapel', 'highneedle/house',
+            'highneedle/palette-study', 'highneedle/shop', 'highneedle/turret',
+            'palespire/homes-street', 'palespire/mill', 'palespire/quarry',
+            'palespire/workshop-street'})
+
     def test_dwarven_is_skipped_by_name(self):
         self.assertIn('dwarven', C.EXCLUDED_STYLES)
         self.assertEqual(len(C.EXCLUDED_STYLES), 1)
@@ -62,11 +71,39 @@ class TestProblems(unittest.TestCase):
         with open(path, 'a', encoding='utf-8') as f:
             f.write(text)
 
-    def problems(self):
-        return [msg for _, msg in C.check(self.root, self.docs)]
+    def problems(self, python_only=frozenset({'fixture-tiny/stone-hut'})):
+        return [msg for _, msg in C.check(self.root, self.docs, python_only)]
 
     def test_fixture_is_consistent(self):
         self.assertEqual(self.problems(), [])
+
+    def test_module_without_mason(self):                                  # C6
+        probs = self.problems(frozenset())                                # stone hut: Python only
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn('module stone-hut', C.check(self.root, self.docs, frozenset())[0][0])
+        self.assertIn('has no Mason building the live editor can open', probs[0])
+        self.assertIn('Do not add it to blockrender/tools/site_check.py PYTHON_ONLY', probs[0])
+        self.add('\n[[module]]\nid = "shed"\ntitle = "Shed"\nsummary = "s"\nscene = "yard.py"\n'
+                 'outputs = ["out/shed_*.png"]\n')                        # a new Python-only module
+        probs = self.problems()
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn('has no Mason building the live editor can open', probs[0])
+
+    def test_stale_python_only_entries(self):                              # C6
+        probs = self.problems(frozenset({'fixture-tiny/stone-hut', 'fixture-tiny/wood-hut',
+                                         'fixture-tiny/gone'}))
+        self.assertEqual(sorted(probs), [
+            'fixture-tiny/gone: no such module any more; remove it from the list',
+            'fixture-tiny/wood-hut: has a Mason building the live editor opens now; '
+            'remove it from the list'])
+
+    def test_variant_mason_is_enough(self):                                # C6
+        from blockrender import style as B
+        g = B.Group('module', 'm', 'M', scenes=[B.Scene('scenes/x/m.py')],
+                    variants=[B.Variant('a', 'A', mason=['scenes/x/a.mason.yaml'])])
+        self.assertTrue(C.editable(g))
+        g.variants[0].mason = ['scenes/x/a.variant.toml']                 # not openable
+        self.assertFalse(C.editable(g))
 
     def test_mason_building_as_a_render_group(self):                  # C3
         write(os.path.join(self.root, 'scenes', 'fixture-tiny', 'shed.mason.yaml'), MASON)

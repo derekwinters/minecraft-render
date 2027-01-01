@@ -10,11 +10,16 @@ specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
 
     manifest.json        what the page loads, with the file names below, the
                          examples (each in Mason's YAML form, with its
-                         folder's own themes) and
-                         every shared theme's text, for the Theme tab
+                         folder's own themes),
+                         every shared theme's text, for the Theme tab, and
+                         the themes of each folder below a style's
+                         (folder_themes), for a building opened by link
     blockrender-<h>.zip  the library's .py files and Mason's themes (the
-                         library's and each style's), the example files'
-                         folders' Mason files, and the page's Python glue
+                         library's and each style's), every Mason, theme and
+                         variant file under scenes/ (so a building a module page
+                         links to finds the files and themes its folder
+                         has), the example files' folders' Mason files,
+                         and the page's Python glue
                          (docs/mason/live/live.py) as mason_live.py; the
                          worker unpacks it into Pyodide's file system with
                          the repository's layout, so Mason finds its themes
@@ -37,6 +42,10 @@ specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
 
 <h> is a hash of the file's bytes, so a browser never keeps an old copy.
 Every file is made from the repository at build time; none is committed.
+
+`share_code()` packs a building into the editor's share-link code (the part
+after `#design=`, as designs.js's encodeShare writes it); the Styles pages
+(blockrender/tools/site.py) link each Mason building to the editor with it.
 """
 from __future__ import annotations
 
@@ -49,6 +58,7 @@ import json
 import os
 import sys
 import zipfile
+import zlib
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GLUE = os.path.join('docs', 'mason', 'live', 'live.py')    # the worker's Python, as mason_live.py
@@ -56,12 +66,29 @@ OUT_DIR = os.path.join('mason', 'live')                    # under the built sit
 SKIP_DIRS = ('__pycache__', 'tools')                       # the site tools never run in the browser
 MASON_ENDINGS = ('.mason', '.mason.yaml', '.mason.yml', '.theme')
 ZIP_DATE = (2020, 1, 1, 0, 0, 0)                           # the same files give the same bytes
+SHARE_FORMAT = 1                                           # designs.js FORMAT: a share link's "v"
+LINKABLE = MASON_ENDINGS[1:3]                              # what the editor opens: the YAML form
+SCENE_FILES = MASON_ENDINGS + ('.variant.toml',)           # bundled from scenes/: a building may stamp a variant
+
+
+def share_code(name, building, file='', theme=''):
+    """The share-link code for a building (docs/mason/live/designs.js,
+    encodeShare): '1z.' and the base64url (no padding) of the raw-deflated
+    JSON {v, n (name), b (building text), f (its file, relative to the root:
+    the folder Mason looks in first), t (the Theme picker, '' for "As the
+    file says")}. The page's address with '#design=' and this opens it."""
+    raw = json.dumps({'v': SHARE_FORMAT, 'n': name, 'b': building, 'f': file, 't': theme},
+                     ensure_ascii=False, separators=(',', ':')).encode()
+    z = zlib.compressobj(9, zlib.DEFLATED, -15)           # raw deflate: CompressionStream('deflate-raw')
+    data = z.compress(raw) + z.flush()
+    return '1z.' + base64.urlsafe_b64encode(data).decode('ascii').rstrip('=')
 
 
 def bundle_files(root=REPO, examples=()):
     """{path in the zip: path on disk}: the library's .py and .theme files,
-    every style's .theme files, the Mason and theme files of each example's
-    folder, and the glue module."""
+    every Mason, theme and .variant.toml file under scenes/ (each style's
+    themes among them; a building may stamp another file or a variant), the Mason and theme files of each example's folder, and the glue
+    module."""
     files = {}
     lib = os.path.join(root, 'blockrender')
     for d, dirs, names in os.walk(lib):
@@ -70,8 +97,12 @@ def bundle_files(root=REPO, examples=()):
             if n.endswith(('.py', '.theme')):
                 p = os.path.join(d, n)
                 files[os.path.relpath(p, root).replace(os.sep, '/')] = p
-    for p in glob.glob(os.path.join(root, 'scenes', '*', '*.theme')):
-        files[os.path.relpath(p, root).replace(os.sep, '/')] = p
+    for d, dirs, names in os.walk(os.path.join(root, 'scenes')):
+        dirs[:] = sorted(x for x in dirs if x != '__pycache__')
+        for n in names:
+            if n.endswith(SCENE_FILES):
+                p = os.path.join(d, n)
+                files[os.path.relpath(p, root).replace(os.sep, '/')] = p
     for ex in examples:
         folder = os.path.dirname(os.path.join(root, ex))
         for n in os.listdir(folder):
@@ -160,6 +191,18 @@ def themes_of(files):
     return dict(sorted(found.items()))
 
 
+def folder_themes(files):
+    """{folder: {name: text}} of the themes in each folder below a style's
+    (scenes/<style>/<folder>/...), where Mason looks first for a building
+    in that folder, for the Theme tab of a building opened by link."""
+    out = {}
+    for a in sorted(files):
+        if a.endswith('.theme') and a.startswith('scenes/') and a.count('/') > 2:
+            folder, name = a.rsplit('/', 1)
+            out.setdefault(folder, {})[name[:-6]] = _read(files[a])
+    return out
+
+
 # The editor's picture-in-picture (portrait tablets) shows the building alone: the
 # page sets this class on the viewer's body (docs/mason/live/layout.js).
 # The hover box in the compact layout stops short of the editor's fold button,
@@ -219,7 +262,8 @@ def build(root=REPO, examples=(), site_dir=None):
         out['viewer.html'] = f.read().replace('__TITLE__', 'Mason live view').replace(
             '</head>', VIEWER_PIP + '</head>', 1).encode()
     texts = themes_of(files)
-    manifest = {**names, 'examples': examples_of(root, examples), 'themes': list(texts), 'theme_texts': texts}
+    manifest = {**names, 'examples': examples_of(root, examples), 'themes': list(texts), 'theme_texts': texts,
+                'folder_themes': folder_themes(files)}
     out['manifest.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
     return out
 

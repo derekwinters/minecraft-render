@@ -215,7 +215,11 @@ the design's name, with a dot while it has changes that aren't saved;
   the part after `#`, which the browser never sends to the site. Whoever
   opens it gets the design as an unsaved copy; their own saved designs
   are not touched. The panel says how long the link is and warns when it
-  is long enough that some apps may cut it.
+  is long enough that some apps may cut it. The address bar itself never
+  changes as you type; only this button makes a link.
+- Every building page under Styles that is written in Mason has an
+  **Open in the live editor** button: it opens that building here the
+  same way, as an unsaved design built with its own folder's themes.
 - **Back up all designs** downloads one file with every saved design;
   **Restore from backup** adds the designs in such a file to the ones
   here (a design already here is skipped, and a name already taken gets

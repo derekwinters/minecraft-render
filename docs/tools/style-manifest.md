@@ -177,7 +177,10 @@ A building or structure is always a `[[module]]`, so it gets the
 several buildings or of none (a layout, a site plan, a demo sheet). The
 consistency check (`python -m blockrender.tools site-check`,
 [Site pages](site-pages.md#consistency-check)) fails on a `[[render]]`
-group that shows one Mason building.
+group that shows one Mason building, and on a `[[module]]` with no
+`.mason.yaml` among its `scene`, `mason` or its variants' `mason` (so its
+page can link to the live editor), apart from the Python-only modules
+listed in `PYTHON_ONLY`, a list that may only shrink.
 
 Render groups and modules share these fields. Their ids share one namespace
 within a style, because each becomes the output folder

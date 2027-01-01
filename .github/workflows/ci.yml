@@ -50,7 +50,8 @@ jobs:
         run: python -m blockrender.style --root tests/fixtures/styles check
       # Every build shown the same way: module page sections in order, every
       # Mason building a module with its file shown, renders on hand-written
-      # pages linked to their pages (docs/tools/site-pages.md, C1 to C5).
+      # pages linked to their pages, every module openable in the live editor
+      # (docs/tools/site-pages.md, C1 to C6).
       - name: Check the docs site is consistent
         run: python -m blockrender.tools site-check
 
