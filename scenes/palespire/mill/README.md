@@ -44,8 +44,10 @@ Before it draws anything the scene checks itself and stops if a check fails:
 a player can walk (no jumps, 2 clear overhead) from the street to the hall,
 the cellar, the loft, the tower and both back and tower doors; the ladder is
 whole from the ground to the cap floor with room to step off at every floor;
-and every walkable cell inside has a block light of at least 8 (no mob
-spawning, rooms well lit).
+every walkable cell inside has a block light of at least 8 (no mob
+spawning, rooms well lit); and the windmill stays out of the roofs (the
+sails' whole sweep a block clear of the cap, the hall's roof and the
+ground, no block poking through a roof).
 
 ## Sizes
 
@@ -63,12 +65,12 @@ negative x, against the hall's left wall.
 | Cap | a corbel table of upside-down stone brick stairs on y 26, a deepslate brick eave band on y 27 (11 x 11, 1 out from the pilasters), a pyramid of deepslate brick stairs to y 31, a deepslate brick tip, a wall post and a chain to y 34 | ESTIMATE |
 | Tower openings | open 1 x 2 slits under stone brick lintels in each face's middle (left: floors 2-5, the meal floor has the door; back: all five; front: floors 2-4; right: floors 3-5, over the hall roof); a spruce door in the left face with a step; a 1 x 2 passage from the hall (x -2 to 0, z 4) | ESTIMATE |
 | Ladder | up the tower's back-right inside corner (x -3, z 6) on the back wall, from y 1 through a hole in every floor to the cap floor | ESTIMATE |
-| Mill works | the millstone on the stone floor (walking y 6): a grindstone on a bed of smooth stone slabs, the floor smooth stone; an upright stripped spruce shaft from it to y 24; the windshaft through the front wall at y 24 to a spruce plank hub on z -1, a 3 x 3 spruce brake wheel on it in the cap room | ESTIMATE |
-| Sails | four stripped spruce stocks, 8 long, in a + on z -1 (y 16-32, x -13 to 3), white wool cloth 2 wide from 3 out to each tip, trailing each stock | ESTIMATE |
+| Mill works | the millstone on the stone floor (walking y 6): a grindstone on a bed of smooth stone slabs, the floor smooth stone; an upright stripped spruce shaft from it to y 24; the windshaft through the front wall at y 24 and 3 out from it to a spruce plank hub on z -3, a 3 x 3 spruce brake wheel on it in the cap room | ESTIMATE |
+| Sails | four stripped spruce stocks, 8 long, in a + on z -3, 2 in front of the cap's eave (y 16-32, x -13 to 3; the sweep, radius 8.9 round the hub, keeps a block of air from the cap, the tower's front, the hall's roof and the ground), white wool cloth 2 wide from 3 out to each tip, trailing each stock | ESTIMATE |
 | Cellar | under the whole hall (x 0-10, z 0-8): stone brick walls and floor, floor blocks y -5, 4 rows of air (y -4 to -1) under the hall floor | ESTIMATE |
 | Loft stair | spruce stairs along the hall's back wall, x 2 (y 1) to x 6 (y 5), up to the loft at x 7; a hole in the loft floor over x 3-5 with a spruce fence rail round it | ESTIMATE |
 | Cellar stair | stone brick stairs along the hall's right wall, z 2 (y 0) down to z 6 (y -4), the cellar floor at z 7; a hole in the hall floor over z 3-5 with a spruce fence rail round it; entered from the front-right corner (x 9, z 1) | ESTIMATE |
-| World placement | the hall's floor course at Y 64, its front-left corner at X 0, Z 0; the front faces north. Paste corner X -13, Y 59, Z -2 (the cellar goes 5 rows down: dig it out first) | ESTIMATE: no site given yet |
+| World placement | the hall's floor course at Y 64, its front-left corner at X 0, Z 0; the front faces north. Paste corner X -13, Y 59, Z -3 (the cellar goes 5 rows down: dig it out first) | ESTIMATE: no site given yet |
 
 ## Rooms
 
@@ -98,6 +100,15 @@ front, back and tower doors.
 - **Sails fixed in a +**: block sails can't turn. The + reads cleaner in
   blocks than an X, and keeps the lowest tip (y 16) well over the hall roof
   (ridge y 11).
+- **Sails clear of every roof**: the sails stand on z -3, on a windshaft 3
+  out from the front wall, 2 in front of the cap's eave band (which reaches
+  z -1). On z -1 the top sail ran through the cap's eave at y 27 and lay
+  flat against its slope, and the whole sail cross touched the tower's
+  pilasters. The check also asks that the circle the sails would sweep
+  turning (radius 8.9) keeps a block of air from the cap, the tower, the
+  hall's roof and the ground, that nothing of the mill works sits in or
+  against a roof, and that nothing but the oven chimney and the finial
+  stands above one.
 - **Every floor reachable**: the hall's floors by real stairs (the walk
   check passes them), the tower's by one ladder through all five floors
   (a 5 x 5 room has no space for a stair with landings). There is no

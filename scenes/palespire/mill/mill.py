@@ -79,9 +79,11 @@ SEED = 397
 # ---- the mill works (ESTIMATE)
 SHAFT = (-5, 4)              # the tower's middle column: the upright shaft from the millstone to the windshaft
 MILL_FLOOR = 1               # the stone floor (walking y 6): the millstone (a grindstone) on a smooth stone bed
-WINDSHAFT_Y = 24             # ESTIMATE: the windshaft through the front wall at y 24, the hub on z -1
+WINDSHAFT_Y = 24             # ESTIMATE: the windshaft through the front wall at y 24, out to the hub on z -3
 BRAKE_WHEEL_Z = 2            # ESTIMATE: a 3 x 3 spruce brake wheel on the windshaft, y 23-25
-SAIL_Z = -1                  # the sails' plane, in front of the front pilasters
+SAIL_Z = -3                  # ESTIMATE: the sails' plane, 2 in front of the cap's eave (which reaches z -1), so the
+#                              sails' whole sweep clears the cap by a block of air (on z -1 they ran through it)
+SAIL_CLEAR = 1               # ESTIMATE: the least air between the sails' sweep and any roof, the cap or the ground
 SAIL_ARM = 8                 # ESTIMATE: each stock 8 long (the sails sweep y 16 to 32)
 SAIL_FROM, SAIL_WIDE = 3, 2  # ESTIMATE: white wool sail cloth 2 wide from 3 out to the tip, trailing each stock
 
@@ -406,9 +408,77 @@ ROOMS = {   # name -> a walkable point (x, floor top, z) in it
 }
 
 
+def roof_check(w):
+    """Keep the windmill out of the roofs -> (reports, problems).
+
+    The roofs are the hall's deepslate brick gable and the tower's deepslate brick
+    cap, each built on its own; the mill works (shafts, hub, sails) on their own.
+    Every roof cell must still be roof in the whole build (save the oven chimney
+    and the hall's eave where it dies into the tower's wall); nothing but the
+    chimney and the finial may stand above a roof; no block of the mill works may
+    sit in or against a roof; and the circle the sails sweep as they turn must
+    keep SAIL_CLEAR of air from every other block (roofs, cap, ground)."""
+    import math
+    hall = World()
+    hx, hz = HALL_SITE_CORNER
+    stamp(hall, HALL, at=(-hx, 0, -hz))
+    shell = World()
+    tower(shell)
+    works_w = World()
+    mill_works(works_w)
+    roof = {c for part in (hall, shell) for c, b in part.blocks.items() if b.name.startswith('deepslate_brick')}
+    works = set(works_w.blocks)
+    ox, oz = OVEN[1]
+    tx0, tx1 = TOWER_X[0] - 1, TOWER_X[1] + 1       # the tower's footprint with its pilasters
+    tz0, tz1 = TOWER_Z[0] - 1, TOWER_Z[1] + 1
+
+    def allowed(c, name):
+        x, y, z = c
+        return ((x, z) == (ox, oz) and name.startswith('stone_brick')) or \
+            (tx0 <= x <= tx1 and tz0 <= z <= tz1 and y <= HALL_RIDGE)
+
+    problems, report = [], []
+    broken = [(c, w.get(*c).name if w.get(*c) else 'air') for c in sorted(roof)
+              if not (w.get(*c) and w.get(*c).name.startswith('deepslate_brick'))
+              and not allowed(c, w.get(*c).name if w.get(*c) else '')]
+    top = {}
+    for (x, y, z) in roof:
+        top[(x, z)] = max(top.get((x, z), y), y)
+    above = [(c, b.name) for c, b in w.blocks.items()
+             if (c[0], c[2]) in top and c[1] > top[(c[0], c[2])] and c not in roof
+             and b.name not in ('deepslate_brick_wall', 'chain')
+             and not ((c[0], c[2]) == (ox, oz) and b.name.startswith('stone_brick'))
+             and not (tx0 <= c[0] <= tx1 and tz0 <= c[2] <= tz1 and top[(c[0], c[2])] <= HALL_RIDGE + 1)]
+    touching = sorted({c for (x, y, z) in works for c in ((x, y, z), (x + 1, y, z), (x - 1, y, z), (x, y + 1, z),
+                                                          (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)) if c in roof})
+    hub = (SHAFT[0] + 0.5, WINDSHAFT_Y + 0.5)
+    sail = [c for c in works if c[2] == SAIL_Z]
+    radius = max(math.hypot(x + dx - hub[0], y + dy - hub[1]) for (x, y, _) in sail for dx in (0, 1) for dy in (0, 1))
+
+    def gap(x, y):                                   # the in-plane distance from the hub to the block's square
+        return math.hypot(min(max(hub[0], x), x + 1) - hub[0], min(max(hub[1], y), y + 1) - hub[1])
+    g = with_ground(w)
+    swept = sorted((c, b.name) for c, b in g.blocks.items() if c not in works
+                   and abs(c[2] - SAIL_Z) <= SAIL_CLEAR and gap(c[0], c[1]) < radius + SAIL_CLEAR)
+    ground_gap = hub[1] - radius                     # the grass top is y 0
+    report.append(f'sail sweep: radius {radius:.2f} round the hub (x {hub[0]}, y {hub[1]}) on z {SAIL_Z}, '
+                  f'{ground_gap:.2f} over the ground, {len(swept)} blocks within {SAIL_CLEAR} of it')
+    report.append(f'roofs: {len(broken)} roof cells broken, {len(above)} blocks above a roof, '
+                  f'{len(touching)} roof cells in or against the mill works')
+    for what, found in (('roof cells taken by another block', broken), ('blocks standing above a roof', above),
+                        ('roof cells in or against the mill works', touching),
+                        ('blocks inside the sails\' sweep', swept)):
+        if found:
+            problems.append(f'{len(found)} {what}: {found[:6]}')
+    if ground_gap < SAIL_CLEAR:
+        problems.append(f'the sails sweep {ground_gap:.2f} over the ground, under {SAIL_CLEAR}')
+    return report, problems
+
+
 def checks(w):
     """Walk between the rooms (the tower's floors by ladder) and measure the light
-    on every walkable cell inside -> (reports, problems)."""
+    on every walkable cell inside, and keep the windmill out of the roofs
+    (roof_check) -> (reports, problems)."""
     from blockrender.walk import Walker
     from blockrender.light import block_light
     g = with_ground(w)
@@ -455,7 +525,8 @@ def checks(w):
                   f' ({len(dark)} cells under {LIGHT_MIN})')
     if dark:
         problems.append(f'{len(dark)} cells under light {LIGHT_MIN}: {dark[:6]}')
-    return report, problems
+    roof_report, roof_problems = roof_check(w)
+    return report + roof_report, problems + roof_problems
 
 
 # ---------------------------------------------------------------- pictures
