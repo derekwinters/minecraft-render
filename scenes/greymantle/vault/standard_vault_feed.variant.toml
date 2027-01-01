@@ -1,4 +1,5 @@
-# The standard chunk vault's feeds: a barrel set in the back wall straight
+# The standard chunk vault's two ways to feed a slot, side by side (a
+# building fits one copper chest and uses one): a barrel set in the back wall straight
 # over slot 3 (no line: its hoppers drop down the spacer pillar) and a
 # barrel in the middle of the room feeding slot 1 through a line at g-2,
 # seen in the vault ceiling (stated by the user: the floor above stays
@@ -24,7 +25,7 @@ without = ["lantern"]
 tint = true
 labels = false
 scale = 58
-title = "section at z 6 looking south (east on the left), building walls on the plot lines 2 and 13"
+title = "section at z 6 looking south (east on the left): the two ways to feed a slot (a building uses one)"
 guides = [
   {points = [[9, 0, 6], [10, 0, 6], [10, 1, 6], [9, 1, 6]], colour = [140, 50, 170]},
   {points = [[6, 0, 13], [7, 0, 13], [7, 1, 13], [6, 1, 13]], colour = [140, 50, 170]},

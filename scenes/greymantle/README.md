@@ -208,8 +208,10 @@ files (where it has them) in its own frame:
   outer row is hall, so neighbours join into 2-wide halls on every chunk
   line; a 1-thick ring seals a 12 x 12 golem vault on the Model one room
   rules, under a stair core that can sit in any corner, slide along a wall
-  or go deep. Copper chests sit in wall slots; a deposit barrel can stand
-  anywhere on the building floor. Levels are relative to g (Järngård:
+  or go deep. One copper chest a vault, in one of 13 wall slots picked by
+  the building's main level (slot 13, at the stair top, by default); its
+  golem sorts the 10 double chests nearest it and the rest is hand-filled.
+  A deposit barrel can stand anywhere on the building floor. Levels are relative to g (Järngård:
   g = Y 93, see `../jarngard/README.md`); the farmhouse cottage is the
   worked example. Written in Mason (`vault/standard_vault.mason.yaml`, a
   vault plot; core options, slots, feed, section, network and the farmhouse

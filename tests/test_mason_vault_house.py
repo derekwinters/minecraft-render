@@ -5,8 +5,9 @@ Kiln house (scenes/greymantle/kiln_house/kiln_house.mason.yaml).
 
 The counts and fingerprints were first those of the Python builders they
 replaced (switch-over batch 17); they changed with the dye ward's layout v5
-(the Kiln house on plot (0, 1), the Dyehouse's two vaults side by side), and
-with the Dyehouse shrunk to 10 x 11 (the user's size).
+(the Kiln house on plot (0, 1), the Dyehouse's two vaults side by side),
+with the Dyehouse shrunk to 10 x 11 (the user's size), and with the Kiln
+house down to the standard's one copper chest (slot 13).
 
     python -m pytest -q tests/test_mason_vault_house.py
 """
@@ -117,16 +118,17 @@ class TheKilnHouse(Common, unittest.TestCase):
 
     def test_the_counts(self):
         w = self.b.world
-        self.assertEqual(len(w), 2053)
-        self.assertEqual(fingerprint(module(self.b)), 'a8ea196a20d5199fb245553e5bcd4b76756ab30e')
+        self.assertEqual(len(w), 2047)
+        self.assertEqual(fingerprint(module(self.b)), '4e4ea73a23d1da039fd15954ed45ecc12d702c75')
         c = Counter(blk.name for blk in w.blocks.values())
         self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['furnace']),
-                         (42, 60, 4, 4, 28, 2))
+                         (9, 60, 1, 1, 25, 2))
 
     def test_the_feeds(self):
         fd = self.b.vault_house['feeds']
-        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 38)
-        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 7)
+        self.assertEqual(list(fd), [(1, 13)])       # one copper chest, the default slot 13
+        self.assertEqual(len(fd[(1, 13)]['chain']), 5)   # straight down from the barrel at the stair top
+        self.assertEqual(fd[(1, 13)]['seen'], [])
         self.assertEqual(self.b.vault_house['vaults'][0]['double'], 30)
 
     def test_two_furnaces_and_their_four_hoppers(self):
@@ -146,8 +148,12 @@ class TheKilnHouse(Common, unittest.TestCase):
 class TheWords(unittest.TestCase):
     def test_a_line_that_climbs_is_refused(self):
         text = open(os.path.join(GREY, 'kiln_house', 'kiln_house.mason.yaml'), encoding='utf-8').read()
-        bad = text.replace('line: [1 -1 7, 1 -2 7, 1 -2 11, 2 -2 11]', 'line: [1 -2 7, 1 -1 7, 1 -2 11, 2 -2 11]')
-        with self.assertRaises(MasonError):
+        feed = '{vault: 1, slot: 13, barrel: 5 2}'
+        self.assertIn(feed, text)
+        good = text.replace(feed, '{vault: 1, slot: 13, barrel: 5 5, line: [5 -1 5, 5 -2 5, 5 -2 2]}')
+        compile_text(good, 'x.mason.yaml', os.path.join(GREY, 'kiln_house'))   # the same line, not climbing, fits
+        bad = text.replace(feed, '{vault: 1, slot: 13, barrel: 5 5, line: [5 -2 5, 5 -1 5, 5 -1 2, 5 -2 2]}')
+        with self.assertRaisesRegex(MasonError, 'never climbs'):
             compile_text(bad, 'x.mason.yaml', os.path.join(GREY, 'kiln_house'))
 
     def test_the_vault_turns(self):

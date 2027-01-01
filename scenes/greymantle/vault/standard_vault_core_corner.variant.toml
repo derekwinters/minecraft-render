@@ -16,7 +16,7 @@ keep = [{blocks = ["polished diorite stairs"]}]
 without = ["hopper", "lantern"]
 labels = false
 scale = 34
-title = "30 double chests, 4 golems"
+title = "30 double chests"
 guides = [
   {box = {x = [12, 12], z = [7, 7]}, y = -4.6, colour = [200, 60, 40]},
   {box = {x = [12, 12], z = [8, 8]}, y = -4.6, colour = [200, 60, 40]},

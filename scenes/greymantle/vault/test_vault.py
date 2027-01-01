@@ -2,13 +2,15 @@
 
 The vault is Mason now (standard_vault.mason.yaml and its variants, the
 `chunk vault` words of blockrender/mason/chunk_vault.py). Every core option
-builds with no rule problems (at most 9 double chests per golem, 2 clear
-rows over every tread, solid under every tread, every column reachable from
-the door, no vault cell touching the stair or landing); the counts are the
-approved ones (corner 30, in 2 36, in 4 / middle / deep 33, all 4 golems);
-every copper slot is in a wall line with an unbroken hopper column; the
-recommended slots reach all 30 chests; both feeds stay within the line
-limit; the farmhouse example fits with its own stair (36, 4 golems).
+builds with no rule problems (at most 36 double chests, the golem house
+model's 4 bays of 9; 2 clear rows over every tread, solid under every tread,
+every column reachable from the door, no vault cell touching the stair or
+landing); the counts are the approved ones (corner 30, in 2 36, in 4 /
+middle / deep 33); every copper slot is in a wall line with an unbroken
+hopper column; a vault has one copper chest, slot 13 by default, and each
+slot's golem-sorted bay (its nearest 10 double chests) is the one in the
+README; both feeds stay within the line limit; the farmhouse example fits
+with its own stair (36) and its one copper chest, CD.
 
     python -m pytest scenes/greymantle/vault/test_vault.py -q
 """
@@ -16,7 +18,7 @@ import math
 import os
 import sys
 import unittest
-from collections import deque
+from collections import Counter, deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -26,7 +28,7 @@ from blockrender.mason import compile_file                 # noqa: E402
 from blockrender.mason import chunk_vault as CV            # noqa: E402
 from blockrender.mason.variant import compile_variant      # noqa: E402
 
-COUNTS = {   # USER (approved): double chests, golems; the variant file of each core
+COUNTS = {   # USER (approved): double chests, golems_needed at 9 a golem (the layout check); the variant file
     'corner': (30, 4, 'corner'), 'out 1': (30, 4, 'out1'), 'in 2': (36, 4, 'in2'),
     'in 4': (33, 4, 'in4'), 'middle': (33, 4, 'mid'), 'deep straight': (33, 4, 'deep_straight'),
     'deep u': (33, 4, 'deep_u'),
@@ -35,6 +37,11 @@ MAX_PER_GOLEM = 9        # MODEL: at most 9 double chests per copper chest / gol
 CHECK_LIMIT = 10         # RESEARCH: a golem gives up after 10 chests
 REACH_UP, REACH_DOWN = 1, 2   # RESEARCH: chests at most 1 above / 2 below its block
 FEED_MAX = 20            # ESTIMATE: practical hoppers per feed line
+BAYS = {                 # README: each slot's golem-sorted bay, its nearest 10 double chests by bay
+    1: {'A': 8, 'C': 2}, 2: {'A': 8, 'B': 2}, 3: {'B': 7, 'A': 3}, 4: {'B': 8, 'D': 2},
+    5: {'C': 6, 'A': 2, 'D': 2}, 6: {'D': 6, 'C': 4}, 11: {'B': 7, 'D': 3}, 12: {'C': 5, 'D': 5},
+    13: {'D': 6, 'B': 4},
+}
 
 
 def add(a, b):
@@ -172,10 +179,30 @@ class TestCopper(unittest.TestCase):
         m = mason('standard_vault_slots.variant.toml').vault_plot['vaults'][0]
         self.assertEqual(len(m['coppers']), 13)
 
-    def test_recommended_set_reaches_every_chest(self):
+    def test_one_copper_chest_in_slot_13_by_default(self):
         w, info = CV.vault()
-        self.assertEqual(sorted(info['coppers']), sorted(CV.RECOMMENDED))
-        self.assertEqual(len(reach(info, CV.RECOMMENDED)), info['double'])
+        self.assertEqual(CV.DEFAULT_SLOTS, (13,))
+        self.assertEqual(list(info['coppers']), [13])
+        self.assertEqual(sum(b.name == 'copper_chest' for b in w.blocks.values()), 1)
+        self.assertEqual(sum(b.name == 'copper_golem' for b in w.blocks.values()), 1)
+        self.assertEqual(len(info['coppers'][13]['col']), 5)    # straight down from the stair top
+        self.assertEqual(check(w, info, CV.CORES['corner']()[3]), [])
+        for name in ('standard_vault.mason.yaml', 'standard_vault_network.mason.yaml',
+                     'standard_vault_section.mason.yaml'):
+            with self.subTest(file=name):
+                for m in mason(name).vault_plot['vaults']:
+                    self.assertEqual(list(m['coppers']), [13])
+
+    def test_each_slot_sorts_the_bay_in_the_readme(self):
+        w, info = CV.vault(slots=())
+        bays = {n: dict(Counter(info['columns'][i]['bay'] for i, _ in reach(info, (n,)))) for n in CV.SLOTS}
+        self.assertTrue(all(sum(b.values()) == CHECK_LIMIT for b in bays.values()))
+        for n, want in BAYS.items():
+            self.assertEqual(bays[n], want, n)
+        for n in (7, 8, 9, 10):                     # a corner slot splits its 10 over 2 walls, 5 + 5
+            self.assertEqual(sorted(bays[n].values()), [5, 5])
+        # no one slot sorts the whole vault: the rest is hand-filled storage
+        self.assertTrue(all(len(reach(info, (n,))) < info['double'] for n in CV.SLOTS))
 
     def test_feeds(self):
         m = mason('standard_vault_feed.variant.toml').vault_plot['vaults'][0]
@@ -191,7 +218,8 @@ class TestFarmhouse(unittest.TestCase):
         b = mason('standard_vault_farmhouse.mason.yaml')
         m = b.vault_plot['vaults'][0]
         self.assertEqual(m['double'], 36)
-        self.assertEqual(sorted(m['coppers']), ['CD', 'E', 'K', 'W'])
+        self.assertEqual(list(m['coppers']), ['CD'])      # one copper chest, beside the stair
+        self.assertEqual(len(m['coppers']['CD']['column']), 6)   # straight down from the floor barrel: no line
         for x, y, z in m['treads']:                 # 3 clear rows over every tread
             for yy in range(y + 1, y + 4):
                 self.assertIsNone(b.world.get(x, yy, z), (x, y, z))

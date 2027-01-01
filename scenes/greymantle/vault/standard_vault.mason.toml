@@ -16,11 +16,8 @@ without = ["hopper", "lantern"]
 labels = false
 scale = 56
 title = "plan at vault level (north / front at the bottom, east on the left)"
-note = "Purple: deposit barrel over a copper chest. Red dash: stair opening, top entry and approach at ground level."
+note = "Purple: the deposit barrel over the one copper chest (slot 13, beside the stair top). Red dash: stair opening, top entry and approach at ground level."
 guides = [
-  {box = {x = [2, 2], z = [6, 6]}, y = -4.8, colour = [140, 50, 170]},
-  {box = {x = [6, 6], z = [13, 13]}, y = -4.8, colour = [140, 50, 170]},
-  {box = {x = [6, 6], z = [2, 2]}, y = -4.8, colour = [140, 50, 170]},
   {box = {x = [11, 11], z = [9, 9]}, y = -4.8, colour = [140, 50, 170]},
   {box = {x = [12, 12], z = [7, 7]}, y = -4.6, colour = [200, 60, 40]},
   {box = {x = [12, 12], z = [8, 8]}, y = -4.6, colour = [200, 60, 40]},
@@ -50,9 +47,6 @@ labels = false
 scale = 30
 title = ""
 guides = [
-  {box = {x = [2, 2], z = [6, 6]}, y = -4.8, colour = [140, 50, 170]},
-  {box = {x = [6, 6], z = [13, 13]}, y = -4.8, colour = [140, 50, 170]},
-  {box = {x = [6, 6], z = [2, 2]}, y = -4.8, colour = [140, 50, 170]},
   {box = {x = [11, 11], z = [9, 9]}, y = -4.8, colour = [140, 50, 170]},
   {box = {x = [12, 12], z = [7, 7]}, y = -4.6, colour = [200, 60, 40]},
   {box = {x = [12, 12], z = [8, 8]}, y = -4.6, colour = [200, 60, 40]},
@@ -78,13 +72,13 @@ views = ["sheet_plan", "sheet_iso", "standard_vault_section.mason.yaml:sheet_sec
 columns = 2
 title = "the standard on one sheet"
 captions = ["Plan at vault level", "Cutaway from the north-west", "Section looking east", "3 x 2 chunks: the hall network"]
-footer = ["Dig every chunk g-9..g-1 before building (Järngård: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.", "Outer row of each chunk = hall: neighbours join into 2-wide halls on every chunk line.", "Ring 1 thick on rows 1 / 14; vault 12 x 12 on rows 2..13; chests 3 high on the Model one room rules.", "Core: corner standard (30 double chests, 4 golems), 8 orientations; slide in 2 (36) or 4 / middle (33);", "   deep: straight stair from any ring or a U-stair (33). One iron door, open arches to the halls.", "Copper chests in wall slots (recommended 1, 3, 5, 13), ~4 per vault. Barrel anywhere on the floor:", "   hidden in a wall over a slot, else a line at g-2 seen in the vault ceiling (about 20 hoppers max)."]
+footer = ["Dig every chunk g-9..g-1 before building (Järngård: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.", "Outer row of each chunk = hall: neighbours join into 2-wide halls on every chunk line.", "Ring 1 thick on rows 1 / 14; vault 12 x 12 on rows 2..13; chests 3 high on the Model one room rules.", "Core: corner standard (30 double chests), 8 orientations; slide in 2 (36) or 4 / middle (33);", "   deep: straight stair from any ring or a U-stair (33). One iron door, open arches to the halls.", "One copper chest a vault, in one of 13 wall slots picked by the main level (default 13, at the stair top);", "   its golem sorts the 10 double chests nearest it; the rest is filled by hand. Its barrel: straight over", "   the slot (in a wall: hidden), else anywhere on the floor with a line at g-2 (about 20 hoppers max)."]
 
 [sheets.core_options]
 views = ["standard_vault_core_corner.variant.toml:panel", "standard_vault_core_out1.variant.toml:panel", "standard_vault_core_in2.variant.toml:panel", "standard_vault_core_in4.variant.toml:panel", "standard_vault_core_mid.variant.toml:panel", "standard_vault_core_deep_straight.variant.toml:panel", "standard_vault_core_deep_u.variant.toml:panel", "standard_vault_orientations.mason.yaml:panel"]
 columns = 4
 title = "service core options, vault-level plans at one scale, north at the bottom, east on the left"
-subtitle = "Red dash: stair opening, top entry and approach; the building floor must cover them. Copper chests go in wall slots (see the slot plan)."
+subtitle = "Red dash: stair opening, top entry and approach; the building floor must cover them. The one copper chest goes in a wall slot (see the slot plan)."
 captions = ["", "", "", "", "", "", "", ""]
 notes = ["2 arches; the west wall carries no chests", "the stair-side building wall must stand off the stair row", "the west wall gains a bay; front bay down to 1 column", "front bay lost", "front bay lost", "stair top (8, 12) deep under a small building", "stair top beside its landing, anywhere along a wall", "top: NW west wall, NW north wall, NE east wall, NE north wall; under: SW west, SW south, SE east, SE south"]
 
@@ -119,9 +113,15 @@ side = "right"
 views = ["plan"]
 
 [[labels]]
-text = "Copper chests: in wall slots, 4 a vault"
-at = [2.5, -6, 6.5]
-side = "right"
+text = "Copper chest: one a vault, slot 13 beside the stair top"
+at = [11.5, -5, 9.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Golem-sorted bay: the 10 double chests nearest it (D 6, B 4)"
+at = [10.5, -4, 7.5]
+side = "left"
 views = ["plan"]
 
 [[labels]]
@@ -146,12 +146,6 @@ views = ["iso"]
 text = "Iron door: one a vault"
 at = [11.5, -4.5, 3.5]
 side = "left"
-views = ["iso"]
-
-[[labels]]
-text = "Copper chest: hoppers flush in the wall over it"
-at = [6.5, -4.5, 13.5]
-side = "right"
 views = ["iso"]
 
 [[labels]]

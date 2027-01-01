@@ -35,7 +35,7 @@ files*).
 
 | File | What it is |
 |---|---|
-| `kiln_house.mason.yaml` | the module in Mason: a `vault house:` (walls, flush gable, quoins, weathering) over one `chunk vault:` (the standard vault, turned `swap`), its `vault ground:`, doors, windows, gable vents, `storage stacks:` (the barrel stacks), `house things:` (the furnaces and their hoppers, the chimney, the rail, the path to the door) and the 4 `deposit feed:` lines |
+| `kiln_house.mason.yaml` | the module in Mason: a `vault house:` (walls, flush gable, quoins, weathering) over one `chunk vault:` (the standard vault, turned `swap`), its `vault ground:`, doors, windows, gable vents, `storage stacks:` (the barrel stacks), `house things:` (the furnaces and their hoppers, the chimney, the rail, the path to the door) and the one `deposit feed:` line |
 | `kiln_house.mason.toml` | its pictures (the nine views below, their cuts and labels) and its 3D files (the module frame, the placement note) |
 
 The Mason build is block for block the Python builder's it replaced (switch-over batch 17);
@@ -83,16 +83,13 @@ design frame the module sits at x + 4, z + 18.
   (x 8, z 5: sand, red sand, clay; z 6: clear glass, plain terracotta, fuel).
   A **crafting table** on the east wall at z 4; x 8, z 2..3 stay clear as the
   way to the vault stair. The middle of the room stays open.
-- **Deposit barrels**, one per copper chest, each with an item frame:
-
-  | Slot | Barrel (x, z) | Line | Hoppers (seen) |
-  |---|---|---|---|
-  | 13 | (5, 2), floor, at the stair top | straight down | 5 |
-  | 5 | (0, 5), west wall | under the west wall | 10 |
-  | 3 | (9, 1), east wall | under the east wall, back along the ceiling | 12 |
-  | 1 | (1, 7), back wall | under the back wall, across the ceiling | 11 |
-
-  38 hoppers, 7 seen in the vault ceiling; nothing shows above ground.
+- **One deposit barrel** with an item frame, on the floor at **(5, 2)**, beside
+  the stair top, straight over the vault's one copper chest in **slot 13** (the
+  standard's default, in the core wall at the stair top): 5 hoppers straight
+  down, no line, none seen in the vault ceiling. The standard is one copper
+  chest a vault, picked by the main level (`../vault/README.md`); here the
+  kiln room's way to the stair already passes the spot, so slot 13 needs
+  nothing else of the room.
 - **Vault** (walking Y 87): the standard chunk vault, corner option, turned so
   its core and stair sit under the kiln room. 30 double chests, 3 high,
   numbered round the room from the iron door:
@@ -105,8 +102,11 @@ design frame the module sits at x + 4, z + 18.
   | 7, 8 | B | gray, black, brown / red, orange, yellow terracotta |
   | 9, 10 | D (core face) | lime, green, cyan / light blue, blue, purple terracotta |
 
-  4 copper chests and golems in wall slots 1, 3, 5 and 13. Item frames on every
-  chest (place by hand).
+  1 copper chest and its golem in wall slot 13 (the core wall at the stair
+  top). Its golem sorts into the 10 double chests nearest it, all terracotta:
+  columns 9 and 10 (the core face), column 8 and one chest of column 7; the
+  rest (the stained glass and the other terracotta) is filled by hand. Item frames on
+  every chest (place by hand).
 - **Ward edge.** The west curtain (shared with ward 1, to be taken down)
   covers module x -6..-3; every curtain block goes down only to g-1 (Y 92), so
   the vault's ceiling slab at g-2 lies under it and the vault leaves the g-1
@@ -127,8 +127,9 @@ design frame the module sits at x + 4, z + 18.
 | furnaces | kiln room | 2, a hopper above and one beside each |
 
 30 double chests in the vault (16 stained glass, 14 terracotta), 24 barrels in
-the kiln room (16 glazed, 2 terracotta, 6 raw stock), 4 copper chests, 4
-golems, 4 deposit barrels, 38 feed hoppers. **Shortfall below ground: 2**
+the kiln room (16 glazed, 2 terracotta, 6 raw stock), 1 copper chest, 1
+golem, 1 deposit barrel, 5 feed hoppers (9 hoppers in all with the 4 on the
+furnaces), 31 item frames. **Shortfall below ground: 2**
 (the vault kit has no inner spine; its corner option holds 30). The kit's
 `in2` core option holds 36 and would close the gap, but it needs its own slot
 and stair design under a 10 x 8 room.
@@ -150,7 +151,7 @@ and stair design under a 10 x 8 room.
 | Furnace hoppers | over each furnace (down); (3, 6) east, (6, 6) west | `house things` | USER |
 | Barrel stacks | 4, 2 and 3 high | `storage stacks` | ESTIMATE |
 | Crafting table, windows, lanterns | (8, 4); see the file | `house things`, `house windows` | ESTIMATE |
-| Feeds | see the table above | `deposit feed` | ESTIMATE |
+| Feed | slot 13, barrel (5, 2), straight down | `deposit feed` | USER (one copper chest a vault), ESTIMATE (slot 13) |
 
 ## 3D files
 
@@ -167,13 +168,18 @@ The Mason build writes
 `kiln_house_viewer.html` and `kiln_house_placement.txt`, in the module frame
 (the ward has no world site yet). The box starts at the chunk corner: paste
 corner **X -4, Y 84, Z -2** (the vault floor slab is Y 84); box 16 x 24 x 16;
-1951 blocks. Not exported (entities, place by hand): 4 copper golems and 34
+1951 blocks. Not exported (entities, place by hand): 1 copper golem and 31
 item frames.
 
 ## Decisions (open estimates to confirm)
 
 - **The standard vault under the whole chunk** (USER rule), replacing the old
-  two-level hand-sorted cellar: golem-sorted, 30 doubles.
+  two-level hand-sorted cellar: 30 doubles.
+- **One copper chest, slot 13** (USER: one a vault, chosen by the main level; the slot an ESTIMATE):
+  the barrel stands at the stair top, straight over it, so it needs no line.
+  It replaced the 4 feeds (slots 1, 3, 5, 13; 38 hoppers) of the first
+  design. Its golem sorts the ~10 double chests round the core face; the rest
+  are filled by hand.
 - **Stained glass first, then terracotta**; the 2 that do not fit (magenta,
   pink terracotta) and the glazed terracotta go to barrels in the kiln room.
   Closing the gap would take the kit's `in2` core (36) or a second plot.

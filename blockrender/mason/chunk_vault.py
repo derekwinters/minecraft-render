@@ -32,8 +32,9 @@ ground walk g (the house's walking level, row 0):
   strip of polished diorite in front of every run with a step up out of
   it at each end, a frame band of polished diorite at g-4 and a cornice
   of deepslate tiles at g-3; 30 double chests, an item frame on each;
-- copper chests in wall slots (`slots`, by the standard's numbers; 1, 3,
-  5 and 13 the default, the one set whose nearest 10 chests cover all 30):
+- copper chests in wall slots (`slots`, by the standard's numbers): one a
+  vault, picked from the 13-slot menu by the building's main level, 13
+  (the core wall at the stair top) by default; several may be listed:
   in a pillar the chest takes its foot and its hopper column fills the
   pillar above, in the core wall it stands on the walk; a copper golem
   waits in front of each; a lantern hung in each hall row.
@@ -87,7 +88,8 @@ SLOTS = {                # n: (kind, cell, facing into the room, golem cell)
     11: ('corner', (3, 13), '-z', (3, 12)), 12: ('corner', (6, 2), '+z', (6, 3)),
     13: ('core', (4, 9), '+x', (5, 9)),
 }
-RECOMMENDED = (1, 3, 5, 13)
+DEFAULT_SLOTS = (13,)      # USER: one copper chest a vault, picked from SLOTS by the building's
+                           # main level; ESTIMATE: 13 (the core wall at the stair top) the default
 
 INTO = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 DIRN = {v: k for k, v in INTO.items()}
@@ -312,7 +314,7 @@ def _chain(w, cells):
     return list(cells)
 
 
-def vault(slots=RECOMMENDED, core='corner', golems=None, coppers=(), own=None):
+def vault(slots=DEFAULT_SLOTS, core='corner', golems=None, coppers=(), own=None):
     """One standard vault as drawn, in its chunk's own places, y from g ->
     (World, info). `core` names one of CORES (or `own`, an Own); `slots`
     the standard slots fitted with copper chests; `golems` the slots that
@@ -517,7 +519,7 @@ def _props(turn, props):
     return p
 
 
-def placed(turn, corner, slots=RECOMMENDED, **more):
+def placed(turn, corner, slots=DEFAULT_SLOTS, **more):
     """One vault turned and set with its chunk's corner at `corner` (x, z
     in the house's frame) -> (World in the house's frame, y from g, its
     cells: coppers {n: chest, face, golem, column}, columns, slab_open,

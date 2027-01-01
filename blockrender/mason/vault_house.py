@@ -115,7 +115,7 @@ class House:
 class Vault:
     corner: tuple = (0, 0)
     turn: str = 'as drawn'
-    slots: tuple = CV.RECOMMENDED
+    slots: tuple = CV.DEFAULT_SLOTS
     hatch: str = ''
     core: str = 'corner'
     golems: tuple = None         # the slots that get a golem: all when None

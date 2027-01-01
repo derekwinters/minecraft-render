@@ -24,7 +24,7 @@ IN FÄRGARGÅRDEN THE KILN HOUSE IS BUILT MIRRORED EAST-WEST: the dye ward stand
 stands at X 2626..2635, Z -206..-199, its module west wall on the EAST (2 clear of ward 1's west
 curtain), and its vault dig is X 2624..2639, Z -208..-193, Y 84..92. Build it from the dye
 ward's viewer and placement note (out/ward_dye/), not from these unmirrored files. Not exported
-(entities, place by hand): the 4 copper golems and the item frames."""
+(entities, place by hand): the copper golem and the item frames."""
 
 [cuts.iso_front]
 labels = false
@@ -73,7 +73,7 @@ clip = {y = [-9, 0]}
 only = {y = [-1, 0], blocks = ["hopper", "barrel"]}
 away = [{x = [5, 5], y = [0, 0], z = [3, 6]}, {x = [6, 6], y = [0, 0], z = [8, 8]}, {x = [12, 12], y = [0, 0], z = [7, 8]}]   # the room's barrel stacks
 scale = 56
-title = "hopper lines (top of the vault ceiling, y=91): 4 deposit barrels, 38 hoppers, 7 seen in the ceiling"
+title = "the feed (top of the vault ceiling, y=91): 1 deposit barrel at the stair top, 5 hoppers straight down, none seen"
 
 [cuts.cutaway_kiln]
 labels = false
@@ -236,18 +236,6 @@ side = "right"
 views = ["plan_ground"]
 
 [[labels]]
-text = "Deposit barrel: west wall (slot 5)"
-at = [4.5, 1, 7.5]
-side = "right"
-views = ["plan_ground"]
-
-[[labels]]
-text = "Deposit barrel: back wall (slot 1)"
-at = [5.5, 1, 9.5]
-side = "right"
-views = ["plan_ground"]
-
-[[labels]]
 text = "Terracotta: magenta and pink, 2 high"
 at = [6.5, 1, 8.5]
 side = "right"
@@ -266,14 +254,8 @@ side = "left"
 views = ["plan_ground"]
 
 [[labels]]
-text = "Deposit barrel: at the stair top (slot 13)"
+text = "Deposit barrel: at the stair top (slot 13, the one copper chest)"
 at = [9.5, 1, 4.5]
-side = "left"
-views = ["plan_ground"]
-
-[[labels]]
-text = "Deposit barrel: east wall (slot 3)"
-at = [13.5, 1, 3.5]
 side = "left"
 views = ["plan_ground"]
 
@@ -308,8 +290,8 @@ side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Copper chests: 4 in wall slots, a golem by each"
-at = [6.5, -6, 12.5]
+text = "Copper chest: slot 13 in the core wall, its golem in front"
+at = [9.5, -5.5, 4.5]
 side = "right"
 views = ["plan_cellar"]
 
@@ -386,24 +368,6 @@ side = "right"
 views = ["plan_hoppers"]
 
 [[labels]]
-text = "Slot 5: under the west wall, 10 hoppers"
-at = [4.5, 0, 8.5]
-side = "right"
-views = ["plan_hoppers"]
-
-[[labels]]
-text = "Slot 1: under the back wall, across the ceiling, 11 hoppers"
-at = [6.5, -1, 13.5]
-side = "right"
-views = ["plan_hoppers"]
-
-[[labels]]
-text = "Slot 3: under the east wall, 12 hoppers"
-at = [13.5, -1, 9.5]
-side = "left"
-views = ["plan_hoppers"]
-
-[[labels]]
 text = "Glazed terracotta: barrels 4 high"
 at = [5.5, 3.5, 3.5]
 side = "right"
@@ -476,8 +440,8 @@ side = "left"
 views = ["cutaway_cellar"]
 
 [[labels]]
-text = "Copper chest: and its golem in a wall slot"
-at = [13.5, -6, 9.5]
+text = "Copper chest: slot 13, in the core wall under its hoppers"
+at = [9.5, -2.1, 4.5]
 side = "left"
 views = ["cutaway_cellar"]
 

@@ -6,7 +6,8 @@
 # breast and stack, each with a hopper above (the items to smelt) and one
 # on its outer side (the fuel), loaded and emptied by hand; barrel stacks
 # for the glazed terracotta, the two terracotta the vault cannot take and
-# the raw stock; 4 deposit barrels feeding the vault's copper chests.
+# the raw stock; 1 deposit barrel at the stair top feeding the vault's one
+# copper chest (the standard's default slot 13, straight down).
 # The site is the plot's chunk (ward x 0..15, z 16..31); every place
 # below is the house's own: x from its west wall (ward x 4), z from its
 # north wall (ward z 18), y the row over the walking level (Y 93).
@@ -37,7 +38,7 @@ buildings:
       salt: kit
     chunk vault:
       - corner: {x: -4, z: -2}         # x and z swapped: its stair climbs east along the front ring
-        turned: swap
+        turned: swap                   # slot 13 alone (the default): its core wall sits under the stair top
     vault ground:
       yard: {block: grass block, from: -2 0, to: 9 11}   # the plot inside its lanes
       lanes: gravel
@@ -77,7 +78,5 @@ buildings:
         high: {high: 3, row: 0}
         columns: [-x at 8 5 then 8 6]
     deposit feed:
-      - {vault: 1, slot: 13, barrel: 5 2}              # at the stair top, straight down
-      - {vault: 1, slot: 5, barrel: 0 5, line: [0 -1 5, 0 -1 7, 0 -2 7, -2 -2 7]}    # under the west wall
-      - {vault: 1, slot: 3, barrel: 9 1, line: [9 -1 1, 9 -1 7, 9 -2 7]}             # under the east wall
-      - {vault: 1, slot: 1, barrel: 1 7, line: [1 -1 7, 1 -2 7, 1 -2 11, 2 -2 11]}   # back wall, across the ceiling
+      # the one copper chest (the standard's default slot 13): at the stair top, straight down
+      - {vault: 1, slot: 13, barrel: 5 2}

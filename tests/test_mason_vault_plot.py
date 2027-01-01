@@ -50,10 +50,19 @@ def build(more='        core: corner\n        slots: 1 3 5 13\n', plot='bare', s
 class VaultPlot(unittest.TestCase):
     def test_the_corner_core_is_the_library_vault(self):
         b = build()
-        w, _ = CV.placed('mirror x', (0, 0))
+        w, _ = CV.placed('mirror x', (0, 0), (1, 3, 5, 13))
         self.assertEqual({p: (k.name, k.props) for p, k in b.world.blocks.items() if p[1] < -1},
                          {p: (k.name, k.props) for p, k in w.blocks.items() if p[1] < -1})
         self.assertEqual(b.vault_plot['vaults'][0]['double'], 30)
+
+    def test_one_copper_chest_in_slot_13_by_default(self):
+        b = build('        core: corner\n')
+        w, m = CV.placed('mirror x', (0, 0))
+        self.assertEqual(CV.DEFAULT_SLOTS, (13,))
+        self.assertEqual(list(b.vault_plot['vaults'][0]['coppers']), [13])
+        self.assertEqual(list(m['coppers']), [13])
+        self.assertEqual({p: (k.name, k.props) for p, k in b.world.blocks.items() if p[1] < -1},
+                         {p: (k.name, k.props) for p, k in w.blocks.items() if p[1] < -1})
 
     def test_every_core(self):
         counts = {'corner': 30, 'out 1': 30, 'in 2': 36, 'in 4': 33, 'middle': 33, 'deep straight': 33, 'deep u': 33}
