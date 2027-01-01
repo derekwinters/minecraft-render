@@ -36,7 +36,10 @@ enclosed walk (USER: "the staircase towers need lighting"; checked with blockren
 Every building is furnished (USER: "I want to add interiors to all the buildings"): lothras_interiors.py furnishes
 houses as dwellings, market houses as shops, keeps, turrets and small houses; lothras_arcanum.py builds the Arcanum
 (enchanting, alchemy, library) in the hall under the garden, lothras_armory.py the armory, smithy, archery range and
-lounge in the west crown's halls, lothras_chapel.py the chapel in the hall under the turret ring. Every interior
+lounge in the west crown's halls, lothras_chapel.py the chapel in the hall under the turret ring, lothras_bazaar.py a
+covered bazaar in the hall under the market tier (USER: "Feels like a large market or little shops could be
+interesting", then "a mall inside around the sides"): a ring of huts, a mall of walk-in shops against the wall, four
+gateways, a gallery with upper shops and a tea house; bazaar_render.py draws it. Every interior
 keeps 2-wide walks and is lit to level 8 or more with themed lights (tests/test_lothras_interiors.py);
 interiors_render.py draws them.
 
@@ -73,6 +76,7 @@ import lothras_interiors as I                   # noqa: E402  (furnishing, light
 import lothras_arcanum as arcanum                        # noqa: E402  (the enchanting and potions hall)
 import lothras_armory as armory                         # noqa: E402  (the armory, smithy, archery range and lounge)
 import lothras_chapel as chapel                         # noqa: E402  (the chapel in the hall under the turret ring)
+import lothras_bazaar as bazaar                         # noqa: E402  (the covered bazaar in the hall under the market tier)
 import streetkit                                         # noqa: E402  (street life along the walks: lamps, benches, stalls)
 import roles as style_roles             # noqa: E402  (the Highneedle style's role palettes)
 from blockrender import World, L        # noqa: E402
@@ -190,6 +194,8 @@ CORRIDOR_LAMP_EVERY = 4  # a lamp in the foot corridor's ceiling every 4 blocks
 HALL_LAMP_EVERY = 5      # a lamp in the hall floor every 5 blocks each way (block light 10 or more between them)
 MIN_LIGHT = 8            # the least block light on any enclosed walk (no hostile mobs spawn at 8 or more)
 ARMORY_NEEDLE = 'West shoulder'   # the armory fills this crown's hall (its interiors light it: no floor lamps)
+# The central hall under the market tier holds the covered bazaar (lothras_bazaar.py), lit by lanterns on chains: no
+# floor lamps there either.
 
 # ------------------------------------------------------------------ lawns (ESTIMATES): green spaces in a few chosen places
 # USER: "I'd like to add green space to lothras. The lawn area up there looks cool I'd like more space like that but not
@@ -1036,13 +1042,14 @@ def build_city(M, t, street=True):
         w.carve |= ta['air']
     needles = [a] + [ta for p, spec, ta in towers.values()]
     for n in needles:
-        hall_lamps(w, n, lamps=n is not towers[ARMORY_NEEDLE][2])
+        hall_lamps(w, n, lamps=n is not towers[ARMORY_NEEDLE][2] and n is not a)
     for name, n in [('central', a)] + [(name, ta) for name, (p, spec, ta) in towers.items()]:
         n['name'] = name
         for b in n['buildings']:
             b['needle'] = name
     armory.prepare(w, towers[ARMORY_NEEDLE][2])      # the lounge's door is found with the others
     chapel.prepare(w, a)                             # and the chapel's
+    bazaar.prepare(w, a, CORBEL_BAND)                # the bazaar's four gateways, before the doors and lawns
     doors(w, needles)
     greens(w, needles)                               # the lawns, round the doors (USER: "more space like that")
     # the interiors (USER: "I want to add interiors to all the buildings"): the Arcanum in the hall under the
@@ -1050,7 +1057,8 @@ def build_city(M, t, street=True):
     a['interiors'] = I.furnish_city(w, needles, extra=[
         lambda w_, ns, idx: arcanum.build(w_, a, idx),
         lambda w_, ns, idx: armory.build(w_, towers[ARMORY_NEEDLE][2], idx),
-        lambda w_, ns, idx: chapel.build(w_, a, idx)])
+        lambda w_, ns, idx: chapel.build(w_, a, idx),
+        lambda w_, ns, idx: bazaar.build(w_, a, idx)])
     # street life along the walks (USER: "The city walkways need more on them. Flowers, benches, street lamps, etc. it
     # needs to feel more loved in and busy"): lamps, benches, planters, stalls, fountains, kept off the walking lanes
     if street:
@@ -1296,10 +1304,12 @@ def needle_views(t, full, city_w, a, towers):
     lamp = min((p for p in st['lamps'] if p[0] > sx and p[2] > sz), key=lambda p: abs(p[1] - mid + 15))
     labels.append(L('Sea lanterns in the lining, 4 to a turn at head height', (lamp[0], lamp[1] + 0.5, lamp[2] + 0.5),
                     side='left'))
-    half = TIERS[1][1] * 0.7                         # a lamp halfway out on the hall floor behind the stair house
-    hl = min(a['hall_lamps'], key=lambda p: abs((p[0] - sx) + (p[2] - sz) - half) + abs(p[0] - p[2] - sx + sz))
-    labels.append(L(f'Sea lanterns in the hall floor, every {HALL_LAMP_EVERY} blocks', (hl[0] + 0.5, hl[1] + 1, hl[2] + 0.5),
-                    side='left'))
+    east = towers['East subpeak'][2]                 # a lamp on the east crown's hall floor behind its stair house (the
+    half = east['tiers'][1][1] * 0.7                 # central hall is the bazaar, lit by lanterns on chains)
+    hl = min(east['hall_lamps'], key=lambda p: abs((p[0] - east['cx']) + (p[2] - east['cz']) - half)
+             + abs(p[0] - p[2] - east['cx'] + east['cz']))
+    labels.append(L(f'Sea lanterns in the crown halls\' floors, every {HALL_LAMP_EVERY} blocks',
+                    (hl[0] + 0.5, hl[1] + 1, hl[2] + 0.5), side='left'))
     wst = towers['West shoulder'][2]['stairs']
     if wst['slits']:
         labels.append(L('Window slits along the spiral', max(wst['slits'], key=lambda p: p[1]), side='right'))
