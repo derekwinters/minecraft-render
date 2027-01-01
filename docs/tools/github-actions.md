@@ -186,7 +186,7 @@ passed as absolute `BLOCKRENDER_RENDERS` and `BLOCKRENDER_SITE_ROOT`.
 Without an `index.json` the pages still build, with a "not rendered yet"
 note. The renders the pages show are converted from PNG to lossless WebP
 during the build, on every core of the runner (Site pages, S14); on the 4-core
-runner a full site's renders add several minutes to the step. The MkDocs 2.0 notices are silenced with `DISABLE_MKDOCS_2_WARNING`
+runner a full site's renders add about 9 minutes to the step, so the jobs that build the site (the deploy workflow's *Build site* and CI's docs build) have a 30-minute timeout. The MkDocs 2.0 notices are silenced with `DISABLE_MKDOCS_2_WARNING`
 and `NO_MKDOCS_2_WARNING`. Needs `setup-blockrender` with `docs: 'true'`.
 
 | Input | Default | Meaning |
