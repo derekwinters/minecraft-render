@@ -27,7 +27,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from ..world import World
+from ..world import World, site_ground
 from .balcony import Balcony, build_balcony
 from . import bridge as BR
 from .batter import batter_box, batter_run, batter_towers, openings
@@ -1125,7 +1125,8 @@ def _windmill(src, facts, got, line, theme, themed, name, site, title, fail):
         lay_ground(w, site, box, 0)
         if m.cellar:                                    # earth under the grass down to the cellar's floor
             from .site import EARTH
-            w.fill(0, MILL.cellar_floor(m), 0, site.width - 1, -2, site.depth - 1, EARTH)
+            with site_ground():
+                w.fill(0, MILL.cellar_floor(m), 0, site.width - 1, -2, site.depth - 1, EARTH)
         if got.get('yard'):
             build_yard_ground(w, site, got['yard'])
     ground = dict(w.items())
@@ -1429,7 +1430,7 @@ def _cliff_dock(src, facts, got, line, theme, themed, name, site, title, fail):
     top = cells['top']
     w = World()
     for (x, y, z), blk in inner.items():               # the dock's frame -> the site's: y 0 the clifftop
-        w.put(x + h.x, y - top, z + t.reach, blk.name, **blk.props)
+        w.put_block(x + h.x, y - top, z + t.reach, blk)
     if weathered:
         from .walls import weather
         for (x, y, z), blk in list(w.items()):
@@ -1556,7 +1557,7 @@ def _vault_house(src, facts, got, line, theme, themed, name, site, title, fail):
     cx, cz = h.corner
     w = World()
     for (x, y, z), blk in inner.items():               # the house's frame -> the site's
-        w.put(x + cx, y, z + cz, blk.name, **blk.props)
+        w.put_block(x + cx, y, z + cz, blk)
     box = Box(h.wide, h.deep, h.tall)
     box.x0, box.z0 = cx, cz
     box.walls = h.walls
@@ -1621,7 +1622,7 @@ def _ship(src, facts, got, line, theme, themed, name, site, title, fail):
     cx, cy, cz = t.corner
     w = World()
     for (x, y, z), blk in inner.items():               # in game -> the site's frame
-        w.put(x - cx, y - cy, z - cz, blk.name, **blk.props)
+        w.put_block(x - cx, y - cy, z - cz, blk)
     box = Box(site.width, site.depth, 1)
     box.walls = t.hull
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},

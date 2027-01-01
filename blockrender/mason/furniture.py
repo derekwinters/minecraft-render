@@ -70,7 +70,9 @@ a list). What it stands:
                 `topped with item frame, holding axe`: on top of the row;
                 `holding axe then bow then arrow`: a row's or a patch's frames
                 in turn, along the row, the front row first, one thing for each);
-                a `cauldron` `full of water` holds water to the brim
+                a `cauldron` `full of water` holds water to the brim; a `spruce
+                wall sign` (`oak wall sign`) `facing` the room hangs flat on
+                the wall behind it, as an item frame does
 
 Every thing stands inside the room's walls, on a floor, in no other
 thing, ladder or stair, and not on the block just inside a door or in
@@ -641,7 +643,7 @@ def thing_cells(w, t, x, y, z, key, fail):
         return {(x, ly, z): (t.block, {'hanging': True} if hang else {})}
     props = {}
     shape = PALETTE[t.block].shape
-    if way and shape in ('torch', 'item_frame', 'banner'):   # on the wall behind it, facing out
+    if way and shape in ('torch', 'item_frame', 'banner', 'wall_sign'):   # on the wall behind it, facing out
         props['wall'] = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[way]
     elif shape == 'item_frame':                       # lying on the block under it
         props['wall'] = '-y'

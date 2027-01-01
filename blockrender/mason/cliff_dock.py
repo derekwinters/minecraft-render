@@ -66,6 +66,7 @@ import re
 import zlib
 from dataclasses import dataclass, field
 
+from ..world import site_ground
 from .reading import _block, _err, _phrases
 
 EXAMPLE = 'cliff dock: 58 long, cliff 7 high, 13 deep, water 3 deep, 16 reach'
@@ -359,28 +360,29 @@ def build(w, t, s, k, sl, h, ho, trees, lt, roles):
     fingers = [(slips_x0 + i * pitch, slips_x0 + i * pitch + sl.finger - 1) for i in range(sl.count + 1)]
     pl, pr = head, foot_x + s.foot - 1
 
-    # the cliff, the water and the bed
-    for x in range(x0c, x1c + 1):
-        for z in range(0, t.deep):
-            for y in range(seabed, top):
-                if y == top - 1:
-                    put(x, y, z, 'grass_block')
-                elif y >= top - 2:
-                    put(x, y, z, 'dirt')
-                else:
-                    r = hsh(x, y, z)
-                    put(x, y, z, 'stone' if r < .66 else 'andesite' if r < .86 else 'cobblestone')
-        for z in range(-t.reach, 0):
-            put(x, seabed, z, 'gravel')
-            for y in range(seabed + 1, ws):
-                put(x, y, z, 'water')
-    for x in range(x0c, x1c + 1):
-        if pl - 1 <= x <= pr + 1:
-            continue
-        for y in range(ws + 1, top - 3):
-            if hsh(x, y, 0, salt='face') < t.rough / 100:
-                remove(x, y, 0)
-                put(x, y, 1, 'andesite' if hsh(x, y, 1, salt='b') < .5 else 'cobblestone')
+    with site_ground():
+        # the cliff, the water and the bed
+        for x in range(x0c, x1c + 1):
+            for z in range(0, t.deep):
+                for y in range(seabed, top):
+                    if y == top - 1:
+                        put(x, y, z, 'grass_block')
+                    elif y >= top - 2:
+                        put(x, y, z, 'dirt')
+                    else:
+                        r = hsh(x, y, z)
+                        put(x, y, z, 'stone' if r < .66 else 'andesite' if r < .86 else 'cobblestone')
+            for z in range(-t.reach, 0):
+                put(x, seabed, z, 'gravel')
+                for y in range(seabed + 1, ws):
+                    put(x, y, z, 'water')
+        for x in range(x0c, x1c + 1):
+            if pl - 1 <= x <= pr + 1:
+                continue
+            for y in range(ws + 1, top - 3):
+                if hsh(x, y, 0, salt='face') < t.rough / 100:
+                    remove(x, y, 0)
+                    put(x, y, 1, 'andesite' if hsh(x, y, 1, salt='b') < .5 else 'cobblestone')
 
     # the stair cut down the face
     parapets = []

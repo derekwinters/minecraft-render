@@ -101,7 +101,7 @@ def stamped(path, swaps=(), ground=False):
             own = blk.name == 'grass_block' if y == -1 else blk.name in SITE_GROUND   # dirt on top: a bed, kept
             if not ground and y < 0 and own and not y > deep.get((x, z), 0) and (x, y, z) not in said:
                 continue                              # the site's ground, unless it roofs a cellar or a line set it
-            out.put(x, y, z, blk.name, **blk.props)
+            out.put_block(x, y, z, blk)
     return out, b
 
 

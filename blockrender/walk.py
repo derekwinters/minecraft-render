@@ -40,7 +40,7 @@ from collections import deque
 from .palette import material
 
 # shapes a player walks through (no collision, or a door the player opens)
-PASSABLE = frozenset({'cross', 'torch', 'candle', 'ladder', 'door', 'banner', 'hanging_sign',
+PASSABLE = frozenset({'cross', 'torch', 'candle', 'ladder', 'door', 'banner', 'hanging_sign', 'wall_sign',
                       'item_frame', 'lever', 'button', 'crop', 'carpet', 'rail', 'portal', 'cocoa',
                       'lava'})
 TALL = frozenset({'wall', 'fence', 'fence_gate'})      # collide 1.5 high, never stood on

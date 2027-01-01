@@ -267,11 +267,11 @@ browser. Its own files are in `docs/mason/live/`:
 | File | Does |
 |---|---|
 | `boot.js` | A plain script: picks where Pyodide and CodeMirror come from, writes CodeMirror's import map, loads `editor.css`, then starts `editor.js`. |
-| `editor.js` | The page: the Building and Theme tabs, the example and theme pickers, the problem list (each problem also under its line, with a one-tap fix), Reset and Download, the 3D view, **Render now**, and the edits the Reference pane makes. |
+| `editor.js` | The page: the Building and Theme tabs, the example, style building and theme pickers, the problem list (each problem also under its line, with a one-tap fix), Reset and Download, the 3D view, **Render now**, and the edits the Reference pane makes. |
 | `reference.js` | The Reference pane: which YAML key the cursor is on, what Mason's reference says about it, and the line edits behind its buttons. |
 | `designs.js` | Saved designs: My designs, Save, the unsaved marker, the working copy, files (import, export, backup, restore) and share links, all in the browser's `localStorage`. |
 | `layout.js` | The layout: three columns with a mouse; the touch layout on a touch screen (three resizable columns in landscape; picture-in-picture and sheet in portrait; switcher, key bar, the keyboard, full screen). |
-| `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
+| `worker.js` | The Web Worker: Pyodide, the bundle, the calls into `live.py`, and `read` (a Mason file's text from the unpacked bundle, for the style building picker). |
 | `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `as_mapping` (a word's Mason line as a one-line YAML mapping, `yaml_parts.split`), `render_png`. Buildings are always read in the YAML form (`building.mason.yaml`). |
 | `editor.css` | The page's layout. |
 
@@ -282,12 +282,12 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 
 | File | Holds |
 |---|---|
-| `manifest.json` | The file names below, the examples (each in the YAML form: its file, the file `mkdocs.yml` names as `source`, label, text and its folder's own themes), the theme names, each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them), and the themes of each folder below a style's (`folder_themes`: `{folder: {name: text}}`, such as `scenes/colour-themes/azurhold`), for the Theme tab of a building opened from a module page. |
+| `manifest.json` | The file names below, the examples (each in the YAML form: its file, the file `mkdocs.yml` names as `source`, label, text and its folder's own themes), the theme names, each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them), and the themes of each folder below a style's (`folder_themes`: `{folder: {name: text}}`, such as `scenes/colour-themes/azurhold`), for the Theme tab of a building opened from a module page or the style building picker, and that picker's list (`buildings`: `[{style, title, buildings: [{label, file}]}]`, below). |
 | `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every Mason, theme and `.variant.toml` file under `scenes/` (each style's `scenes/<style>/*.theme` among them, and the files a building stamps or names, such as a twin-tower castle's tower file), each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes and files as it does here. |
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
 | `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel (and its fold tab) when the page puts it in the picture-in-picture and keeps its compact hover box clear of the 3D view's fold button. |
-| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
+| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.webp`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
 examples:` (`file`, relative to the repo root, and `label`); the first is
@@ -346,6 +346,34 @@ How the page works:
   an edited theme starts from) is listed with its file name only.
 - **Download** saves the tab shown as a file (`<example>.mason.yaml` or
   `<theme>.theme`).
+- **Style building**, beside **Example**, opens any building a module
+  page links to with **Open in the live editor**, without going back to
+  that page. The manifest's `buildings` (`site_live.style_buildings`)
+  lists each one under its Styles manifest, with the name and file that
+  page's link gives it (`site.mason_titles`): the groups in the Styles
+  order (greymantle, palespire, frosthaven, then the examples folder's
+  Mason ladder), each group alphabetical with numbers in order (step 2
+  before step 10). It holds no building text: the worker reads the file
+  from the bundle it already unpacked (`{type: 'read', file}`), so the
+  manifest grows by about 30 kB, not by every building. The picked
+  building then opens through the same `open` as an example, with the
+  content a module page's share link holds (`building`, `file`, no theme
+  or title), so it gets its folder's themes and the files it names just
+  as the link does; unsaved changes to what was open are put aside with
+  **Bring them back**, as for an example. A pick made while Python is
+  still starting opens once it has started. The button is a select-like
+  button that opens a list to filter: a search box (every word must
+  appear in the building's name, its group's title or its path; accents
+  and case ignored), the buildings under a sticky heading per group with
+  its count, arrow keys and Enter to pick, Escape to close. It names the
+  open building when that is one of the list's files, and is blank for
+  a building of the visitor's own (the **Example** picker then shows
+  `—` in place of *Your own building*). A city (`kind = "city"`) gets a
+  group, titled `<city> (<style> city)`, only for a `[[module]]` of its
+  own with a Mason building; its buildings are its style's modules, so
+  today no city has one. The examples folder's buildings (the Mason
+  ladder) are listed too, as its module pages link to them; the
+  **Example** picker keeps its short list from `mkdocs.yml`.
 - **Saved designs** (`designs.js`) need no server: they live in the
   browser's `localStorage`. localStorage rather than IndexedDB, because a
   design is a few kB of text and the working copy has to be written as
@@ -355,7 +383,7 @@ How the page works:
 
     | Key | Holds |
     |---|---|
-    | `…design:<id>` | One saved design: `{v, id, name, created, changed, building, file, title, theme, themeName, themeText}`. Times are in ms; `theme` is the **Theme** picker (`""` for "As the file says"), `themeText` the Theme tab's text when edited, else `null`; `file` and `title` are the example it came from (`""` for a building of the visitor's own). |
+    | `…design:<id>` | One saved design: `{v, id, name, created, changed, building, file, title, theme, themeName, themeText}`. Times are in ms; `theme` is the **Theme** picker (`""` for "As the file says"), `themeText` the Theme tab's text when edited, else `null`; `file` and `title` are the example or style building it came from (`""` for a building of the visitor's own). |
     | `…thumb:<id>` | `{v, src}`: a 160×120 JPEG data URL of the 3D view when it was saved (the viewer keeps its drawing buffer). Written after the design, and left out when it doesn't fit. |
     | `…working` | The working copy, `{v, at, id, name, base, content}`, written 800 ms after each change and when the page is hidden or closed. `base` is a fingerprint of the content as last opened or saved; the design has unsaved changes when the content's fingerprint differs. |
     | `…previous` | The unsaved work put aside when something else was opened. |

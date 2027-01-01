@@ -11,7 +11,10 @@ Write a Mason building in YAML and watch it change. Buildings here are
 in Mason's YAML form (`.mason.yaml`, the form these pages lead with),
 and every example is shown in it. A moment after you stop typing, Mason checks the text, underlines any mistake and lists it below
 the editor; when the check passes, the 3D view shows the building, with
-the camera left where you put it. **Theme** builds it in another look,
+the camera left where you put it. **Example** opens one of a few
+starting points, and **Style building** opens any building from the
+Styles pages (type in its box to find one by name
+or style). **Theme** builds it in another look,
 and the **Theme** tab lets you edit that theme too; **Render now** draws
 the full house-style picture. The **Reference** beside the editor says
 what the key under the cursor means, with its choices to tap, an example
@@ -24,6 +27,7 @@ what you have saved; see [Saving your designs](#saving-your-designs).
 <div class="ml-app" id="ml-app">
   <div class="ml-bar">
     <label><span class="ml-lab">Example</span> <select id="ml-example"></select></label>
+    <span class="ml-pick"><span class="ml-lab" id="ml-building-lab">Style building</span> <button id="ml-building" class="ml-pickbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ml-bpanel" aria-labelledby="ml-building-lab ml-building-name" title="Open a building from a style"><span id="ml-building-name" class="ml-bname"></span></button></span>
     <label><span class="ml-lab">Theme</span> <select id="ml-theme" title="Build in another theme without changing the text"><option value="">As the file says</option></select></label>
     <span class="ml-switch" role="group" aria-label="Show">
       <button type="button" data-mode="edit">Edit</button><button type="button" data-mode="view">3D</button><button type="button" data-mode="docs">Docs</button>
@@ -78,6 +82,11 @@ what you have saved; see [Saving your designs](#saving-your-designs).
     </aside>
   </div>
   <div id="ml-dpanel" class="ml-dpanel" role="dialog" aria-label="My designs" hidden></div>
+  <div id="ml-bpanel" class="ml-bpanel" hidden>
+    <input id="ml-bfind" class="ml-bfind" type="search" placeholder="Find a building or style" aria-label="Find a style building" autocapitalize="off" autocomplete="off" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="ml-blist" aria-autocomplete="list">
+    <div id="ml-blist" class="ml-blist" role="listbox" aria-label="Style buildings"></div>
+    <p id="ml-bnone" class="ml-bnone" hidden>No building matches.</p>
+  </div>
   <div id="ml-toast" class="ml-toast" role="status" aria-live="polite" hidden></div>
   <p id="ml-status" class="ml-status" role="status" aria-live="polite">This editor needs JavaScript.</p>
   <div id="ml-picture" class="ml-picture">
@@ -220,6 +229,9 @@ the design's name, with a dot while it has changes that aren't saved;
 - Every building page under Styles that is written in Mason has an
   **Open in the live editor** button: it opens that building here the
   same way, as an unsaved design built with its own folder's themes.
+  **Style building** in the bar opens the same buildings without leaving
+  this page; it shows the building open now, and is blank for one of
+  your own.
 - **Back up all designs** downloads one file with every saved design;
   **Restore from backup** adds the designs in such a file to the ones
   here (a design already here is skipped, and a name already taken gets
@@ -228,7 +240,7 @@ the design's name, with a dot while it has changes that aren't saved;
 The page also keeps a copy of what you are typing, so a reload or a
 closed tab loses nothing: the next visit opens it again and says so,
 with a button to start from the example instead. Opening another design,
-an example or a share link while you have unsaved changes puts them
+an example, a style building or a share link while you have unsaved changes puts them
 aside, with a button to bring them back.
 
 Designs stay in this browser, on this device. Nothing is uploaded, and
