@@ -28,13 +28,13 @@ the lane gravel, the fence of the patio's wood (the theme's) and the gate
 of the same wood.
 """
 import re
-from contextlib import nullcontext
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE
 from ..world import site_ground
 from .geometry import _fence
 from .reading import _block, _coping, _err, _flag, _phrases
+from .site import natural
 from .walls import SIDES
 
 NOUNS = ('path', 'lane', 'fence', 'wall', 'gate')
@@ -377,21 +377,17 @@ def lay_out_walks(site, yard, z1):
 
 
 # ------------------------------------------------------------------ building
-NATURAL_GROUND = {'grass_block', 'dirt', 'coarse_dirt', 'rooted_dirt', 'podzol', 'mycelium', 'moss_block', 'mud',
-                  'sand', 'red_sand', 'gravel', 'dirt_path', 'snow_block'}   # a yard's ground that is the site's
-
-
 def build_yard_ground(w, site, yard):
     """The lane round the site's edge and the yard's ground inside it, in the
     ground's layer. The lane is the site's (world.site_ground), and the yard's
-    ground too when it is earth (NATURAL_GROUND: grass, dirt, gravel...); a
+    ground too when it is earth (site.NATURAL_GROUND: grass, dirt, gravel...); a
     paved yard (`yard: cobblestone`) is the building's, counted as laid."""
     xr, zb = site.width - 1 - yard.clear.get('right', 0), site.depth - 1 - yard.clear.get('back', 0)   # the lane's
     for x in range(site.width):
         for z in range(site.depth):
             within = x <= xr and z <= zb                # not in the strip kept clear
             lane = min(x, z, xr - x, zb - z) < yard.lane and within
-            with site_ground() if lane and yard.lane_block or yard.ground in NATURAL_GROUND else nullcontext():
+            with site_ground() if lane and yard.lane_block else natural(yard.ground):
                 w.put(x, -1, z, yard.lane_block if lane and yard.lane_block else yard.ground)
             if yard.paved and within:                   # a lane along some sides only
                 off = {'front': z, 'back': zb - z, 'left': x, 'right': xr - x}
@@ -421,9 +417,11 @@ def wear(w, site, yard, level):
 
 
 def build_path(w, yard):
-    """The path, in the ground's layer."""
-    for x, z in yard.paths:
-        w.put(x, -1, z, yard.path_block)
+    """The path, in the ground's layer: the building's, or the site's when
+    its block is earth (gravel, dirt path: site.NATURAL_GROUND)."""
+    with natural(yard.path_block):
+        for x, z in yard.paths:
+            w.put(x, -1, z, yard.path_block)
 
 
 def build_fence(src, n, w, site, box, yard, boxes=()):

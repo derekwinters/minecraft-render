@@ -154,6 +154,22 @@ class MasonParts(unittest.TestCase):
         self.assertTrue({'polished_andesite', 'stone_bricks', 'lantern', 'stone_brick_wall'} <= own)
         self.assertEqual(site, {'grass_block'})                              # the plot's lawn round them
 
+    def test_a_path_of_earth_is_the_sites_a_paved_one_built(self):
+        for block, site in (('gravel', True), ('dirt path', True), ('smooth stone', False)):
+            for paths in (f'paths: 3 wide, across 8 from front, {block}\n',
+                          f'paths: 3 wide, {block}, starting at 2 from left and 8 from front, then 10 to the right\n'):
+                b = compile_text('site: 1x1 chunks\nyard: grass\n' + paths)
+                laid = [blk for (x, y, z), blk in b.world.blocks.items() if blk.name == block.replace(' ', '_')]
+                self.assertTrue(laid, paths)
+                self.assertTrue(all(blk.site == site for blk in laid), paths)
+
+    def test_a_door_path_of_earth_is_the_sites(self):
+        for block, site in (('gravel', True), ('smooth stone', False)):
+            b = compile_text(f'site: 1x1 chunks\nyard: grass, {block} path to the door\nbox: 5 wide, 5 deep, 4 tall\n'
+                             'door: front\n')
+            cells = [b.world.get(x, -1, z) for x, z in b.yard.paths]
+            self.assertTrue(cells and all(c.name == block.replace(' ', '_') and c.site == site for c in cells), block)
+
     def test_a_paved_yard_is_built_a_lawn_the_sites(self):
         b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step60b_walled_yard.mason.yaml'))
         cobble = [blk for (x, y, z), blk in b.world.blocks.items() if y == -1 and blk.name == 'cobblestone']
@@ -167,11 +183,12 @@ class MasonParts(unittest.TestCase):
         self.assertTrue(all(blk.site for blk in under if blk.name == 'dirt'))
         self.assertTrue(any(not blk.site for blk in under))                  # the cellar's walls and floor
 
-    def test_the_yard_fence_and_the_path_to_the_door_are_built(self):
+    def test_the_yard_wall_is_built_its_dirt_path_the_sites(self):
         b = compile_file(os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step60b_walled_yard.mason.yaml'))
         yard = b.yard
         self.assertTrue(all(not b.world.get(x, 0, z).site for x, z in yard.ring))
-        self.assertTrue(all(not b.world.get(x, -1, z).site for x, z in yard.paths))
+        self.assertEqual(yard.path_block, 'dirt_path')                      # a path of earth: the site's
+        self.assertTrue(all(b.world.get(x, -1, z).site for x, z in yard.paths))
 
 
 class MasonBuildCommand(unittest.TestCase):
