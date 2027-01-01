@@ -8,7 +8,8 @@
       set into ground: yes   # raised only
 
 or on one line, `foundation: {type: raised, height: 1, block: cobblestone}`
-(a Mason line: `foundation: raised, 1 high, cobblestone`). A raised box
+(a Mason line: `foundation: raised, 1 high, cobblestone`; sunk, `foundation:
+sunk, 1 deep`). A raised box
 stands on a solid plinth `height` blocks above the grass (`set into
 ground`: the ground's row under it of the plinth's block too, a podium); a
 sunk box has its floor `height` blocks below the grass, dug out. Either
@@ -74,7 +75,7 @@ def read_foundation(src, n, value):
             if kind not in TYPES:
                 _err(src, n, f"a foundation's type is raised or sunk, not '{kind}': write it like '{EXAMPLE}'")
             put('type', kind, p)
-        elif m := re.fullmatch(r'(?:height )?(\d+)(?: high| blocks?)?', p):
+        elif m := re.fullmatch(r'(?:height )?(\d+)(?: high| deep| blocks?)?', p):
             put('height', int(m[1]), p)
         elif p in INTO:
             put('set into ground', True, p)
@@ -94,7 +95,7 @@ def read_foundation(src, n, value):
         _err(src, n, f"is the foundation raised or sunk? Give it a type: write it like '{EXAMPLE}' "
                      f"or 'foundation: {{type: sunk, height: 1}}'")
     if not got.get('height'):
-        _err(src, n, f"how high is the foundation? Give it a height, in blocks: write it like "
+        _err(src, n, f"how {'high' if kind == 'raised' else 'deep'} is the foundation? Give it a height, in blocks: write it like "
                      f"'foundation: {{type: {kind}, height: 1{', block: cobblestone' if kind == 'raised' else ''}}}'")
     if kind == 'sunk':
         for key, said in (('block', 'block'), ('steps', 'steps'), ('set into ground', 'set into ground')):
@@ -105,6 +106,15 @@ def read_foundation(src, n, value):
         return Foundation('sunk', got['height'], '')
     return Foundation('raised', got['height'], got.get('block'), got.get('set into ground', False),
                       got.get('steps', ''))
+
+
+def worded(text):
+    """A foundation line's text, a sunk one's height said as its depth:
+    'sunk, 1 high' -> 'sunk, 1 deep' (a raised one stays '1 high')."""
+    parts = [p.strip() for p in text.split(',')]
+    if 'sunk' not in parts:
+        return text
+    return ', '.join(re.sub(r'^(\d+) high$', r'\1 deep', p) for p in parts)
 
 
 def read_theme_foundation(src, n, value):

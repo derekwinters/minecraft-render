@@ -43,11 +43,21 @@ class Forms(unittest.TestCase):
         b = yaml('    foundation:\n      type: sunk\n      height: 2\n')
         self.assertEqual((b.plinth, b.sunk, b.box.base), (None, 2, -2))
 
+    def test_a_sunk_one_is_said_by_its_depth(self):
+        from blockrender.mason.labels import line
+        b = yaml('    foundation: {type: sunk, height: 1}\n')
+        self.assertEqual(b.said['foundation'], 'sunk, 1 deep')
+        self.assertTrue(line(b, 'foundation').startswith('foundation: sunk, 1 deep'))
+        self.assertEqual(yaml('    foundation: {type: raised, height: 1}\n').said['foundation'], 'raised, 1 high')
+        for said in ('sunk, 1 deep', 'sunk, 1 high', 'sunk, 1 block', 'sunk, height 1'):
+            self.assertEqual(compile_text(f'box: 7 wide, 5 deep, 4 tall\nfoundation: {said}\n').sunk, 1, said)
+
     def test_to_yaml_splits_the_line(self):
         self.assertEqual(split('foundation', 'raised, 1 high, cobblestone, stone brick steps, set into the ground'),
                          [('type', 'raised'), ('height', '1'), ('block', 'cobblestone'), ('steps', 'stone brick'),
                           ('set into ground', 'yes')])
-        self.assertEqual(split('foundation', 'sunk, 1 high'), [('type', 'sunk'), ('height', '1')])
+        self.assertEqual(split('foundation', 'sunk, 1 deep'), [('type', 'sunk'), ('height', '1')])
+        self.assertIsNone(split('foundation', 'sunk, 1 high'))   # written as it is: it doesn't read back the same
 
 
 class Errors(unittest.TestCase):
@@ -65,7 +75,7 @@ class Errors(unittest.TestCase):
 
     def test_no_height(self):
         self.check('    foundation: {type: raised, block: cobblestone}\n', 'how high is the foundation?')
-        self.check('    foundation: {type: sunk}\n', "how high", "{type: sunk, height: 1}")
+        self.check('    foundation: {type: sunk}\n', "how deep", "{type: sunk, height: 1}")
 
     def test_sunk_takes_no_block_steps_or_podium(self):
         for key, value in (('block', 'stone'), ('steps', 'oak'), ('set into ground', 'yes')):
@@ -75,7 +85,7 @@ class Errors(unittest.TestCase):
 
     def test_foundation_twice(self):
         with self.assertRaises(MasonError) as cm:
-            compile_text('box: 7 wide, 5 deep, 4 tall\nfoundation: raised, 1 high\nfoundation: sunk, 1 high\n')
+            compile_text('box: 7 wide, 5 deep, 4 tall\nfoundation: raised, 1 high\nfoundation: sunk, 1 deep\n')
         self.assertIn('already set', str(cm.exception))
 
     def test_sunk_with_a_cellar(self):

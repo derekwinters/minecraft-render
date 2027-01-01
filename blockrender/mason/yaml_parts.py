@@ -241,7 +241,7 @@ FURNITURE = [LEFT, FRONT, P('upstairs', 'upstairs'), P('storey', 'on storey {n}'
 PARTS = {   # each word's parts, in the order they are tried: the closer fits first
     'box': [WIDE, DEEP, P('tall per storey', '{n} tall per storey'), P('tall upstairs', '{n} tall upstairs'),
             P('tall at the top', '{n} tall at the top'), P('tall', '{n} tall', '{ns} tall')],
-    'foundation': [P('type', '{~raised|sunk}', 'type {t}'), P('height', '{n} high'), P('steps', '{b} steps'),
+    'foundation': [P('type', '{~raised|sunk}', 'type {t}'), P('height', '{n} high', '{n} deep'), P('steps', '{b} steps'),
                    P('set into ground', 'set into the ground'), BLOCK],
     'storeys': [P('count', '{n}'), P('set back', 'set back {t}'), P('front', '{n} at the front')],
     'walls': [P('foot', '{t} at the foot', 'no foot = none'),
@@ -862,7 +862,7 @@ def text_of(word, pairs, parts=None):
         if got is None:
             return None
         out += got
-    return ', '.join(out)
+    return WORDING.get(word, str)(', '.join(out)) if parts is None else ', '.join(out)
 
 
 # ------------------------------------------------------------------ examples, for messages
@@ -893,6 +893,10 @@ def example(word, key=None, parts=None):
         return '{' + ', '.join(f'{q.key}: {_sample(q.alts[0])}' for q in p.group[:1]) + '}'
     return ' or '.join(f"'{key}: {'yes or no' if a.fixed == 'yes' else _sample(a)}' (on a Mason line, "
                        f"'{a.template}')" for a in p.alts)
+
+
+from .foundation import worded as _foundation_worded   # noqa: E402
+WORDING = {'foundation': _foundation_worded}   # a word's line text, once its parts are joined
 
 
 from .workshop_hall import parts as _workshop_hall_parts   # noqa: E402  (the workshop hall words, workshop_hall.py)
