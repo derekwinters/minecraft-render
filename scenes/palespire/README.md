@@ -57,6 +57,17 @@ On `main` the style holds these modules:
   walking cell lit to 8 or more. See `homes/README.md`.
 - **Homes side by side**: the four homes along a path, the tower hall at one
   end for scale (`homes/homes_street.py`).
+- **Enchanting house** (`enchanting_house/`): a standalone enchanting
+  building written in Mason (`enchanting_house/enchanting_house.mason.yaml`),
+  a slender 9 x 9 stone tower-house of the homes' family (11 x 11 over its
+  corner pilasters) with the castle tower's crown at village scale: a
+  corbelled turret and spire on every corner round a round lantern storey
+  under the tallest spire (tip y 34), and a round stair turret to the roof
+  deck (spire tip y 32). A work floor (anvil, grindstone, smithing table,
+  chests), a library (bookshelves, lectern, brewing stand) and, over them,
+  a two-storey enchanting chamber lit by twin lancets under a stepped
+  quatrefoil on three faces, its table in a ring of all 15 bookshelves
+  (level 30). See `enchanting_house/README.md`.
 
 Mason buildings take their blocks from the style's theme,
 `palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
@@ -73,6 +84,7 @@ python -m blockrender scenes/palespire/workshops/workshop_street.py
 python -m blockrender scenes/palespire/quarry/quarry.py
 python -m blockrender.mason build scenes/palespire/homes/
 python -m blockrender scenes/palespire/homes/homes_street.py
+python -m blockrender.mason build scenes/palespire/enchanting_house/enchanting_house.mason.yaml
 ```
 
 ## What makes it Palespire
@@ -114,7 +126,8 @@ rules (numbers from `castle/tower.mason.yaml` and `castle/castle.mason.yaml`):
   belfry and turret slits are lit glass. The glassmaker (`workshops/`) is one
   exception: its windows are stained glass, to show off its work. The homes
   (`homes/`) are the other: lived-in rooms, so their windows are glazed with
-  glass panes to keep the lit rooms mob-safe.
+  glass panes to keep the lit rooms mob-safe; the enchanting house
+  (`enchanting_house/`) glazes its lancets for the same reason.
 
 ## Palette roles
 
@@ -143,10 +156,11 @@ the picture.
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
 
-The workshops and the homes, written in Mason, take their walls, foot, trim, roof, floor
+The workshops, the homes and the enchanting house, written in Mason, take their walls, foot, trim, roof, floor
 and door from `palespire.theme` and name their other blocks (stained glass,
 kilns, casks, the stone yard's stock) on their own lines
-(`workshops/*.mason.yaml`, `homes/*.mason.yaml`).
+(`workshops/*.mason.yaml`, `homes/*.mason.yaml`,
+`enchanting_house/enchanting_house.mason.yaml`).
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone
