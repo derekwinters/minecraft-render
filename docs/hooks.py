@@ -5,7 +5,8 @@
   mkdocs-gen-files adds them after exclusion, so mark them excluded here
   (they are still read for the nav).
 - Hand-written pages may show a render the Styles pages copy into the site
-  (`![alt](../styles/<style>/<path>.png)`, a path the generated pages use).
+  (`![alt](../styles/<style>/<path>.webp)`, a path the generated pages use:
+  the WebP they make of each render they show).
   A build with no renders (pull request CI) has no such file, so an image
   whose file is not in the build is replaced by a one-line note instead of
   failing `mkdocs build --strict` (docs/tools/site-pages.md, "Hand-written

@@ -4,7 +4,8 @@ The Styles and Cities sections of this site are generated when the site is
 built. Nobody writes a page for a style, a city or a module: the generator reads every
 `style.toml` ([Style manifest](style-manifest.md)) and the
 `index.json` the [Render CLI](render-cli.md) writes, and produces the pages,
-the navigation and copies of every render and export.
+the navigation, a lossless WebP of every render a page shows (S14) and a copy of
+every export.
 
 ```
 python -m blockrender.tools render --all   # renders into site-renders/
@@ -16,8 +17,10 @@ plugin; that script only calls `blockrender.tools.site`. The pages can also be
 written to a folder without MkDocs, to look at the Markdown:
 
 ```
-python -m blockrender.tools site --out /tmp/pages [--root DIR] [--renders DIR]
+python -m blockrender.tools site --out /tmp/pages [--root DIR] [--renders DIR] [--jobs N]
 ```
+
+(`--jobs`: processes converting the renders to WebP, default the CPU count.)
 
 ## Inputs
 
@@ -48,7 +51,8 @@ The `site` command takes the same values as `--root` and `--renders`.
     | `styles/SUMMARY.md` | Navigation for `mkdocs-literate-nav` |
     | `styles/<style>/index.md` | Style page |
     | `styles/<style>/<module>/index.md` | Module page |
-    | `styles/<path in index.json>` | Every image and export the pages use, copied (never linked) |
+    | `styles/<path in index.json, .png as .webp>` | Every render the pages show, as lossless WebP (S14) |
+    | `styles/<path in index.json>` | Every export the pages offer (and any shown image that is not a PNG), copied (never linked) |
     | `styles/<style>/<module>/source/<file>` | Each Mason building file a module page shows (S6), copied from the repository |
 
     Every page is an `index.md`, so a page's images sit next to it and the
@@ -136,13 +140,41 @@ The `site` command takes the same values as `--root` and `--renders`.
     | `cities/SUMMARY.md` | Navigation: Cities > *City title* > its modules, if any, alphabetically as in S4 |
     | `cities/<city>/index.md` | City page: as a style page (S5), with a "A city built in the *Style* style." line linking to the style page, and its `[[render]]` galleries under *Layouts* |
     | `cities/<city>/<module>/index.md` | Module page of a city's own `[[module]]` (S6) |
-    | `cities/<path in index.json>` | Every image and export the city pages use, copied |
+    | `cities/<path in index.json>` | Every render the city pages show, as WebP (S14), and every export, copied |
 
     The style page of a style with cities lists them under the summary
     ("Built in this style: *City*", each linked to its city page), and its
     card on the Styles index has a city count chip. Both sections are always
     generated, so the Cities nav entry in `mkdocs.yml` resolves in a build
     with no cities (the test fixture has one, `fixture-town`).
+
+- S14. **Renders are published as WebP.** Every render a page shows (a hero,
+  a gallery figure, a card picture) that is a PNG in the renders folder is
+  written into the site as lossless WebP beside where the PNG would be
+  (`<name>.png` becomes `<name>.webp`), and the page links the `.webp`; the
+  site holds no copy of the PNG. The conversion happens only while the site
+  is built: scenes, `out/`, the renders folder, `style.toml` `outputs` and the
+  render index stay PNG. It is pixel for pixel: Pillow's
+  `save(..., 'WEBP', lossless=True, exact=True, method=1, quality=80)`
+  (`WEBP_OPTIONS`), with a palette or greyscale PNG widened to RGB or RGBA
+  first; an image WebP cannot hold exactly (16-bit, float, CMYK) fails the
+  build. Exports (`.litematic`, `.nbt`, the viewer `.html` and the rest of the
+  downloads table) are copied as they are, and so is a PNG listed as an export
+  rather than shown: a download is the file as rendered. A shown image that
+  is not a PNG (`.jpg`, `.gif`, `.webp`) is copied as it is.
+
+    The renders are converted in parallel, one process per CPU core. Measured
+    on 983 real renders (the examples style and two greymantle modules, 497
+    MB of PNG) on 4 cores, the WebP files were 0.50 of the PNGs' size and
+    the conversion added about 0.23 s per render to the build (3 min 45 s in
+    all, about 0.9 CPU-seconds per render); a higher `method` or `quality`
+    took several times longer for a file no smaller, and `method=0` was
+    about three times faster but left the files at about 0.7 of the PNGs'
+    size. `mkdocs build` converts into a cache folder under the system temp
+    folder (`webp_cache_dir()`, one per renders folder, conversion setting
+    and Pillow version) and keeps a WebP whose modification time matches its
+    PNG's, so `mkdocs serve` does not convert every render again on each
+    edit; a fresh runner starts with an empty cache.
 
 ## Page templates
 
@@ -177,7 +209,10 @@ reads the hand-written pages, and fails with one line per problem:
   (`RENDER_PAGES`: the Mason examples, getting started and the Mason
   overview), and each render it shows is one its group declares, as a link
   to that group's page:
-  `[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`.
+  `[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`.
+  It links the WebP the site has (S14): `<file>.webp` shows the render
+  `out/<file>.png`, matched against the group's `outputs` as that PNG, and a
+  link to the `.png` is a problem, since the site has no such file.
 - C6. Every module has a Mason building the live editor can open (a
   `.mason.yaml` among its own or its variants' Mason files), so its page
   has an **Open in the live editor** link
@@ -208,11 +243,11 @@ page, are hand-written Markdown listed in the `nav:` of `mkdocs.yml`:
 | Tools | `tools/index.md` and the other `tools/*.md` pages |
 
 A hand-written page on the check's list (C5) may show a render the
-generated pages copy into the site, by its docs path relative to the page,
-as a link to its group's page:
-`[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`
-(the copies sit at `styles/<style>/<group>/<file>` and
-`cities/<city>/<group>/<file>`, S3 and S13; add `{ loading=lazy }` on a
+generated pages put into the site, by its docs path relative to the page
+(the `.webp` of the render, S14), as a link to its group's page:
+`[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.webp){ .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`
+(the WebP files sit at `styles/<style>/<group>/<file>.webp` and
+`cities/<city>/<group>/<file>.webp`, S3, S13 and S14; add `{ loading=lazy }` on a
 page with many). In a build with no renders (pull request CI without
 `index.json`) the file is not there, so `docs/hooks.py` replaces each such
 image whose file the build does not have with a one-line *Not rendered in
@@ -252,7 +287,7 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
 | `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel (and its fold tab) when the page puts it in the picture-in-picture and keeps its compact hover box clear of the 3D view's fold button. |
-| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
+| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.webp`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
 examples:` (`file`, relative to the repo root, and `label`); the first is
@@ -513,8 +548,16 @@ from blockrender.tools import site
 
 pages = site.generate(root=None, renders=None, repo_url=None, directory_urls=True)
 pages.files      # {docs path: str} Markdown pages and SUMMARY.md
-pages.copies     # {docs path: absolute source path} images and exports to copy
-pages.write(out_dir)   # write both into a folder
+pages.copies     # {docs path: absolute source path} exports (and non-PNG images) to copy
+pages.images     # {docs path of a .webp: absolute source PNG} renders to convert (S14)
+pages.convert(cache_dir, jobs=None)   # make the WebPs in a cache folder, in parallel
+                                      # -> {docs path: path of its .webp}
+pages.write(out_dir, jobs=None)       # write pages, copies and WebPs into a folder
+
+site.site_image(path)        # the path the site shows a render at ('x.png' -> 'x.webp')
+site.to_webp(src, dest)      # one lossless, pixel-identical WebP
+site.convert_images(pairs, jobs=None)  # [(src, dest)] on `jobs` processes (default: every core)
+site.webp_cache_dir(renders) # the cache folder mkdocs build uses for a renders folder
 
 site.REDIRECTS         # {old page folder: new page folder}, from the site root
 site.redirect_files(site_url=None, directory_urls=True)

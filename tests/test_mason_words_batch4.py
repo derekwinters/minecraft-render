@@ -69,7 +69,7 @@ class RoomsAndFloors(unittest.TestCase):
         self.assertEqual(names(b).count('spruce_door'), 4)                 # two doors, two halves each
 
     def test_ceiling_at_the_plate_and_over_the_walls(self):
-        b = compile_text(HOUSE + 'floor: spruce, ceiling over the walls\nroof: hip, deepslate tiles, low pitched\n')
+        b = compile_text(HOUSE + 'floor: spruce, ceiling over the walls\nroof: hip, deepslate tiles, pitch low\n')
         x = b.box
         self.assertIsNotNone(b.world.get(x.x0 + 3, x.top + 1, x.z0 + 3))
 
@@ -126,15 +126,15 @@ class FrontsAndRoofs(unittest.TestCase):
         self.assertEqual(names(b).count('dark_oak_door'), 2)               # the front door only
 
     def test_a_low_pitched_hip(self):
-        low = compile_text(HOUSE + 'roof: hip, deepslate tiles, low pitched\n')
-        steep = compile_text(HOUSE + 'roof: hip, deepslate tiles, not steep\n')
-        self.assertTrue(low.roof.low)
+        low = compile_text(HOUSE + 'roof: hip, deepslate tiles, pitch low\n')
+        steep = compile_text(HOUSE + 'roof: hip, deepslate tiles, pitch normal\n')
+        self.assertEqual(low.roof.pitch, 'low')
         self.assertLess(max(p[1] for p, _ in low.world.items()), max(p[1] for p, _ in steep.world.items()))
         self.assertIn('deepslate_tile_slab', names(low))
 
     def test_low_pitched_only_on_a_hip_or_gable(self):
         with self.assertRaises(MasonError):
-            compile_text(HOUSE + 'roof: shed, deepslate tiles, low pitched\n')
+            compile_text(HOUSE + 'roof: shed, deepslate tiles, pitch low\n')
 
     def test_a_cowl_with_a_vane(self):
         b = compile_text(HOUSE + 'plan: round\nroof: spire, deepslate tiles, calcite cowl with a vane\n')

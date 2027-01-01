@@ -37,6 +37,6 @@ buildings:
     trim: yes                        # stone brick lintels and sills (theme)
     # USER: "more shallow roof pitch": the normal pitch, not the theme's steep; deepslate bricks
     # (theme); the gable faces the street
-    roof: {style: gable, ridge: front to back, steep: no}
+    roof: {style: gable, ridge: front to back, pitch: normal}
     # USER: "Try 2 storey tower not 3" (after "Probably shorter tower too"); ESTIMATE: 3 wide
     tower: {where: front left, wide: 3, storeys: 2}

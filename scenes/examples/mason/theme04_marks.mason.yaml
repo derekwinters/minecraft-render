@@ -1,6 +1,6 @@
 # Theme 4: a house in the greymantle theme. Its walls come out weathered
 # and its roof steep, though the file says neither: the theme's walls
-# and roof lines carry those marks, as they carry the blocks.
+# and roof lines carry them (weathered, pitch steep), as they carry the blocks.
 theme: greymantle
 
 buildings:

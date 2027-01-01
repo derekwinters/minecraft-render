@@ -91,7 +91,7 @@ buildings:
     corners: spruce logs on stone bricks, label "Spruce log posts on stone brick piers"
     # ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7
     # at RIDGE_Y 7
-    roof: {style: gable, flush: yes, steep: no, label: "Roof: double-sided gable, deepslate tiles"}
+    roof: {style: gable, flush: yes, pitch: normal, label: "Roof: double-sided gable, deepslate tiles"}
 
   - name: lean-to
     # LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1

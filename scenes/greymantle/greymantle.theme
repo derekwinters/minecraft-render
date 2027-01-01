@@ -5,7 +5,7 @@
 # walls are weathered as the style weathers them (its 'weathering' mix:
 # 18 cracked and 12 mossy in 100) and the roof is steep as the castle's
 # slate roofs are (two rows up for each one in). A house turns either off
-# with 'walls: not weathered' or 'roof: gable, not steep'.
+# with 'walls: not weathered' or 'roof: gable, pitch normal'.
 stairs: spruce                                 # role bench
 foundation: cobblestone                        # role base
 walls: stone bricks, cobblestone at the foot, weathered   # roles wall and base; weathering
@@ -16,5 +16,5 @@ patio: spruce                                  # role timber_planks
 balcony: spruce
 windows: glass panes                           # role glass
 trim: polished diorite                         # accent a, light colourway
-roof: deepslate tiles, steep                   # role roof; the castle's steep gables
+roof: deepslate tiles, pitch steep             # role roof; the castle's steep gables
 chimney: deepslate bricks                      # accent b, light colourway

@@ -2004,8 +2004,8 @@ exports = [
 
 [[module]]
 id = "mason-step74b-steep-patio-roof"
-title = "Mason step 74b: a steep patio roof"
-summary = "The step 74 house a block taller, its side patio's roof steep ('patio: left, 3 deep, spruce, roofed, steep'): all stairs, climbing a block for every block out from the post to the wall, as the greymantle logging hut's log yard lean-to."
+title = "Mason step 74b: a patio roof of all stairs"
+summary = "The step 74 house a block taller, its side patio's roof at the normal pitch ('patio: left, 3 deep, spruce, roofed, pitch normal'; until step 137 'steep'): all stairs, climbing a block for every block out from the post to the wall, as the greymantle logging hut's log yard lean-to."
 scene = "mason/step74b_steep_patio_roof.mason.yaml"
 outputs = [
   { glob = "out/mason_step74b_steep_patio_roof_iso.png", caption = "Isometric view: the side patio's roof all stairs, a block up for every block in to the wall" },
@@ -2106,7 +2106,7 @@ exports = [
 [[module]]
 id = "mason-step77-crow-stepped-gables"
 title = "Mason step 77: crow stepped gables"
-summary = "Crow-stepped gables ('roof: gable, deepslate tiles, steep, crow-stepped'): a narrow two-storey stone house, its steep gable's ridge front to back, each gable wall carried up through the roof a block above its slope, stepped, with no verge, as the greymantle tower houses'."
+summary = "Crow-stepped gables ('roof: gable, deepslate tiles, pitch steep, crow-stepped'): a narrow two-storey stone house, its steep gable's ridge front to back, each gable wall carried up through the roof a block above its slope, stepped, with no verge, as the greymantle tower houses'."
 scene = "mason/step77_crow_stepped_gables.mason.yaml"
 outputs = [
   { glob = "out/mason_step77_crow_stepped_gables_iso.png", caption = "Isometric view: the steep gable's ends carried up through the roof in steps" },
@@ -3400,11 +3400,11 @@ exports = [
 
 [[module]]
 id = "mason-theme04-marks"
-title = "Mason theme 4: weathered walls and a steep roof from the theme"
+title = "Mason theme 4: weathered walls and a steep pitch from the theme"
 summary = "A house in the greymantle theme."
 scene = "mason/theme04_marks.mason.yaml"
 outputs = [
-  { glob = "out/mason_theme04_marks_iso.png", caption = "Isometric view: the greymantle theme's walls line says weathered and its roof line steep; the file says neither" },
+  { glob = "out/mason_theme04_marks_iso.png", caption = "Isometric view: the greymantle theme's walls line says weathered and its roof line pitch steep; the file says neither" },
   { glob = "out/mason_theme04_marks_front.png", caption = "Front elevation with rulers" },
 ]
 exports = [
@@ -3424,7 +3424,7 @@ scene = "mason/theme04b_not_weathered.mason.yaml"
 outputs = [
   { glob = "out/mason_theme04b_not_weathered_iso.png", caption = "Isometric view: clean walls and a gentle roof in the greymantle theme's blocks" },
   { glob = "out/mason_theme04b_not_weathered_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_theme04b_not_weathered_pair.png", caption = "The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)" },
+  { glob = "out/mason_theme04b_not_weathered_pair.png", caption = "The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, pitch normal' (right)" },
 ]
 exports = [
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_viewer.html", caption = "Layer-by-layer 3D viewer" },
@@ -3571,7 +3571,7 @@ outputs = [
 [[module]]
 id = "mason-step126-hip-roof-on-the-deck"
 title = "Mason step 126: a hip roof on the deck"
-summary = "A roof on the deck (roof: flat, ..., hip of deepslate tiles): the step 112 house, a low hip roof of deepslate tiles standing on its deck inside the parapet, flush, not steep, on the largest rectangle of the deck that the towers' tops leave clear (12 x 6, behind them): rings 12 x 6 and 10 x 4, a top 8 x 2, as the greymantle gatehouse's."
+summary = "A roof on the deck (roof: flat, ..., hip of deepslate tiles): the step 112 house, a low hip roof of deepslate tiles standing on its deck inside the parapet, flush, at the normal pitch, on the largest rectangle of the deck that the towers' tops leave clear (12 x 6, behind them): rings 12 x 6 and 10 x 4, a top 8 x 2, as the greymantle gatehouse's."
 scene = "mason/step126_hip_roof_on_the_deck.mason.yaml"
 outputs = [
   { glob = "out/mason_step126_hip_roof_on_the_deck_iso.png", caption = "Isometric view: a low hip roof of deepslate tiles on the deck, inside the parapet, behind the towers' tops" },
@@ -3798,6 +3798,16 @@ outputs = [
   { glob = "out/mason_step136c_cottage_two_storeys_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step136c_cottage_two_storeys_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step136c_cottage_two_storeys_section.png", kind = "section", caption = "Cut through the middle, seen from the front" },
+]
+
+[[module]]
+id = "mason-step137-roof-pitch"
+title = "Mason step 137: a roof's pitch"
+summary = "A roof's pitch (roof: {style: gable, block: spruce, pitch: steep}; on a line 'roof: gable, spruce, pitch steep'): three of the step 136 cottage's houses side by side under the same spruce gable, its ridge front to back, at pitch low (a block up for every two in, slabs then full blocks; ridge y 6), pitch normal (the default, a block up for every one, all stairs; ridge y 8) and pitch steep (two up for every one, full blocks under the stairs; ridge y 13). The rise names each too: 1/2, 1 and 2."
+scene = "mason/step137_roof_pitch.mason.yaml"
+outputs = [
+  { glob = "out/mason_step137_roof_pitch_iso.png", caption = "Isometric view: the same gable at pitch steep, normal and low" },
+  { glob = "out/mason_step137_roof_pitch_front.png", caption = "Front elevation with rulers: each gable's profile, the ridges at y 13, 8 and 6" },
 ]
 
 [[render]]

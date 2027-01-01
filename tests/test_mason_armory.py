@@ -21,9 +21,9 @@ from blockrender.mason import compile_file              # noqa: E402
 from blockrender.mason.variant import compile_variant  # noqa: E402
 
 BOX = (3, 12, 4, 12)          # ESTIMATE: the hall's walls x 3..12, z 4..12
-BLOCKS = 769                  # COUNT: every block the file builds, the plot's ground too
-TEXTURED = 873                # COUNT: the textured variant's
-WITH_CURTAIN = {'plain': 2614, 'textured': 2714}   # COUNT: the with-curtain files' blocks
+BLOCKS = 774                  # COUNT: every block the file builds, the plot's ground too
+TEXTURED = 878                # COUNT: the textured variant's
+WITH_CURTAIN = {'plain': 2622, 'textured': 2722}   # COUNT: the with-curtain files' blocks
 
 
 class MasonArmory(unittest.TestCase):
@@ -46,13 +46,28 @@ class MasonArmory(unittest.TestCase):
 
     def test_the_forge(self):
         self.assertEqual(self.names['lava_cauldron'], 2)                  # the lava pots under the hood
-        self.assertEqual(self.names['furnace'], 2)
-        self.assertEqual(self.names['smithing_table'], 2)
+        self.assertEqual(self.names['furnace'], 1)                        # one furnace, one blast furnace
+        self.assertEqual(self.names['blast_furnace'], 1)
+        self.assertEqual(self.names['smithing_table'], 1)
+        self.assertEqual(self.names['anvil'], 2)                          # one inside, one in the yard
         self.assertEqual(self.names['campfire'], 2)                       # the forge's fires
 
     def test_the_kit(self):
-        self.assertEqual(self.names['armor_stand'], 4)
-        self.assertEqual(self.names['chest'], 2)
+        self.assertEqual(self.names['armor_stand'], 2)                    # one inside, the yard's rack
+        self.assertEqual(self.names['chest'], 8)                          # armour, weapons, tools, ingots: 2 each
+        self.assertEqual(self.names['barrel'], 3)                         # gems and upgrades, two of fuel
+
+    def test_the_labelled_storage(self):
+        # every store under an item frame of what it holds (floor +1) and a wall sign (floor +2)
+        w = self.b.world
+        stores = [p for p, blk in w.items() if blk.name in ('chest', 'barrel')]
+        for x, y, z in stores:
+            with self.subTest(store=(x, y, z)):
+                self.assertEqual(w.get(x, y + 1, z).name, 'item_frame')
+                self.assertTrue(w.get(x, y + 1, z).get('item'))
+                if z < 11:                                                # the side walls' stores: a sign over the frame
+                    self.assertEqual(w.get(x, y + 2, z).name, 'spruce_wall_sign')
+        self.assertEqual(self.names['spruce_wall_sign'], 9)
 
     def test_the_textured_variant(self):
         self.assertEqual(len(list(self.t.world.items())), TEXTURED)

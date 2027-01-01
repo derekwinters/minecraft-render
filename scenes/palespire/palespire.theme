@@ -18,5 +18,5 @@ floor: spruce                                  # role floor: spruce planks
 door: spruce                                   # ESTIMATE: the castle has no doors; spruce as the floors
 windows: glass panes                           # ESTIMATE: Mason has no open window (see tower_hall/README.md)
 trim: stone bricks                             # role frame: lintels and sills round the openings
-roof: deepslate bricks, steep                  # roles roof and roof_stairs (USER)
+roof: deepslate bricks, pitch steep            # roles roof and roof_stairs (USER)
 chimney: stone bricks                          # role base

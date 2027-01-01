@@ -82,8 +82,9 @@ class Reference(unittest.TestCase):
                                            'scope': 'building'})
         style = next(k for k in roof['keys'] if k['key'] == 'style')
         self.assertEqual(style['choices'], list(ROOF_STYLES))
-        steep = next(k for k in roof['keys'] if k['key'] == 'steep')
-        self.assertEqual((steep['kinds'], steep['choices']), (['yes/no'], ['yes', 'no']))
+        pitch = next(k for k in roof['keys'] if k['key'] == 'pitch')
+        self.assertEqual(pitch['choices'], ['low', 'normal', 'steep'])   # and its rise, 1/2, 1 or 2
+        self.assertNotIn('steep', [k['key'] for k in roof['keys']])
         self.assertIn({'title': 'How a spire in stages is built', 'anchor': 'how-a-spire-in-stages-is-built'},
                       roof['see'])
         self.assertIn('2', roof['steps'])                 # step 2: the gable

@@ -2,14 +2,19 @@
 # weathered stone bricks on a cobblestone foot, a double door onto its
 # yard, a 45 degree deepslate tile gable along its length and the forge's
 # stone stack in the back wall. Inside: the forge hood over the whole
-# hearth row, blast furnaces and two lava pots in it and two campfires
-# under its flue; anvils, a quench cauldron, furnaces, smithing tables, a
-# grindstone, chests and barrels, armour stands and weapon racks of item
-# frames, under spruce tie beams. Its yard: a trough, an armour rack, an
+# hearth row, a blast furnace, a furnace and two lava pots in it and two
+# campfires under its flue; one anvil, a quench cauldron, one smithing
+# table and a grindstone on the work floor; labelled storage along the
+# side walls (chests one high for armour, weapons, tools, ingots and ore, a
+# barrel of gems, fuel barrels at the hearth's ends, each group under item
+# frames of what it holds and wall signs), under spruce tie beams. Its yard: a trough, an armour rack, an
 # anvil, logs and a chopping stump between two lantern posts. Sources:
 # each number is the design's (styles/greymantle.json,
 # forms.armory.options.armory_smithy), the plot's frame with the door at
 # the front and the forge at the back, the walking level at y 0.
+# The interior was reworked for easy-to-reach, labelled storage (USER: fewer
+# furnaces, one smithing table and one anvil, more storage with signs or frames
+# showing where things are): its layout is a proposal, no longer the design's.
 theme: greymantle
 site: 1x1 chunks                     # one 16 x 16 plot
 # the ward's gravel lane along the plot's front and right edges; the apron of smooth stone in
@@ -46,7 +51,7 @@ buildings:
       front: [2, 7]
       each side: [4]
     # 45 degrees, the ridge along x on the centre row at y 10; no eaves
-    roof: {style: gable, steep: no, flush: yes, full ridge: yes}
+    roof: {style: gable, pitch: normal, flush: yes, full ridge: yes}
     # the forge's stack over the hood, x 6..9 (flue_x 7..8 and a block either side), 3 deep;
     # stack_over 1, then the slab cap, open over the flue
     chimney:
@@ -61,43 +66,43 @@ buildings:
       capped: yes
     furniture:
       # the forge hood over the hearth row (hood_depth 2, hood_root_y 2), the flue at flue_x, the
-      # lava pots at x 5 and 10; under it the barrels, blast furnaces and the campfires
+      # lava pots at x 5 and 10; under it one blast furnace, one furnace, the campfires and the fuel
+      # barrels at its two ends, each under an item frame on the back wall (coal, charcoal). The
+      # row in front of the hearth stays clear, the way to the fires and the fuel.
       - forge hood, 0 from left, 5 from front, 8 long, 2 deep, from 2 up, flue at 3 and 4, lava pots at 1 and 6
       - barrel, 0 from left, 6 from front
+      - item frame, 0 from left, 6 from front, floor +1, facing front, holding coal
       - blast furnace, 2 from left, 6 from front, facing front
       - campfire, 3 from left, 6 from front, 2 long, lit, over polished blackstone
-      - blast furnace, 5 from left, 6 from front, facing front
+      - furnace, 5 from left, 6 from front, facing front
       - barrel, 7 from left, 6 from front
-      # the left wall: an armour stand, a chest under a barrel, a blast furnace, two furnaces
-      - armor stand, 0 from left, 0 from front, facing right
-      - chest, 0 from left, 1 from front, facing right
-      - barrel, 0 from left, 1 from front, floor +1
-      - blast furnace, 0 from left, 2 from front, facing right
-      - furnace, 0 from left, 3 from front, 2 deep, facing right
-      - armor stand, 0 from left, 5 from front, facing right
-      # the right wall: two barrels, a chest, a grindstone, two smithing tables, an armour stand
-      - barrel, 7 from left, 0 from front, 2 high
-      - chest, 7 from left, 1 from front, facing left
-      - grindstone, 7 from left, 2 from front, lying front to back
-      - smithing table, 7 from left, 3 from front, 2 deep
-      - armor stand, 7 from left, 5 from front, facing left
-      # the work floor: two anvils, the quench cauldron
+      - item frame, 7 from left, 6 from front, floor +1, facing front, holding charcoal
+      # the storage: chests one high along the side walls, each group under an item frame of
+      # what it holds (floor +1) and a wall sign naming it (floor +2), the row in front of them
+      # clear. The left wall: armour, weapons, an armour stand to try the armour on.
+      - chest, 0 from left, 0 from front, 2 deep, facing right
+      - item frame, 0 from left, 0 from front, 2 deep, floor +1, facing right, holding helmet then chestplate
+      - spruce wall sign, 0 from left, 0 from front, 2 deep, floor +2, facing right
+      - chest, 0 from left, 2 from front, 2 deep, facing right
+      - item frame, 0 from left, 2 from front, 2 deep, floor +1, facing right, holding sword then bow
+      - spruce wall sign, 0 from left, 2 from front, 2 deep, floor +2, facing right
+      - armor stand, 0 from left, 4 from front, facing right
+      # the right wall: tools, ingots and ore, a barrel of gems and smithing upgrades
+      - chest, 7 from left, 0 from front, 2 deep, facing left
+      - item frame, 7 from left, 0 from front, 2 deep, floor +1, facing left, holding pickaxe then axe
+      - spruce wall sign, 7 from left, 0 from front, 2 deep, floor +2, facing left
+      - chest, 7 from left, 2 from front, 2 deep, facing left
+      - item frame, 7 from left, 2 from front, 2 deep, floor +1, facing left, holding iron ingot then raw iron
+      - spruce wall sign, 7 from left, 2 from front, 2 deep, floor +2, facing left
+      - barrel, 7 from left, 4 from front, facing left
+      - item frame, 7 from left, 4 from front, floor +1, facing left, holding diamond
+      - spruce wall sign, 7 from left, 4 from front, floor +2, facing left
+      # the work floor, one of each: the anvil and the quench cauldron, the smithing table and
+      # the grindstone; the aisles along the chests and from the door to the forge stay clear
       - anvil, 2 from left, 3 from front, lying left to right
-      - anvil, 5 from left, 3 from front, lying left to right
-      - water cauldron, 1 from left, 4 from front
-      # the weapon racks: item frames on the side walls and the front wall
-      - item frame, 0 from left, 1 from front, floor +2, facing right, holding trident
-      - item frame, 0 from left, 2 from front, floor +2, facing right, holding crossbow
-      - item frame, 0 from left, 3 from front, floor +2, facing right, holding bow
-      - item frame, 0 from left, 4 from front, floor +2, facing right, holding sword
-      - item frame, 7 from left, 1 from front, floor +2, facing left, holding shears
-      - item frame, 7 from left, 2 from front, floor +2, facing left, holding chestplate
-      - item frame, 7 from left, 3 from front, floor +2, facing left, holding arrow
-      - item frame, 7 from left, 4 from front, floor +2, facing left, holding sword
-      - item frame, 0 from left, 0 from front, floor +3, facing back, holding sword
-      - item frame, 2 from left, 0 from front, floor +3, facing back, holding chestplate
-      - item frame, 5 from left, 0 from front, floor +3, facing back, holding chestplate
-      - item frame, 7 from left, 0 from front, floor +3, facing back, holding sword
+      - water cauldron, 2 from left, 4 from front
+      - smithing table, 5 from left, 3 from front
+      - grindstone, 5 from left, 4 from front, lying front to back
       # the tie beams (beams 6 and 9) from the hood to the front wall, a lantern under each
       - spruce log, 2 from left, 0 from front, 5 deep, floor +5, lying front to back
       - spruce log, 5 from left, 0 from front, 5 deep, floor +5, lying front to back

@@ -31,7 +31,7 @@ class MasonApothecary(unittest.TestCase):
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), RANGE)
         self.assertEqual((k.box.x0, k.box.x1, k.box.z0, k.box.z1), KILN)
         self.assertEqual(k.box.shape, 'round')
-        self.assertTrue(self.b.roof.low)
+        self.assertEqual(self.b.roof.pitch, 'low')
         self.assertEqual((k.roof.cowl, k.roof.vane), ('calcite', True))
 
     def test_the_bed_beside_the_one_brewing_stand(self):

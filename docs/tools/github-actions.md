@@ -65,7 +65,7 @@ never committed to `main`.
   half-rendered one.
   The render logs are in the `deploy-renders` artifact (`_logs/`).
 - `gh-pages` holds one commit, replaced on every deploy (`--no-history`), so
-  re-rendered PNGs do not pile up in the repository's history. The commit
+  re-rendered pictures (WebP on the site) do not pile up in the repository's history. The commit
   message names the `main` commit and the run. A `.nojekyll` file is always
   included, so Pages serves the folder as built.
 - `concurrency: pages` with `cancel-in-progress: false`: deploys queue and
@@ -231,7 +231,9 @@ Runs `mkdocs build`, which generates the Styles pages from the manifests
 and a render folder ([Site pages](site-pages.md)). `renders` and `root` are
 passed as absolute `BLOCKRENDER_RENDERS` and `BLOCKRENDER_SITE_ROOT`.
 Without an `index.json` the pages still build, with a "not rendered yet"
-note. The MkDocs 2.0 notices are silenced with `DISABLE_MKDOCS_2_WARNING`
+note. The renders the pages show are converted from PNG to lossless WebP
+during the build, on every core of the runner (Site pages, S14); on the 4-core
+runner a full site's renders add about 9 minutes to the step, so the jobs that build the site (the deploy workflow's *Build site* and CI's docs build) have a 30-minute timeout. The MkDocs 2.0 notices are silenced with `DISABLE_MKDOCS_2_WARNING`
 and `NO_MKDOCS_2_WARNING`. Needs `setup-blockrender` with `docs: 'true'`.
 
 | Input | Default | Meaning |

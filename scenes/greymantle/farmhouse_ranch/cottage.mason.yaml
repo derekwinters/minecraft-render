@@ -138,7 +138,7 @@ buildings:
       deep: 2
       block: birch
       roofed: with dark oak
-      steep: yes
+      pitch: normal
       posts: 4
       railed: oak
     # D1_WIN_*: 2 rows; the back's at x 5 and 10 (the one at x 7, over the stairs, a block line);
@@ -159,7 +159,7 @@ buildings:
       shutters: oak at the front     # D1 trim: open oak shutters beside the front windows
       sills: oak slab at the sides and back
     # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
-    roof: {style: gable, block: dark oak, steep: no}
+    roof: {style: gable, block: dark oak, pitch: normal}
     dormers: 2 at the front, standing out   # D1_DORMERS: x 4..6 and 9..11, windows y 7..8
     # D1_CHIMNEY: a brick stack at (9, 9) through the back slope; the hearth in its foot
     chimney: {inside: yes, where: back right, block: bricks, hearth: yes, campfire: dark oak}

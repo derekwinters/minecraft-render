@@ -1906,7 +1906,7 @@ def _portal_hall(src, facts, got, line, theme, themed, name, site, title, fail):
 
 def given_by_theme(got, theme, looks, name, fail):
     """Give each part the file names no block for the theme's, and the
-    theme's marks (weathered, steep) where the file doesn't say, and say
+    theme's marks (weathered, its roof pitch) where the file doesn't say, and say
     which the theme gave -> {word: what the theme gave it, as written}."""
     themed = {word: looks[word][1] for word in ('corners',) if word in theme and not got.get(word, (None,))[0]}
     floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
@@ -1932,11 +1932,12 @@ def given_by_theme(got, theme, looks, name, fail):
     if roof and roof.deck_roof and roof.deck_roof_block is None:   # a roof on the deck: the theme's roof block
         roof.deck_roof_block = theme['roof']
         themed['roof'] = ', '.join(filter(None, (themed.get('roof'), f"{roof.deck_roof} of {looks['roof'][1]}")))
-    if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
-        slopes = roof.style not in ('flat', 'spire')     # a spire is steep already
-        roof.steep = bool(theme.get('steep')) and slopes
-        if 'steep' in theme and slopes:
-            themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['steep'][1])))
+    if roof and roof.pitch is None:                     # the theme's pitch, on a roof that can take it
+        pitch = theme.get('pitch', 'normal')
+        takes = roof.style in (('hip', 'gable') if pitch == 'low' else ('hip', 'gable', 'shed'))   # a spire is steep already
+        roof.pitch = pitch if takes else 'normal'
+        if 'pitch' in theme and takes:
+            themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['pitch'][1])))
     return themed
 
 

@@ -13,5 +13,5 @@ buildings:
     corners: stone bricks
     door: {wall: front, block: oak}
     windows: {per wall: 1, block: glass panes}
-    roof: {style: gable, block: deepslate tiles, steep: yes, crow-stepped: yes}
+    roof: {style: gable, block: deepslate tiles, pitch: steep, crow-stepped: yes}
     tower: the front corners, 3 wide, 6 tall, corbelled, spire

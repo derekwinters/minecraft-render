@@ -10,7 +10,7 @@ title = "Armory and smithy, textured walls"
 name = "armory_textured"
 
 [house]                        # the house's lines, said again
-roof = "gable, not steep, flush at the sides, full ridge, eaves on stone brick corbels"
+roof = "gable, pitch normal, flush at the sides, full ridge, eaves on stone brick corbels"
 plinth = "cobblestone, at the back and sides"
 buttresses = "2 high, at 2 and 6 from the front, on the sides"
 
@@ -20,4 +20,5 @@ rear = "armory_textured_iso_field"
 front = "armory_textured_elevation"
 plan_ground = "armory_textured_plan"
 cutaway_ground = "armory_textured_cutaway"
+cutaway_left = "armory_textured_cutaway_left"
 section = "armory_textured_section"
