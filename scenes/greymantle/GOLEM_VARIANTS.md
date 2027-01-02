@@ -748,3 +748,16 @@ through a hopper column into a copper chest.
 | Logging hut | 21 double chests, 2 golems; room 10 x 10 inside | 54 double chests, 7 golems; vault 16 x 16 (14 x 14 inside) | 7 (hut, front yard, log yard) |
 | Cottage, spruce and white pale oak | 15 double chests, 2 golems; room 8 x 10 inside | 45 double chests, 6 golems; vault 16 x 16 (14 x 14 inside) | 1 (kitchen, under the main stair) |
 | Old oak farmhouse, ranch concepts A/B/C | - | retired; left as they are | - |
+
+Later (Jan 2027, the greymantle vault rule): each of these vaults now has ONE copper chest,
+inside the iron door at the foot of a standard chest column, fed from behind, and one golem;
+a really busy vault, the stonemason (its furnace bank's turnaround), has 2 golems at the same
+copper chest so it isn't constantly full. The stonemason: 40 double chests, the furnace bank's line along the vault ceiling and down the ring
+into the left run's back column. The logging hut: 53 double chests, one deposit barrel by the
+front door straight down the vestibule wall into its front (acacia) column. The cottages: 44 double
+chests, the kitchen drop through the subfloor and down the spine's core into the spine's east
+middle column. The golem prefers the 10 double chests it walks to first, its golem bay, all in the two rows a
+vault starts with (the third row is a later expansion), each labelled with the building's main
+goods (the most common woods, the furnace bank's stone, the crops); after 10 misses it wanders
+and tries the others, so the third rows and the far runs still get sorted, only slower.
+The golem house studies above keep their 4 copper chests.

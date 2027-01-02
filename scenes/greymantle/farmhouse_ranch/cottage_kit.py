@@ -26,9 +26,10 @@ The settled requirements (USER, Dec 2026) and how they are met:
     that wraps round the vestibule: 45 labelled double chests (33 in columns 3 high along
     the four rings over a sunken strip, spacer pillars between columns, solid corner
     pillars; 12 on the stonemason's inner spine, 2 high both faces), frames on the diorite
-    band, 6 copper chests with a golem each (at most 9 double chests per golem), the
-    reference's drop from the kitchen (a deposit barrel under the main stair, a hopper
-    column into the crops' copper chest), the compost bay and the tool and feed store;
+    band, ONE copper chest and its golem (the vault rule: the foot of the spine's east
+    middle column, fed from behind), the reference's drop from the kitchen (a deposit
+    barrel under the main stair, a hopper line in the subfloor and down the spine's core
+    into the copper chest's back), the compost bay and the tool and feed store;
   * main level decorative and functional: kitchen run (sink, smoker, furnace, crafting
     table), the hearth in the existing chimney, a dining table with three chairs;
   * three beds upstairs in the half storey, under the dormers, reached by a straight
@@ -140,9 +141,9 @@ VAULT_STAIRS = GH.stairs_for_floor(VAULT)   # HOUSE STYLE: polished diorite stai
 # USER (Dec 2026): "I want the big stonemason basement everywhere": the cellar runs under
 # the WHOLE plot and is built like the stonemason vault (castlekit/forms/workshop_vault), by the
 # same builder (castlekit parts.storage_cellar): wall runs of double-chest columns 3 high over the
-# sunken strip, the stonemason's inner chest spine, a copper chest and golem per group of at most
-# 9 double chests, the reference's drop (a deposit barrel on the floor above, a hopper column into
-# the copper chest) where the floor above has room. The stair, the iron door and the house above
+# sunken strip, the stonemason's inner chest spine, ONE copper chest and golem (COPPER_COLUMN: the
+# vault rule), the reference's drop (a deposit barrel on the floor above, a hopper line into the
+# copper chest from behind) where the floor above has room. The stair, the iron door and the house above
 # are unchanged.
 CELLAR = (0, 15, 0, 15)      # USER ("the big stonemason basement everywhere"): the 1-thick ring on
                              # the plot EDGE (x, z 0..15), 14 x 14 inside, under the house, porch,
@@ -168,13 +169,25 @@ CORNERS = [(1, 1), (2, 1), (1, 2), (1, 13), (1, 14), (2, 14), (13, 14), (14, 14)
            (8, 1)]           # HOUSE STYLE: solid corner and end pillars (the stonemason's L-pillars)
 CROPS = ['wheat', 'carrot', 'potato', 'beetroot', 'wheat_seeds', 'beetroot_seeds',
          'pumpkin_seeds', 'sugar', 'paper']                      # PROPOSAL (unchanged program)
+# USER (golem reach, Jan 2027): a vault starts 2 high (a column's third row is a later expansion),
+# so the 10 double chests the golem walks to first, in those two rows, hold the crops, each
+# labelled: the spine's east face round the copper column, the back run's two near columns (walk
+# and sunk rows) and the spine's west face by the stair; after 10 misses the golem wanders and
+# tries the rest (the third rows, a second chest of the busiest crops; the far chests), sorted slower
+BACK_COLUMNS = [('sugar', 'wheat', 'paper'),                     # PROPOSAL: per column in cell
+                ('beetroot_seeds', 'potato', 'pumpkin_seeds'),   # order (x 4..5, 7..8, 10..11):
+                ('melon', 'carrot', 'hay_block')]                # (walk row, row over it, sunk row)
+SPINE_ITEMS = [None, None, None, None, 'pumpkin', None,         # PROPOSAL: the west face, then the
+               'potato', 'beetroot', None, 'wheat', 'wheat_seeds', 'carrot']   # east, column by
+                             # column along z (5..6, 8..9, 11..12), walk row then the row over it
+                             # (the east face's 8..9 walk row is the copper chest)
 ANIMAL = ['egg', 'feather', 'leather', 'wool_white', 'raw_meat', 'raw_chicken']   # PROPOSAL
 RUNS = [                     # PROPOSAL: wall runs (8-10 cells: 3 columns of 3 double chests, at
     # most 9 per golem); id, title, chest-row cells in order, chest facing, wall side, into the
     # room, copper chest, its facing, golem, frame icons in fill order (None: spare, unlabelled)
     dict(id='back', title='Crops and seeds (fed by the kitchen drop)', face='-z', wall='+z',
          into=(0, -1), run=[(x, 14) for x in range(3, 13)],     # back ring under the back yard
-         copper=(7, 10), copper_face='+z', golem=(7, 11), items=CROPS),
+         copper=(7, 10), copper_face='+z', golem=(7, 11), items=CROPS, col_items=BACK_COLUMNS),
     dict(id='east', title='Animal products', face='-x', wall='+x', into=(-1, 0),
          run=[(14, z) for z in range(12, 4, -1)],                # east ring (z 5..12)
          copper=(12, 5), copper_face='+x', golem=(12, 6), items=ANIMAL + [None] * 3),
@@ -183,7 +196,9 @@ RUNS = [                     # PROPOSAL: wall runs (8-10 cells: 3 columns of 3 d
          copper=(3, 7), copper_face='-x', golem=(3, 6), items=[None] * 9),
     dict(id='front', title='Spare (front ring)', face='+z', wall='-z', into=(0, 1),
          run=[(x, 1) for x in range(3, 8)],                      # front ring, under the porch steps
-         copper=(5, 3), copper_face='-z', golem=(6, 3), items=[None] * 6),
+         copper=(5, 3), copper_face='-z', golem=(6, 3), items=[None] * 6,
+         col_items=[(None, None, None), ('bone_meal', None, 'wheat')]),   # PROPOSAL: x 6..7 as far
+                             # as the bay's 10th (the golem's 7 steps): labelled so it is never empty
 ]
 SPINE = dict(along='z', span=(5, 12), mid=5, high=2,        # HOUSE STYLE (the stonemason's inner
              sides=[(4, '-x', '+x'), (6, '+x', '-x')])       # spine): a wall x 5, z 5..12, band on
@@ -202,6 +217,13 @@ DROPS = {'back': dict(top=0, item='wheat')}   # PROPOSAL: the reference's drop w
                              # Every other copper chest is under the porch, the house walls, the
                              # furniture or the approved yard: no drop (carry it down)
 BAYS = RUNS + SPINE_BAYS
+COPPER_COLUMN = dict(        # USER (vault rule): ONE copper chest per vault, inside the iron door,
+    cells=((6, 8), (6, 9)),  # at the foot of a standard chest column, fed from behind. PROPOSAL:
+    facing='+x',             # the spine's east-face middle column (x 6, z 8..9), its bottom row;
+    fed=(6, 9),              # the hoppers come down the spine's core behind it (x 5, z 9), fed
+    barrel=(7, 1, 10),       # from the kitchen's deposit barrel (the reference drop, DROPS) by a
+    line=((7, 0, 10), (7, -1, 10), (7, -1, 9), (5, -1, 9)),   # line in the subfloor (y -1)
+    item='wheat')            # None: a copper chest and golem per bay (BAYS)
 STRIP = ([(2, z) for z in range(2, 14)] + [(x, 13) for x in range(3, 14)] +    # HOUSE STYLE: the
          [(13, z) for z in range(5, 13)] + [(x, 2) for x in range(3, 8)])     # sunken strip, 1
                              # wide in front of each run (floor y -8, diorite)
@@ -399,7 +421,7 @@ def cellar_spec():
     room = {(x, z) for x in range(x0 + 1, x1) for z in range(z0 + 1, z1)} - set(VESTIBULE) - vest
     band_cells = [q for q in VESTIBULE if any((q[0] + a, q[1] + b) in room for a, b in INTO.values())]
     coppers = {}
-    for r in BAYS:
+    for r in ([] if COPPER_COLUMN else BAYS):
         d = DROPS.get(r['id'])
         coppers[r['id']] = dict(at=r['copper'], facing=r['copper_face'], golem=r['golem'],
                                 golem_facing=r['copper_face'], drop=bool(d), barrel=bool(d),
@@ -417,10 +439,12 @@ def cellar_spec():
         buttons=[((dx - 1, band, dz), '+x'),                   # room side, over the door
                  ((CELLAR_X, band, dz), '-z')],                # at the foot, on the wall past it
         runs=[dict(bay=r['id'], cells=r['run'], face=r['face'], wall=r['wall'], into=r['into'],
-                   items=r['items']) for r in RUNS],
+                   items=r['items'], **({'col_items': r['col_items']} if COPPER_COLUMN and r.get('col_items')
+                                        else {})) for r in RUNS],
         pillars=CORNERS, strip=set(STRIP), step_stairs=STEP_STAIRS,
-        spines=[dict(SPINE, bays=[b['id'] for b in SPINE_BAYS])], coppers=coppers,
-        lanterns=CELLAR_LAMPS + [VEST_LAMP], frames='labelled', roles=roles)
+        spines=[dict(SPINE, bays=[b['id'] for b in SPINE_BAYS], **({'items': SPINE_ITEMS} if COPPER_COLUMN else {}))],
+        coppers=coppers,
+        column=COPPER_COLUMN or None, lanterns=CELLAR_LAMPS + [VEST_LAMP], frames='labelled', roles=roles)
 
 
 def basement(c, I):
@@ -444,7 +468,7 @@ def basement(c, I):
     columns = out['columns']
     bays = []
     for r in BAYS:
-        cp = out['coppers'][r['id']]
+        cp = out['coppers'].get(r['id'], dict(drop=False, barrel=None))
         bays.append(dict(r, chests=[q for q in columns if q['bay'] == r['id']],
                          drop=cp['drop'], barrel=cp['barrel'],
                          items=[q['item'] for q in columns if q['bay'] == r['id']]))
@@ -475,7 +499,7 @@ def basement(c, I):
                 columns=columns, store=store, pillars=out['pillars'], strip=out['strip'],
                 low=LOW, spacers=[q for r in out['runs'] for q in r['spacers']],
                 spine=[q for s in out['spines'] for q in s['pillars']], coppers=out['coppers'],
-                tops=out['tops'], runs=out['runs'], spines=out['spines'])
+                copper=out['copper'], tops=out['tops'], runs=out['runs'], spines=out['spines'])
 
 
 # ---------------------------------------------------------------- the exterior zone (tests, docs)

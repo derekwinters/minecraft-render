@@ -37,7 +37,7 @@ class TestLayers(unittest.TestCase):
         self._identical('stable', 548)
 
     def test_stonemason_identical_to_vision(self):
-        self._identical('stonemason', 2290, 2178)
+        self._identical('stonemason', 2269, 2157)
 
     def test_ring_identical_to_vision(self):
         # pads 8132, curtain 5900, gatehouse in the ward 1112, seams 257, corners 610
@@ -58,7 +58,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 789, 1995, 548, 2178, 280, 23295)   # less the open plots the armory and the lava house replace and the Mason tall tower house and gate court
+        self._identical('ward', 789, 1995, 548, 2157, 280, 23274)   # less the open plots the armory and the lava house replace and the Mason tall tower house and gate court
 
     def test_module_export_unchanged(self):
         import contextlib
@@ -80,7 +80,7 @@ class TestLayers(unittest.TestCase):
         # layer stops at the curtain and the NE corner tower, and the stair opening down to
         # the vault stays open
         self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
-                                  ('stonemason', False): 2179})
+                                  ('stonemason', False): 2164})
 
     def test_stonemason_in_the_front_east_corner(self):
         # USER (Dec 2026): the stonemason moved to the front-east corner plot (3, 0), the

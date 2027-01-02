@@ -10,12 +10,13 @@ Vault (golem_house.u1_cellar, 'one room' model): a 1-thick perimeter ring
 round the whole plot, floor and ceiling slabs, a stair vestibule at the back
 left with an iron door and a button each side, one bay of double-chest
 columns per wall (3 high over a sunken strip, a full-block spacer between
-columns, L-pillars in the corners), an inner spine of chests, a copper chest
-and a golem per bay, and a hopper column from each bay's copper chest up to a
-deposit barrel in the workshop. Workshop (workshop_vault_kit.u_shell): walls
+columns, L-pillars in the corners), an inner spine of chests, and the one
+copper column (the greymantle vault rule): a double copper chest at the foot
+of the left run's back column, its golem in front, fed from behind by the
+furnace bank's line along the vault ceiling and down the ring. Workshop (workshop_vault_kit.u_shell): walls
 on the usable area, base band, accent quoins, a 2-wide door and windows, a
 steep slate gable along x with tie beams, a furnace bank (4 furnaces, hopper
-lines in the floor slab run to bay 1's column), the vestibule stair routed
+lines in the floor slab run to the copper column's line), the vestibule stair routed
 under the back wall, and the stonemason fit-out: two stonecutters, a
 crafting table and a 2-high stock barrel along the right wall, a work bench
 and stock barrels by the door.
@@ -70,30 +71,29 @@ def _strip(m, C, runs, pillars):
 def vault_spec(m, C):
     """The stonemason vault as a parts.storage_cellar spec (golem_house.u1_room, 'one
     room' model): vestibule at the back left, the stair along the back ring, one bay per
-    wall, the inner spine, a copper chest, golem and hopper column per bay."""
+    wall, the inner spine, the one copper column (its chest at the foot of the left
+    run's back column, fed from behind by the bank's line)."""
     r0, r1 = m['vault_ring']
     vw, vu0, vu1 = m['vest_wall']
     sv, su0, su1 = m['vest_stair']
     du = m['vest_door_x']
     band_up = m['band_up']
     runs, pillars = [], [tuple(q) for q in m['corners']] + [tuple(q) for q in m['ends']]
+    hold = m.get('vault_holding') or {}
     for bay, cells, face, wall, into in m['runs']:
         cells = [tuple(q) for q in cells]
         pillars += P.vault_columns(cells, m['spacer'])[1]
-        runs.append(dict(bay=bay, cells=cells, face=face, wall=wall, into=tuple(into)))
+        runs.append(dict(bay=bay, cells=cells, face=face, wall=wall, into=tuple(into),
+                         col_items=[tuple(c) for c in hold.get('runs', {}).get(str(bay), [])] or None))
     strip = _strip(m, C, [r['cells'] for r in runs], pillars) if m['chest_high'] == 3 else set()
     spines = []
     if m['inner_ring']:
         va, vm, vb = m['spine_z']
         spines.append(dict(along='x', span=tuple(m['spine_x']), mid=vm, high=m['inner_high'],
-                           sides=[(va, '-z', '+z'), (vb, '+z', '-z')]))
-    cu = {int(k): tuple(v) for k, v in m['copper_chest'].items()}
-    cf = {int(k): v for k, v in m['copper_facing'].items()}
-    gl = {int(k): tuple(v) for k, v in m['golem'].items()}
-    coppers = {b: dict(at=cu[b], facing=cf[b], golem=gl[b],
-                       golem_facing='-x' if gl[b][0] > 7 else '+x', drop=True,
-                       barrel=b != 1)     # bay 1's barrel stands in the workshop's wall corner
-               for b in (1, 2, 3, 4)}
+                           sides=[(va, '-z', '+z'), (vb, '+z', '-z')], items=hold.get('spine')))
+    cc = m['copper_column']                                       # the vault's one copper chest
+    column = dict(cells=cc['cells'], facing=cc['facing'], fed=cc.get('fed'), line=cc['line'],
+                  golems=cc.get('golems', 1))
     return dict(
         ring=(r0, r1, r0, r1), chest_high=m['chest_high'], spacer=m['spacer'],
         band_up=band_up, cornice_up=m['cornice_up'],
@@ -105,8 +105,8 @@ def vault_spec(m, C):
                  ((du, C + 1, sv), '-x')],                        # vestibule, on the ring wall
         runs=runs, pillars=pillars, strip=strip,
         step_stairs=[(tuple(q), f) for q, f in m['step_stairs']] if m['chest_high'] == 3 else [],
-        spines=spines, coppers=coppers, lanterns=[tuple(q) for q in m['vault_lanterns']],
-        frames='open')
+        spines=spines, coppers={}, column=column, lanterns=[tuple(q) for q in m['vault_lanterns']],
+        frames='labelled' if hold else 'open')
 
 
 def _vault_room(c, m, p, C):

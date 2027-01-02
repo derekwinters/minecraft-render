@@ -101,10 +101,37 @@ class Stonemason(unittest.TestCase):
             self.assertIn(self.w.get(15, y, 7).name, ring)
         self.assertEqual(self.w.get(0, -4, 7).name, 'polished_diorite')              # the cornice 3 up from the walk
 
-    def test_a_copper_chest_and_golem_in_each_run(self):
-        self.assertEqual(len(self.names('copper_chest')), 4)
-        self.assertEqual(len(self.names('copper_golem')), 4)
-        self.assertEqual(len(self.names('chest')), 82)
+    def test_one_copper_column(self):
+        self.assertEqual(len(self.names('copper_chest')), 2)      # one double, at the foot of a chest column
+        self.assertEqual(len(self.names('copper_golem')), 2)      # a busy vault: 2 golems, one copper chest
+        self.assertEqual(len(self.names('chest')), 80)
+        self.assertEqual(self.w.get(1, -7, 10).name, 'copper_chest')   # the left run's back column, its sunk row
+        self.assertEqual(self.w.get(1, -6, 10).name, 'chest')           # its chests over it stay
+        h = self.w.get(0, -7, 10)                                       # in the ring behind it
+        self.assertEqual((h.name, h.props['facing']), ('hopper', '+x'))
+        self.assertEqual(self.w.get(2, -1, 13).name, 'hopper')          # the furnace bank's hand-over feeds it
+        self.assertEqual(self.w.get(2, -2, 11).name, 'hopper')          # along the vault's ceiling
+        self.assertEqual(self.w.get(2, -7, 10).name, 'copper_golem')    # inside the iron door (1, 13)
+        self.assertEqual(self.w.get(2, -7, 9).name, 'copper_golem')     # the second, before the chest's other cell
+
+    def test_the_golem_bay_holds_the_stone_goods(self):
+        # the 10 double chests the golem walks to first, in the two rows a vault starts with
+        # (the third row is a later expansion), hold the stone
+        # goods, the furnace bank's output first, each in a labelled item frame
+        from blockrender.mason.copper_column import golem_bay, later_row
+        frames = {p: b.props for p, b in self.w.items() if b.name == 'item_frame' and p[1] < -1}
+        self.assertEqual(len(frames), 40)
+        self.assertTrue(all('wall' in f and 'open' not in f for f in frames.values()))
+        bay = golem_bay(self.w, (2, -7, 10))
+        self.assertEqual(bay[0], (1, -6, 10))                       # over the copper chest: stone
+        self.assertTrue(all(y < -5 or x in (5, 6, 8, 9) for x, y, z in bay))   # a wall run's third row never
+        self.assertFalse(any(later_row(self.w, p) for p in bay))
+        self.assertEqual(frames[(1, -4, 9)]['item'], 'stone')       # its frame on the band
+        self.assertEqual(frames[(2, -7, 6)]['item'], 'cobblestone')  # a sunk row's frame, in the strip
+        items = {frames[q]['item'] for q in frames}
+        for good in ('stone', 'smooth_stone', 'cobblestone', 'stone_bricks', 'deepslate',
+                     'cobbled_deepslate', 'andesite', 'diorite', 'granite', 'polished_deepslate'):
+            self.assertIn(good, items)
 
     def test_the_furnace_bank(self):
         self.assertEqual(len(self.names('furnace')), 4)
@@ -114,16 +141,26 @@ class Stonemason(unittest.TestCase):
         for z in (12, 13):                              # the vestibule stair comes up under the back wall
             self.assertIsNone(self.w.get(7, -1, z))
 
+    def _text(self):
+        with open(os.path.join(STYLE, 'stonemason', 'stonemason.mason.yaml')) as f:
+            return f.read()
+
     def test_every_run_needs_its_copper_chest(self):
         from blockrender.mason import compile_text
         from blockrender.mason.reading import MasonError
-        with open(os.path.join(STYLE, 'stonemason', 'stonemason.mason.yaml')) as f:
-            text = f.read()
-        cut = text.replace('      - {at: 10 12, facing: front, golem at: 10 11}\n', '')
-        self.assertNotEqual(cut, text)
+        text = self._text()
+        a, b = text.index('    copper column:\n'), text.index("    # the stonemason's fit-out")
+        cut = text[:a] + ('    copper chest:\n      - {at: 2 13, facing: front, golem at: 3 12}\n'
+                          '      - {at: 6 3, facing: back, golem at: 6 4}\n') + text[b:]
         with self.assertRaisesRegex(MasonError, 'a copper chest for each chest run'):
             compile_text(cut, 'stonemason.mason.yaml', os.path.join(STYLE, 'stonemason'))
 
+    def test_the_copper_column_takes_the_furnace_bank(self):
+        from blockrender.mason import compile_text
+        from blockrender.mason.reading import MasonError
+        cut = self._text().replace('line: [2 -1 13, 2 -2 13,', 'line: [2 -2 13,')
+        with self.assertRaisesRegex(MasonError, 'the furnace bank hands over to'):
+            compile_text(cut, 'stonemason.mason.yaml', os.path.join(STYLE, 'stonemason'))
 
 if __name__ == '__main__':
     unittest.main()

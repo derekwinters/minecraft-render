@@ -17,14 +17,16 @@ note = """
 The stonemason on its plot of ward 1, plot (3, 0), chunk 168, -14 (X 2688..2703, Z -224..-209),
 with its plot's gravel lanes; the curtain's columns on the north and east are left out. The
 door faces north onto the lane along the front curtain. Y is world Y: walking level Y 93, the pad
-Y 92, the vault's walk Y 87. Paste at the corner below, rotation none. The copper golems are
-entities in the game: place one by each copper chest by hand if a paste leaves them out."""
+Y 92, the vault's walk Y 87. Paste at the corner below, rotation none. The 2 copper golems (a busy
+vault: 2 golems, one copper chest) are entities in the game: place them by the copper chest by hand if a paste leaves them out."""
 
 [files]                        # the pictures' file names on the module page
 iso = "stonemason_spec_iso"
 iso_back = "stonemason_spec_iso_back"
 vault = "stonemason_spec_vault"
 front = "stonemason_spec_front"
+plan_copper = "stonemason_spec_plan_copper"
+plan_bay = "stonemason_spec_plan_bay"
 
 [cuts.iso]
 labels = false                 # only the labels below
@@ -53,6 +55,33 @@ camera = "ortho front"
 clip = {y = [-1, ""]}
 scale = 44
 title = "front elevation, the door side (north, facing the front curtain)"
+
+[cuts.plan_copper]
+labels = false
+camera = "iso front-right"
+clip = {x = [0, 2], z = [1, ""], y = ["", -2]}   # a slice along the left wall, cut at the ceiling row: the line in it, the left run, the iron door
+scale = 56
+title = "the copper column: the furnace bank and the deposit barrel feed one hopper line along the vault ceiling into the one copper chest, 2 golems at it (a busy vault)"
+
+[cuts.plan_bay]
+labels = false
+camera = "ortho top"
+clip = {y = ["", -5]}          # the vault cut at its top chest row
+scale = 56
+title = "the golem bay (vault plan): the chests the 2 golems sort into, the stone goods, the furnace bank's first"
+marks = [
+  { at = [1.5, -4, 10.0], text = "1", colour = [196, 140, 20] },
+  { at = [1.5, -4, 6.5], text = "2", colour = [196, 140, 20] },
+  { at = [1.5, -4, 7.5], text = "3", colour = [196, 140, 20] },
+  { at = [5.5, -4, 8.5], text = "4", colour = [196, 140, 20] },
+  { at = [6.5, -4, 8.5], text = "5", colour = [196, 140, 20] },
+  { at = [5.5, -4, 6.5], text = "6", colour = [196, 140, 20] },
+  { at = [6.5, -4, 6.5], text = "7", colour = [196, 140, 20] },
+  { at = [1.5, -4, 3.5], text = "8", colour = [196, 140, 20] },
+  { at = [1.5, -4, 4.5], text = "9", colour = [196, 140, 20] },
+  { at = [9.0, -4, 8.5], text = "10", colour = [196, 140, 20] },
+]
+note = """Numbered nearest first, the golem bay: the 10 double chests the golems walk to first (2 golems at the one copper chest: a busy vault), all in the two rows a vault starts with: 1 Stone (furn.), 2 Cobblestone, 3 Smooth Stone, 4 Stone Bricks, 5 Granite, 6 Andesite, 7 Diorite, 8 Cobbled Deepslate, 9 Deepslate (furn.), 10 Polished Deepslate. The third rows are a later expansion. After 10 misses a golem wanders and tries the others, so the later and farther chests still get sorted, only slower, or by hand."""
 
 # labels (the file's frame: x and z from the plot's front-left corner, y from the walking level)
 [[labels]]
@@ -92,8 +121,8 @@ side = "right"
 views = ["vault"]
 
 [[labels]]
-text = "Copper chest: fed by a hopper column from the deposit barrel"
-at = [6.5, -5, 3.5]
+text = "Left run, behind this wall: the one copper chest at its back column's foot, its 2 golems in front"
+at = [1, -5, 9.5]
 side = "right"
 views = ["vault"]
 
@@ -103,8 +132,45 @@ at = [7.5, -3.5, 7.5]
 side = "left"
 views = ["vault"]
 
+
 [[labels]]
-text = "Copper golem: one by each copper chest"
-at = [12, -5, 6.5]
+text = "From the furnace bank and the deposit barrel (the hand-over over it): down at x 2, z 13"
+at = [2.5, -1, 13.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper line: along the vault ceiling (y -2) from z 13 to z 10"
+at = [2.5, -1, 11.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Then x 1, x 0 and down the ring behind the column, into the chest's back"
+at = [0.5, -1, 10.5]
 side = "left"
-views = ["vault"]
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper chest: the foot of the left run's back column (x 1, z 9..10)"
+at = [1.5, -6.5, 9.5]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "2 golems, one copper chest: a busy vault, both on the strip in front of it"
+at = [2.5, -6.2, 10]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Iron door: the vault's one way in, the golem stays inside"
+at = [1.5, -5, 13]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "2 golems, one copper chest: a busy vault, both on the strip"
+at = [2.5, -5, 9.5]
+side = "right"
+views = ["plan_bay"]

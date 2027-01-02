@@ -5,8 +5,8 @@
 # gable on dark oak tie beams, a furnace bank feeding the vault and the
 # stonemason's fit-out (stonecutters, a crafting table, barrels). The
 # vault: chest columns 3 high round the walls and a spine of double chests,
-# a copper chest with its golem in each run fed by a hopper column, an iron
-# door from the stair vestibule. Sources: the stonemason's fit-out and its
+# one copper chest with its golem at the foot of a chest column, fed from
+# behind by the furnace bank's line, an iron door from the stair vestibule. Sources: the stonemason's fit-out and its
 # front-east corner plot (stated by the user); every size from the ward's
 # workshop design (styles/greymantle.json). The plot's frame, y 0 the
 # walking level; places counted from the plot's front-left corner.
@@ -32,7 +32,7 @@ buildings:
     furnace bank:
       furnaces: {count: 4, at: 4, from: 8}
       fuel: 3
-      hand-over: 3 13                # a line of hoppers in the floor slab to bay 1's copper chest
+      hand-over: 3 13                # a line of hoppers in the floor slab to the copper column's line
       deposit barrel: 3 12
     golem vault:
       chests: 3
@@ -40,25 +40,39 @@ buildings:
       band: 2
       cornice: 3
       under the house: {from: 1 2, to: 14 15}
-      left run: {from: 3, to: 10}
-      front run: {from: 3, to: 12}
-      right run: {from: 3, to: 12}
-      back run: {from: 8, to: 12}
+      # each column's chests bottom up (the sunk row, the walk, the row over it), the columns in
+      # cell order; the vault starts 2 high (the third row is a later expansion, a second chest
+      # of the busiest stones); the golem prefers the 10 nearest in the two starting rows: the
+      # furnace bank's stone, smooth stone and deepslate, the cobblestone and cobbled deepslate
+      # it smelts, stone bricks, andesite, diorite, granite and polished deepslate; after 10
+      # misses it wanders and tries the rest, later or further, sorted slowly
+      left run: {from: 3, to: 10, holding: [cobbled deepslate, deepslate, deepslate, cobblestone, smooth stone, cobblestone, spare, stone, stone]}
+      front run: {from: 3, to: 12, holding: [spare, mossy stone bricks, chiseled stone bricks, spare, cobbled deepslate, tuff bricks, spare, spare, spare]}
+      right run: {from: 3, to: 12, holding: [spare, andesite, diorite, spare, granite, stone, spare, spare, spare]}
+      back run: {from: 8, to: 12, holding: [spare, spare, smooth stone, spare, spare, spare]}
       corner posts: [1 1, 2 1, 1 2, 13 1, 14 1, 14 2, 13 14, 14 14, 14 13]
       end posts: [1 11, 7 14]
       steps: [2 11 facing back, 7 13 facing front]
       strip: {from: 2, to: 13}
       spine: {across: 7, from: 5, to: 10, high: 2}
+      spine front holding: [andesite, diorite, polished andesite, stone brick slab]
+      spine back holding: [stone bricks, granite, polished deepslate, deepslate bricks]
       # the stair from the workshop: down the right wall, turning under the back wall
       vestibule wall: {at: 13, from: 1, to: 6}
       vestibule stair: {at: 14, from: 2, to: 6, turning: 7}
       iron door: 1
       lanterns: [4 4, 11 4, 4 10, 11 11]
-    copper chest:
-      - {at: 2 13, facing: front, golem at: 3 12}
-      - {at: 6 3, facing: back, golem at: 6 4}
-      - {at: 12 6, facing: left, golem at: 11 6}
-      - {at: 10 12, facing: front, golem at: 10 11}
+    # the one copper chest (the greymantle vault rule): the foot of the left
+    # run's back column (x 1, z 9..10), inside the iron door; the furnace
+    # bank's line and the deposit barrel hand over to 2 -1 13 as before, then
+    # the hoppers drop into the vault's ceiling, run along it to the ring and
+    # come down the ring behind the column into the chest's back
+    copper column:
+      at: 1 9 and 1 10
+      facing: right
+      fed at: 1 10
+      line: [2 -1 13, 2 -2 13, 2 -2 10, 0 -2 10]
+      golems: 2                      # USER: a busy vault (the furnace bank's turnaround) gets a second golem at the same chest
     # the stonemason's fit-out, counted from the inside of the workshop's front-left corner (x 3, z 3)
     furniture:
       - {thing: barrels, left: 8, front: 0, long: 2}

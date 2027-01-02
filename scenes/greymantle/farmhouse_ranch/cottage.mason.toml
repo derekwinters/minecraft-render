@@ -20,6 +20,8 @@ cutaway_storey2 = "cottage_kit_base_cutaway_upper"
 cutaway_vault = "cottage_kit_base_cutaway_vault"
 section_stairs = "cottage_kit_base_section_stairs"
 section_upstairs = "cottage_kit_base_section_upstairs"
+plan_copper = "cottage_kit_base_plan_copper"
+plan_bay = "cottage_kit_base_plan_bay"
 
 # PLOT (3, 2) of ward 1, chunk 168, -12; walking level Y 93 (the ward's), the door facing north
 [placement]
@@ -48,6 +50,71 @@ camera = "ortho front"
 clip = {z = [10, 10]}
 title = "section along the main stair (z 10)"
 
+# the golem bay: the vault plan cut at its top chest row, the chests the golem sorts into numbered
+[cuts.plan_bay]
+camera = "ortho top"
+clip = {y = ["", -5]}
+labels = false
+scale = 56
+title = "the golem bay (vault plan): the crops round the copper column, the rest later or further"
+marks = [
+  { at = [6.5, -4, 9.0], text = "1", colour = [196, 140, 20] },
+  { at = [6.5, -4, 11.5], text = "2", colour = [196, 140, 20] },
+  { at = [6.5, -4, 12.5], text = "3", colour = [196, 140, 20] },
+  { at = [6.5, -4, 5.5], text = "4", colour = [196, 140, 20] },
+  { at = [6.5, -4, 6.5], text = "5", colour = [196, 140, 20] },
+  { at = [8.5, -4, 14.5], text = "6", colour = [196, 140, 20] },
+  { at = [7.5, -4, 14.5], text = "7", colour = [196, 140, 20] },
+  { at = [5.5, -4, 14.5], text = "8", colour = [196, 140, 20] },
+  { at = [4.5, -4, 14.5], text = "9", colour = [196, 140, 20] },
+  { at = [4.5, -4, 12.0], text = "10", colour = [196, 140, 20] },
+]
+note = """Numbered nearest first, the golem bay: the 10 double chests the golem walks to first, all in the two rows a vault starts with: 1 wheat, 2 wheat seeds, 3 carrot, 4 potato, 5 beetroot, 6 beetroot seeds, 7 pumpkin seeds, 8 sugar, 9 paper, 10 pumpkin. As near as the 10th, also labelled: melon and hay bales (back run), bone meal and wheat (front run). The third rows are a later expansion. After 10 misses the golem wanders and tries the others, so the later and farther chests still get sorted, only slower, or by hand."""
+
+# the copper column: cut at z 9 through the line, the spine's core, the copper chest and its golem
+[cuts.plan_copper]
+camera = "iso back-right"
+clip = {x = ["", 9], z = ["", 9], y = ["", -1]}
+title = "the copper column: the kitchen drop's hoppers along the subfloor and down the spine's core into the one copper chest (cut at z 9 and through the vestibule wall, x 9)"
+labels = false
+scale = 48
+
+[[labels]]
+text = "From the kitchen's deposit barrel over it, beside the crafting table: down into the subfloor"
+at = [7.5, 0, 9.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper line: in the subfloor (y -1), to the spine's core"
+at = [6.5, 0, 9.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Down the spine's core (x 5) behind the column, into the chest's back"
+at = [5.5, -3.5, 10]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper chest: the foot of the spine's east middle column"
+at = [6.5, -5.5, 10]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper golem: in front of it, in the room"
+at = [7.5, -5.5, 9.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Iron door: the one way in (x 9, z 3), the golem stays inside"
+at = [10, -5, 3.5]
+side = "right"
+views = ["plan_copper"]
+
 # the vault's plan: the whole plot (the vault is under all of it), cut at y -4; site frame (the house's corner x 4, z 6)
 [cuts.plan_cellar]
 camera = "ortho top"
@@ -63,8 +130,8 @@ side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
-text = "Copper golems: sorting into copper chests"
-at = [7.5, -5, 6.5]
+text = "Copper chest: the one, at the foot of the spine's east middle column"
+at = [6.5, -4, 9.4]
 side = "left"
 views = ["plan_cellar"]
 
@@ -95,8 +162,8 @@ side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
-text = "Copper golems: sorting into copper chests"
-at = [7.5, -5, 6.5]
+text = "Spine core: the copper line's hoppers down into the one copper chest (east face, out of sight)"
+at = [5.5, -2, 9.5]
 side = "left"
 views = ["cutaway_cellar"]
 

@@ -339,7 +339,7 @@ from the ward, so nothing else changes.
 | building | spec | form | identity check (`check_identity.py --building ...`) |
 |---|---|---|---|
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
-| stonemason | `buildings/stonemason.json` | workshop / `vault_workshop` | 2,290 blocks alone (2,241 exported), against `vision.workshop_module(key='stone')` (`vision_modules.workshop12` on `workshop_vault_kit` and `golem_house.u1_cellar`); `.nbt` and `.obj` byte-identical, and equal to the files written earlier by `module_export.py` (`compare_export.py`) |
+| stonemason | `buildings/stonemason.json` | workshop / `vault_workshop` | 2,268 blocks alone (2,226 exported), against `vision.workshop_module(key='stone')` (`vision_modules.workshop12` on `workshop_vault_kit` and `golem_house.u1_cellar`); `.nbt` and `.obj` byte-identical, and equal to the files written earlier by `module_export.py` (`compare_export.py`) |
 | stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
 | curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (on `wards/v10_vision.json`: no variant, the plain wall; the texture variants, including ward 1's `railed`, are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |

@@ -5,8 +5,9 @@
 # shed roof, and a brick chimney through the back slope. Inside: the
 # kitchen, hearth and dining room on the main floor, three beds upstairs;
 # under the whole plot a stonemason's vault: double chests 3 high along the
-# walls and a spine of chests, copper golems sorting into copper chests,
-# behind one iron door at the foot of the cellar stair. The theme gives
+# walls and a spine of chests, one copper golem at the copper chest in a
+# spine column fed from the kitchen (the rest sorted slower), behind one
+# iron door at the foot of the cellar stair. The theme gives
 # the door and window blocks. Sources: each number is the design's
 # (exterior design 1, D1_*); the plot's frame, the yard's walking level at
 # y 0, the main floor one step up.
@@ -35,18 +36,24 @@ things:
 vault: 6 deep
 chest walls:
   - left 4 to 11
-  - back 4 to 11, frames holding potato, beetroot, wheat, carrot, wheat seeds, beetroot seeds, strip frames holding sugar, pumpkin seeds, paper
+  - back 4 to 11, frames holding sugar, wheat, beetroot seeds, potato, melon, carrot, strip frames holding paper, pumpkin seeds, hay block
   - right 5 to 12, frames holding feather, egg, wool white, leather, raw chicken, raw meat
-  - front 3 to 8
-chest spine: 5 from left, 5 to 12 from front
+  - front 3 to 8, frames holding spare, spare, spare, bone meal, strip frames holding spare, wheat
+chest spine: 5 from left, 5 to 12 from front, right frames holding potato, beetroot, spare, wheat, wheat seeds, carrot, left frames holding spare, spare, spare, spare, pumpkin
 vault stair: 10 from left, 4 to 10 from front, door on the left
+# ONE copper chest (the greymantle vault rule), at the foot of a chest column inside the iron door:
+# the spine's east-face column by the old drop (z 8..9), fed from behind through the spine's core
+# (x 5) from the kitchen's deposit barrel (7, 1, 10: beside the crafting table, under the stair),
+# its line under the main floor (y -1). The vault starts 2 high (the third row is a later expansion):
+# the 10 double chests the golem walks to first, in those two rows, hold the crops, each in its frame:
+# the spine's east face round the copper chest (wheat; wheat seeds, carrot; potato, beetroot), the
+# back run's near columns (beetroot seeds, pumpkin seeds; sugar, paper) and the spine's west face by
+# the stair (pumpkin); as near as the 10th, melon and hay bales (back run), bone meal and wheat
+# (front run). Each frame over a column: its chest on the walk under the cell over the strip's
+# frame, the row over it under the other; on the spine the first cell along it the walk's. After
+# 10 misses the golem wanders and tries the rest: later or further, sorted slowly (PROPOSAL)
 sorting:
-  - 3 3 facing back
-  - 5 3 facing front, golem on the left
-  - 3 7 facing left, golem on the left
-  - 8 6 facing left
-  - 12 5 facing right, golem on the left
-  - 7 10 facing back, fed from above
+  - column at 6 8 and 6 9, facing right, fed at 6 9, barrel at 7 1 10, line 7 0 10 then 7 -1 10 then 7 -1 9 then 5 -1 9
 vault lanterns: 3 8, 5 4, 7 7, 9 12, 12 3, 12 9
 
 # one-off blocks no word says, x y z from the house's front-left corner (the plot's 4 6), the main

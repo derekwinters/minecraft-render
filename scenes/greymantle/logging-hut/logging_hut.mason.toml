@@ -35,6 +35,7 @@ cutaway_vault = "logging_hut_cutaway_vault"
 section = "logging_hut_section"
 section_stair = "logging_hut_section_stair"
 section_chests = "logging_hut_section_chests"
+plan_copper = "logging_hut_plan_copper"
 
 # the views (the file's frame: x and z from the plot's front-left corner, y from the walking level)
 [cuts.iso]
@@ -67,7 +68,7 @@ labels = false
 camera = "ortho top"
 clip = {y = ["", -5]}          # the cellar's walls cut 2 high
 scale = 60
-title = "cellar plan, the lumber store under the whole plot (floor Y 87): 54 double chests, 7 copper golems"
+title = "cellar plan, the lumber store under the whole plot (floor Y 87): 53 double chests, one copper chest and its golem"
 
 [cuts.cutaway]
 labels = false
@@ -123,7 +124,27 @@ labels = false
 camera = "ortho front"
 clip = {z = [13, 15], y = [-9, -1], x = [1, 14]}   # the north chest run
 scale = 72
-title = "the north chest run in the cellar, seen from the south: a column of 3 double chests per wood"
+title = "the north chest run in the cellar, seen from the south: a column of double chests per wood, the third row added later"
+
+[cuts.plan_copper]
+labels = false
+camera = "ortho top"
+clip = {y = ["", -5]}          # the cellar's walls cut 2 high, as the cellar plan
+scale = 60
+title = "the copper column (cellar plan, floor Y 87): the deposit barrel over the vestibule wall by the front door, its hoppers straight down into the one copper chest"
+marks = [
+  { at = [10.5, -4, 5.5], text = "1", colour = [196, 140, 20] },
+  { at = [10.5, -4, 8.5], text = "2", colour = [196, 140, 20] },
+  { at = [10.5, -4, 9.5], text = "3", colour = [196, 140, 20] },
+  { at = [6.5, -4, 4.5], text = "4", colour = [196, 140, 20] },
+  { at = [6.5, -4, 7.5], text = "5", colour = [196, 140, 20] },
+  { at = [6.5, -4, 5.5], text = "6", colour = [196, 140, 20] },
+  { at = [6.5, -4, 8.5], text = "7", colour = [196, 140, 20] },
+  { at = [9.5, -4, 1.5], text = "8", colour = [196, 140, 20] },
+  { at = [10.5, -4, 1.5], text = "9", colour = [196, 140, 20] },
+  { at = [10.5, -4, 11.5], text = "10", colour = [196, 140, 20] },
+]
+note = """The golem bay, numbered nearest first: the 10 double chests the golem walks to first, all in the two rows a vault starts with: 1 acacia log, 2 birch planks, 3 birch log, 4 oak log, 5 spruce log, 6 oak planks, 7 spruce planks, 8 dark oak planks, 9 dark oak log, 10 jungle planks (jungle log, as near, is labelled too). The third rows (stripped logs) are a later expansion. After 10 misses the golem wanders and tries the others, so the later and farther chests still get sorted, only slower, or by hand."""
 
 [[labels]]
 text = "Front door: dark oak under a stripped spruce lintel"
@@ -294,32 +315,32 @@ side = "left"
 views = ["plan", "cutaway_b"]
 
 [[labels]]
-text = "Deposit barrels: hoppers down to the copper chests in the cellar"
-at = [3.5, 1, 12.5]
-side = "left"
+text = "Deposit barrel: by the front door, hoppers straight down to the copper chest"
+at = [11.5, 1, 6.5]
+side = "right"
 views = ["plan"]
 
 [[labels]]
-text = "North ring: oak, spruce, birch (a column each: logs, planks, stripped)"
+text = "North ring: cherry and two spare columns"
 at = [6, -5, 14.5]
 side = "left"
 views = ["plan_basement"]
 
 [[labels]]
-text = "Vestibule wall: jungle, acacia, dark oak"
+text = "Vestibule wall: jungle, birch, acacia (birch and acacia in the golem's bay)"
 at = [10.5, -5, 9]
 side = "right"
 views = ["plan_basement"]
 
 [[labels]]
-text = "East ring: cherry and two spare columns"
+text = "East ring: three spare columns"
 at = [1.5, -5, 8]
 side = "left"
 views = ["plan_basement"]
 
 [[labels]]
-text = "South ring: three spare columns"
-at = [7, -5, 1.5]
+text = "South ring: dark oak (planks and logs in the bay) and two spare columns"
+at = [9.5, -5, 1.5]
 side = "right"
 views = ["plan_basement"]
 
@@ -354,45 +375,15 @@ side = "right"
 views = ["plan_basement"]
 
 [[labels]]
-text = "Copper chest N: north ring (9), its barrel in the hut"
-at = [7.5, -5, 12.5]
+text = "Copper chest: under the acacia column's two chests, fed from behind"
+at = [10.5, -5, 6.2]
 side = "right"
 views = ["plan_basement"]
 
 [[labels]]
-text = "Copper chest P: spine, west face (6), its barrel in the hut"
-at = [7.5, -5, 11.5]
+text = "Copper golem: on the strip, inside the iron door"
+at = [9.5, -6, 6.5]
 side = "right"
-views = ["plan_basement"]
-
-[[labels]]
-text = "Copper chest V: vestibule wall (9), its barrel in the hut"
-at = [7.5, -5, 7.5]
-side = "right"
-views = ["plan_basement"]
-
-[[labels]]
-text = "Copper chest W: annex (6), its barrel in the front yard"
-at = [12.5, -5, 4.5]
-side = "right"
-views = ["plan_basement"]
-
-[[labels]]
-text = "Copper chest S: south ring (9), its barrel in the front yard"
-at = [8.5, -5, 3.5]
-side = "right"
-views = ["plan_basement"]
-
-[[labels]]
-text = "Copper chest Q: spine, east face (6), its barrel in the log yard"
-at = [4.5, -5, 3.5]
-side = "left"
-views = ["plan_basement"]
-
-[[labels]]
-text = "Copper chest E: east ring (9), its barrel in the log yard"
-at = [3.5, -5, 12.5]
-side = "left"
 views = ["plan_basement"]
 
 [[labels]]
@@ -444,37 +435,31 @@ side = "right"
 views = ["cutaway_b"]
 
 [[labels]]
-text = "Oak column: three double chests"
+text = "Cherry column: planks, logs, stripped logs in the third row"
 at = [9, -4, 14.5]
 side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
-text = "Spruce column: three double chests"
+text = "Two spare columns: empty, for later woods"
 at = [6, -4, 14.5]
 side = "left"
 views = ["cutaway_basement"]
 
 [[labels]]
-text = "Birch column: three double chests"
-at = [3, -4, 14.5]
-side = "left"
-views = ["cutaway_basement"]
-
-[[labels]]
-text = "Jungle column: three double chests"
+text = "Jungle column: planks, logs, stripped logs in the third row"
 at = [10.5, -4, 12]
 side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
-text = "Acacia column: three double chests"
+text = "Birch column: planks and logs in the golem bay"
 at = [10.5, -4, 9]
 side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
-text = "Dark oak column: three double chests"
+text = "Acacia column: two double chests over the copper chest"
 at = [10.5, -4, 6]
 side = "right"
 views = ["cutaway_basement"]
@@ -498,16 +483,16 @@ side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
-text = "Hopper columns: from the deposit barrels into the copper chests"
-at = [7.5, -3.5, 12.5]
-side = "left"
-views = ["cutaway_basement"]
+text = "Copper chest: at the acacia column's foot, its hoppers in the vestibule wall behind"
+at = [10.5, -6.5, 5.5]
+side = "right"
+views = ["cutaway_basement_b"]
 
 [[labels]]
-text = "Copper golem: at its copper chest"
-at = [8.5, -5.2, 7.5]
+text = "Copper golem: on the strip in front of it"
+at = [9.5, -6.2, 6.5]
 side = "right"
-views = ["cutaway_basement"]
+views = ["cutaway_basement_b"]
 
 [[labels]]
 text = "Annex: the tool chest and two spare columns"
@@ -522,7 +507,7 @@ side = "right"
 views = ["cutaway_basement"]
 
 [[labels]]
-text = "South ring: three spare columns, three high"
+text = "South ring: dark oak and two spare columns, three high"
 at = [7.5, -4, 1.5]
 side = "right"
 views = ["cutaway_basement_b"]
@@ -546,25 +531,13 @@ side = "left"
 views = ["cutaway_basement_b"]
 
 [[labels]]
-text = "Copper chest Q: spine, east face (6), its barrel in the log yard"
-at = [4.5, -5.2, 3.5]
-side = "left"
-views = ["cutaway_basement_b"]
-
-[[labels]]
-text = "Copper chest E: east ring (9), its barrel in the log yard"
-at = [3.5, -5.2, 12.5]
-side = "left"
-views = ["cutaway_basement_b"]
-
-[[labels]]
-text = "Vestibule wall: jungle, acacia, dark oak columns"
+text = "Vestibule wall: jungle, birch, acacia columns"
 at = [10.5, -4, 9.5]
 side = "right"
 views = ["cutaway_basement_b"]
 
 [[labels]]
-text = "Cellar: under the whole plot with fifty-four double chests and seven golems"
+text = "Cellar: under the whole plot with fifty-three double chests and one golem"
 at = [0.5, -5, 8.5]
 side = "right"
 views = ["cutaway_vault"]
@@ -576,7 +549,7 @@ side = "right"
 views = ["cutaway_vault"]
 
 [[labels]]
-text = "Vestibule wall: dark oak and acacia columns"
+text = "Vestibule wall: birch and jungle columns"
 at = [10.5, -4.5, 8.5]
 side = "left"
 views = ["cutaway_vault"]
@@ -642,20 +615,14 @@ side = "left"
 views = ["section_stair"]
 
 [[labels]]
-text = "Oak: logs, planks, stripped logs"
+text = "Cherry: planks in the strip, logs, stripped logs in the third row (later)"
 at = [9, -3.5, 14]
 side = "left"
 views = ["section_chests"]
 
 [[labels]]
-text = "Spruce: logs, planks, stripped logs"
+text = "Two spare columns: empty, for later woods"
 at = [5.5, -3.5, 14]
-side = "right"
-views = ["section_chests"]
-
-[[labels]]
-text = "Birch: logs, planks, stripped logs"
-at = [3, -3.5, 14]
 side = "right"
 views = ["section_chests"]
 
@@ -666,7 +633,7 @@ side = "right"
 views = ["section_chests"]
 
 [[labels]]
-text = "Planks: above, the frame on the band, right"
+text = "Stripped logs: the third row, added later, the frame on the band, right"
 at = [3, -4.5, 14]
 side = "right"
 views = ["section_chests"]
@@ -678,7 +645,7 @@ side = "right"
 views = ["section_chests"]
 
 [[labels]]
-text = "Stripped logs: the bottom row, the frame on its front"
+text = "Planks: the bottom row, the frame on its front"
 at = [9, -6.5, 14]
 side = "left"
 views = ["section_chests"]
@@ -718,3 +685,39 @@ text = "Log yard roof: stairs falling outward from the hut"
 at = [3.5, 4, 8.5]
 side = "left"
 views = ["section"]
+
+[[labels]]
+text = "Hopper column: under the deposit barrel just inside the front door, 7 hoppers down the vestibule wall"
+at = [11.5, -5, 6.5]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper chest: under the acacia column's two chests, fed from behind"
+at = [10.9, -5, 5.1]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Copper golem: on the strip, sorting into the golem bay (gold 1..10)"
+at = [9.5, -6, 6.5]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Iron door: the golem stays inside"
+at = [11.5, -5, 13.2]
+side = "right"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Birch beside it: planks and logs in the bay, stripped logs in the third row (later)"
+at = [10.9, -5, 9.9]
+side = "left"
+views = ["plan_copper"]
+
+[[labels]]
+text = "Inner spine, right face: oak and spruce logs and planks, in the bay"
+at = [5.5, -5, 6.5]
+side = "left"
+views = ["plan_copper"]

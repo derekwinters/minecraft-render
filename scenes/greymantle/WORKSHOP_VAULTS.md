@@ -31,11 +31,40 @@ spacer=True)` in `golem_house.py`, and every rule, dimension and source is in
   solid L-pillars, and full-block (non-stair) spacer pillars stand between the chest columns.
 - Chests sit 3 high (g-7, g-6, g-5) over a 1-wide sunken strip (walk g-7). There is a stair at
   each end of the strip.
-- There are 4 copper chests (H1 x 2, z 13, in the vestibule wall; H2 x 6, z 3; H3 x 12, z 6;
-  H4 x 10, z 12) and 4 golems, one per bay. Each copper chest sits under a straight 5-hopper column
-  (g-1 .. g-5) from a deposit barrel in the drop room.
+- golem_house's model has 4 copper chests (H1..H4), one per bay. The workshop vaults follow the
+  greymantle vault rule instead (USER, Jan 2027: one copper chest a vault, in the golem room inside
+  the iron door, at the foot of a standard chest column, fed from behind): `u_copper_column` takes
+  the model's 4 copper chests, columns, golems and deposits 2..4 out and fits ONE copper chest H1 at
+  the foot of bay 1's back column (x 1, z 9..10, the sunk row g-7), its golems G1 and G2 on the
+  strip in front (x 2, z 10 and z 9). Its hopper line (`U_COPPER_COLUMN`) starts at bay 1's old column top (x 2,
+  z 13, g-1), where the bank's hand-over and deposit barrel 1 already feed, drops into the ceiling
+  slab (g-2), runs along it to z 10, then x 1 and the ring (x 0) and down the ring behind the
+  column into the chest's back: 12 hoppers. The castlekit stonemason form builds the same
+  (`styles/greymantle.json` `copper_column`).
+- **The busy-vault rule** (USER, Jan 2027): a really busy vault, with a lot of turnaround, gets a
+  second copper golem at the SAME copper chest, so the chest isn't constantly full; every other
+  vault keeps one golem (most do little, and that's fine). Every U store house is busy: its
+  furnace bank and deposit barrel feed the one copper chest all the time (the stonemason's
+  stone, the ore smelter, the portal room's nether loads), so all three variants have 2 golems:
+  `U_COPPER_COLUMN` `golems=2`, the Mason word `golems: 2` on the stonemason's `copper column`,
+  and `copper_column.golems` in `styles/greymantle.json`. G2 stands on the strip in front of the
+  chest's other cell (x 2, z 9). The S (same-level) vault is unchanged.
+- **The golem bay** (USER, Jan 2027): a vault starts 2 high; a column's third row (g-5) is a later
+  expansion (and 2 over G1's feet in the strip). G1 prefers the 10 double chests it walks to first
+  in the two starting rows (`copper_column.golem_bay`): bay 1's two near columns (walk and sunk rows) and the spine's
+  nearest faces. `U_HOLDING` puts each variant's main goods there, the furnace bank's output first,
+  each chest's goods in its frame (a labelled item frame): stone 2.1.1 Stone (furn.), 2.1.8
+  Cobblestone, 2.1.3 Smooth Stone, 2.in.5 Stone Bricks, 2.in.6 Granite, 2.in.1 Andesite, 2.in.2
+  Diorite, 2.1.9 Cobbled Deepslate, 2.1.5 Deepslate (furn.), 2.in.7 Polished Deepslate; ore Iron,
+  Raw Ore, Gold, Diamonds, Emeralds & Lapis, Redstone, Coal, Netherite, Cu ingots, Copper Blocks;
+  portal Nether Bricks, Basalt, Netherrack, Soul Sand, Glowstone, Magma, Nether Wart, Blackstone,
+  Quartz (furn.), Piglin Gold. The third rows and the far runs (their old plan titles, the extras
+  "later or further") are overflow: after 10 misses G1 wanders and tries them, so they get sorted
+  slower, or by hand. `plan_vault` numbers the bay in gold and tags each slot `[golem]` or
+  `[later]`; `check_u` checks the bay is 10 labelled chests, none a third row.
+  The stone vault's list is the stonemason's too (its Mason file and castlekit form).
 - The optional inner spine adds 8 double chests, 2 high.
-- The store house's slot codes, titles and frame items come from `vault_plan.py`. The first two
+- The store house's slot codes and titles come from `vault_plan.py` (`U_HOLDING` over them). The first two
   rows of the two columns nearest each copper chest take the sheet slots. The rest are extras.
 
 The workshop module builds the cellar with that function and changes only these things:
@@ -70,24 +99,26 @@ shortest route into **bay 1's column**:
 | g+2 | input barrel (raw items) | | | | |
 | g+1 | hopper DOWN into the furnace top | fuel barrel | (rail) | item frame on the lid | |
 | g | furnace / blast furnace, lit, front +x | side hopper pointing +x into the furnace back | rail | **deposit barrel 1** | drop-off barrel |
-| g-1 (slab top) | output hopper pointing +z (the line) | | **hand-over hopper pointing -x** | column top, hopper DOWN | hopper pointing -x into the line at x 3, z 12 |
-| g-2 (slab) | | | | hopper DOWN | |
-| g-3 .. g-5 | (cellar: strip and the bay 1 run below) | | | 3 hoppers DOWN, hidden in the vestibule wall | |
-| g-6 | | | | **copper chest H1** | |
+| g-1 (slab top) | output hopper pointing +z (the line) | | **hand-over hopper pointing -x** | line top, hopper DOWN | hopper pointing -x into the line at x 3, z 12 |
+| g-2 (slab) | | | | the copper line: along the ceiling slab to z 10, then x 1, x 0 | |
+| g-3 .. g-7 | (cellar: strip and the bay 1 run below) | | | down the ring at x 0, z 10, the last hopper +x into **copper chest H1** (x 1, z 9..10, g-7) | |
 
-- Path lengths (from the checks): the furnaces at z 9, 10, 11 and 12 are 10, 9, 8 and 7 hoppers
-  from H1. The portal drop-off is 8. Each deposit barrel is 5 hoppers from its own copper chest.
-- Bays 2, 3 and 4 are fed only by their deposit barrels: one barrel on one straight 5-hopper
-  column into the bay's copper chest, as in the model.
-- Hoppers per module: 20 in the 4 columns + 4 input + 4 output + 4 fuel + 1 hand-over = **33**
-  (portal room **34** with the drop-off hopper), so 165 / 170 iron ingots.
+- Path lengths (from the checks): the furnaces at z 9, 10, 11 and 12 are 17, 16, 15 and 14 hoppers
+  from H1. Deposit barrel 1 is 12.
+- Bays 2, 3 and 4 have no copper chest or deposit of their own any more: the golem sorts into
+  its bay by H1 (above), and reaches the rest of the vault more slowly.
+- Hoppers per module: 12 in the copper line + 4 input + 4 output + 4 fuel + 1 hand-over = **25**
+  (portal room **26** with the drop-off hopper), so 125 / 130 iron ingots.
 - Check in game: the hand-over hopper and the deposit barrel both push into the same column-top
   hopper. A hopper accepts items from any side, so the two only share its speed (2.5 items/s). The
   bank makes at most 0.8 items/s (4 blast furnaces).
 
 ### What feeds which bay (U)
 
-| Variant | Bay 1 (H1): bank + deposit 1 | Deposit 2 (H2) | Deposit 3 (H3) | Deposit 4 (H4) |
+Since the vault rule (one copper chest, H1) only bay 1's column is fed: the other bays' goods
+are put in their chests by hand (the table keeps what each bay holds).
+
+| Variant | Bay 1 (H1): bank + deposit 1 | Bay 2 (by hand) | Bay 3 (by hand) | Bay 4 (by hand) |
 |---|---|---|---|---|
 | portal (house 7) | 4 furnaces: netherrack > nether brick (7.1.2), basalt > smooth basalt (7.1.3), quartz ore > quartz (extra 7.1.5). **Portal drop-off** (x 4, z 12, beside the portal's back exit): netherrack, blackstone, soul sand, quartz. Deposit 1: the same, by hand | 7.2 Nether & End: glowstone, obsidian, end stone, purpur, chorus | 7.3 Mob Drops | 7.4 Open (future loot) |
 | stone (house 2) | 4 furnaces: cobble > stone, stone > smooth stone (2.1.2), cobbled deepslate > deepslate (extra 2.1.5). Deposit 1: cobble, stone, stone bricks from the stonecutters | 2.2 Deepslate: cobbled deepslate, tuff, calcite, dripstone | 2.3 Granite, Diorite & Andesite | 2.4 Overflow |
@@ -193,9 +224,9 @@ Files are in `out/` and are named `workshop_vault_<variant>_<U|S>_<view>.png`:
 | View | U | S |
 |---|---|---|
 | `ext` | exterior, front-left; terrain cut away at x 0 to show the buried vault (wall down to g-9) | exterior, front-left |
-| `cut` | cut at z 13 (hand-over hopper, bay 1's column, copper chest H1, the iron door) and x 13; from the slab up only the furnace bank is kept; seen from the back-right into the room: the 3-high runs of the left and front walls over the sunken strip, spacers, corner pillar, H2 / H3 with their golems, the inner spine | cut at z 11 (furnace > output hopper > copper chest A) and x 28; room ceiling off; seen from the back-right |
-| `section` | flat section along the left wall (x 1..3), seen from +x, with a ruler: bank, output line, hand-over, column, H1, the 3-high run, the strip and the stepped slab | flat section through the furnace at z 11, with a ruler |
-| plans | `plan_shop` (the drop room at g: bank, deposits, stair opening, fittings), `plan_vault` (cellar at g-6 with the model's overlay: every column's codes, top chest first, bay bars, H1-H4, G1-G4, strip; plus the bay table: each bay's feed and chests) | `plan` (the one level: every slot code + the slot table) |
+| `cut` | cut at z 13 (hand-over hopper, bay 1's column, copper chest H1, the iron door) and x 13; from the slab up only the furnace bank is kept; seen from the back-right into the room: the 3-high runs of the left and front walls over the sunken strip, spacers, corner pillar, the copper line in the ceiling, H1 and its golem, the inner spine | cut at z 11 (furnace > output hopper > copper chest A) and x 28; room ceiling off; seen from the back-right |
+| `section` | flat section along the left wall (x 1..3), seen from +x, with a ruler: bank, output line, hand-over, the copper line, H1, the 3-high run, the strip and the stepped slab | flat section through the furnace at z 11, with a ruler |
+| plans | `plan_shop` (the drop room at g: bank, deposits, stair opening, fittings), `plan_vault` (cellar at g-6 with the model's overlay: every column's codes, top chest first, bay bars, H1 and G1, strip; plus the bay table: each bay's feed and chests) | `plan` (the one level: every slot code + the slot table) |
 
 Also: `workshop_vault_ore_U_plan_vault_outer_only.png` (the cellar without the inner spine) and
 `workshop_vault_compare.png` (U and S for all three workshops: exteriors and cutaways).
@@ -209,11 +240,12 @@ Also: `workshop_vault_ore_U_plan_vault_outer_only.png` (the cellar without the i
   - furnace input and fuel;
   - every hopper in the build ends in a copper chest or a furnace (the hopper facings);
   - the iron door and both buttons;
-  - the room: 2 chest blocks per double chest, 1 frame per chest, the strip open, 4 copper chests
-    with a golem each;
+  - the room: 2 chest blocks per double chest, 1 frame per chest (the copper chest took one),
+    the strip open, one copper chest with its 2 golems (a busy vault);
   - no plain or copper chest outside the cellar room (the workshop has barrels only);
   - stair headroom (2 rows over every tread and the landing);
-  - the sealed perimeter (wall g-9..g-2, floor slab under every cell);
+  - the sealed perimeter (wall g-9..g-2, floor slab under every cell; the copper line's hoppers
+    down the ring count as wall);
   - the ceiling slab open only for the 4 columns and the stair.
 
   S keeps its earlier checks. All 6 designs and the spine-less variant pass.
