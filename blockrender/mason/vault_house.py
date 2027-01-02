@@ -10,7 +10,7 @@ windows:`, `gable windows:`, `storage stacks:`, `house things:` and
                  deepslate tiles roof, smooth stone floor, spruce planks loft floor,
                  stone bricks loft slab, weathered 70 stone bricks then 18 cracked stone bricks
                  then 12 mossy stone bricks, salt kit
-    chunk vault: corner at -2 -2
+    chunk vault: corner at -2 -2, copper column D2
     chunk vault: corner at -2 14, hatch spruce trapdoor
     vault ground: grass block yard from 0 0 to 11 27, gravel lanes, under the wall from x 12,
                   sealed at x 13, stone bricks seal
@@ -19,7 +19,7 @@ windows:`, `gable windows:`, `storage stacks:`, `house things:` and
     gable windows: glass pane, at 4 then 5
     storage stacks: chest, 3 high from row 6, framed, +x at 1 1 then 1 3, spruce log posts at 1 2
     house things: water cauldron at 1 0 1 to 1 0 3, loom facing +x at 3 0 10, ...
-    deposit feed: vault 2, slot 5, barrel at 5 11, line 5 -1 11 then 5 -2 11 then 5 -2 16
+    deposit feed: vault 1, column D2, barrel at 5 11, line 5 -1 11 then 5 -2 11 then 5 -2 16
 
 Every place is the house's own: x from its left wall's outer face (0) to
 the right, z from its front wall (0) to the back, y the row up from its
@@ -44,7 +44,8 @@ place in game (`salt`), over every block of the walls' block in the
 file, the vaults' included.
 
 `chunk vault:` sets a standard vault (chunk_vault.py) with its chunk's
-corner at that place, `turned` and with its copper chests in `slots`;
+corner at that place, `turned` and with its one `copper column` (or its
+copper chests in the older `slots`; none when it names neither);
 its stair comes up through the house's floor, which is opened over it,
 unless it has a `hatch` (a closed trapdoor over a stair top in the yard).
 `vault ground:` lays the floor row (-1) over every vault's chunk: the
@@ -67,8 +68,8 @@ them. `house things:` sets blocks (a box with `to`, several places with
 `hanging` or `open`, in the order written; its label names the group.
 `deposit feed:` sets a barrel on the walk with an item frame (on its room
 face in a wall, else on its lid) and its line of hoppers from under it to
-the copper chest in that vault's slot: straight down when it stands over
-the chest's column, else along the corners of its `line`, which never
+the copper chest of that vault's copper column (`column D2`) or slot:
+straight down when it stands over the hopper column, else along the corners of its `line`, which never
 climbs and ends on the top of the column in the vault's ceiling.
 """
 import re
@@ -115,17 +116,19 @@ class House:
 class Vault:
     corner: tuple = (0, 0)
     turn: str = 'as drawn'
-    slots: tuple = CV.RECOMMENDED
+    slots: tuple = ()             # the older wall slots fitted with copper chests (none by default)
     hatch: str = ''
     core: str = 'corner'
     golems: tuple = None         # the slots that get a golem: all when None
     own: object = None           # CV.Own for a core of its own
     coppers: list = field(default_factory=list)   # CV.Copper fitted afterwards
+    holding: tuple = ()          # the golem bay's main goods, nearest chest first, one a chest
+    overflow: tuple = ()         # the overflow chests' goods: further lower-row chests nearest first, then the third row
 
     def more(self):
         """placed()'s keywords beyond the turn, corner and slots."""
         return dict(core=self.core if self.own is None else 'corner', golems=self.golems,
-                    coppers=tuple(self.coppers), own=self.own)
+                    coppers=tuple(self.coppers), own=self.own, holding=self.holding, overflow=self.overflow)
 
 
 @dataclass
@@ -186,7 +189,7 @@ class Stacks:
 @dataclass
 class Feed:
     vault: int = 1
-    slot: int = 1
+    slot: object = 1             # the copper chest fed: a wall slot's number or a copper column ('D2')
     barrel: tuple = (0, 0)
     line: tuple = ()
 
@@ -259,7 +262,7 @@ def _roof_block(h, kind):
 
 
 _RUN = re.compile(rf'([A-Za-z]+) ([+-][xz]) from ({N}) ({N}) to ({N}) ({N})')
-_COPPER = re.compile(rf'(?:(?P<slot>\d+)|(?P<name>[A-Za-z]+) at (?P<at>{N} {N}) facing (?P<face>[+-][xz]) '
+_COPPER = re.compile(rf'(?:column (?P<bay>[A-Za-z]) ?(?P<k>\d+)(?: cell (?P<cell>[12]))?|(?P<slot>\d+)|(?P<name>[A-Za-z]+) at (?P<at>{N} {N}) facing (?P<face>[+-][xz]) '
                      rf'golem at (?P<golem>{N} {N}))(?: line (?P<line>{P3}(?: then {P3})*))?'
                      rf'(?: barrel at (?P<barrel>{P3}))?')
 CORE_NAMES = tuple(CV.CORES) + ('own',)
@@ -268,7 +271,7 @@ CORE_NAMES = tuple(CV.CORES) + ('own',)
 def read_chunk_vault(src, n, value):
     v = Vault()
     put = lambda **kw: v.__dict__.update(kw)           # noqa: E731
-    ex = 'chunk vault: corner at -2 -2, turned swap, slots 1 3 5 13'
+    ex = 'chunk vault: corner at -2 -2, turned swap, copper column D2'
     own = CV.Own()
 
     def run(g):
@@ -281,12 +284,16 @@ def read_chunk_vault(src, n, value):
     def copper(g):
         m = _COPPER.fullmatch(g[1])
         if not m:
-            _err(src, n, f"'copper {g[1]}': write a copper chest like 'copper 3 line 9 -1 13 barrel at 9 0 13' "
-                         "(a standard slot) or 'copper E at 11 8 facing +x golem at 12 8 line 9 -1 10 then "
+            _err(src, n, f"'copper {g[1]}': write a copper chest like 'copper column D2' (a chest column: its "
+                         "bay and number; 'cell 2' for its hoppers behind the second cell, then its 'line' and "
+                         "'barrel at'), 'copper 3 line 9 -1 13 barrel at 9 0 13' (a standard slot) or 'copper E at 11 8 facing +x golem at 12 8 line 9 -1 10 then "
                          "11 -1 10 barrel at 9 0 10'")
         if m['slot'] and int(m['slot']) not in CV.SLOTS:
             _err(src, n, f"the standard vault has slots 1 to 13, not {m['slot']}")
-        v.coppers.append(CV.Copper(name=(m['name'] or '').upper(), slot=int(m['slot'] or 0),
+        if m['bay'] and any(c.column for c in v.coppers):
+            _err(src, n, 'a chunk vault has one copper column')
+        column = (m['bay'].upper(), int(m['k']), int(m['cell'] or 1)) if m['bay'] else None
+        v.coppers.append(CV.Copper(name=(m['name'] or '').upper(), column=column, slot=int(m['slot'] or 0),
                                    at=_ints(m['at']) if m['at'] else None, face=m['face'] or '',
                                    golem=_ints(m['golem']) if m['golem'] else None,
                                    line=_then(m['line']) if m['line'] else (),
@@ -315,6 +322,8 @@ def read_chunk_vault(src, n, value):
         (rf'building floor from ({N}) ({N}) to ({N}) ({N})',
          lambda g: oput(floor=(int(g[1]), int(g[3]), int(g[2]), int(g[4])))),
         (r'run (.+)', run),
+        (r'bay holding (.+)', lambda g: put(holding=tuple(t.strip() for t in g[1].split(' then ')))),
+        (r'overflow holding (.+)', lambda g: put(overflow=tuple(t.strip() for t in g[1].split(' then ')))),
         (r'copper (.+)', copper),
     ], ex)
     if v.turn not in CV.TURNS:
@@ -456,10 +465,11 @@ def read_house_things(src, n, value):
 
 def read_deposit_feed(src, n, value):
     f = Feed()
-    ex = 'deposit feed: vault 2, slot 5, barrel at 5 11, line 5 -1 11 then 5 -2 11 then 5 -2 16'
+    ex = 'deposit feed: vault 1, column D2, barrel at 5 2, line 5 -1 2 then 5 -2 2 then 4 -2 2'
     _read(src, n, value, 'a deposit feed', [
         (r'vault (\d+)', lambda g: f.__dict__.update(vault=int(g[1]))),
         (r'slot (\d+)', lambda g: f.__dict__.update(slot=int(g[1]))),
+        (r'column ([A-Za-z]) ?(\d+)', lambda g: f.__dict__.update(slot=f'{g[1].upper()}{g[2]}')),
         (rf'barrel at ({N}) ({N})', lambda g: f.__dict__.update(barrel=(int(g[1]), int(g[2])))),
         (rf'line ({P3}(?: then {P3})*)', lambda g: f.__dict__.update(line=_then(g[1]))),
     ], ex)
@@ -647,26 +657,27 @@ def build(h, vaults, ground, doors, windows, gable, stacks_things, feeds):
         if not 1 <= f.vault <= len(ms):
             raise ValueError(f'deposit feed: there is no vault {f.vault}')
         cop = ms[f.vault - 1]['coppers'].get(f.slot)
+        what = f'column {f.slot}' if isinstance(f.slot, str) else f'slot {f.slot}'
         if cop is None:
-            raise ValueError(f'deposit feed: vault {f.vault} has no copper chest in slot {f.slot}')
+            raise ValueError(f'deposit feed: vault {f.vault} has no copper chest in {what}')
         col = cop['column']
         if not f.line:
             if tuple(f.barrel) != (col[0][0], col[0][2]):
-                raise ValueError(f'deposit feed: vault {f.vault} slot {f.slot}: the barrel is not over its column; '
+                raise ValueError(f'deposit feed: vault {f.vault} {what}: the barrel is not over its column; '
                                  'give its line')
             line, column = [], col
         else:
             line = CV.expand(f.line)
             if line[-1] != col[1]:
-                raise ValueError(f'deposit feed: vault {f.vault} slot {f.slot}: the line ends at '
+                raise ValueError(f'deposit feed: vault {f.vault} {what}: the line ends at '
                                  f'{" ".join(map(str, line[-1]))}, not on the column at {" ".join(map(str, col[1]))}')
             line, column = line[:-1], col[1:]
         clash = [p for p in line if w.blocks.get(p) is not None and w.blocks[p].name in
                  ('hopper', 'chest', 'copper_chest', 'barrel')]
         if clash:
-            raise ValueError(f'deposit feed: vault {f.vault} slot {f.slot}: the line runs into a '
+            raise ValueError(f'deposit feed: vault {f.vault} {what}: the line runs into a '
                              f'{w.blocks[clash[0]].name.replace("_", " ")} at {" ".join(map(str, clash[0]))}')
-        chain = CV.lay(w, line, column)
+        chain = CV.lay(w, line, column, cop['last'])
         _barrel(w, h, *f.barrel)
         seen = [p for p in line if not CV.hidden(w, p, roofed=under)]
         out[(f.vault, f.slot)] = dict(barrel=(f.barrel[0], 0, f.barrel[1]), line=line, chain=chain, seen=seen,

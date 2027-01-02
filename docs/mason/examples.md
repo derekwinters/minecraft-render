@@ -275,7 +275,7 @@ as step 113, `step113_yaml.mason.yaml`.
 
     [![Kiln house](../styles/greymantle/kiln-house/kiln_house_iso_front.webp){ loading=lazy .no-lightbox }](../styles/greymantle/kiln-house/index.md)
 
-    The dye ward's kiln beside the wall shared with ward 1: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
+    The dye ward's kiln beside the wall shared with ward 1: two furnaces under a brick chimney, barrel stacks and one deposit barrel at the stair top feeding the standard chunk vault's one copper chest. The module itself, written in Mason.
 
     `scenes/greymantle/kiln_house/kiln_house.mason.yaml`
 
@@ -283,7 +283,7 @@ as step 113, `step113_yaml.mason.yaml`.
 
     [![Standard chunk vault](../styles/greymantle/standard-vault/standard_vault_iso.webp){ loading=lazy .no-lightbox }](../styles/greymantle/standard-vault/index.md)
 
-    The vault under every chunk: halls on its outer rows, a ring, a golem vault round a stair core in any of seven positions and eight turns, copper chests in the wall slots. A variant for each core, the slot menu, the feeds, a section, the network and the farmhouse cottage stamped over its vault are files beside it; their sheets are kept in the sidecars but not drawn. The module itself, written in Mason.
+    The vault under every chunk: halls on its outer rows, a ring, a golem vault round a stair core in any of seven positions and eight turns, one copper chest in a chest column the building picks. A variant for each core, the copper column menu, the example feed, a section, the network and the farmhouse cottage stamped over its vault are files beside it; their sheets are kept in the sidecars but not drawn (the site shows the plan, the cutaway and the lifted farmhouse). The module itself, written in Mason.
 
     `scenes/greymantle/vault/standard_vault.mason.yaml`
 

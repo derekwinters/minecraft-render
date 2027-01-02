@@ -5,6 +5,7 @@ feed:` lines of a `vault house:` (vault_house.py).
 
     chunk vault: corner at -2 -2
     chunk vault: corner at -2 14, hatch spruce trapdoor
+    chunk vault: corner at -2 -2, turned swap, copper column D2
     chunk vault: corner at -2 -2, turned swap, slots 1 3 5 13
 
 One chunk, 16 x 16, its places counted from the chunk's own corner
@@ -32,11 +33,24 @@ ground walk g (the house's walking level, row 0):
   strip of polished diorite in front of every run with a step up out of
   it at each end, a frame band of polished diorite at g-4 and a cornice
   of deepslate tiles at g-3; 30 double chests, an item frame on each;
-- copper chests in wall slots (`slots`, by the standard's numbers; 1, 3,
-  5 and 13 the default, the one set whose nearest 10 chests cover all 30):
-  in a pillar the chest takes its foot and its hopper column fills the
-  pillar above, in the core wall it stands on the walk; a copper golem
-  waits in front of each; a lantern hung in each hall row.
+- one copper chest a vault, in a chest column (`copper column D2`: the
+  bay's letter and the column's number along its run, from 1): the
+  building picks the column from where its main level puts the deposit
+  barrel. A double copper chest takes the column's foot (the bottom row,
+  g-7, the strip's walk: the row a golem on the strip reaches like every
+  bottom chest), the column's other 2 double chests stay over it; its
+  copper golem waits on the strip in front. Its hopper column replaces the
+  column of wall directly behind it (the ring, or the core wall behind a
+  core-face column), from g-1 down to the chest's row, the last hopper
+  feeding sideways into the chest's back; `cell 2` puts it behind the
+  column's second cell along the run (the first by default). A line
+  (`line`, corners that never climb) joins it at g-1 or g-2 from the
+  barrel. A vault with no copper column named gets none;
+- copper chests in the old wall slots (`slots`, by the 13-slot numbers),
+  kept for the buildings that list them: in a pillar the chest takes its
+  foot and its hopper column fills the pillar above, in the core wall it
+  stands on the walk; a copper golem waits in front of each;
+- a lantern hung in each hall row.
 
 `turned` turns the vault as drawn into one of its 8 turns (`as drawn`,
 `mirror x`, `mirror z`, `rot180`, `swap` (x and z swapped: the stair
@@ -87,7 +101,9 @@ SLOTS = {                # n: (kind, cell, facing into the room, golem cell)
     11: ('corner', (3, 13), '-z', (3, 12)), 12: ('corner', (6, 2), '+z', (6, 3)),
     13: ('core', (4, 9), '+x', (5, 9)),
 }
-RECOMMENDED = (1, 3, 5, 13)
+# USER: one copper chest a vault, in one of the standard chest columns, picked by the building's
+# main level (`copper column`); SLOTS is the older wall-slot menu, fitted only where a line lists it.
+GOLEM_CHECKS = 10          # RESEARCH: a golem checks about 10 containers a trip, nearest first
 
 INTO = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 DIRN = {v: k for k, v in INTO.items()}
@@ -255,9 +271,12 @@ class Own:
 @dataclass
 class Copper:
     """A copper chest fitted after the vault is laid (not kept clear of
-    the strip's steps): in a standard slot (`slot`), or at a cell of its
-    own, with its feed line (corners) and barrel."""
+    the strip's steps): at the foot of a chest column (`column`: bay,
+    number from 1, the cell its hoppers come in behind, 1 or 2), in a
+    standard slot (`slot`), or at a cell of its own, with its feed line
+    (corners) and barrel."""
     name: str = ''
+    column: tuple = None
     slot: int = 0
     at: tuple = None
     face: str = ''
@@ -312,11 +331,12 @@ def _chain(w, cells):
     return list(cells)
 
 
-def vault(slots=RECOMMENDED, core='corner', golems=None, coppers=(), own=None):
+def vault(slots=(), core='corner', golems=None, coppers=(), own=None, holding=(), overflow=()):
     """One standard vault as drawn, in its chunk's own places, y from g ->
     (World, info). `core` names one of CORES (or `own`, an Own); `slots`
     the standard slots fitted with copper chests; `golems` the slots that
-    get a golem (all when None); `coppers` Coppers fitted afterwards."""
+    get a golem (all when None); `coppers` Coppers fitted afterwards (a
+    Copper with a `column` at the foot of that chest column)."""
     if own is not None:
         c, runs, pillar0, solid = _own_core(own)
     else:
@@ -444,6 +464,9 @@ def vault(slots=RECOMMENDED, core='corner', golems=None, coppers=(), own=None):
         kind, at, face, golem = SLOTS[n]
         _fit(w, info, n, at, face, golem, golems is None or n in golems)
     for cp in coppers:
+        if cp.column:
+            _fit_column(w, info, cp)
+            continue
         if cp.slot:
             _, at, face, golem = SLOTS[cp.slot]
         else:
@@ -453,7 +476,132 @@ def vault(slots=RECOMMENDED, core='corner', golems=None, coppers=(), own=None):
     for x, z in HALL_LAMPS:
         w.put(x, CORNICE, z, 'lantern', hanging=True)
     info['golems_needed'] = math.ceil(info['double'] / 9)
+    for s in info['coppers'].values():
+        if s.get('column'):
+            s['sorts'] = golem_bay(info, s)
+            info['holding'] = _holding(info, s, tuple(holding), tuple(overflow))
+    if holding and 'holding' not in info:
+        raise ValueError('a vault names its bay\'s goods only with a copper column')
     return w, info
+
+
+def _fit_column(w, info, cp):
+    """A copper chest at the foot of a chest column: a double copper chest
+    in the column's bottom row, the 2 double chests over it kept; its
+    hopper column in the wall cell behind (ring or core wall) from the top
+    of its line (g-1 when none) down to the chest's row, the last hopper
+    feeding sideways into the chest's back; its golem on the strip in
+    front of the fed cell."""
+    bay, k, cell = cp.column
+    cols = [c for c in info['columns'] if c['bay'] == bay]
+    if not cols:
+        raise ValueError(f"copper column {bay}{k}: the vault has no bay {bay} (it has "
+                         f"{', '.join(sorted({c['bay'] for c in info['columns']}))})")
+    if not 1 <= k <= len(cols):
+        raise ValueError(f'copper column {bay}{k}: bay {bay} has columns 1 to {len(cols)}')
+    col = cols[k - 1]
+    face, cells = col['face'], col['cells']
+    v = INTO[face]
+    at = cells[cell - 1]
+    back = (at[0] - v[0], at[1] - v[1])
+    for x, z in cells:
+        w.put(x, LOW, z, 'copper_chest', facing=face)
+        f = (x + v[0], LOW, z + v[1])
+        if f in w.blocks and w.blocks[f].name == 'item_frame':
+            w.remove(*f)
+    info['double'] -= 1
+    col['copper'] = True
+    line = expand(cp.line) if cp.line else [(back[0], CEIL[1], back[1])]
+    top = line[-1]
+    if (top[0], top[2]) != back or top[1] not in CEIL:
+        raise ValueError(f'copper column {bay}{k}: its line ends at {" ".join(map(str, top))}, not on the top of '
+                         f'the wall behind it at {back[0]} {CEIL[0]} {back[1]} (or {CEIL[1]})')
+    col3 = [(back[0], y, back[1]) for y in range(CEIL[1], LOW - 1, -1)]
+    chain = list(line[:-1]) + [p for p in col3 if p[1] <= top[1]]
+    for i, p in enumerate(chain):
+        if i + 1 < len(chain):
+            n = chain[i + 1]
+            f = DIR3.get((n[0] - p[0], n[1] - p[1], n[2] - p[2]), '-y')
+        else:
+            f = face
+        w.put(*p, 'hopper', facing=f)
+    golem = (at[0] + v[0], at[1] + v[1])
+    w.put(golem[0], LOW, golem[1], 'copper_golem', facing=DIRN[(-v[0], -v[1])])
+    if cp.barrel:
+        w.put(*cp.barrel, 'barrel')
+    name = cp.name or f'{bay}{k}'
+    info['coppers'][name] = dict(at=at, y=LOW, face=face, golem=golem, golem_y=LOW, col=chain, chain=chain,
+                                 barrel=cp.barrel, column=(bay, k), cells=list(cells), back=back, last=face)
+
+
+DIR3 = {(1, 0, 0): '+x', (-1, 0, 0): '-x', (0, 0, 1): '+z', (0, 0, -1): '-z', (0, -1, 0): '-y'}
+
+
+def _chest_order(info, s):
+    """Every double chest of the vault by the golem's walking distance from
+    its copper chest -> [(distance, bay, column number, row, in the bay)]:
+    the distance on the vault walk from the golem's cell to the column's
+    front (to the room floor beside it for a top row it reaches from
+    there). Only the lower two rows can be in the golem bay (USER: a vault
+    starts 2 high, built first; the third row is a later expansion, and
+    over the strip a golem could not reach it anyway, RESEARCH: a golem
+    uses a chest at most 1 block above its own)."""
+    walk = info['main'] | info['strip']
+    high = info['main'] | {q for q, _ in info['steps']}
+    dist, todo = {s['golem']: 0}, [s['golem']]
+    for q in todo:
+        for v in INTO.values():
+            m = _add(q, v)
+            if m in walk and m not in dist:
+                dist[m] = dist[q] + 1
+                todo.append(m)
+    num, got = {}, []
+    for c in info['columns']:
+        num[c['bay']] = num.get(c['bay'], 0) + 1
+        v = INTO[c['face']]
+        d = min((dist.get(_add(q, v), 999) for q in c['cells']), default=999)
+        beside = [_add(q, e) for q in c['cells'] for e in INTO.values() if _add(q, e) in high]
+        dtop = min((dist.get(q, 999) for q in beside), default=None)
+        for y in ((B, B + 1) if c.get('copper') else (LOW, B, B + 1)):
+            top = y == B + 1
+            got.append((max(d, dtop) if top and dtop is not None else d, c['bay'], num[c['bay']], y,
+                        not top))
+    return sorted(got)
+
+
+def golem_bay(info, s, n=GOLEM_CHECKS):
+    """The golem bay of a copper chest: the `n` lower-row double chests
+    nearest its golem, the ones it tries first (see _chest_order), nearest first ->
+    [(bay, column number, chests)], each column once, in the order the
+    golem first reaches it."""
+    count = {}
+    for _, bay, k, _, _ in [c for c in _chest_order(info, s) if c[4]][:n]:
+        count[(bay, k)] = count.get((bay, k), 0) + 1
+    return [(bay, k, c) for (bay, k), c in count.items()]
+
+
+def _holding(info, s, bay, overflow, n=GOLEM_CHECKS):
+    """What each double chest holds -> [dict(bay, k, y, good, golem)]: the
+    golem bay (the `n` lower-row chests nearest the copper chest, the ones
+    its golem tries first) the building's main goods `bay`, in order, one
+    each; then the overflow, the further lower-row chests nearest first and
+    the third row (a later expansion) last, the `overflow` goods in order,
+    then 'further chest' or 'third row, later expansion'. The golem still
+    sorts into further chests after 10 misses, only more slowly (USER)."""
+    order = _chest_order(info, s)
+    near = [c for c in order if c[4]][:n]
+    rest = [c for c in order if c[4] and c not in near] + [c for c in order if not c[4]]
+    if bay and len(bay) != len(near):
+        raise ValueError(f'the golem bay is {len(near)} double chests: name {len(near)} main goods, one a chest '
+                         f'(not {len(bay)})')
+    if len(overflow) > len(rest):
+        raise ValueError(f'{len(overflow)} overflow goods for {len(rest)} overflow chests')
+    out = [dict(bay=b, k=k, y=y, good=bay[i] if bay else f'main goods {i + 1}', golem=True)
+           for i, (_, b, k, y, _) in enumerate(near)]
+    out += [dict(bay=b, k=k, y=y, good=overflow[i] if i < len(overflow) else
+                 ('further chest' if low else 'third row, later expansion'), golem=False)
+            for i, (_, b, k, y, low) in enumerate(rest)]
+    return out
 
 
 def _fit(w, info, name, at, face, golem, golem_on, line=None, barrel=None):
@@ -521,7 +669,7 @@ def _props(turn, props):
     return p
 
 
-def placed(turn, corner, slots=RECOMMENDED, **more):
+def placed(turn, corner, slots=(), **more):
     """One vault turned and set with its chunk's corner at `corner` (x, z
     in the house's frame) -> (World in the house's frame, y from g, its
     cells: coppers {n: chest, face, golem, column}, columns, slab_open,
@@ -540,12 +688,20 @@ def placed(turn, corner, slots=RECOMMENDED, **more):
         corner=corner, turn=turn, chunk=(ox, ox + N, oz, oz + N),
         coppers={n: dict(chest=t3((s['at'][0], s['y'], s['at'][1])), face=tdir(turn, s['face']),
                          golem=t2(s['golem']), golem_y=s['golem_y'], column=[t3(p) for p in s['col']],
-                         slot=t2(s['at']), barrel=s['barrel'] and t3(s['barrel']))
+                         slot=t2(s['at']), barrel=s['barrel'] and t3(s['barrel']),
+                         last=tdir(turn, s.get('last', '-y')), bay_column=s.get('column'),
+                         cells=[t2(q) for q in s.get('cells', ())], sorts=s.get('sorts', []))
                  for n, s in info['coppers'].items()},
-        columns=[dict(bay=c['bay'], cells=[t2(q) for q in c['cells']], face=tdir(turn, c['face']))
+        columns=[dict(bay=c['bay'], cells=[t2(q) for q in c['cells']], face=tdir(turn, c['face']),
+                      copper=c.get('copper', False))
                  for c in info['columns']],
         slab_open=[t3(p) for p in core['slab_open']], treads=[t3(p) for p in info['treads']],
         entry=t2(core['entry']), door=t2(core['door'][0]), approach=t2(core['approach']), double=info['double'])
+    cols, num = {}, {}
+    for c in info['columns']:
+        num[c['bay']] = num.get(c['bay'], 0) + 1
+        cols[(c['bay'], num[c['bay']])] = [t2(q) for q in c['cells']]
+    m['holding'] = [dict(h, cells=cols[(h['bay'], h['k'])]) for h in info.get('holding', [])]
     return w, m
 
 
@@ -573,9 +729,10 @@ def expand(waypoints):
     return cells
 
 
-def lay(w, cells, column):
+def lay(w, cells, column, last='-y'):
     """Hoppers along `cells` then down `column`, each pointing at the next;
-    the last points down into the copper chest."""
+    the last points into the copper chest (`last`: down, or sideways into
+    a column's copper chest from the wall behind it)."""
     chain = list(cells) + [c for c in column if c not in cells]
     for i, p in enumerate(chain):
         if i + 1 < len(chain):
@@ -583,7 +740,7 @@ def lay(w, cells, column):
             d = (n[0] - p[0], n[1] - p[1], n[2] - p[2])
             f = {(1, 0, 0): '+x', (-1, 0, 0): '-x', (0, 0, 1): '+z', (0, 0, -1): '-z'}.get(d, '-y')
         else:
-            f = '-y'
+            f = last
         w.put(*p, 'hopper', facing=f)
     return chain
 

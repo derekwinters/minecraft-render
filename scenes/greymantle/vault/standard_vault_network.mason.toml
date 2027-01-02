@@ -62,7 +62,7 @@ side = "left"
 views = ["network"]
 
 [[labels]]
-text = "Every chunk: the same vault, 30 double chests, 4 golems"
+text = "Every chunk: the same vault, 30 double chests (its building picks 1 copper column)"
 at = [22.5, -5, 24.5]
 side = "left"
 views = ["network"]

@@ -35,8 +35,8 @@ files*).
 
 | File | What it is |
 |---|---|
-| `kiln_house.mason.yaml` | the module in Mason: a `vault house:` (walls, flush gable, quoins, weathering) over one `chunk vault:` (the standard vault, turned `swap`), its `vault ground:`, doors, windows, gable vents, `storage stacks:` (the barrel stacks), `house things:` (the furnaces and their hoppers, the chimney, the rail, the path to the door) and the 4 `deposit feed:` lines |
-| `kiln_house.mason.toml` | its pictures (the nine views below, their cuts and labels) and its 3D files (the module frame, the placement note) |
+| `kiln_house.mason.yaml` | the module in Mason: a `vault house:` (walls, flush gable, quoins, weathering) over one `chunk vault:` (the standard vault, turned `swap`), its `vault ground:`, doors, windows, gable vents, `storage stacks:` (the barrel stacks), `house things:` (the furnaces and their hoppers, the chimney, the rail, the path to the door) and the one `deposit feed:` line |
+| `kiln_house.mason.toml` | its pictures (the ten views below, their cuts and labels) and its 3D files (the module frame, the placement note) |
 
 The Mason build is block for block the Python builder's it replaced (switch-over batch 17);
 `tests/test_mason_vault_house.py` pins it and checks the feeds, the ward edge and the furnaces.
@@ -47,8 +47,9 @@ python -m blockrender.mason build scenes/greymantle/kiln_house/kiln_house.mason.
 
 Renders, all `out/*.png`: `kiln_house_iso_front`, `kiln_house_iso_rear`,
 `kiln_house_front`, `kiln_house_plan_ground` and `kiln_house_plan_cellar`
-(the hopper-line plan, the cutaways and the section at z 6 are kept in the
-sidecar but not drawn). The pictures are drawn in the file's frame,
+(the hopper-line plan, the copper column plan (`plan_copper`: the drop point, the line, the
+hopper column, the copper chest, the iron door and the golem bay), the cutaways and the section
+at z 6 are kept in the sidecar but not drawn). The pictures are drawn in the file's frame,
 the rulers numbered in game (x and z from the building's north-west corner, Y world Y).
 
 ## Layout (the module frame)
@@ -74,38 +75,61 @@ design frame the module sits at x + 4, z + 18.
   x 3..4, z 1 behind a stone-brick rail; the door stands clear of it at
   x 6..7.
 - **Room barrels** (above ground, not golem-sorted; barrels only, so the golems
-  never touch them), each stack filled bottom to top: the 16 **glazed
-  terracotta** 4 high on the west wall (x 1, z 1..4: white..black, brown..yellow,
-  lime..light blue, blue..pink, front to back); **magenta and pink
-  terracotta**, the 2 the vault cannot take, 2 high on the back wall (x 2,
-  beside the west fuel hopper); the **raw stock** 3 high on the east wall
+  never touch them), each stack filled bottom to top: the 16 **stained glass**
+  4 high on the west wall (x 1, z 1..4: white..black, brown..yellow,
+  lime..light blue, blue..pink, front to back), moved up out of the vault so it
+  can hold all the terracotta; **blue, purple, magenta and pink terracotta**,
+  the 4 dyed the vault cannot take, 4 high on the back wall (x 2, beside the
+  west fuel hopper); the **raw stock** 3 high on the east wall
   (x 8, z 5: sand, red sand, clay; z 6: clear glass, plain terracotta, fuel).
   A **crafting table** on the east wall at z 4; x 8, z 2..3 stay clear as the
   way to the vault stair. The middle of the room stays open.
-- **Deposit barrels**, one per copper chest, each with an item frame:
-
-  | Slot | Barrel (x, z) | Line | Hoppers (seen) |
-  |---|---|---|---|
-  | 13 | (5, 2), floor, at the stair top | straight down | 5 |
-  | 5 | (0, 5), west wall | under the west wall | 10 |
-  | 3 | (9, 1), east wall | under the east wall, back along the ceiling | 12 |
-  | 1 | (1, 7), back wall | under the back wall, across the ceiling | 11 |
-
-  38 hoppers, 7 seen in the vault ceiling; nothing shows above ground.
+- **One deposit barrel** with an item frame, on the floor at **(5, 2)**, beside
+  the stair top: the kiln room's one way from the door (x 6..7) to the stair
+  passes it, the furnaces and stock stand along the walls, and it is over the
+  core wall. It feeds the vault's one copper chest at the foot of **chest
+  column D2** (column 10: the core's face nearest the stair top, inside the
+  iron door with the chests and the golem): a hopper under the barrel, one
+  down to Y 91 (g-2), one west along the vault ceiling into the core wall
+  behind D2 and 5 down it, the last pointing sideways into the chest's back;
+  **8 hoppers, none seen** (the treads beside the core wall are solid under).
+  The standard is one copper chest a vault in a chest column picked by the
+  main level (`../vault/README.md`).
 - **Vault** (walking Y 87): the standard chunk vault, corner option, turned so
-  its core and stair sit under the kiln room. 30 double chests, 3 high,
-  numbered round the room from the iron door:
+  its core and stair sit under the kiln room. 29 double chests, 3 high in
+  full (the copper chest takes column 10's foot); it starts **2 high** (19
+  double chests) and the **third row is a later expansion**. **All
+  terracotta**: plain, the 16 glazed and 12 dyed, each in colour order (white,
+  light gray, gray, black, brown, red, orange, yellow, lime, green, cyan,
+  light blue, blue, purple, magenta, pink). Numbered round the room from the
+  iron door, bottom, middle, top (**bold**: the golem bay, its 10 nearest
+  lower-row chests; the top is the third row, dyed terracotta, built later):
 
-  | Column | Bay | Top, middle, bottom |
+  | Column | Bay | Bottom, middle; top (third row) |
   |---|---|---|
-  | 1, 2 | C | white, light gray, gray / black, brown, red stained glass |
-  | 3, 4, 5 | A | orange .. lime / green .. light blue / blue, purple, magenta stained glass |
-  | 6 | B | pink stained glass; white, light gray terracotta |
-  | 7, 8 | B | gray, black, brown / red, orange, yellow terracotta |
-  | 9, 10 | D (core face) | lime, green, cyan / light blue, blue, purple terracotta |
+  | 1 | C1 | **lime glazed**, green glazed; orange dyed |
+  | 2 | C2 | white, light gray dyed; light blue dyed |
+  | 3 | A1 | magenta, pink glazed; cyan dyed |
+  | 4 | A2 | **orange, yellow glazed**; red dyed |
+  | 5 | A3 | cyan, light blue glazed; lime dyed |
+  | 6 | B1 | blue, purple glazed; green dyed |
+  | 7 | B2 | **gray, black glazed**; black dyed |
+  | 8 | B3 | **brown, red glazed**; brown dyed |
+  | 9 | D1 (core face) | **white, light gray glazed**; yellow dyed |
+  | 10 | D2, the copper column | the copper chest, **plain terracotta**; gray dyed |
 
-  4 copper chests and golems in wall slots 1, 3, 5 and 13. Item frames on every
-  chest (place by hand).
+  1 copper chest (a double) and its golem at the foot of column 10 (D2).
+  **Its golem bay** (the vault README's rule: the copper column's 10 nearest
+  chests in the lower two rows, each seeded with one item, no spare among
+  them), nearest first: D2 plain terracotta (every clay firing), D1 white and
+  light gray glazed, B2 gray and black, B3 brown and red, A2 orange and
+  yellow, C1 lime glazed. The rest is **overflow**, sorted more slowly (the
+  golem tries other chests after 10 misses) or filled by hand: the other 7
+  glazed and white and light gray dyed in the further lower-row chests
+  (columns 1, 2, 3, 5, 6), then the other 10 dyed in the third row once it is
+  built. The glazed terracotta is in the bay because each firing turns a stack
+  of plain into one colour and drops it in the barrel; dyed terracotta is made
+  in batches at the dye works. Item frames on every chest (place by hand).
 - **Ward edge.** The west curtain (shared with ward 1, to be taken down)
   covers module x -6..-3; every curtain block goes down only to g-1 (Y 92), so
   the vault's ceiling slab at g-2 lies under it and the vault leaves the g-1
@@ -119,18 +143,21 @@ design frame the module sits at x + 4, z + 18.
 
 | Asked | Where | Fits |
 |---|---|---|
-| 16 stained glass, double | vault | 16 |
-| 16 terracotta, double | vault 14; kiln room barrels 2 (magenta, pink) | 16 |
-| 16 glazed terracotta | kiln room barrels | 16 |
+| 16 stained glass | kiln room barrels (west wall) | 16 |
+| plain terracotta | vault (golem bay) | 1 |
+| 16 glazed terracotta, double | vault (9 in the golem bay, 7 in further lower-row chests) | 16 |
+| 16 dyed terracotta, double | vault 12 (2 lower-row, 10 in the third row, later); kiln room barrels 4 (blue, purple, magenta, pink) | 16 |
 | sand, clay, glass, fuel | kiln room barrels (east wall) | 6 |
 | furnaces | kiln room | 2, a hopper above and one beside each |
 
-30 double chests in the vault (16 stained glass, 14 terracotta), 24 barrels in
-the kiln room (16 glazed, 2 terracotta, 6 raw stock), 4 copper chests, 4
-golems, 4 deposit barrels, 38 feed hoppers. **Shortfall below ground: 2**
-(the vault kit has no inner spine; its corner option holds 30). The kit's
-`in2` core option holds 36 and would close the gap, but it needs its own slot
-and stair design under a 10 x 8 room.
+29 double chests in the vault (1 plain, 16 glazed and 12 dyed terracotta; 10 in
+the golem bay), 26 barrels in the kiln room (16 stained glass, 4 dyed
+terracotta, 6 raw stock), 1 double copper chest, 1
+golem, 1 deposit barrel, 8 feed hoppers (12 hoppers in all with the 4 on the
+furnaces), 30 item frames. **Below ground: 29 of the 49** kinds (the vault kit has no inner spine; its
+corner option holds 30); the 4 dyed terracotta and the 16 stained glass that do not fit stand
+in barrels upstairs, which still has room for them. The kit's `in2` core option holds 36, but
+it needs its own copper column and stair design under a 10 x 8 room.
 
 ## Sizes (in `kiln_house.mason.yaml`, each with its source)
 
@@ -147,9 +174,9 @@ and stair design under a 10 x 8 room.
 | Door | x 6..7 | `house doors` | ESTIMATE |
 | Furnaces, breast | (4, 6), (5, 6); Y 95..96 | `house things` | USER (two), ESTIMATE |
 | Furnace hoppers | over each furnace (down); (3, 6) east, (6, 6) west | `house things` | USER |
-| Barrel stacks | 4, 2 and 3 high | `storage stacks` | ESTIMATE |
+| Barrel stacks | 4, 4 and 3 high | `storage stacks` | ESTIMATE |
 | Crafting table, windows, lanterns | (8, 4); see the file | `house things`, `house windows` | ESTIMATE |
-| Feeds | see the table above | `deposit feed` | ESTIMATE |
+| Copper column, feed | D2 (`cell 2`), barrel (5, 2), line (5, -1, 2) to (4, -2, 2), 8 hoppers | `chunk vault`, `deposit feed` | USER (one copper chest a vault in a chest column, hoppers from behind, a line along the vault ceiling), ESTIMATE (the column and the barrel) |
 
 ## 3D files
 
@@ -166,15 +193,26 @@ The Mason build writes
 `kiln_house_viewer.html` and `kiln_house_placement.txt`, in the module frame
 (the ward has no world site yet). The box starts at the chunk corner: paste
 corner **X -4, Y 84, Z -2** (the vault floor slab is Y 84); box 16 x 24 x 16;
-1951 blocks. Not exported (entities, place by hand): 4 copper golems and 34
+1953 blocks. Not exported (entities, place by hand): 1 copper golem and 30
 item frames.
 
 ## Decisions (open estimates to confirm)
 
 - **The standard vault under the whole chunk** (USER rule), replacing the old
-  two-level hand-sorted cellar: golem-sorted, 30 doubles.
-- **Stained glass first, then terracotta**; the 2 that do not fit (magenta,
-  pink terracotta) and the glazed terracotta go to barrels in the kiln room.
+  two-level hand-sorted cellar: 30 doubles (29 with the copper column).
+- **One copper chest, column D2** (USER: one a vault, in a chest column chosen by the main
+  level, behind the iron door; the column an ESTIMATE): the barrel stands beside the stair top,
+  where the way from the door to the stair passes, and D2 is the chest column nearest it; its
+  hoppers come in from behind through the core wall. It replaced slot 13 (a core-wall cell
+  by the stair top, not a chest column) and, before that, 4 feeds (slots 1, 3, 5, 13; 38
+  hoppers). Its golem sorts into its 10 nearest lower-row chests first and the further
+  ones more slowly. It costs 1 double chest.
+- **Terracotta in the vault, stained glass in the barrels** (a change: the vault held the
+  stained glass and 13 dyed terracotta, the barrels the glazed): the golem bay holds the
+  kiln's own output, plain and the first 9 glazed in colour order; the other 7 glazed and 12
+  dyed are overflow, the dyed mostly in the third row (a later expansion); the 4 dyed that do not fit (blue, purple, magenta, pink) and
+  the 16 stained glass go to barrels in the kiln room. The west-wall stack keeps its 16
+  barrels; the back-wall stack grows from 3 to 4.
   Closing the gap would take the kit's `in2` core (36) or a second plot.
 - **Two furnaces** (USER), each with a hopper above and one on its outer side,
   loaded by hand; not blast furnaces, which do not smelt sand, clay or cactus.
