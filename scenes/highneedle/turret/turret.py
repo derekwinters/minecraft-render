@@ -169,17 +169,6 @@ def views(P=None):
                  L('Chest', (5.5, 18, 4.5), side='left'),
                  L('Arches: open', (7.5, 18, 3.5), side='left'),
              ]),
-        dict(view='cutaway', cam=iso('front-left'), title='cutaway: the front half removed (z >= 3)',
-             clip={'z': (3, None)}, labels=[
-                 L('Bell under the spire', (3.5, 20.5, 3.5), side='right'),
-                 L('Lookout floor', (1.5, 17, 4.5), side='right'),
-                 L('Spiral stair round the pillar', (2.5, 7, 3.5), side='right'),
-                 L('Central pillar', (3.5, 12, 3), side='left'),
-                 L('Corbels', (7, 15.5, 3.5), side='left'),
-                 L('Barrel', (5.5, 1.5, 3.5), side='left'),
-             ]),
-        dict(view='section', cam=ortho('front'), title='section on the axis (z >= 3), seen from the front',
-             clip={'z': (3, None)}, ruler=True),
     ]
 
 

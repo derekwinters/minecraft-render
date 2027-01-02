@@ -1,6 +1,6 @@
 # The floor 2 workshop's pictures (python -m blockrender.mason build scenes/greymantle/tall-tower-house/tower_workshop.mason.yaml).
 title = "Tower workshop, floor 2"
-views = ["plan", "cutaway_right", "cutaway_left"]
+views = []
 exports = []
 
 [files]                        # the pictures' file names on the module page

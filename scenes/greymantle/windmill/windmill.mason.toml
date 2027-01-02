@@ -3,8 +3,7 @@ name = "windmill"
 title = "Windmill"
 scale = 32                     # ESTIMATE (view only): px per block in the isometric views
 # the pictures the module page shows
-views = ["iso", "rear", "front", "side", "plan_site", "plan_cellar", "plan_ground", "plan_milling", "plan_bin", "plan_cap",
-         "cutaway_cellar", "cutaway_ground", "cutaway_milling", "cutaway_cap", "section", "section_farm"]
+views = ["iso", "rear", "front", "plan_site", "plan_cellar", "plan_ground", "plan_milling", "plan_bin", "plan_cap"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page

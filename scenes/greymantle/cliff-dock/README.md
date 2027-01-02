@@ -62,13 +62,14 @@ cliff the boathouse goes.
 
 ## Pictures
 
-`out/cliff_dock_*.png`: front, iso_water, iso_land, plan_dock, plan_top,
-section_stair (cut along the stairway through the tread row), cutaway_boathouse.
+`out/cliff_dock_*.png`: front, iso_water, iso_land, plan_dock, plan_top (the
+stairway section and the boathouse cutaway are kept in the sidecar but not
+drawn).
 
 ## Variant: Järngård lettering
 
 `cliff_dock_lettering.mason.yaml` (pictures `out/cliff_dock_lettering_*.png`:
-front, iso, closeup) is the module's file with the cliff 7 longer and a
+front and iso) is the module's file with the cliff 7 longer and a
 `lettering:` line: the word JÄRNGÅRD (USER) set in block capitals on the cliff
 face (3- and 4-wide glyphs, 1-block gaps).
 

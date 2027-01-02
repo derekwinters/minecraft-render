@@ -1,0 +1,4 @@
+# The bakery.mason.yaml pictures (python -m blockrender.mason build scenes/greymantle/bakery/bakery.mason.yaml).
+# The published set for a building: the 3D views, the front elevation and the
+# floor plan (the standard set less its section and room cutaways).
+views = ["iso", "rear", "front", "rooms_plan"]

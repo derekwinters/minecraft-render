@@ -69,8 +69,8 @@ runs down under its high end, railed with spruce fence on the taproom side.
 
 The build writes, in `out/`: `tavern_iso_front`, `tavern_iso_rear`,
 `tavern_front` (elevation), `tavern_plan_cellar`, `tavern_plan_ground`,
-`tavern_plan_upper`, `tavern_cutaway_cellar`, `tavern_cutaway_ground`,
-`tavern_cutaway_upper` and `tavern_section` (through the stair strip).
+`tavern_plan_upper` (the cutaways and the section through the stair strip
+are kept in the sidecar but not drawn).
 
 ## 3D files
 

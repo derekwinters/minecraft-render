@@ -6,15 +6,19 @@ away, and the building above only has to cover a few fixed cells: the stair open
 deposit barrel per copper chest. It has been the standard since Dec 2026.
 
 The vault is written in Mason. `standard_vault.mason.yaml` builds one chunk (the corner core,
-the recommended copper slots) on a `vault plot:` and its sidecar draws the plan, the
-cutaway, the sheet and the core options; the 7 `standard_vault_core_*.variant.toml` files
+the recommended copper slots) on a `vault plot:` and its sidecar draws the plan and the
+cutaway (`standard_vault_iso.png`); the 7 `standard_vault_core_*.variant.toml` files
 swap its `chunk vault:` line for each core option, and `standard_vault_orientations.mason.yaml`
 lays out the 8 turns. `standard_vault_slots.variant.toml` (every copper slot),
 `standard_vault_feed.variant.toml` (the two feeds), `standard_vault_section.mason.yaml`
 (3 x 3 chunks), `standard_vault_network.mason.yaml` (3 x 2 chunks) and
 `standard_vault_farmhouse.mason.yaml` with `standard_vault_farmhouse_lifted.variant.toml`
-(the worked example, the cottage's Mason file stamped over its vault) draw the rest. Build them
-with `python -m blockrender.mason build scenes/greymantle/vault`. The words, every constant
+(the worked example, the cottage's Mason file stamped over its vault) hold the rest. The
+site publishes only the plan, the cutaway and the lifted farmhouse
+(`standard_vault_farmhouse_iso.png`), so the sheet, the core options, the copper slots, the
+feeds, the section and the network are kept as sidecar cuts and sheets but not drawn (add a
+name to a sidecar's `views` to draw it). Build them with
+`python -m blockrender.mason build scenes/greymantle/vault`. The words, every constant
 and the core layouts are in `blockrender/mason/chunk_vault.py` (`vault_house.py` reads the
 lines). The buildings that stand on the standard (the Dyehouse and the Kiln house) use the
 same `chunk vault:` line under a `vault house:`, with `vault ground:` and `deposit feed:`

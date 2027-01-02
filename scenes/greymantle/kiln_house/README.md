@@ -46,10 +46,9 @@ python -m blockrender.mason build scenes/greymantle/kiln_house/kiln_house.mason.
 ```
 
 Renders, all `out/*.png`: `kiln_house_iso_front`, `kiln_house_iso_rear`,
-`kiln_house_front`, `kiln_house_plan_ground`, `kiln_house_plan_cellar`,
-`kiln_house_plan_hoppers`, `kiln_house_cutaway_kiln`,
-`kiln_house_cutaway_cellar` and `kiln_house_section` (at z 6 through the
-2 furnaces, the chimney and the vault). The pictures are drawn in the file's frame,
+`kiln_house_front`, `kiln_house_plan_ground` and `kiln_house_plan_cellar`
+(the hopper-line plan, the cutaways and the section at z 6 are kept in the
+sidecar but not drawn). The pictures are drawn in the file's frame,
 the rulers numbered in game (x and z from the building's north-west corner, Y world Y).
 
 ## Layout (the module frame)

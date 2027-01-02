@@ -7,7 +7,7 @@
 # vault's as drawn (x west to east); the walls' the file's.
 of = "standard_vault.mason.yaml"
 title = "Feed"
-views = ["feed"]
+views = []
 sheets = {}
 
 [files]

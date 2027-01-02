@@ -177,7 +177,7 @@ lantern post on the same cell.
    randomised chevron (above), and set a chiseled stone brick into each
    edge row where the path crosses an in-game line ending in 5.
 
-`path_curve_layout.png` shows this in marker colours. On a 45° run the edge
+The sidecar's `curve_layout` cut shows this in marker colours. On a 45° run the edge
 rows come out as a diagonal staircase of single blocks, and the walk is
 closed in by them on every side.
 
@@ -241,19 +241,12 @@ edge block (polished diorite, deepslate bricks) is the `edges:` part of the
 
 ## Renders
 
-`python -m blockrender.mason build scenes/greymantle/path/path.mason.yaml` writes to `out/`
-(the sheets' tiles under `out/_path_<sheet>/`):
+`python -m blockrender.mason build scenes/greymantle/path/path.mason.yaml` writes to `out/`:
 
 - `path_finished_iso.png`, `path_finished_plan.png`: the showcase, finished.
-- `path_finished_closeup.png`: a straight stretch close up, so the walk's
-  texture shows on a phone.
-- `path_section.png`: the path's cross-section beside the bridge deck's.
-- `path_bridge_head.png`: the path meeting the bridge.
-- `path_landing.png`, `path_crossing.png`, `path_tee.png`: close-ups.
-- `path_slope_stages.png`: the climb cut along the centre line, each stage.
-- `path_curve_layout.png`: the laying rule in marker colours.
-- `path_compare.png`: the three stages on the same stretch (the crossing
-  and the 45° bend), stacked for a phone.
+  The sidecar keeps the close-ups, cross-sections, climb stages, curve layout
+  and stage comparison as cuts and sheets, but does not draw them: the site
+  publishes a module's 3D views and plans (add a name to `views` to draw one).
 - `path_3d/path_finished.litematic`, `path_finished_viewer.html` and the
   placement note: the finished showcase, with ground level at Y 64 and x and
   z as drawn, so the posts sit on in-game lines ending in 0.

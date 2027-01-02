@@ -696,7 +696,7 @@ scenes/greymantle/bakery/bakery.mason.yaml`.
 | Yard | barrels (flour) and hay (grain) 2 x 2 at x 11..12, z 2..3 before the bakehouse; a lantern post at x 7, z 1 by the dirt path to the shop door |
 | Rooms (`furniture:`, `sign:`) | bakehouse: brick oven 3 x 2, 3 rows, across the back wall at the chimney's foot (x 9..11, z 8..9), a lit fire in its arched mouth, a dome of brick stairs, on polished andesite; a flour barrel with a lantern. Shop: window display of barrels with cakes (x 6..7, z 6), spruce counter 3 long with candles and a cake (x 4..6, z 8), flour barrel and crafting table behind, a lantern hanging from the loft floor. Loft: red bed, chest, a lantern on it, the ladder up in the back left corner. Outside: a spruce hanging sign on a fence bracket at x 8, a red banner on the bakehouse at x 11 |
 | Not yet | a flour hoist |
-| Renders | `out/bakery_mason_iso.png`, `_rear`, `_front`, `_section`, `_rooms`, `_rooms_bakehouse`, `_rooms_upstairs`, `_rooms_plan`; viewer and schematics in `out/bakery_mason_3d/` |
+| Renders | `out/bakery_mason_iso.png`, `_rear`, `_front`, `_rooms_plan` (the section and room cutaways are kept as views but not drawn); viewer and schematics in `out/bakery_mason_3d/` |
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 

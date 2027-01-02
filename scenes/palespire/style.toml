@@ -25,11 +25,8 @@ outputs = [
   { glob = "out/palespire_castle_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_castle_iso_back.png", caption = "From the back-right" },
   { glob = "out/palespire_castle_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_castle_side.png", caption = "Left side elevation with block rulers" },
   { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 17)" },
   { glob = "out/palespire_castle_plan_belfry.png", caption = "Plan cut through the belfry slits and corner turrets (y 30)" },
-  { glob = "out/palespire_castle_section.png", caption = "Section through the left tower's left window bay (x = 7)" },
-  { glob = "out/palespire_castle_cutaway.png", caption = "Cutaway through the curtain walk (z >= 7)" },
 ]
 hero = "palespire_castle_iso.png"
 exports = [
@@ -53,7 +50,6 @@ outputs = [
   { glob = "out/palespire_tower_front.png", caption = "Front elevation, the 11-block base and 13-block turret span dimensioned" },
   { glob = "out/palespire_tower_plan.png", caption = "Plan cut at y 12: pilasters and the two recess layers" },
   { glob = "out/palespire_tower_iso.png", caption = "From the front-left" },
-  { glob = "out/palespire_tower_section.png", caption = "Section through the front window bay (z >= 7)" },
 ]
 hero = "palespire_tower_iso.png"
 exports = [
@@ -79,8 +75,6 @@ outputs = [
   { glob = "out/palespire_tower_hall_iso.png", caption = "From the front-left; each label a caption from its line of tower_hall.mason.yaml" },
   { glob = "out/palespire_tower_hall_iso_back.png", caption = "From the back-right: the goods door, the side windows and the tower's hip roof" },
   { glob = "out/palespire_tower_hall_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_tower_hall_side.png", caption = "Left side elevation with block rulers" },
-  { glob = "out/palespire_tower_hall_section.png", caption = "Front and left walls cut away: the one-storey hall, open into the roof, and the tower's floors" },
 ]
 hero = "palespire_tower_hall_iso.png"
 exports = [
@@ -110,7 +104,6 @@ outputs = [
   { glob = "out/palespire_glassmaker_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_glassmaker_iso_back.png", caption = "From the back-right: the side and back lancets" },
   { glob = "out/palespire_glassmaker_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_glassmaker_section.png", caption = "Section through the front kiln (z = 2): the fire under the open flue, the lectern, the bare hall" },
 ]
 hero = "palespire_glassmaker_iso.png"
 exports = [
@@ -132,7 +125,6 @@ outputs = [
   { glob = "out/palespire_brewery_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_brewery_iso_back.png", caption = "From the back-right: the tower over the hall's ridge" },
   { glob = "out/palespire_brewery_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_brewery_section.png", caption = "Section through the tower's axis (x = 0): two storeys, the fire and its open flue" },
 ]
 hero = "palespire_brewery_iso.png"
 exports = [
@@ -154,7 +146,6 @@ outputs = [
   { glob = "out/palespire_stonemason_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_stonemason_iso_back.png", caption = "From the back-right: the yard wall and the back door" },
   { glob = "out/palespire_stonemason_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_stonemason_cutaway.png", caption = "Cutaway above y 2: the work bay, its stonecutters and the yard" },
 ]
 hero = "palespire_stonemason_iso.png"
 exports = [
@@ -194,8 +185,6 @@ outputs = [
   { glob = "out/palespire_quarry_iso_back.png", caption = "From the back-right: the steps, the shored left wall behind the tower and the house's side door" },
   { glob = "out/palespire_quarry_front.png", caption = "Front elevation with block rulers" },
   { glob = "out/palespire_quarry_plan.png", caption = "Plan cut at y 1: the pit's ledges and floor, the crane tower by the house and the path to it" },
-  { glob = "out/palespire_quarry_section.png", caption = "Section through the crane tower (z >= 6): the sheer left wall, the tower, the jib, the hoist and the steps" },
-  { glob = "out/palespire_quarry_cutaway.png", caption = "The quarry house cut away above y 2: the stonecutter, grindstone and barrels" },
 ]
 hero = "palespire_quarry_iso.png"
 exports = [
@@ -225,11 +214,8 @@ outputs = [
   { glob = "out/palespire_cottage_iso.png", caption = "From the front-left: the corbelled turret over the right-hand corner, labelled" },
   { glob = "out/palespire_cottage_rear.png", caption = "From the back-left: the chimney and the back windows" },
   { glob = "out/palespire_cottage_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_cottage_section.png", caption = "Section through the hearth (z = 7): both floors, the stair and the ceiling under the roof" },
   { glob = "out/palespire_cottage_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen, table and hearth" },
   { glob = "out/palespire_cottage_plan_storey2.png", caption = "Plan of storey 2, cut at y 6: the bedroom" },
-  { glob = "out/palespire_cottage_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
-  { glob = "out/palespire_cottage_cutaway_storey2.png", caption = "Storey 2 cut away above y 7: the bedroom" },
 ]
 hero = "palespire_cottage_iso.png"
 exports = [
@@ -251,11 +237,8 @@ outputs = [
   { glob = "out/palespire_family_house_iso.png", caption = "From the front-right: the twin corner towers, labelled" },
   { glob = "out/palespire_family_house_rear.png", caption = "From the back-left: the chimney and the back slope" },
   { glob = "out/palespire_family_house_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_family_house_section.png", caption = "Section through the hearth (z = 7): both floors, the bedroom doors and the stair" },
   { glob = "out/palespire_family_house_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen, dining table, hearth and the stair" },
   { glob = "out/palespire_family_house_plan_storey2.png", caption = "Plan of storey 2, cut at y 6: children's room, main bedroom, store room and landing" },
-  { glob = "out/palespire_family_house_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
-  { glob = "out/palespire_family_house_cutaway_storey2.png", caption = "Storey 2 cut away above y 6: the bedrooms, the store room and the landing" },
 ]
 hero = "palespire_family_house_iso.png"
 exports = [
@@ -277,14 +260,10 @@ outputs = [
   { glob = "out/palespire_townhouse_iso.png", caption = "From the front-right: the round stair turret, labelled" },
   { glob = "out/palespire_townhouse_rear.png", caption = "From the back-left: the chimney and the back windows" },
   { glob = "out/palespire_townhouse_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_townhouse_section.png", caption = "Section through the turret's newel (z = 7): the stair, the three floors and the lookout" },
   { glob = "out/palespire_townhouse_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen and dining room" },
   { glob = "out/palespire_townhouse_plan_storey2.png", caption = "Plan of storey 2: the parlour and study" },
   { glob = "out/palespire_townhouse_plan_storey3.png", caption = "Plan of storey 3: the bedroom" },
   { glob = "out/palespire_townhouse_plan_lookout.png", caption = "Plan of the turret's lookout" },
-  { glob = "out/palespire_townhouse_cutaway_ground.png", caption = "The ground floor cut away" },
-  { glob = "out/palespire_townhouse_cutaway_storey2.png", caption = "Storey 2 cut away: the parlour and study" },
-  { glob = "out/palespire_townhouse_cutaway_storey3.png", caption = "Storey 3 cut away: the bedroom" },
 ]
 hero = "palespire_townhouse_iso.png"
 exports = [
@@ -306,14 +285,10 @@ outputs = [
   { glob = "out/palespire_apartments_iso.png", caption = "From the front-left: the stair turret in the middle of the front, between crow-stepped gables, labelled" },
   { glob = "out/palespire_apartments_rear.png", caption = "From the back-left: the chimney up the left gable and the back windows" },
   { glob = "out/palespire_apartments_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_apartments_section.png", caption = "Section through the turret's newel (x = 7), seen from the left: the stair, the three flats and the lookout" },
   { glob = "out/palespire_apartments_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: the turret's front door and stair, the first flat" },
   { glob = "out/palespire_apartments_plan_storey2.png", caption = "Plan of storey 2: the second flat" },
   { glob = "out/palespire_apartments_plan_storey3.png", caption = "Plan of storey 3: the third flat" },
   { glob = "out/palespire_apartments_plan_lookout.png", caption = "Plan of the turret's lookout" },
-  { glob = "out/palespire_apartments_cutaway_ground.png", caption = "The ground-floor flat cut away" },
-  { glob = "out/palespire_apartments_cutaway_storey2.png", caption = "The second flat cut away" },
-  { glob = "out/palespire_apartments_cutaway_storey3.png", caption = "The third flat cut away" },
 ]
 hero = "palespire_apartments_iso.png"
 exports = [
@@ -353,8 +328,6 @@ outputs = [
   { glob = "out/palespire_animal_farm_iso_back.png", caption = "From the back-right: the barn's back and right side, the coop and the pig pen" },
   { glob = "out/palespire_animal_farm_front.png", caption = "Front elevation with block rulers" },
   { glob = "out/palespire_animal_farm_plan.png", caption = "Plan cut at y 1: the pens by animal, the byre's stalls and the path" },
-  { glob = "out/palespire_animal_farm_section.png", caption = "Section through the barn's aisle (x = 14): the stalls, the hay loft, the hay door and the hoist" },
-  { glob = "out/palespire_animal_farm_cutaway.png", caption = "The byre cut away above y 2: the four stalls, the aisle and the ladder" },
 ]
 hero = "palespire_animal_farm_iso.png"
 exports = [
@@ -382,15 +355,10 @@ outputs = [
   { glob = "out/palespire_enchanting_house_iso.png", caption = "From the front-left: the corner turrets round the lantern storey, labelled" },
   { glob = "out/palespire_enchanting_house_rear.png", caption = "From the back-right: the round stair turret on the right side" },
   { glob = "out/palespire_enchanting_house_front.png", caption = "Front elevation with block rulers" },
-  { glob = "out/palespire_enchanting_house_side.png", caption = "Left side elevation with block rulers" },
-  { glob = "out/palespire_enchanting_house_section.png", caption = "Section through the enchanting table and the turret's newel (z = 7): the floors, the tall chamber and the stair" },
   { glob = "out/palespire_enchanting_house_plan_ground.png", caption = "Plan of the work floor, cut at y 1: anvil, grindstone, smithing table and stores" },
   { glob = "out/palespire_enchanting_house_plan_storey2.png", caption = "Plan of the library (storey 2), cut at y 6" },
   { glob = "out/palespire_enchanting_house_plan_chamber.png", caption = "Plan of the enchanting chamber, cut at y 11: the table in its ring of 15 bookshelves" },
   { glob = "out/palespire_enchanting_house_plan_roof.png", caption = "Plan of the roof deck, cut at y 21: the lantern storey, the corner turrets and the turret doorway" },
-  { glob = "out/palespire_enchanting_house_cutaway_ground.png", caption = "The work floor cut away above y 2" },
-  { glob = "out/palespire_enchanting_house_cutaway_storey2.png", caption = "The library cut away above y 7" },
-  { glob = "out/palespire_enchanting_house_cutaway_chamber.png", caption = "The enchanting chamber cut away above y 12" },
 ]
 hero = "palespire_enchanting_house_iso.png"
 exports = [
@@ -423,13 +391,6 @@ outputs = [
   { glob = "out/palespire_mill_plan_bin.png", caption = "Plan cut at y 12: the tower's bin floor" },
   { glob = "out/palespire_mill_plan_sack.png", caption = "Plan cut at y 17: the tower's sack floor" },
   { glob = "out/palespire_mill_plan_cap.png", caption = "Plan cut at y 25: the tower's cap floor, the windshaft and the brake wheel" },
-  { glob = "out/palespire_mill_section.png", caption = "Section through the tower's shaft and the hall (z >= 4): every floor, the stairs and the ladder" },
-  { glob = "out/palespire_mill_cutaway_cellar.png", caption = "The cellar cut away above y -3" },
-  { glob = "out/palespire_mill_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
-  { glob = "out/palespire_mill_cutaway_loft.png", caption = "The grain loft and the stone floor cut away above y 6" },
-  { glob = "out/palespire_mill_cutaway_bin.png", caption = "The tower's bin floor cut away above y 12" },
-  { glob = "out/palespire_mill_cutaway_sack.png", caption = "The tower's sack floor cut away above y 17" },
-  { glob = "out/palespire_mill_cutaway_cap.png", caption = "The tower's cap floor cut away above y 25" },
 ]
 hero = "palespire_mill_iso.png"
 exports = [

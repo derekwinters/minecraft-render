@@ -2,7 +2,7 @@
 # (python -m blockrender.mason build scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml).
 name = "arch_bridge"           # the 3D files' names (out/arch_bridge_3d/arch_bridge.*)
 title = "Stone arch bridge"
-views = ["long_iso", "front", "closeup"]
+views = ["long_iso", "front"]
 exports = ["litematic", "nbt", "html"]
 
 # the file's frame to world X, Y, Z: x 0 is X 87, y 0 the water's surface Y 63, z 0 is Z -6

@@ -38,9 +38,8 @@ python -m pytest -q tests/test_mason_barracks.py
 
 Renders (`out/*.png`): `barracks_iso_front`, `barracks_iso_rear`,
 `barracks_front` (elevation), `barracks_plan_ground`, `barracks_plan_bunks`,
-`barracks_plan_kit`, `barracks_plan_watch`, `barracks_cutaway_ground`,
-`barracks_cutaway_bunks`, `barracks_cutaway_kit` and `barracks_section`
-(at x 16, looking west). The 3D files (`.litematic`, `.nbt`, the
+`barracks_plan_kit` and `barracks_plan_watch` (the cutaways and the section
+at x 16 are kept in the sidecar but not drawn). The 3D files (`.litematic`, `.nbt`, the
 layer-by-layer viewer and the placement note) go in `out/barracks_3d/`.
 
 ## Layout (plot frame: x east, y world Y, z south; the door faces north)

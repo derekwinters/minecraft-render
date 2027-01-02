@@ -2,7 +2,7 @@
 # middle chunk as drawn), the stair (x 3) and the back wall's chests (x 4).
 name = "standard_vault_3x3"
 title = "Standard chunk vault"
-views = ["section"]
+views = []
 exports = false
 
 [files]

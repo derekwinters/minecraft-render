@@ -4,8 +4,7 @@
 name = "logging_hut"
 title = "Logging hut and lumber store"
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan", "plan_basement", "cutaway", "cutaway_b", "cutaway_basement",
-         "cutaway_basement_b", "cutaway_vault", "section", "section_stair", "section_chests"]
+views = ["iso", "rear", "front", "plan", "plan_basement"]
 exports = ["litematic", "nbt", "html"]
 
 # A standalone plot module with no world site: the plot frame as the 3D files have always

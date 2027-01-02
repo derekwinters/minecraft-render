@@ -3,8 +3,7 @@
 name = "farmhouse_cottage_spruce"
 title = "Farmhouse cottage, spruce"
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan_cellar", "plan_ground", "plan_storey2", "cutaway_cellar", "cutaway_ground",
-         "cutaway_storey2", "cutaway_vault", "section_stairs", "section_upstairs"]
+views = ["iso", "rear", "front", "plan_cellar", "plan_ground", "plan_storey2"]
 exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
 
 

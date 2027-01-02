@@ -28,8 +28,8 @@ python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.y
 ```
 
 writes `out/palespire_tower_hall_iso.png` (front-left), `_iso_back.png`
-(back-right), `_front.png` and `_side.png` (elevations with rulers) and
-`_section.png` (front and left walls cut away), each label quoting the line
+(back-right) and `_front.png` (the front elevation with rulers; the sidecar's
+side elevation and section are kept but not drawn), each label quoting the line
 of the file it shows (the sidecar's labels, word for word); and
 `out/palespire_tower_hall_3d/` (`.litematic`, `.nbt`, the browser viewer and
 the placement note). Each view keeps 4 blocks of the plot round the hall

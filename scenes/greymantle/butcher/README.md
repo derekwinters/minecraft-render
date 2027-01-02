@@ -45,12 +45,10 @@ The build writes, in `out/`:
 - `butcher_iso_front` and `butcher_iso_rear`;
 - `butcher_front`, the elevation;
 - the plans: `butcher_plan_ground`, `butcher_plan_loft` and
-  `butcher_plan_cellar`;
-- the cutaways: `butcher_cutaway_shop`, `butcher_cutaway_smokehouse`,
-  `butcher_cutaway_loft` and `butcher_cutaway_cellar`;
-- the sections: `butcher_section` (z 7, through the cellar stair, the shop, the
-  loft and the smokehouse) and `butcher_section_smoker` (x 9, through the
-  smoker's hopper feed).
+  `butcher_plan_cellar`.
+
+The sidecar keeps its other cuts (the cutaways and sections) but does not draw
+them: the site publishes a building's 3D views, front elevation and floor plans.
 
 ## 3D files
 

@@ -289,35 +289,17 @@ writes, in `out/`:
   passage;
 - `ward_keep_plan_middle.png`, `ward_keep_plan_upper.png`: storeys 3 and 5,
   cut through the windows, over the set-back walk below;
-- `ward_keep_plan_roof.png`: the set-back walks and the spire from above;
-- `ward_keep_section.png`: the back half seen from the front: storey floors and
-  levels, and the Gothic windows from inside;
-- `ward_keep_cutaway.png`: the same back half in 3D from the front-left;
-- `ward_keep_stairs_cutaway.png`: the back-left quarter from the front-right,
-  the whole stair core from the ground to the spire floor, each tier's stair
-  tower cut away in front of its ring;
-- `ward_keep_stairs_base.png`, `ward_keep_stairs_middle.png`,
-  `ward_keep_stairs_upper.png`: the stair core of each tier, closer, inside its
-  stair tower (the lanterns kept with the block they stand on);
-- `ward_keep_stairs_flight.png`: one lap round the middle newel close up, its
-  landings and stairs numbered with their tops' heights (orange a landing,
-  blue a stair) and the lantern over a landing;
-- `ward_keep_stairs_section.png`: section through the stair core, cut in steps
-  along each ring's front;
-- `ward_keep_plan_stairs_0.png` to `ward_keep_plan_stairs_72.png`: the
-  back-left corner at each floor (0, 12, 24, 36, 48, 60, 72), cut 2 over it:
-  the ring (dashed), its stair tower and doorway, and each step seen from
-  above numbered with the height of its top (blue a stair, orange a landing,
-  grey below that floor). The numbers are `marks` in `keep.mason.toml`, written from the
-  built stairs; they need writing again if the stairs change.
-- `ward_keep_walk_door.png`: the door from floor 24 out onto walk 1 close up,
-  the parapet in front cut away;
-- `ward_keep_belfry_stile.png`: the stile over the front belfry opening's sill
-  onto the spire walk.
+- `ward_keep_plan_roof.png`: the set-back walks and the spire from above.
+
+The sidecar keeps the section, the cutaways, the stair close-ups, the stair
+plans at each floor (their `marks`, written from the built stairs, need
+writing again if the stairs change), the walk door and the belfry stile as
+cuts, but does not draw them: the site publishes a building's 3D views,
+front elevation and floor plans. Add a name to `views` to draw one again.
 
 `python -m blockrender.mason build scenes/greymantle/ward-keep/keep75.variant.toml`
-writes the 75-block keep's three views: `out/ward_keep75_iso.png`,
-`out/ward_keep75_front.png` and `out/ward_keep75_section.png`.
+writes the 75-block keep's two views: `out/ward_keep75_iso.png` and
+`out/ward_keep75_front.png`.
 
 On the docs site the keep is the "Ward keep" module of the greymantle style;
 the 75 is its variant tab "75 blocks".

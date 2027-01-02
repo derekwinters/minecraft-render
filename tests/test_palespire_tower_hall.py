@@ -23,7 +23,8 @@ HALL = os.path.join(STYLE, 'tower_hall', 'tower_hall.mason.yaml')
 DIGEST = 'ecb58e6920ea6abf130ac5839abbc8b82b09e42dad5f0be4380dddc4a909f195'
 BLOCKS = {'deepslate_brick_slab': 12, 'deepslate_brick_stairs': 100, 'glass_pane': 33, 'grass_block': 193,
           'spruce_door': 4, 'spruce_planks': 64, 'stone': 90, 'stone_bricks': 76}
-VIEWS = ['iso', 'iso_back', 'front', 'side', 'section']   # out/palespire_tower_hall_<view>.png, as before
+VIEWS = ['iso', 'iso_back', 'front', 'side', 'section']   # the sidecar's cuts: out/palespire_tower_hall_<view>.png
+PUBLISHED = ['iso', 'iso_back', 'front']                   # the ones it draws: 3D views and the front elevation
 
 
 class PalespireTowerHall(unittest.TestCase):
@@ -42,7 +43,7 @@ class PalespireTowerHall(unittest.TestCase):
     def test_the_pictures_and_downloads_keep_their_names(self):
         s = settings(HALL)
         self.assertEqual(s.name, 'palespire_tower_hall')
-        self.assertEqual(list(s.views), VIEWS)
+        self.assertEqual(list(s.views), PUBLISHED)
         self.assertEqual(s.placement['offset'], [-4, 64, -3])   # the hall's front-left corner at X 0, Z 0, Y 64
         self.assertFalse(s.placement['ground'])                 # the plot's grass left out of the 3D files
 

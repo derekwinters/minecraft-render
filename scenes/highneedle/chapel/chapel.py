@@ -209,19 +209,6 @@ def views(w, P=None):
                  L('Buttresses', (9.5, 3, 8.5), side='left'),
                  L('Doorway', (5.5, 3, 0.5), side='left'),
              ]),
-        dict(view='cutaway', cam=iso('front-left'),
-             title='cutaway: the left wall removed (x >= 2), up to the eaves',
-             clip={'x': (2, None), 'y': (None, 12)}, labels=[
-                 L(f'Altar: candles on {m("keystone")} and {m("gold")}', (4.5, 2.5, 16.5), side='right'),
-                 L('Chancel arch into the apse', (4.5, 6.5, 14), side='right'),
-                 L('Pews either side of the aisle', (2.5, 1.5, 5.5), side='right'),
-                 L('Lanterns on chains', (4.5, 9.5, 9.5), side='left'),
-                 L('Lectern', (2.5, 1.8, 13.5), side='left'),
-                 L('Double door', (4.5, 2, 0), side='left'),
-             ]),
-        dict(view='section', cam=ortho('left'),
-             title='long section on the axis (x >= 4), seen from the left',
-             clip={'x': (4, None)}, ruler=True),
     ]
 
 

@@ -4,7 +4,7 @@
 # course (the barn's and the pens' walking level y 0, the grass y -1). Scales, yaws and pitches: view only (ESTIMATE).
 name = "palespire_animal_farm"
 title = "Palespire animal farm"
-views = ["iso", "iso_back", "front", "plan", "section", "cutaway"]
+views = ["iso", "iso_back", "front", "plan"]
 exports = ["litematic", "nbt", "html"]   # the Bedrock .mcstructure and .mcpack come by default
 
 # GROUND_Y 64 (ESTIMATE: no site given yet): the barn's own frame, the site's corner at X -10, Z -20

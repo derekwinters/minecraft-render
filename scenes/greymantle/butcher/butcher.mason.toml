@@ -2,8 +2,7 @@
 name = "butcher"
 title = "Butcher"
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_cellar", "cutaway_ground",
-         "cutaway_smokehouse", "cutaway_storey2", "cutaway_cellar", "section", "section_smoker"]
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_cellar"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page

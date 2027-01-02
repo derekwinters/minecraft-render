@@ -3,7 +3,7 @@
 name = "mini_gate_b"
 title = "Mini gate B: a gate tower in the curtain"
 # the pictures the module page shows (mini_gate_b_<view>.png)
-views = ["iso_ward2", "iso_ward1", "front", "plan", "section", "cutaway"]
+views = ["iso_ward2", "iso_ward1", "front", "plan"]
 exports = ["litematic", "nbt", "html", "obj"]
 
 # World coordinates (ward 1's mapping, wards/v10_ward.json): the file's frame is the

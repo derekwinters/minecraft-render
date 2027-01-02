@@ -4,7 +4,7 @@
 name = "stonemason"
 title = "Stonemason over the stone vault"
 # the pictures the module page shows
-views = ["iso", "iso_back", "vault", "front"]
+views = ["iso", "iso_back", "front"]
 exports = ["litematic", "nbt", "html"]
 
 # PLOT (3, 0) of ward 1, chunk 168, -14: the file's frame as drawn (the door faces north, onto the

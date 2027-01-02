@@ -2,7 +2,7 @@
 # (python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock_lettering.mason.yaml).
 name = "cliff_dock_lettering"
 title = "Cliff dock with JÄRNGÅRD on the cliff face"
-views = ["front", "iso", "closeup"]
+views = ["front", "iso"]
 exports = false
 
 [files]                        # the pictures' file names on the module page

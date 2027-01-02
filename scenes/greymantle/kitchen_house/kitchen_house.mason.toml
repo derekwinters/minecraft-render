@@ -2,7 +2,7 @@
 name = "kitchen"
 title = "Kitchen house"
 # the pictures the module page shows (ward_scene.py draws it on its ward plot too: ward_kitchen_iso.png)
-views = ["iso", "rear", "front", "plan_ground", "cutaway_ground", "plan_loft", "section"]
+views = ["iso", "rear", "front", "plan_ground", "plan_loft"]
 exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
 
 # PLOT (1, 2) of ward 1, chunk 166, -12; walking level Y 93 (the ward's), the front door facing north

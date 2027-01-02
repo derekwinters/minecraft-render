@@ -34,9 +34,7 @@ python -m blockrender scenes/palespire/mill/mill.py
 Renders (`out/palespire_mill_*.png`): `iso` (front-left, labelled),
 `iso_back` (back-right), `front` (front elevation with rulers), a plan per
 floor (`plan_cellar` y -3, `plan_ground` y 2, `plan_loft` y 6, `plan_bin`
-y 12, `plan_sack` y 17, `plan_cap` y 25), `section` (z >= 4, through the
-tower's shaft and the hall) and a cutaway per floor (`cutaway_cellar`,
-`_ground`, `_loft`, `_bin`, `_sack`, `_cap`); 3D files in
+y 12, `plan_sack` y 17, `plan_cap` y 25); 3D files in
 `out/palespire_mill_3d/` (litematic, nbt, mcstructure, Bedrock mcpack,
 viewer, placement note).
 

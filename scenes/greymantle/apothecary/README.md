@@ -47,11 +47,11 @@ The build writes, in `out/`:
 
 - `apothecary_iso_front` (from the front right) and `apothecary_iso_rear` (from the back left);
 - `apothecary_front`, the elevation;
-- the plans: `apothecary_plan_ground`, `apothecary_plan_drying` and
-  `apothecary_plan_garden`;
-- the cutaways: `apothecary_cutaway_shop`, `apothecary_cutaway_cleric`,
-  `apothecary_cutaway_stillroom` and `apothecary_cutaway_drying`;
-- `apothecary_section` (z 10, through the kiln's centre).
+- the plans: `apothecary_plan_ground` and `apothecary_plan_drying`.
+
+The sidecar keeps the garden plan, the cutaways and the section through the
+kiln but does not draw them: the site publishes a building's 3D views, front
+elevation and a plan of each floor.
 
 ## 3D files
 
