@@ -1826,6 +1826,49 @@ def pumpkin_top():
     return done(t)
 
 
+def carved_pumpkin_face():
+    """Carved pumpkin front: the ribbed side with two triangle eyes and a jagged mouth, cut dark."""
+    t = pumpkin_side().astype(np.float32)
+    dark = (44, 22, 6)
+    for r, (c0, c1) in zip(range(4, 7), ((3, 5), (3, 5), (4, 4))):      # left eye, point down
+        t[r, c0:c1 + 1, :3] = dark
+    for r, (c0, c1) in zip(range(4, 7), ((10, 12), (10, 12), (11, 11))):  # right eye
+        t[r, c0:c1 + 1, :3] = dark
+    t[9:12, 3:13, :3] = dark                                           # mouth
+    for c in (5, 10):                                                  # two teeth
+        t[9, c, :3] = (214, 124, 28)
+    t[11, 7:9, :3] = (214, 124, 28)
+    return done(t)
+
+
+def _scaffold_frame(name):
+    rng = rng_for(name)
+    t = solid((196, 170, 92))
+    noise(t, rng, 7)
+    return t, rng
+
+
+def scaffolding_side():
+    """Scaffolding side: a bamboo-yellow frame with a top rail and an open middle (cut out)."""
+    t, _ = _scaffold_frame('scaffolding_side')
+    t[3:14, 2:14, 3] = 0                       # open between the poles
+    t[0:3, :, :3] += 10                        # top rail a touch lighter
+    t[2, :, :3] -= 30                          # its shadow line
+    t[:, 0, :3] -= 26; t[:, 15, :3] -= 26       # pole edges
+    t[15, :, :3] -= 30
+    return done(t)
+
+
+def scaffolding_top():
+    """Scaffolding top: three boards inside the frame, with gaps between them."""
+    t, _ = _scaffold_frame('scaffolding_top')
+    for r in (5, 10):
+        t[r, 2:14, 3] = 0                      # gaps between boards
+    t[0, :, :3] -= 24; t[15, :, :3] -= 24; t[:, 0, :3] -= 24; t[:, 15, :3] -= 24
+    t[1, 1:15, :3] += 14; t[:, 1, :3] += 8
+    return done(t)
+
+
 def melon_side():
     """Melon: green with pale lighter stripes."""
     rng = rng_for('melon_side')
