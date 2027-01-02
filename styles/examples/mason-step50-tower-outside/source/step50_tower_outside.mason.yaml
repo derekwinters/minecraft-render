@@ -1,0 +1,20 @@
+# Step 50: the step 49 house with a tower outside it, against the left
+# wall at the front: 5 wide, its own walls from the ground up to a spire,
+# and a doorway into the house on each storey.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 6, tall: 5}
+    storeys: 2
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone
+    corners: {block: stone bricks, standing out: yes}
+    doors: {wall: front and back upstairs, block: oak, wide: 2, arched: yes}
+    windows: {per wall: 2, open: yes, wide: 2, tall: 3, arched: yes}
+    trim: polished andesite
+    roof: {style: gable, block: oak}
+    tower: {where: front left, wide: 5, storeys: 3, outside: yes, spire: yes}

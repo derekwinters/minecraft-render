@@ -1,0 +1,37 @@
+# The standard chunk vault's 8 orientations: the corner core (no copper
+# chests) in each of the vault's turns, four to a row, 4 blocks apart,
+# drawn world-true as standard_vault.mason.yaml (east on the left): the
+# stair can sit in any corner of the chunk, along either wall. A panel of
+# the core options sheet. Sources: as standard_vault.mason.yaml; the
+# spacing an estimate (view only).
+theme: greymantle
+site: 76x36 blocks
+
+buildings:
+  - name: house
+    vault plot: bare
+    chunk vault:
+      - corner: {x: 0, z: 20}             # NW corner, west wall
+        turned: mirror x
+        slots: none
+      - corner: {x: 20, z: 20}             # NW corner, north wall
+        turned: swap mx
+        slots: none
+      - corner: {x: 40, z: 20}             # NE corner, east wall
+        turned: as drawn
+        slots: none
+      - corner: {x: 60, z: 20}             # NE corner, north wall
+        turned: swap
+        slots: none
+      - corner: {x: 0, z: 0}             # SW corner, west wall
+        turned: rot180
+        slots: none
+      - corner: {x: 20, z: 0}             # SW corner, south wall
+        turned: swap rot
+        slots: none
+      - corner: {x: 40, z: 0}             # SE corner, east wall
+        turned: mirror z
+        slots: none
+      - corner: {x: 60, z: 0}             # SE corner, south wall
+        turned: swap mz
+        slots: none

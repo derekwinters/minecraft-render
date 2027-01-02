@@ -1,0 +1,14 @@
+# Step 92: a gate passage ('passage: 4 wide, 4 tall, arched, portcullis'):
+# the step 91 wall with a way through it in the middle, 4 wide and 4 high,
+# its top corners stepped in on both faces, a raised portcullis of iron
+# bars a block in from the field face, the walk carried over it.
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    wall run: {long: 24, thick: 4, tall: 6}
+    walls: {block: stone bricks, foot: cobblestone}
+    floor: {block: spruce, thick: 2}
+    walk: {crenellated: yes, railed: yes}
+    tower: both ends, 5 wide, 2 storeys, standing out, crenellated
+    passage: {wide: 4, tall: 4, arched: yes, portcullis: yes}

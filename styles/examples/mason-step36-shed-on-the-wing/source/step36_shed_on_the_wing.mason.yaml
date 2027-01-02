@@ -1,0 +1,19 @@
+# Step 36: the step 34 house with a shed on its wing: a lean-to sloping
+# down away from the house, its high side under the upper windows.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: {block: stone bricks, upstairs: spruce}
+    corners: oak logs
+    wing: {wall: left, wide: 5, deep: 3, storeys: 1}
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak, shed on the wing: yes}
+    chimney: {where: back right, block: bricks}

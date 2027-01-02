@@ -1,0 +1,89 @@
+# The tavern: a drinking and lodging house on one 16 x 16 plot. A grey stone
+# ground storey (the taproom, the hearth and the bar) over a barrel cellar,
+# and a timber-and-plaster upper storey of three guest rooms off a corridor,
+# jettied over the front, under a deepslate-tile gable with a stone chimney.
+# Sources: the plot (16, the 2-block lane, walking level Y 93) is USER;
+# every other size is an estimate. Plot frame, y 0 the walking level.
+theme: greymantle
+site: 1x1 chunks  # PLOT 16: one plot (USER)
+yard:
+  block: grass
+  path: 3 wide dirt path to the door
+  lane: {block: gravel, wide: 2}
+lantern posts: {left: [5, 9], front: [2], block: spruce fence}
+things:
+  - lantern, 7 from left, 4 from front
+buildings:
+  - name: house
+    at: {left: 3, front: 5}
+    # stone storey x 3..12, z 5..12; 5 rows to the upper floor (estimate)
+    box: {wide: 10, deep: 8, tall: 5}
+    storeys: 2
+    cellar: 4 tall, stone brick stairs down, climbing to the left, first step under the floor, railed with spruce fence, closed with cobblestone, smooth stone floor, cobblestone at the foot and top, dark oak beams at 2 and 5 from left
+    walls:
+      upstairs: calcite
+      posts: {block: dark oak log, every: 3, where: upstairs at the front and back}
+      band: {block: polished diorite, under: the upper floor}
+      plate: dark oak log
+    corners: {block: stone bricks, upstairs: dark oak logs}
+    floor: spruce, ceiling at the plate
+    jetty: 1 block at the front, on dark oak corbels
+    door: front
+    windows:
+      tall: 2
+      wide: 1
+      front: [1, 2, 7, 8]
+      back: [6, 7]
+      left: [1]
+      right: [5]
+      front upstairs: [1, 2, 4, 5, 7, 8]
+      back upstairs: [7, 8]
+      left upstairs: [1, 2]
+      right upstairs: [1, 2, 5]
+    stairs: spruce, climbing to the left, over the stairs down, top step in the floor, on stringers of spruce planks
+    roof: {style: gable, pitch: normal, full ridge: yes, gable posts: dark oak log, gable windows: right}
+    chimney:
+      where: left
+      block: stone bricks
+      wide: 3
+      move: 1 back
+      hearth of: deepslate bricks
+      mantel: yes
+      foot: cobblestone
+      above the ridge: 1
+      capped: yes
+      campfire between the slabs: yes
+    partition:
+      - 4 from front, upstairs, spruce doors at 1, 4 and 6 from left, calcite, posts at its ends
+      - 2 from left, 0 to 3 from front, upstairs, no doorway, calcite
+      - 5 from left, 0 to 3 from front, upstairs, no doorway, calcite
+    furniture:
+      - dark oak table, 1 from left, 0 from front, 2 deep, benches, topped with candle
+      - dark oak table, 2 from left, 3 from front, benches, topped with candle
+      - stripped spruce log, 5 from left, 0 from front, 3 deep, lying front to back
+      - brewing stand, 5 from left, 0 from front, floor +1
+      - cake, 5 from left, 1 from front, floor +1
+      - dark oak stairs, 4 from left, 0 from front, 2 deep, facing left
+      - chest, 6 from left, 0 from front, facing back
+      - barrel, 7 from left, 0 from front, 2 high
+      - brewing stand, 7 from left, 1 from front
+      - cauldron, 7 from left, 2 from front
+      - smoker, 7 from left, 3 from front, facing left
+      - lantern, 1 from left, 1 from front
+      - lantern, 3 from left, 2 from front
+      - lantern, 6 from left, 1 from front
+      - barrel rack, 0 from left, 0 from front, 4 deep, in the cellar
+      - barrel rack, 1 from left, 0 from front, 6 long, in the cellar
+      - barrel rack, 7 from left, 0 from front, 4 deep, in the cellar
+      - barrel rack, 2 from left, 2 from front, 4 long, in the cellar
+      - chest, 7 from left, 4 from front, 2 deep, facing left, in the cellar
+      - lantern, 1 from left, 1 from front, in the cellar
+      - lantern, 6 from left, 4 from front, in the cellar
+      - red bed, 0 from left, 0 from front, facing front, upstairs
+      - blue bed, 3 from left, 0 from front, facing front, upstairs
+      - green bed, 7 from left, 0 from front, facing front, upstairs
+      - chest, 1 from left, 0 from front, facing back, topped with candle, upstairs
+      - chest, 4 from left, 0 from front, facing back, topped with candle, upstairs
+      - chest, 6 from left, 0 from front, facing back, topped with candle, upstairs
+      - lantern, 3 from left, 5 from front, upstairs
+    sign: hanging, spruce, front, 5 from left, at row 3, 2 out

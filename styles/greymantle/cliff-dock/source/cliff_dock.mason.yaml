@@ -1,0 +1,51 @@
+# The cliff dock: a four-slip dock at the foot of a 7-high cliff over the
+# sea, a stairway cut down the face, a boathouse with a hoist on the
+# clifftop. Every number is an estimate (a proposal) but the cliff's height,
+# 7 over the water, stated by the user. The site's x runs along the cliff
+# face, z into the cliff (the face at z 16), y 0 the clifftop's walking
+# level (the water's surface at y -7). The 3D files place the corner at
+# in-game (-6, 70, -16): the water's surface at Y 63.
+theme: greymantle
+site: 58x29 blocks                   # the cliff 58 long; its water 16 deep in front, the land 13 behind
+
+buildings:
+  - name: house
+    cliff dock:
+      long: 58
+      cliff: 7                       # USER: 7 blocks high off the water
+      deep: 13
+      water: 3
+      reach: 16
+      rough face: 12                 # of every hundred face blocks, set a block back
+      seed: 7
+    cliff stair:
+      wide: 2
+      head: 17
+      flights: {count: 3, treads: 2}
+      landings: 2
+      foot: 2
+      clear: 3
+    dock walk:
+      wide: 3
+      from: 6
+      deck: spruce planks
+      piles: {block: spruce log, every: 3}
+      rail: {block: spruce fence, from: 7, to: 28}
+      gap: {from: 12, to: 14}        # under the hoist's hook
+      lantern posts: [6, 18, 28]
+    dock slips: {count: 4, wide: 3, fingers: 2, long: 9, boats in: [1, 3], boats: 5}
+    boathouse:
+      wide: 9
+      deep: 7
+      at: {x: 6, z: 18}              # its front wall 2 back from the cliff's edge
+      stone rows: 3
+      timber rows: 2
+      door: 3                        # in the right gable wall, facing the stair head
+      loading bay: {from: 3, to: 5}
+    hoist: {at: 7, hook: 3}
+    trees:                               # the clifftop's oaks
+      - {kind: oak, left: 30, front: 24, seed: 1}
+      - {kind: oak, left: 36, front: 26, seed: 2}
+      - {kind: oak, left: 46, front: 23, seed: 3}
+      - {kind: oak, left: 52, front: 26, seed: 4}
+      - {kind: oak, left: 2, front: 26, seed: 5}

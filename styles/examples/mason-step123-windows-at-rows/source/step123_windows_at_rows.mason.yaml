@@ -1,0 +1,29 @@
+# Step 123: windows at rows ('windows: glass panes, 2 tall, front at rows
+# 6 and 11, left at rows 2 and 7, back at rows 2 and 12, right at rows
+# 1 and 10'): the step 89b tower, each face's windows at the rows the
+# line says, counted up from the walking level to each window's lowest
+# block, not one a storey: they climb round the tower with its stair, as
+# the greymantle lighthouse's slits.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 9, tall: 4}
+    plan: round
+    storeys: 3
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+    floor: spruce
+    door: {wall: front, block: oak}
+    stairs: {winding: round a newel, block: stone bricks}
+    windows:
+      block: glass panes
+      tall: 2
+      front: {rows: [6, 11]}
+      left: {rows: [2, 7]}
+      back: {rows: [2, 12]}
+      right: {rows: [1, 10]}
+    roof: {style: spire, block: deepslate tiles}

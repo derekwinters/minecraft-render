@@ -1,0 +1,102 @@
+# The Frosthaven smithy: a short, tall timber workshop on the hall pattern, 9 x 7,
+# walls to row 3, its left gable open under a stripped-log lintel; a forge with a
+# stone chimney through the roof, an anvil, quench pot, bellows and tool rack inside;
+# the back slope carried 2 further down over a lean-to log and charcoal store; a
+# gravel apron with a weapon rack and crates in front of the open gable.
+# Places are counted from the smithy's front-left corner (the front wall's left end),
+# y 0 the footing course (the floor in the grass row y -1). Every size: ESTIMATE
+# (design concept, no build yet). The `blocks:` lines are the forge, the lean-to, the
+# fittings and the yard no word says, written from the smithy the Python builder made
+# (scenes/frosthaven/smithy/smithy.py, retired).
+theme: frosthaven
+site: 16x15 blocks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 3}
+    norse hall:
+      long: 9
+      wide: 7
+      walls: 4
+      eaves: 1
+      sheer: 1 and 1
+      posts: 4
+      open left gable: yes
+      gable doors: none
+      inner posts: no
+      finials: small
+      smoke louvre: no
+      seed: 3
+    woodpile:   # ESTIMATE: two stacks by the back gable either side of the charcoal heap, two under the lean-to
+      - from: {from: 10, to: 10, at: 2}
+        tall: 2
+        logs along: z
+      - from: {from: 10, to: 10, at: 4}
+        tall: 2
+        logs along: z
+      - from: {from: 1, to: 3, at: 7}
+        tall: 2
+        logs along: x
+      - from: {from: 1, to: 3, at: 8}
+        tall: 1
+        logs along: x
+    lantern pole:   # ESTIMATE: at the apron corner
+      - {at: -2 -1, tall: 3}
+    blocks:
+      # taken away
+      - air at 3 2 7 to 5 2 7
+      # the yard: trodden earth, paths, beds of earth and sand
+      - coarse dirt at 0 -1 -1 to 10 -1 -1
+      - coarse dirt at 9 -1 0 to 10 -1 9
+      - coarse dirt at 0 -1 7 to 8 -1 8
+      - coarse dirt at 1 -1 9 to 3 -1 9
+      - coarse dirt at 5 -1 9 to 7 -1 9
+      - cobblestone at 0 -1 9
+      - cobblestone at 4 -1 9
+      - cobblestone at 8 -1 9
+      - cobblestone at 5 0 0
+      - cobblestone at 6 0 2 to 7 0 3
+      - cobblestone at 7 0 4 to 7 8 4
+      - cobblestone at 8 0 5
+      - cobblestone at 0 0 6
+      - gravel at -3 -1 -1 to -1 -1 9
+      - mossy cobblestone at 1 0 0
+      - mossy cobblestone at 4 0 0
+      - mossy cobblestone at 8 0 2
+      - mossy cobblestone at 4 0 6
+      - mossy cobblestone at 7 0 6
+      # furniture and fittings
+      - anvil at 4 0 3, axis x
+      - campfire at 7 1 3
+      - chest at -2 0 5, facing front
+      - chest at 6 0 5, facing front
+      - cobblestone slab at 6 1 2 to 6 1 3
+      - dark oak stairs at 0 1 9 to 8 1 9, facing front
+      - grindstone at 3 0 5, axis x
+      - lantern at 3 5 3, hanging
+      - lava cauldron at 7 1 2
+      - smithing table at 2 0 5
+      - spruce stairs at 0 2 8 to 8 2 8, facing front
+      - water cauldron at 4 0 1
+      # stores and dressing
+      - armor stand at -2 0 1, facing right
+      - barrel at 5 0 5
+      - barrel at 6 0 8
+      - barrel at 7 0 1, axis z
+      - barrel at -3 0 6 to -2 0 6, facing front
+      - barrel at -2 1 6, facing front
+      - blackstone at 10 0 3
+      - blackstone at 5 0 7
+      - blackstone at 7 0 7
+      - cobblestone wall at 7 9 4
+      - dark oak log at 0 0 9
+      - dark oak log at 4 0 9
+      - dark oak log at 8 0 9
+      - item frame at 2 2 5, item axe, wall +z
+      - item frame at 5 2 5, item iron_ingot, wall +z
+      - item frame at 4 2 5, item saw, wall +z
+      - item frame at 2 2 -1, item shield, wall +z
+      - item frame at 6 2 -1, item shield, wall +z
+      - item frame at 3 2 5, item sword, wall +z
+      - polished blackstone at 6 0 7
+      - spruce trapdoor at 7 1 1, facing left, half bottom

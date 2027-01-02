@@ -1,0 +1,87 @@
+# The bakery in Mason: a new greymantle module, written in YAML first
+# (no Python form exists). A baker's shop of the greymantle theme's
+# weathered stone bricks on a cobblestone foot, polished diorite quoins,
+# a loft under a steep slate gable lit by dormers, a door hood on posts
+# over the shop door and stone sills and lintels; against its east wall
+# the bakehouse, a lower brick oven room under a hipped roof, its wide
+# chimney stack at the back over the oven; flour and grain stores before
+# the bakehouse, a lantern post by the shop path. Inside, all in YAML too:
+# a domed brick oven with its fire in an arched mouth, a shop counter and
+# a window of cakes, the baker's bed and chest in the loft, lanterns; a
+# hanging sign at the shop's corner and a banner on the bakehouse.
+# Sources: every number is an ESTIMATE (Claude's proposal, not yet seen
+# by the user), sized to the greymantle catalog's 16 x 16 plot and its
+# 4 clear rows per storey; the plot's own frame, its walking level at y 0.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot (catalog)
+# BORDER 2 of gravel lane (catalog), the lawn inside it, the path to the shop door
+yard:
+  block: grass
+  path: dirt path to the door
+  lane: {block: gravel, wide: 2}
+# FLOUR_STORE 2 x 2 at x 11..12, z 2..3, in front of the bakehouse: barrels (flour) and hay
+# (grain); ESTIMATE
+stores: {wide: 2, deep: 2, left: 11, front: 2, goods: [barrels, hay]}
+# LAMP_X 7, LAMP_Z 1: one post beside the path, in front of the shop; ESTIMATE
+lantern posts: at 7 from left, at 1 from front
+
+buildings:
+  - name: house
+    at: {left: 2, front: 5}          # SHOP_X0 2, SHOP_Z0 5: the shop x 2..8, z 5..10; ESTIMATE
+    # SHOP_W 7, SHOP_D 6; SHOP_ROWS 4 (catalog CLEAR); LOFT_KNEE 2 rows under the roof; ESTIMATE
+    box: {wide: 7, deep: 6, tall: 4, tall upstairs: 2}
+    storeys: 2                       # the shop and the baker's loft
+    corners: {block: polished diorite, quoins: yes}   # accent A quoins (catalog colourway light)
+    floor: {block: spruce, upstairs: spruce}   # the shop floor and the loft floor; ESTIMATE
+    door: {wall: front, move: 1 left}   # DOOR_X 4, the theme's dark oak; ESTIMATE
+    # SHOP_WIN x 6 and 7 (2 wide) the shop window; SIDE_WIN z 5; WIN_ROWS 2 (catalog WIN_H)
+    windows:
+      tall: 2
+      front: [4]
+      wide: 2
+      back: none
+      left: [2]
+      right: none
+    trim: yes                        # the theme's sills and lintels (catalog LINTEL_UP)
+    # HOOD_W 3, HOOD_D 2: a door hood on two posts over the shop door; ESTIMATE
+    patio: {wall: front, deep: 2, wide: 3, roofed: yes}
+    dormers: 1 at the front          # the loft's dormer over the shop front; ESTIMATE
+    roof: {style: gable, pitch: steep}   # the theme's deepslate tiles, the ridge along x
+    # SHOP_SIGN: a spruce hanging sign on a fence bracket at the shop's right front corner (x 8),
+    # under the ground storey's top row, over the street; ESTIMATE
+    sign: hanging, spruce, front, 6 from left
+    # The shop (room x 3..7, z 6..9 inside the walls; the ladder in its back left corner, x 3, z 9),
+    # then the baker's loft over it; ESTIMATE, every place in the room's own coordinates (ROOMS.md)
+    furniture:
+      - barrels, 3 from left, 0 from front, 2 long, topped with cake   # WINDOW_SHOW: cakes in the shop window
+      - counter, spruce planks, 1 from left, 2 from front, 3 long, topped with candle and cake   # COUNTER x 4..6
+      - barrel, 2 from left, 3 from front                 # flour behind the counter
+      - crafting table, 3 from left, 3 from front         # the baker's board
+      - lantern, 2 from left, 1 from front                # hanging from the loft floor
+      - red bed, 3 from left, 3 from front, upstairs, facing right   # the baker's bed, its head to the right
+      - chest, 2 from left, 3 from front, upstairs, facing front
+      - lantern, 2 from left, 3 from front, upstairs, floor +1, standing   # on the chest
+
+  - name: bakehouse
+    # OVEN_W 5 (x 8..12, its left wall the shop's), OVEN_D 6 like the shop; OVEN_ROWS 4, one tall room; ESTIMATE
+    box: {wide: 5, deep: 6, tall: 4}
+    at: right of the house           # against the shop's east wall, its front in line
+    walls: {block: bricks, foot: cobblestone}   # the oven room's brick, on the theme's foot
+    corners: stone bricks            # stone corners against the brick, as the shop's walls
+    floor: stone bricks              # an oven floor that does not burn
+    doors: left                      # through the shared wall from the shop
+    windows: {tall: 2, front: 1}     # one window to the street; ESTIMATE
+    roof: {style: hip, pitch: normal}    # a low hip under the shop's eaves
+    # OVEN_STACK 3 wide on the back wall, over the oven against it, capped; ESTIMATE
+    chimney:
+      where: back
+      block: bricks
+      wide: 3
+      capped: stone bricks
+    # BAKEHOUSE_BANNER: a red banner on the bakehouse front, right of its window; ESTIMATE
+    sign: banner, red, front, 3 from left, at row 2
+    # The bakehouse (room x 9..11, z 6..9): the oven across its back at the chimney's foot; ESTIMATE
+    furniture:
+      - oven, bricks, 0 from left, 2 from front, facing front, on polished andesite  # OVEN 3 x 2, 3 rows: x 9..11, z 8..9
+      - barrel, 2 from left, 0 from front                 # flour by the oven
+      - lantern, 2 from left, 0 from front, floor +1, standing   # on the barrel

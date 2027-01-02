@@ -1,0 +1,51 @@
+palespire_apartments: placement
+
+The Palespire apartments: a 13 x 8 stone block of 3 storeys, one small flat on each for three tenants, its eaves
+to the street between crow-stepped gables (ridge y 18), with a round stair turret 7 across in the middle of the
+front: the shared front door and a newel stair to a doorway into each flat and a lookout, under a deepslate brick
+cone spire (tip y 27). Sizes are proposals (ESTIMATE). No site is given yet: the house's front-left corner (the
+front wall's left end, not the pilaster) at X 0, Z 0, its floor course at Y 64 (the flats' walking levels Y 64,
+69 and 74); the turret stands in front of it, on Z -7 to -1. The front faces north. Every flat and every turret
+storey has lanterns; nothing to place by hand.
+
+World box: X -1..13, Y 63..91, Z -7..8  (size 15 x 29 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -1  Y 63  Z -7
+Blocks: 1979 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -1, Y 63, Z -7 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  palespire_apartments.nbt: corner X -1 Y 63 Z -7, size 15 x 29 x 16
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import palespire_apartments_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:palespire_apartments -1 63 -7      (size 15 x 29 x 16)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Files:
+  palespire_apartments.litematic
+  palespire_apartments.nbt
+  palespire_apartments.mcstructure
+  palespire_apartments_bedrock.mcpack
+  palespire_apartments_viewer.html

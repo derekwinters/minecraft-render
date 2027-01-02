@@ -1,0 +1,58 @@
+frosthaven_mining_outpost: placement
+
+The Frosthaven mining outpost: a 14 x 9 timber hall, its left bay an open cart shed, the rest the
+head house over a 2 x 2 mine shaft 13 rows deep to a short gallery. Sizes are proposals (ESTIMATE).
+No site is chosen: the yard's grass row lies at Y 64, the open gable at X 0 and the front wall at
+Z 0. The front faces north. The files carry the block of soil and rock round the shaft and gallery
+(Y 51 to 63) so the shaft pastes whole. The minecarts (their rails are in the files) and the item
+frames (tools) are not exported: place them by hand.
+
+World box: X -9..21, Y 51..77, Z -9..17  (size 31 x 27 x 27: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -9  Y 51  Z -9
+Blocks: 6389 (air not counted)
+  of them 636 the site's ground (grass, gravel lanes, earth...): in the files and
+  drawn in the 3D viewer, not counted in its materials list
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -9, Y 51, Z -9 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  frosthaven_mining_outpost.nbt: corner X -9 Y 51 Z -9, size 31 x 27 x 27
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import frosthaven_mining_outpost_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:frosthaven_mining_outpost -9 51 -9      (size 31 x 27 x 27)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  chest_minecart (an entity, place it by hand on the rail exported under it): 1
+  item_frame (an entity, place it by hand): 4
+  minecart (an entity, place it by hand on the rail exported under it): 2
+
+Files:
+  frosthaven_mining_outpost.litematic
+  frosthaven_mining_outpost.nbt
+  frosthaven_mining_outpost.mcstructure
+  frosthaven_mining_outpost_bedrock.mcpack
+  frosthaven_mining_outpost_viewer.html

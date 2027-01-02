@@ -1,0 +1,20 @@
+# Step 51: the step 22 house with corner posts upstairs only: the ground
+# storey's corners are its stone bricks, and oak log posts stand at the
+# corners of the jettied storey above, on the oak log beam.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: {block: stone bricks, upstairs: spruce}
+    jetty: 1 block at the front
+    corners: {block: stone bricks, upstairs: oak logs}
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

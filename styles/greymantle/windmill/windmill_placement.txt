@@ -1,0 +1,51 @@
+windmill: placement
+
+PLOT FRAME, NOT A WORLD SITE: the windmill stands on one whole 16 x 16 plot, not placed in a
+ward. X and Z count from the plot's north-west corner; the front door and the sails face north
+(-Z), the farm door east. Y is world Y (walking level Y 93, grass and gravel Y 92). In the world:
+paste corner = plot corner X, Y 89, plot corner Z (mirror it for a farm to the west). The cellar goes
+3 rows under the grass (its floor Y 89): dig the plot out to Y 89 first, or paste over the ground.
+
+World box: X 0..15, Y 89..120, Z 0..15  (size 16 x 32 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 89  Z 0
+Blocks: 1717 (air not counted)
+  of them 748 the site's ground (grass, gravel lanes, earth...): in the files and
+  drawn in the 3D viewer, not counted in its materials list
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 89, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  windmill.nbt: corner X 0 Y 89 Z 0, size 16 x 32 x 16
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import windmill_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:windmill 0 89 0      (size 16 x 32 x 16)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Files:
+  windmill.litematic
+  windmill.nbt
+  windmill.mcstructure
+  windmill_bedrock.mcpack
+  windmill_viewer.html

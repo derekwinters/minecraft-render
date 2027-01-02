@@ -1,0 +1,13 @@
+# Step 5: the step 3 house sunk one block into the ground:
+# the floor is one block below the grass.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    foundation:
+      type: sunk
+      height: 1
+    walls: stone bricks
+    corners: oak logs
+    roof: {style: gable, block: oak}

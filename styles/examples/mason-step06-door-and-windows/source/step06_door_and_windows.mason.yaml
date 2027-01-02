@@ -1,0 +1,16 @@
+# Step 6: the step 4 house with a front door, at the top of its step,
+# and two glass windows in every wall.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}

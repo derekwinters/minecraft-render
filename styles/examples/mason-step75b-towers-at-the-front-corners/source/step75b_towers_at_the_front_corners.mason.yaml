@@ -1,0 +1,16 @@
+# Step 75b: the step 75 house with a gable roof and towers at its front
+# corners only ('tower: the front corners, 3 wide, 3 storeys, spire'):
+# two spired towers flanking the front, rising through the gable's front
+# slope, a pair of corners said in two words.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 9, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: gable, block: oak}
+    tower: {where: the front corners, wide: 3, storeys: 4, spire: yes}

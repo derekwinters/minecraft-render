@@ -1,0 +1,166 @@
+# The Frosthaven granary and food store: a raised timber granary beside a store house
+# with a smoking hearth. The granary is one `norse hall:` 11 long and 7 wide,
+# `raised 3 on stilts`: its floor on row 2, a dark oak stilt on a cobble pad under
+# every corner and wall post, so the grain keeps dry and the air runs under it; a
+# flight of steps 3 wide up to its hooded left gable door; inside, a clear aisle 3
+# wide down its middle between bins along both long walls: hay bales two high,
+# composters for the loose grain, barrels and chests of seed. The store house is a
+# second hall 13 long and 9 wide on the ground, its porch door at the left end of the
+# front wall and a gable door at the right: barrels and chests of food along its walls
+# round a smoking hearth under the smoke louvre, a campfire between two racks of fish
+# and meat, a smoker at the back wall. Fish racks, lantern poles and the hearth's
+# woodpile in the yard.
+# Places are counted from the granary's front-left corner (its front wall's left end),
+# y 0 the footing course of a hall on the ground (the store house's floor and the
+# yard's grass y -1). Every size: ESTIMATE (design concept, no build yet):
+#   granary 11 x 7 (x 0 to 10, z 0 to 6), raised 3: stilts rows 0 and 1, floor row 2
+#     (walk on row 3), footing course row 3, walls to row 6, ridge row 10 (11 over the
+#     end bays and overhangs: sheer 1 and 1), eaves 2, overhang 1, posts every 4
+#   granary door: the left gable (x 0, z 3), rows 3 and 4; steps x -3 to -1, z 2 to 4
+#   granary aisle z 2 to 4, bins on z 1 and z 5 (x 2 to 8), chests at the far gable
+#   store house 13 x 9 (x 18 to 30, z 0 to 8), walls to row 3, ridge row 8 (9 over
+#     the end bays), eaves 2, overhang 1; porch door x 21, gable door x 30, z 4
+#   hearth: a campfire at x 24, z 4 under the smoke louvre; racks x 23 to 25 at z 3
+#     and z 5; aisles z 1 and 2 and z 6 and 7 along the walls' stores
+# The `blocks:` lines are the steps, the bins, the stores, the hearth and the yard no
+# word says.
+theme: frosthaven
+site: 43x24 blocks
+
+buildings:
+  - name: house
+    at: {left: 8, front: 10}
+    norse hall:   # the raised granary, then the store house beside it on the ground
+      - long: 11
+        wide: 7
+        walls: 4
+        eaves: 2
+        overhang: 1
+        sheer: 1 and 1
+        posts: 4
+        raised: 3
+        gable doors: left
+        inner posts: no
+        smoke louvre: no
+        finials: dragon
+        seed: 5
+      - long: 13
+        wide: 9
+        walls: 4
+        from: 18 0
+        eaves: 2
+        overhang: 1
+        sheer: 1 and 1
+        posts: 4
+        side door: 3
+        porch: yes
+        gable doors: right
+        inner posts: no
+        finials: small
+        seed: 9
+    woodpile:   # ESTIMATE: the hearth's fuel, along the store house's back eave line
+      - from: {from: 20, to: 23, at: 11}
+        tall: 2
+        logs along: x
+      - from: {from: 25, to: 28, at: 11}
+        tall: 1
+        logs along: x
+    drying rack:   # ESTIMATE: fish racks in the front yard; the smoking racks inside the store house
+      - from: {from: 2, to: 6, at: -6}
+        tall: 2
+        hung with: cod
+      - from: {from: 8, to: 12, at: -6}
+        tall: 2
+        hung with: salmon
+      - from: {from: 23, to: 25, at: 3}
+        tall: 2
+        hung with: cod
+      - from: {from: 23, to: 25, at: 5}
+        tall: 2
+        hung with: porkchop
+    lantern pole:   # ESTIMATE: at the foot of the granary steps, by the path to the porch, by the far gable door
+      - {at: -5 1, tall: 3}
+      - {at: 15 -3, tall: 3}
+      - {at: 33 2, tall: 3}
+    spruce tree:   # ESTIMATE: at the lot's back-left corner
+      - {at: -6 10, tall: 8}
+    blocks:
+      # the granary steps: 3 wide up to the door, a landing at the door's level, rails at the sides
+      - spruce stairs at -3 0 2 to -3 0 4, facing right
+      - spruce planks at -2 0 2 to -2 0 4
+      - spruce stairs at -2 1 2 to -2 1 4, facing right
+      - spruce planks at -1 0 2 to -1 2 4
+      - spruce fence at -1 3 1
+      - spruce fence at -1 3 5
+      - spruce fence at -2 2 1
+      - spruce fence at -2 2 5
+      - spruce planks at -1 0 1 to -1 2 1
+      - spruce planks at -1 0 5 to -1 2 5
+      - spruce planks at -2 0 1 to -2 1 1
+      - spruce planks at -2 0 5 to -2 1 5
+      # under the granary: a dry gravel bed, lit so nothing spawns there
+      - gravel at 0 -1 0 to 10 -1 6
+      - lantern at 3 0 3
+      - lantern at 7 0 3
+      # the granary's bins along the front wall (z 1): hay two high, composters of grain, barrels
+      - hay block at 2 3 1 to 4 4 1
+      - composter at 5 3 1
+      - composter at 6 3 1
+      - barrel at 7 3 1 to 8 3 1, facing up
+      - barrel at 7 4 1, facing up
+      # and along the back wall (z 5)
+      - barrel at 2 3 5 to 3 3 5, facing up
+      - barrel at 2 4 5, facing up
+      - composter at 4 3 5
+      - composter at 5 3 5
+      - hay block at 6 3 5 to 8 4 5
+      # chests of seed at the far gable, the aisle running up to the wall between them
+      - chest at 9 3 1, facing left
+      - chest at 9 3 2, facing left
+      - chest at 9 3 4, facing left
+      - chest at 9 3 5, facing left
+      - item frame at 10 5 3, item wheat, wall +x
+      # lanterns hung from the ridge over the aisle
+      - chain at 3 8 3 to 3 9 3
+      - lantern at 3 7 3, hanging
+      - chain at 7 8 3 to 7 9 3
+      - lantern at 7 7 3, hanging
+      # the store house's smoking hearth: a campfire on a cobble kerb under the smoke louvre, a smoker
+      - cobblestone at 23 -1 4 to 25 -1 4
+      - campfire at 24 0 4
+      - smoker at 24 0 7, facing front
+      - cauldron at 25 0 7
+      # stores along the store house's walls: barrels and chests, the middle and the doors kept clear
+      - barrel at 19 0 1, facing up
+      - barrel at 19 0 2 to 19 1 2, facing up
+      - chest at 19 0 4, facing right
+      - chest at 19 0 5, facing right
+      - barrel at 19 0 6 to 19 1 6, facing up
+      - barrel at 19 0 7, facing up
+      - barrel at 20 0 7 to 22 0 7, facing up
+      - barrel at 20 1 7, facing up
+      - chest at 26 0 7, facing front
+      - chest at 27 0 7, facing front
+      - chest at 28 0 7, facing front
+      - barrel at 29 0 7 to 29 1 7, facing up
+      - barrel at 29 0 6, facing up
+      - barrel at 29 0 1 to 29 0 2, facing up
+      - barrel at 29 1 1, facing up
+      - barrel at 26 0 1 to 28 0 1, facing up
+      - item frame at 19 2 4, item beef, wall -x
+      - item frame at 24 2 8, item cooked_cod, wall +z
+      # lanterns hung over the store house's two aisles
+      - chain at 21 5 2 to 21 6 2
+      - lantern at 21 4 2, hanging
+      - chain at 27 5 6 to 27 6 6
+      - lantern at 27 4 6, hanging
+      # the yard: trodden earth, the path from the lane to the porch and the steps
+      - coarse dirt at -4 -1 -2 to 12 -1 -1
+      - coarse dirt at 13 -1 -2 to 17 -1 9
+      - coarse dirt at 17 -1 -2 to 18 -1 -2
+      - coarse dirt at 25 -1 -2 to 32 -1 -2
+      - dirt path at 20 -1 -10 to 22 -1 -5
+      - dirt path at -5 -1 -10 to -3 -1 4
+      - dirt path at -2 -1 -4 to 18 -1 -3
+      - dirt path at 31 -1 3 to 33 -1 5
+      - coarse dirt at 18 -1 9 to 30 -1 10

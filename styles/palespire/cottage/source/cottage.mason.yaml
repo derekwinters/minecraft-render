@@ -1,0 +1,75 @@
+# The Palespire cottage: the smallest of the three homes, a square two-storey
+# stone house, 9 x 9, with its 45-degree deepslate brick gable to the street, a
+# small square turret corbelled out of its front-right corner under a deepslate
+# brick spire, corner pilasters, pointed windows in pairs and a chimney up the
+# left side. Ground floor: one room, the kitchen along the right wall, the table in
+# the middle and the hearth in the left wall, a straight stair up the back wall.
+# Upstairs: the bedroom.
+# One of the three Palespire homes (README.md). Told apart from greymantle by its
+# shape and height: a footprint no bigger than a tower's (the castle tower is 11 x
+# 11), two full storeys rather than a half storey, and a corbelled spire.
+#
+# Named sizes (Sources: USER = stated by the user, ESTIMATE = proposed here):
+#   COTTAGE_WIDE         9  ESTIMATE  across the front, corner to corner (the pilasters 1 more each side)
+#   COTTAGE_DEEP         9  ESTIMATE
+#   STOREY_ROWS          4  USER      4 rows of air over each floor, the next floor on row 5 (as the tower hall)
+#   COTTAGE_STOREYS      2  ESTIMATE
+#   TURRET_WIDE          3  ESTIMATE  hung a block out of the front and the right wall
+#   TURRET_TALL          9  ESTIMATE  rows of wall, from 3 under the walls' top row up past the ridge
+#   WINDOW_TALL          3  ESTIMATE  2 wide, the top row a pointed arch
+#   ROOF_PITCH          45  USER      degrees: the tower hall's accepted pitch, not the theme's steep
+# Places are counted from the house's front-left corner (x across the front, y up
+# from the floor course, z into the house); furniture from the inside faces of the
+# left and front walls.
+theme: palespire                      # scenes/palespire/palespire.theme
+site: 1x1 chunks                      # ESTIMATE: one 16 x 16 town plot
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}           # ESTIMATE: room for the chimney at the left and the turret at the right
+    box: {wide: 9, deep: 9, tall: 4}  # COTTAGE_WIDE, COTTAGE_DEEP, STOREY_ROWS
+    storeys: 2                        # COTTAGE_STOREYS
+    corners: {block: stone bricks, standing out: yes}   # the style's 2 x 2 corner pilasters
+    door: {wall: front, wide: 1}      # one door in the middle of the front, between the window pair
+    windows:
+      tall: 3                         # WINDOW_TALL
+      wide: 2
+      arched: yes                     # pointed heads
+      front: [1, 6]                   # a pair either side of the door
+      front upstairs: [1]             # one upstairs: the turret hangs over the right-hand place
+      back: [6]                       # the stair climbs along the back's left half
+      left: [1]                       # the hearth and the stair take the rest of the left wall
+      right: [1, 6]
+    trim: yes                         # stone brick lintels and sills (theme)
+    floor: {under the roof: yes}      # a ceiling over the bedroom (row 5), the lanterns hung from it
+    stairs: {block: spruce, top step in the floor: yes}   # one straight flight up the back wall
+    chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}
+    roof: {style: gable, ridge: front to back, pitch: normal, solid: yes}   # ROOF_PITCH; solid: no dark loft
+    tower: {where: front right, wide: 3, tall: 9, corbelled: yes, spire: yes}   # TURRET_WIDE, TURRET_TALL
+    furniture:
+      # Ground floor: the kitchen along the right wall
+      - {thing: barrel, left: 6, front: 0, facing: left}
+      - {thing: smoker, left: 6, front: 1, facing: left}
+      - {thing: crafting table, left: 6, front: 2}
+      - {thing: water cauldron, left: 6, front: 3}
+      - {thing: chest, left: 5, front: 6, long: 2, facing: front}   # a double chest of food
+      # the table in the middle, two chairs either side
+      - {thing: spruce slab, left: 2, front: 2, long: 2, deep: 2, upside down: yes}
+      - {thing: spruce stairs, left: 1, front: 2, deep: 2, facing: left}
+      - {thing: spruce stairs, left: 4, front: 2, deep: 2, facing: right}
+      - {thing: lantern, left: 1, front: 1}
+      - {thing: lantern, left: 5, front: 1}
+      - {thing: lantern, left: 2, front: 4}
+      - {thing: lantern, left: 5, front: 4}
+      # Upstairs: the bedroom, a double bed against the front wall
+      - {thing: red bed, left: 2, front: 0, facing: front, storey: 2}
+      - {thing: red bed, left: 3, front: 0, facing: front, storey: 2}
+      - {thing: barrel, left: 1, front: 0, storey: 2}                  # night stands
+      - {thing: barrel, left: 4, front: 0, storey: 2}
+      - {thing: candle, left: 1, front: 0, floor: 1, lit: yes, storey: 2}
+      - {thing: candle, left: 4, front: 0, floor: 1, lit: yes, storey: 2}
+      - {thing: chest, left: 6, front: 2, deep: 2, facing: left, storey: 2}   # clothes chests
+      - {thing: white carpet, left: 2, front: 3, long: 2, deep: 2, storey: 2}
+      - {thing: lantern, left: 1, front: 3, storey: 2}
+      - {thing: lantern, left: 5, front: 1, storey: 2}
+      - {thing: lantern, left: 5, front: 5, storey: 2}

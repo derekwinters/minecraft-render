@@ -1,0 +1,93 @@
+# The Kiln house of Färgargården, the dye ward of Järngård: a 10 x 8 stone
+# kiln room on the front-west plot of the middle row, plot (0, 1), 2 open
+# blocks clear of the west curtain (the wall shared with ward 1), over the
+# standard chunk vault of its plot (turned so its stair comes up in the
+# kiln room). Two furnaces against the back wall under a brick chimney
+# breast and stack, each with a hopper above (the items to smelt) and one
+# on its outer side (the fuel), loaded and emptied by hand; barrel stacks
+# for the stained glass, the four dyed terracotta the vault cannot take and
+# the raw stock; 1 deposit barrel beside the stair top feeding the vault's
+# one copper chest, at the foot of chest column D2 (the core face by the
+# stair top, inside the iron door), through the core wall behind it.
+# The site is the plot's chunk (ward x 0..15, z 16..31); every place
+# below is the house's own: x from its west wall (ward x 4), z from its
+# north wall (ward z 18), y the row over the walking level (Y 93).
+# Sources: two furnaces with a hopper above and one beside each, the
+# cellar as the plot's full chunk, the 2-block clearance rule, walking
+# level Y 93 and the middle-row layout (stated by the user); the vault is
+# the standard chunk vault; every other number an estimate (a proposal).
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    vault house:
+      wide: 10                       # usable 12 less the 2 clear to the west curtain
+      deep: 8                        # the plot's front 8 rows; grass behind
+      tall: 7                        # one tall storey, Y 93..99
+      ridge: left to right
+      band row: 6
+      corner: {x: 4, z: 2}
+      level: 93
+      walls: stone bricks
+      base: cobblestone
+      band: polished andesite
+      quoins: chiseled stone bricks
+      roof: deepslate tiles          # flush with the walls: no eave into the gap
+      floor: smooth stone
+      weathered: [70 stone bricks, 18 cracked stone bricks, 12 mossy stone bricks]
+      salt: kit
+    chunk vault:
+      - corner: {x: -4, z: -2}         # x and z swapped: its stair climbs east along the front ring
+        turned: swap
+        copper column: D2 cell 2       # the core face's column by the stair top, fed from behind through the core wall
+        # the golem bay: its 10 nearest double chests in the lower two rows (built first), nearest first, one
+        # good each: plain terracotta (every clay firing) and the first 9 glazed terracotta in colour order
+        bay holding: [terracotta, white glazed terracotta, light gray glazed terracotta, gray glazed terracotta, black glazed terracotta, brown glazed terracotta, red glazed terracotta, orange glazed terracotta, yellow glazed terracotta, lime glazed terracotta]
+        # the overflow, sorted more slowly or by hand: the other 7 glazed and 2 dyed in the further lower-row
+        # chests, then the other dyed in the third row (a later expansion), in colour order
+        overflow holding: [green glazed terracotta, cyan glazed terracotta, light blue glazed terracotta, blue glazed terracotta, purple glazed terracotta, magenta glazed terracotta, pink glazed terracotta, white terracotta, light gray terracotta, gray terracotta, black terracotta, brown terracotta, red terracotta, orange terracotta, yellow terracotta, lime terracotta, green terracotta, cyan terracotta, light blue terracotta]
+    vault ground:
+      yard: {block: grass block, from: -2 0, to: 9 11}   # the plot inside its lanes
+      lanes: gravel
+      under the wall: [to x -3]      # the west curtain (ward x -2..1, shared with ward 1) stands on the vault
+      sealed: [x -4]                 # the outer hall row under the curtain, a 1-thick wall (the ward's edge)
+      seal: stone bricks
+    house doors:
+      block: dark oak door
+      front: {wide: 2, at: 6}              # x 6..7: clear of the vault stair's opening and rail (x 2..4, z 1)
+    house windows:
+      block: glass pane
+      rows: {tall: 2, row: 1}
+      front: [3]                     # over the stair opening
+      left: [6]
+      right: [3]
+    gable windows: {block: iron bars, at: [3, 4]}   # vents in both gables
+    house things:
+      - label: "Furnaces: two, a hopper above and beside each"
+        things: [furnace facing -z at 4 0 6 to 5 0 6, hopper facing -y at 4 1 6 to 5 1 6, hopper facing +x at 3 0 6, hopper facing -x at 6 0 6]
+      - label: "Chimney: brick breast, smoke hood, stack"
+        things: [bricks at 4 2 6 to 5 3 6, stone brick stairs facing +z top at 4 4 5 to 5 4 5, stone bricks at 4 4 6 to 5 6 7, bricks at 4 7 6 to 5 13 7, stone brick slab at 4 14 6 to 5 14 7]
+      - label: "Kiln room: stair rail, crafting table, lanterns"
+        things: [stone brick wall at 2 0 1 then 3 0 2 then 4 0 2, crafting table at 8 0 4, lantern hanging at 3 6 3 then 6 6 3]
+      - label: "Path to the door"
+        things: [dirt path at 6 -1 -1 to 7 -1 -1]
+    storage stacks:
+      # the 16 stained glass 4 high on the west wall, white .. pink front to back (the glazed terracotta
+      # went down to the vault)
+      - block: barrel
+        high: {high: 4, row: 0}
+        columns: [+x at 1 1 then 1 2 then 1 3 then 1 4]
+      # blue, purple, magenta and pink terracotta, the 4 dyed terracotta the vault cannot take, beside
+      # the fuel hopper
+      - block: barrel
+        high: {high: 4, row: 0}
+        columns: [-z at 2 6]
+      # raw stock on the east wall: sand, red sand, clay; clear glass, plain terracotta, fuel
+      - block: barrel
+        high: {high: 3, row: 0}
+        columns: [-x at 8 5 then 8 6]
+    deposit feed:
+      # the one copper chest (column D2): the barrel beside the stair top, a hopper under it, one west
+      # at g-2 in the vault ceiling to the core wall behind D2, then down it into the copper chest's back
+      - {vault: 1, column: D2, barrel: 5 2, line: [5 -1 2, 5 -2 2, 4 -2 2]}

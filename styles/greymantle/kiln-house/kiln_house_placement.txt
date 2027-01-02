@@ -1,0 +1,61 @@
+kiln_house: placement
+
+MODULE FRAME, NOT THE WORLD: X and Z count from the Kiln house's north-west corner (10 x 8) as
+the module is drawn; the door faces north (-Z). The cellar is the full chunk of plot (0, 1), one
+standard vault; the box starts at the chunk corner, X -4, Z -2 from the house's corner. Y is
+world Y (walking level Y 93; the vault floor slab is the lowest row, Y 84).
+IN FÄRGARGÅRDEN THE KILN HOUSE IS BUILT MIRRORED EAST-WEST: the dye ward stands west of ward 1
+(USER), so its frame is mirrored into the world, and this module with it. There the house
+stands at X 2626..2635, Z -206..-199, its module west wall on the EAST (2 clear of ward 1's west
+curtain), and its vault dig is X 2624..2639, Z -208..-193, Y 84..92. Build it from the dye
+ward's viewer and placement note (out/ward_dye/), not from these unmirrored files. Not exported
+(entities, place by hand): the copper golem and the item frames.
+
+World box: X -4..11, Y 84..107, Z -2..13  (size 16 x 24 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -4  Y 84  Z -2
+Blocks: 1953 (air not counted)
+  of them 78 the site's ground (grass, gravel lanes, earth...): in the files and
+  drawn in the 3D viewer, not counted in its materials list
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -4, Y 84, Z -2 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  kiln_house.nbt: corner X -4 Y 84 Z -2, size 16 x 24 x 16
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import kiln_house_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:kiln_house -4 84 -2      (size 16 x 24 x 16)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  copper_golem (an entity, place it by hand): 1
+  item_frame (an entity, place it by hand): 30
+
+Files:
+  kiln_house.litematic
+  kiln_house.nbt
+  kiln_house.mcstructure
+  kiln_house_bedrock.mcpack
+  kiln_house_viewer.html

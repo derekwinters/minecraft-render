@@ -1,0 +1,14 @@
+# Step 125: a drum 2 thick ('spire of deepslate tiles, drum 4 tall, 2
+# thick'): the step 61 house, the drum under its spire two blocks thick,
+# 7 x 7 outside and 3 x 3 inside, as the greymantle ward keep's drum.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 15, deep: 15, tall: 4}
+    storeys: {count: 2, set back: 2 every storey}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: flat, oak, parapet, crenellated, spire of deepslate tiles, drum 4 tall, 2 thick

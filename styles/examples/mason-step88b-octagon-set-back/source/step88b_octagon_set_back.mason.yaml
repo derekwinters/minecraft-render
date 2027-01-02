@@ -1,0 +1,20 @@
+# Refinement after step 88: the step 88 house as an octagon 11 wide
+# ('plan: octagon': its corners cut 3 in, as a regular octagon's), three
+# storeys set back 1 after the first, each tier an octagon too, the
+# terrace round it and the flat roof's parapet and merlons following it.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    plan: octagon
+    storeys: {count: 3, set back: 1 every 2 storeys}
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+    floor: spruce
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes, tall: 2}
+    roof: {style: flat, block: stone bricks, parapet: yes, crenellated: yes}

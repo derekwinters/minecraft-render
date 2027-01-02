@@ -1,0 +1,34 @@
+# The gate court: the court behind the gatehouse on ward 1's plot (2, 0),
+# its fountain variant (USER, Dec 2026: a small basin in the gate
+# courtyard, east of the main route). A yard on its own in the plot's
+# frame, y 0 the walking level: the main route from the gate passage back
+# to the lane, a lantern post either side of it front and back, the basin
+# beside it, the yard stores and a hitching rail. Every number is a
+# proposal (the castle's plot rules USER). Ward 1 stamps this file on its
+# plot.
+theme: greymantle
+site: 1x1 chunks                     # one plot, 16 x 16
+yard:                                # the ward pad's grass inside its 2-block lane
+  block: grass
+  lane: {block: gravel, wide: 2}
+paths:                               # the main route, 4 wide, x 6..9, from the gate passage back to the lane
+  wide: 4
+  block: dirt path
+  routes:
+    - back: {left: 6, from: 4, to: 15}
+lantern posts:                       # either side of the route, front and back
+  left: [3, 12]
+  front: [5, 12]
+fountain:                            # a 4 x 4 basin (2 x 2 water) east of the route, between the posts
+  wide: 4
+  deep: 4
+  left: 10
+  front: 6
+  block: stone bricks
+  coping: polished diorite
+  floor: stone
+stores:                              # rows front to back: b a barrel, h a hay bale, 2 two high, - nothing
+  - {left: 2, front: 8, rows: [b2 h, h b, b2 -]}
+  - {left: 12, front: 10, rows: [b b2, h h2]}   # behind the basin
+blocks:
+  - oak fence at 3 0 13 to 5 0 13    # the hitching rail by the west posts

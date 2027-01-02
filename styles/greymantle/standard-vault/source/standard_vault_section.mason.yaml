@@ -1,0 +1,39 @@
+# The standard chunk vault with its 8 neighbours, 3 x 3 chunks, for the
+# stepped section looking east: the halls on the chunk lines are 2 wide,
+# and natural stone under every vault down to g-11 (the dig stops at g-9).
+# Each chunk is standard_vault.mason.yaml's vault (the corner core; no copper
+# chest: each building adds its own copper column), drawn world-true. Sources: as standard_vault.mason.yaml.
+theme: greymantle
+site: 3x3 chunks
+
+buildings:
+  - name: house
+    vault plot: stone fill from row -9 to -11
+    chunk vault:
+      - corner: {x: 0, z: 0}
+        turned: mirror x
+        core: corner
+      - corner: {x: 16, z: 0}
+        turned: mirror x
+        core: corner
+      - corner: {x: 32, z: 0}
+        turned: mirror x
+        core: corner
+      - corner: {x: 0, z: 16}
+        turned: mirror x
+        core: corner
+      - corner: {x: 16, z: 16}
+        turned: mirror x
+        core: corner
+      - corner: {x: 32, z: 16}
+        turned: mirror x
+        core: corner
+      - corner: {x: 0, z: 32}
+        turned: mirror x
+        core: corner
+      - corner: {x: 16, z: 32}
+        turned: mirror x
+        core: corner
+      - corner: {x: 32, z: 32}
+        turned: mirror x
+        core: corner

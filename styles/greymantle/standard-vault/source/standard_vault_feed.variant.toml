@@ -1,0 +1,144 @@
+# The standard chunk vault's example copper column (A2, as in
+# standard_vault.mason.yaml) and its feed in one cutaway: the deposit barrel
+# in the middle of the room on the building floor, the hopper under it, the
+# line at g-2 in the vault ceiling (the floor above stays whole: stated by
+# the user), the hopper column down the ring behind A2 (seen from the hall
+# as a strip of 4 hoppers in the ring), the last hopper feeding sideways
+# into the copper chest at the column's foot, its golem in front, and the
+# iron door the golems stay behind: a plan from above (the vault cut at
+# g-5, A2's two upper double chests lifted out so the copper chest shows,
+# the hoppers and the barrel kept over it) and a section along the line.
+# ESTIMATE (view only): the cuts.
+of = "standard_vault.mason.yaml"
+title = "Copper column and its feed"
+views = []
+sheets = {}
+
+[files]
+feed = "standard_vault_feed"
+feed_section = "standard_vault_feed_section"
+
+[cuts.feed]  # ESTIMATE (view only): px per block 56
+camera = "ortho top"
+clip = {y = [-9, 0]}
+away = [{y = [-4, ""]}, {x = [2, 2], z = [7, 8], y = [-6, -5]}]
+keep = [{y = [-2, 0], blocks = ["hopper", "barrel"]}, {blocks = ["polished diorite stairs"]}]
+without = ["lantern"]
+labels = false
+scale = 56
+as_written = true
+title = "plan: the drop point, the line, the hopper column behind A2, the copper chest and the iron door (A2's upper chests lifted out)"
+guides = [
+  {box = {x = [2, 2], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [2, 2], z = [4, 5]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [2, 2], z = [10, 11]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [4, 5], z = [2, 2]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [4, 5], z = [13, 13]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [10, 10], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
+]
+marks = [
+  {text = "1", at = [6.5, 1.2, 7.5], colour = [140, 50, 170], ringed = true},
+  {text = "2", at = [1.5, -1, 7.5], colour = [200, 110, 30], ringed = true},
+  {text = "3", at = [2.5, -6, 8.0], colour = [190, 100, 50], ringed = true},
+  {text = "4", at = [11.5, -4, 3.5], colour = [60, 60, 60], ringed = true},
+]
+note = "1 deposit barrel, 1 hopper under it and 5 along g-2; 2 the hopper column down the ring behind A2 (6 hoppers); 3 the copper chest at A2's foot; 4 the iron door. 12 hoppers. Green dash: the golem bay, main goods 1..10 in the 10 lower-row chests nearest the golem; further chests and the third row (a later expansion): overflow, sorted more slowly or by hand."
+
+[cuts.feed_section]  # ESTIMATE (view only): px per block 56
+camera = "ortho front"
+clip = {x = [0, 15], y = [-9, 2], z = [7, 14]}
+without = ["lantern"]
+tint = true
+labels = false
+scale = 56
+title = "section at z 7 looking south along the line (east on the left): barrel, line, hopper column in the ring, copper chest"
+
+[[labels]]
+text = "Deposit barrel: anywhere in the room"
+at = [6.5, 0.5, 7.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Line: 5 hoppers at g-2, in the vault ceiling under the floor"
+at = [4.0, -2, 7.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Hopper column: down the ring behind A2"
+at = [1.5, -2, 7.2]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Copper chest: the foot of column A2"
+at = [2.5, -7, 8.3]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Iron door: the copper chest and its golem stay inside"
+at = [11.2, -5, 3.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay: main goods 1..10, one a chest (A2 1, A1 2-3, A3 4-5, C2 6-7, B1 8-9, D2 10)"
+at = [2.5, -4.4, 11.0]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Golem bay: main goods 10, D2's bottom chest"
+at = [10.5, -4.4, 8.0]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Overflow: further chests and the third row (a later expansion)"
+at = [8.0, -4.4, 2.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Barrel: on the building floor"
+at = [6.5, 0.5, 7.5]
+side = "left"
+views = ["feed_section"]
+
+[[labels]]
+text = "Line at g-2: shows in the vault ceiling, the floor above stays whole"
+at = [4.5, -1.5, 7.5]
+side = "left"
+views = ["feed_section"]
+
+[[labels]]
+text = "Hopper column: replaces the ring behind A2; 4 hoppers show on the hall side"
+at = [1.5, -4.5, 7.5]
+side = "right"
+views = ["feed_section"]
+
+[[labels]]
+text = "Copper chest: fed sideways from behind"
+at = [2.5, -6.5, 7.5]
+side = "right"
+views = ["feed_section"]
+
+[[labels]]
+text = "Chests: A2's upper 2 double chests stay over it"
+at = [2.5, -5.0, 7.5]
+side = "right"
+views = ["feed_section"]
+
+[[labels]]
+text = "Golem: on the strip"
+at = [3.5, -6.5, 7.5]
+side = "left"
+views = ["feed_section"]
+
+[[labels]]
+text = "Hall: walk g-6"
+at = [0.5, -6, 7.5]
+side = "right"
+views = ["feed_section"]

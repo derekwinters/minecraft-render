@@ -1,0 +1,56 @@
+bank_large: placement
+
+PLOT FRAME, NOT A WORLD SITE: the large bank stands on two whole 16 x 16 plots side by side
+(32 x 16), not placed in a ward. X and Z count from the west plot's north-west corner; the
+door faces north (-Z). Y is world Y (walking level Y 93 on the pad, the ground floor Y 94
+on its podium). In the world: paste corner = plot corner X, Y 92, plot corner Z.
+
+World box: X 0..31, Y 92..126, Z 0..15  (size 32 x 35 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 92  Z 0
+Blocks: 6337 (air not counted)
+  of them 198 the site's ground (grass, gravel lanes, earth...): in the files and
+  drawn in the 3D viewer, not counted in its materials list
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 92, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  bank_large.nbt: corner X 0 Y 92 Z 0, size 32 x 35 x 16
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import bank_large_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:bank_large 0 92 0      (size 32 x 35 x 16)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  armor_stand (an entity, place it by hand): 2
+  item_frame (an entity, place it by hand): 77
+  villager (an entity, place it by hand): 6
+
+Files:
+  bank_large.litematic
+  bank_large.nbt
+  bank_large.mcstructure
+  bank_large_bedrock.mcpack
+  bank_large_viewer.html

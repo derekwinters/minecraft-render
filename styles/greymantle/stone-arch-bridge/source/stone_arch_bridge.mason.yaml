@@ -1,0 +1,39 @@
+# The stone arch bridge: a ward-palette stone bridge with the castle
+# wall's body on 20-block bays, 5 wide throughout, over a river 57 wide:
+# three openings 17 clear on piers 3 thick, each the drawn arch (slabs,
+# blocks and stairs stepped in half blocks under a chiseled keystone,
+# polished diorite faces), cutwaters upstream, a stepped buttress on every
+# world x that is a multiple of 20, lantern posts on every 0-line and block
+# posts on the 5s, bank ends on world x 90 and 170 (81 long). Sources: the
+# 20-block bays, the buttresses on the 20s, the posts on the 10s and 5s,
+# the drawn arch's runs and stairs and the 5-wide deck (stated by the
+# user); the rest an estimate. The site's frame: x 0 is world x 87, z 0
+# world z -6 (the deck's front face on z 6), y 0 the water's surface,
+# world y 63.
+theme: greymantle
+site: 87x17 blocks                   # the bridge 81 long and its banks' level run 3 at each end; 5 wide and 6 either side
+
+buildings:
+  - name: house
+    # the bank ends on world x 90 and 170; walk y 71
+    arch bridge:
+      long: 81
+      wide: 5
+      walk: 8
+      abutments: 12
+      paving: stone bricks
+      kerbs: polished andesite
+    walls: {block: stone bricks, weathered: yes}   # the castle stone, cracked and mossy
+    # piers 119..121 and 139..141, the arches centred on world x 110, 130, 150; springing at the waterline
+    drawn arches:
+      count: 3
+      wide: 17
+      piers: 3
+      faces: polished diorite
+      keystones: chiseled stone bricks
+      jambs: deepslate brick
+    cutwaters: {up: 2, caps: deepslate brick stairs, footings: cobblestone}
+    # world x 100, 120, 140, 160: the piers' middles and the abutments'
+    wall buttresses: {every: 20, from: 10, steps: 2, base: cobblestone, caps: deepslate brick stairs}
+    bridge posts: {lanterns: 10, blocks: 5, rail: stone brick wall}
+    river banks: {deep: 3, reach: 6, banks: 3, bed: gravel}

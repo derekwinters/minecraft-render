@@ -1,0 +1,15 @@
+# Step 77b: the step 77 house with its crow steps capped in another block
+# ('crow-stepped with polished diorite'): each step's top block diorite
+# over the stone gable, as the greymantle connections kit's tower houses
+# cope their steps in the accent block.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 9, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: stone bricks
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: gable, deepslate tiles, pitch steep, crow-stepped with polished diorite

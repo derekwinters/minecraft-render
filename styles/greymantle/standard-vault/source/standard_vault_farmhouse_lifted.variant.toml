@@ -1,0 +1,102 @@
+# The farmhouse example with the house drawn 12 rows up, off its vault, its one deposit
+# barrel with it (its feed drops to copper column D1): the cutaway from the north-west, the vault's ceiling and the walls over the
+# band taken off. ESTIMATE (view only): the lift.
+of = "standard_vault_farmhouse.mason.yaml"
+title = "Farmhouse over the standard vault"
+views = ["farmhouse_iso"]
+sheets = {}
+
+[files]
+farmhouse_iso = "standard_vault_farmhouse_iso"
+
+[house]
+stamp = "../farmhouse_ranch/cottage_white_pale_oak.variant.toml, at 0 12 0, mirrored, rows from 0"
+"house things" = "spruce planks at 8 12 10, air at 8 13 10 to 8 14 10, barrel at 6 13 7"
+
+[cuts.farmhouse_iso]  # ESTIMATE (view only): px per block 42
+camera = "iso front-right"
+yaw = 28
+scale = 42
+without = ["lantern"]
+away = [
+  {y = [-3, 11]},
+  {x = ["", 4], z = ["", 1], y = [-5, 11]},
+  {x = [6, ""], z = ["", 1], y = [-5, 11]},
+  {x = [14, ""], y = [-5, 11]},
+]
+keep = [
+  {blocks = ["polished diorite stairs"]},
+  {y = ["", -3], blocks = ["hopper"]},
+]
+labels = false
+guides = [
+  {from = [6.5, 13, 7.5], to = [6.5, -2, 7.5], colour = [140, 50, 170]},
+]
+title = "cutaway from the north-west (ceiling off)"
+
+[cuts.vault]  # the vault plan of the farmhouse sheet: the vault with the house off it
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{x = [5, 5], y = [-4, 0], z = [6, 10], blocks = ["polished diorite stairs"]}]
+without = ["hopper", "lantern"]
+labels = false
+scale = 48
+title = ""
+marks = [
+  {text = "D1", at = [7.5, -4, 9.0], colour = [190, 100, 50], ringed = true},
+]
+guides = [{box = {x = [4, 11], z = [6, 11]}, y = -3.8, colour = [40, 90, 200]}]
+
+[[labels]]
+text = "Arch: into the front hall"
+at = [5.5, -6, 1.5]
+side = "right"
+views = ["vault"]
+
+[[labels]]
+text = "Iron door: beside the landing"
+at = [6.5, -4.5, 3.5]
+side = "left"
+views = ["vault"]
+
+[[labels]]
+text = "Stair: the cottage's own, 7 treads"
+at = [5.5, -2, 9.5]
+side = "right"
+views = ["vault"]
+
+[[labels]]
+text = "Copper column D1: fed through the core wall; its golem sorts the crops into D1, C1, K2, W2, F1, K1"
+at = [7.5, -4, 8.6]
+side = "left"
+views = ["vault"]
+
+[[labels]]
+text = "Farmhouse: lifted off, drawn 12 rows up"
+at = [11.5, 17, 6.5]
+side = "left"
+views = ["farmhouse_iso"]
+
+[[labels]]
+text = "Front hall: the arch into the landing"
+at = [5.5, -6, 0.5]
+side = "right"
+views = ["farmhouse_iso"]
+
+[[labels]]
+text = "Stair: the cottage's own, 7 treads, solid under"
+at = [5.5, -1, 8.5]
+side = "right"
+views = ["farmhouse_iso"]
+
+[[labels]]
+text = "Barrel: a hopper under it, a step back at g-2, down the core wall into copper column D1"
+at = [6.5, -3, 7.5]
+side = "left"
+views = ["farmhouse_iso"]
+
+[[labels]]
+text = "Chests: 35 double chests, 1 copper chest (column D1)"
+at = [2.5, -4, 6.5]
+side = "right"
+views = ["farmhouse_iso"]

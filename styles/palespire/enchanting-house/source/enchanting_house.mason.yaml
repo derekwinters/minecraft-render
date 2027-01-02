@@ -1,0 +1,211 @@
+# The Palespire enchanting house: a slender square stone tower-house for the town
+# round the castle, where enchanting is done. Four storeys of the homes' height
+# stacked on a 9 x 9 footprint with the style's 2 x 2 corner pilasters; the top two
+# storeys are one tall chamber, the enchanting room, lit on three faces by the
+# castle's window group brought down to a house: twin lancets under a small stepped
+# quatrefoil with stairs in its corner cells. Over the chamber a flat deepslate brick
+# roof deck behind a crenellated parapet, a corbelled 3 x 3 turret with a spire on
+# every corner and a round lantern storey in the middle of the deck under the
+# tallest spire: the castle tower's crown (corner turrets round a central storey and
+# its spire) at village scale. A round stair turret on the right side winds round a
+# stone brick newel from the ground to the roof deck and opens onto every floor.
+#   Ground floor: the work floor (anvil, grindstone, smithing table, chests, barrels).
+#   Storey 2: the library (bookshelves round the walls, a lectern, a brewing corner).
+#   Storeys 3-4: the enchanting chamber: the table in a 5 x 5 ring of 15 bookshelves
+#     one block of air out, nothing between (the vanilla rule: a shelf counts when it
+#     is 2 out, on the table's row or one above, with air half-way back; 15 = level 30).
+#   Roof: the deck, reached from the turret, round the lantern storey.
+# Told apart from greymantle's enchanting bell tower (octagonal, diorite, purple glass,
+# a bell spire) by Palespire's shape: a square shaft with corner pilasters, lancets
+# and a quatrefoil, corbelled corner turrets and a cluster of deepslate brick spires.
+#
+# Named sizes (Sources: USER = stated by the user, RULE = from the Palespire design
+# rules in ../README.md or the homes, ESTIMATE = proposed here):
+#   HOUSE_WIDE          9   ESTIMATE  across the front, corner to corner (pilasters 1 more each side):
+#                                     7 x 7 inside, the 5 x 5 ring with a 1-wide walk round it
+#   HOUSE_DEEP          9   ESTIMATE  square, as the castle tower
+#   STOREY_ROWS         4   USER      4 rows of air over each floor, the next floor on row 5 (tower hall, homes)
+#   HOUSE_STOREYS       4   ESTIMATE  the top two one chamber (storey 4's floor taken out)
+#   CHAMBER_ROWS        9   ESTIMATE  walking level y 10, ceiling y 19: storeys 3 and 4 with no floor between
+#   LANCET_ROWS         5   ESTIMATE  y 11-15, 1 wide at u 3 and 5 with a 1-block mullion (RULE: twin lancets)
+#   QUATREFOIL          1-3-1 rows y 16-18, centred over the mullion; stairs in its corner cells (RULE)
+#   PILASTERS           2   RULE      2 x 2 stone bricks, standing out, to the eaves
+#   CORNER_TURRETS      3 wide, 6 tall, corbelled, spires   RULE (bartizans on every corner) / ESTIMATE sizes
+#   LANTERN_ACROSS      5   ESTIMATE  round, one storey of 6 rows on the deck, spire 3 rows a ring (the tallest)
+#   TURRET_ACROSS       7   ESTIMATE  round (as the townhouse's): the newel stair needs 5 x 5 inside
+#   TURRET_STOREYS      5   ESTIMATE  its top storey level with the roof deck, a doorway out onto it
+#   WINDOW_TALL         3   RULE      (homes) 1 wide here: the lower storeys' windows in the lancets' columns
+# Places are counted from the house's front-left corner (x across the front, y up from
+# the floor course, z into the house); furniture from the inside faces of the left and
+# front walls, as the furniture word counts.
+theme: palespire                      # scenes/palespire/palespire.theme
+site: 20x16 blocks                    # ESTIMATE: the house and its turret with grass round
+
+buildings:
+  - name: house
+    at: {left: 2, front: 3}           # ESTIMATE: room for the corner turrets' overhang
+    box: {wide: 9, deep: 9, tall: 4}  # HOUSE_WIDE, HOUSE_DEEP, STOREY_ROWS
+    storeys: 4                        # HOUSE_STOREYS
+    corners: {block: stone bricks, standing out: yes}   # the style's 2 x 2 corner pilasters
+    door: {wall: front, wide: 1}      # one door in the middle of the front, under the lancet columns
+    windows:
+      tall: 3                         # WINDOW_TALL
+      front: none                     # the door has the front of the ground floor to itself
+      front upstairs: [3, 5]          # pairs in the lancets' columns (storeys 3-4 rebuilt as lancets below)
+      back: [3, 5]
+      left: [3, 5]
+      right: none                     # the stair turret stands against the right wall
+    trim: yes                         # stone brick lintels and sills (theme)
+    floor: {under the roof: yes}      # the chamber's ceiling and the roof deck (y 19, walking y 20)
+    roof: {style: flat, block: deepslate bricks, parapet: yes, crenellated: yes}   # the deck behind merlons
+    tower: {where: every corner, wide: 3, tall: 6, corbelled: yes, spire: yes}    # CORNER_TURRETS
+    furniture:
+      # Ground floor: the work floor. A clear way from the door (left 3, front 0) to the turret
+      # doorway (left 6, front 3); the tools along the left wall, the stores along the back.
+      - {thing: smithing table, left: 0, front: 0}
+      - {thing: anvil, left: 0, front: 2, lying: front to back}
+      - {thing: grindstone, left: 0, front: 4}
+      - {thing: crafting table, left: 1, front: 6}
+      - {thing: chest, left: 2, front: 6, long: 2, facing: front}    # a double chest of tools and iron
+      - {thing: barrel, left: 4, front: 6, facing: front}
+      - {thing: barrel, left: 5, front: 6, facing: front}
+      - {thing: barrel, left: 6, front: 6, facing: front}
+      - {thing: chest, left: 6, front: 0, deep: 2, facing: left}     # a double chest of lapis
+      - {thing: lantern, left: 1, front: 1}
+      - {thing: lantern, left: 5, front: 1}
+      - {thing: lantern, left: 1, front: 5}
+      - {thing: lantern, left: 5, front: 5}
+      # Storey 2: the library. Bookshelves along the left wall and between the back windows, a
+      # lectern on a carpet in the middle (a librarian's job site), the brewing corner at the front
+      # right, a chest of books by the turret doorway.
+      - {thing: bookshelf, left: 0, front: 0, deep: 6, high: 2, storey: 2}   # the seventh in blocks: below
+      - {thing: bookshelf, left: 1, front: 6, high: 2, storey: 2}
+      - {thing: bookshelf, left: 3, front: 6, high: 2, storey: 2}
+      - {thing: bookshelf, left: 5, front: 6, high: 2, storey: 2}
+      - {thing: blue carpet, left: 2, front: 3, long: 3, deep: 2, storey: 2}
+      - {thing: lectern, left: 3, front: 2, facing: back, storey: 2}
+      - {thing: brewing stand, left: 6, front: 0, storey: 2}
+      - {thing: water cauldron, left: 5, front: 0, storey: 2}
+      - {thing: chest, left: 6, front: 5, deep: 2, facing: left, storey: 2}
+      - {thing: lantern, left: 1, front: 1, storey: 2}
+      - {thing: lantern, left: 5, front: 1, storey: 2}
+      - {thing: lantern, left: 1, front: 5, storey: 2}
+      - {thing: lantern, left: 5, front: 5, storey: 2}
+    blocks:
+      # the house has no ladder: the turret is the way up, so the ladder Mason gives a house of
+      # storeys comes out and the floors close over it
+      - air at 1 0 7 to 1 14 7
+      - spruce planks at 1 4 7
+      - spruce planks at 1 9 7
+      - bookshelf at 1 5 7 to 1 6 7
+      # the library's left wall kept whole for its bookshelves: its two windows closed
+      - stone at 0 5 3 to 0 9 3
+      - stone at 0 5 5 to 0 9 5
+      # storey 4's floor taken out: storeys 3 and 4 are one chamber, 9 rows to the ceiling (CHAMBER_ROWS)
+      - air at 1 14 1 to 7 14 7
+      # a doorway into the turret on the lower floors and the chamber, and out onto the roof deck
+      - air at 8 0 4 to 8 1 4
+      - air at 8 5 4 to 8 6 4
+      - air at 8 10 4 to 8 11 4
+      - air at 8 20 4 to 8 21 4
+      # the turret's last step onto each floor: Mason's newel stair climbs 4 a lap, a storey here is 5
+      # rows floor to floor, so a stair takes the place of the floor block it would step up onto
+      - stone brick stairs at 10 4 3, facing front
+      - stone brick stairs at 10 9 3, facing front
+      - stone brick stairs at 10 14 3, facing front
+      - stone brick stairs at 10 19 3, facing front
+      # the turret lit on every storey: a lantern under each ring floor, opposite the doorways
+      - lantern at 9 3 4, hanging
+      - lantern at 9 8 4, hanging
+      - lantern at 9 13 4, hanging
+      - lantern at 13 3 4, hanging
+      - lantern at 13 8 4, hanging
+      - lantern at 13 13 4, hanging
+      - lantern at 13 18 4, hanging
+      - lantern at 13 23 4, hanging
+      # the front face of the chamber: twin lancets (LANCET_ROWS) on a stone brick sill under a stepped
+      # quatrefoil (QUATREFOIL), its corner cells stairs with the open quarter toward the opening
+      - stone at 2 10 0 to 6 18 0
+      - stone bricks at 3 10 0 to 5 10 0
+      - glass pane at 3 11 0 to 3 15 0
+      - glass pane at 5 11 0 to 5 15 0
+      - glass pane at 4 16 0
+      - glass pane at 3 17 0 to 5 17 0
+      - glass pane at 4 18 0
+      - stone stairs at 3 16 0, facing left
+      - stone stairs at 5 16 0, facing right
+      - stone stairs at 3 18 0, facing left, half top
+      - stone stairs at 5 18 0, facing right, half top
+      # the back face, the same
+      - stone at 2 10 8 to 6 18 8
+      - stone bricks at 3 10 8 to 5 10 8
+      - glass pane at 3 11 8 to 3 15 8
+      - glass pane at 5 11 8 to 5 15 8
+      - glass pane at 4 16 8
+      - glass pane at 3 17 8 to 5 17 8
+      - glass pane at 4 18 8
+      - stone stairs at 3 16 8, facing left
+      - stone stairs at 5 16 8, facing right
+      - stone stairs at 3 18 8, facing left, half top
+      - stone stairs at 5 18 8, facing right, half top
+      # the left face, the same
+      - stone at 0 10 2 to 0 18 6
+      - stone bricks at 0 10 3 to 0 10 5
+      - glass pane at 0 11 3 to 0 15 3
+      - glass pane at 0 11 5 to 0 15 5
+      - glass pane at 0 16 4
+      - glass pane at 0 17 3 to 0 17 5
+      - glass pane at 0 18 4
+      - stone stairs at 0 16 3, facing front
+      - stone stairs at 0 16 5, facing back
+      - stone stairs at 0 18 3, facing front, half top
+      - stone stairs at 0 18 5, facing back, half top
+      # the enchanting floor: stone bricks inside the ring, lapis at the corners of the 3 x 3
+      - stone bricks at 3 9 3 to 5 9 5
+      - lapis block at 3 9 3
+      - lapis block at 5 9 3
+      - lapis block at 3 9 5
+      - lapis block at 5 9 5
+      # the ring: 15 bookshelves 2 out from the table on its own row, air between (rows 10 and 11),
+      # open at the right-hand cell facing the turret doorway
+      - bookshelf at 2 10 2 to 6 10 6
+      - air at 3 10 3 to 5 11 5
+      - air at 6 10 4 to 6 11 4
+      - enchanting table at 4 10 4
+      # the chamber's light, kept low and subtle: a lantern on each corner shelf, candles on the
+      # middle shelves of the three closed sides, a lantern on a chain high over the table
+      - lantern at 2 11 2
+      - lantern at 6 11 2
+      - lantern at 2 11 6
+      - lantern at 6 11 6
+      - candle at 4 11 2, lit
+      - candle at 2 11 4, lit
+      - candle at 4 11 6, lit
+      - chain at 4 14 4 to 4 18 4
+      - lantern at 4 13 4, hanging
+      # the lapis and book chests in the chamber's back corners, off the walk round the ring
+      - chest at 1 10 7, facing right
+      - chest at 7 10 7, facing left
+      # the roof deck lit at night: lanterns standing in the parapet's crenels, off the walk
+      - lantern at 3 21 0
+      - lantern at 5 21 8
+      - lantern at 0 21 3
+      - lantern at 0 21 5
+      - lantern at 5 21 0
+      - lantern at 3 21 8
+
+  - name: lantern
+    at: on the roof                   # in the middle of the deck, a walk of 1 round it
+    box: {wide: 5, deep: 5, tall: 6}  # LANTERN_ACROSS, 6 rows
+    plan: round
+    windows: {per wall: 1, tall: 3}
+    roof: {style: spire, rows a ring: 3}   # the tallest spire, steeper than the others
+
+  - name: stair turret
+    at: {against: house, wall: right}  # in the middle of the right wall
+    box: {wide: 7, deep: 7, tall: 4}   # TURRET_ACROSS, STOREY_ROWS (its floors level with the house's)
+    plan: round
+    storeys: 5                         # TURRET_STOREYS
+    stairs: {winding: round a newel, block: stone bricks}   # 4 up a lap round a stone brick newel
+    windows: {per wall: 1, tall: 2}    # a slit in each flat face of every storey
+    roof: {style: spire}               # a round cone of deepslate bricks (theme)

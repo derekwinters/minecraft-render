@@ -1,0 +1,59 @@
+stable: placement
+
+MODULE FRAME: X and Z count from the module's own corner (16 wide, 32 deep: the range on its
+back edge, the paddock in front of it). Ward 1 sets it on plots (0, 0) + (1, 0), mirrored in its
+own X and turned a quarter turn clockwise seen from above, into the box X 2640..2671,
+Z -224..-209 (the range in the north-west corner, against the NW corner tower).
+Y is world Y (walking level Y 93, ground Y 92). To paste it there: load it with mirror
+FRONT_BACK and rotation CLOCKWISE_90, the box's north-west bottom corner at X 2640, Y 92, Z -224.
+
+World box: X 0..13, Y 92..100, Z 0..29  (size 14 x 9 x 30: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 92  Z 0
+Blocks: 871 (air not counted)
+  of them 347 the site's ground (grass, gravel lanes, earth...): in the files and
+  drawn in the 3D viewer, not counted in its materials list
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 92, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  stable.nbt: corner X 0 Y 92 Z 0, size 14 x 9 x 30
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import stable_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:stable 0 92 0      (size 14 x 9 x 30)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  armor_stand (an entity, place it by hand): 1
+  horse (an entity, place it by hand): 5
+
+Files:
+  stable.litematic
+  stable.nbt
+  stable.mcstructure
+  stable_bedrock.mcpack
+  stable_viewer.html
+  stable.obj
+  stable.mtl

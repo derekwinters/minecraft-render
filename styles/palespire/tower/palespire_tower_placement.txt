@@ -1,0 +1,48 @@
+palespire_tower: placement
+
+Palespire tower: 11 x 11 (width USER), corner turrets span 13, spire tip y=53 (design y); the same
+on all four faces but for the corner slits, which open front and back. Design y 0 = in-game y 64.
+
+World box: X -2..12, Y 64..117, Z -2..12  (size 15 x 54 x 15: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -2  Y 64  Z -2
+Blocks: 3095 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -2, Y 64, Z -2 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  palespire_tower_tile_0_0_0.nbt: corner X -2 Y 64 Z -2, size 15 x 48 x 15
+  palespire_tower_tile_0_1_0.nbt: corner X -2 Y 112 Z -2, size 15 x 6 x 15
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import palespire_tower_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:palespire_tower -2 64 -2      (size 15 x 54 x 15)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Files:
+  palespire_tower.litematic
+  palespire_tower_tile_0_0_0.nbt
+  palespire_tower_tile_0_1_0.nbt
+  palespire_tower.mcstructure
+  palespire_tower_bedrock.mcpack
+  palespire_tower_viewer.html

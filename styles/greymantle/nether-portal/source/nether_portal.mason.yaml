@@ -1,0 +1,102 @@
+# The Nether portal hall: a cross-gabled stone hall on one 16 x 16 plot,
+# everything above ground on the usable 12 x 12 inside the 2-block border
+# (the walkway: dirt path on its outer block, grass inside it). A 9 x 6
+# hall and a taller 7 x 5 portal bay behind it whose roofs cross; in the
+# bay a working Nether portal on a one-step blackstone dais under a
+# pointed blackstone arch; below, under the whole plot, a 14 x 14 storage
+# vault for Nether materials, down a 6-tread stair from the portal floor.
+# Sources: the plot, its border and path ring (stated by the user), the
+# vault under the whole chunk (stated by the user); every other size an
+# estimate. Plot frame: the door faces the front, y 0 the main floor's
+# walking level (its floor in the ground's row).
+theme: greymantle
+site: 1x1 chunks
+yard:
+  block: grass
+  lane: {block: dirt path, wide: 1}  # each plot's half of the 2-wide path between plots
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}          # the hall x 3..11, z 3..8; the door on x 7
+    floor: stone bricks
+    portal hall:
+      wide: 9
+      deep: 6
+      walls tall: 7                  # rows 0..6, the band on row 6
+      plinth rows: 2                 # cobblestone
+      quoins: {block: polished diorite, rows: 2}
+      band: polished diorite
+      overhang: 1                    # the 45-degree gable along x, ridge at row 10
+      windows: {tall: 2, row: 2, heads: chiseled stone bricks}
+      front windows: [1, 7]          # either side of the door
+      side windows: [2, 3]           # a 2-wide window in each side wall
+      gable windows from row: 7      # over them in each side gable
+      door hood at row: 3            # a small gabled hood on two corbels
+      door surround: polished diorite
+      torches beside the door: yes
+      beams: {block: dark oak, at: [2, 6], in: 3}   # tie beams front to back, a lantern under each
+      rail: stone brick wall         # round the stair opening
+    portal bay:
+      wide: 7                        # x 4..10, z 8..12, its front wall the hall's back wall
+      deep: 5
+      walls tall: 10                 # its gable along z crosses the hall's ridge, ridge at row 14
+      band: polished blackstone bricks
+      lancets: {tall: 4, row: 2, at: 2}
+      rose windows: {block: purple stained glass pane, row: 12}   # a plus of panes in each gable
+      arch: {tall: 5, springers: deepslate brick}   # from the hall into the bay
+      side buttresses: {tall: [7, 4], at: 3}   # two steps beside the portal
+      back buttresses: {tall: 6, at: [1, 5]}   # either side of the portal, behind it
+    portal:
+      wide: 3                        # inside a 5 x 6 obsidian frame, against the bay's back wall
+      tall: 4
+      corners: crying obsidian       # decorative: a working frame needs none
+      dais: polished blackstone bricks   # one step up; the frame's pointed arch too
+      key: gilded blackstone
+      soul lanterns on the dais corners: yes
+      lantern on a chain at row: 9   # in the bay's front, its chain up to the ridge
+    storage vault:
+      deep: 6                        # walks at y -6: 4 clear rows over a 2-thick floor
+      block: deepslate bricks        # its walls on the plot's edge
+      foot: deepslate tiles
+      floor: polished deepslate
+      slab: stone bricks             # its ceiling too
+      stair: {left: 3, front: 9, climbing: front}   # along the hall's left wall up to the main floor
+      headroom: 3
+      wall beside the stair: 3       # under the hall's left wall
+      pillars at: 6 2 and 10 2       # under the hall's front wall
+      pillar caps: polished diorite
+    apron:
+      block: cobblestone             # along the hall's front, on the usable's front row
+      ends: stone bricks
+      path: {block: polished andesite, wide: 3}   # to the door and on across the grass to the path
+      lantern posts: {block: spruce fence, tall: 2}
+    display:                         # an island in the middle of the vault, 2-wide aisles round it
+      at: 7 5
+      rows:
+        - netherrack then blackstone then magma block then nether bricks
+        - nether wart on soul sand
+        - quartz block then glowstone then polished basalt then shroomlight
+        - ancient debris then netherite block then gilded blackstone then crying obsidian
+    # the travel kit on the hall's right wall; in the vault eighteen double chests 2 high along
+    # its right, back and front walls, the work row at the stair foot, overflow barrels in the
+    # corners and its lanterns (counted from the inside of the vault's walls)
+    furniture:
+      - {thing: chest, left: 6, front: 0, deep: 2, facing: left}   # fire resistance, gold armour
+      - {thing: brewing stand, left: 6, front: 2}
+      - {thing: armor stand, left: 6, front: 3, facing: left}
+      - {thing: chest, left: 13, front: 1, deep: 12, high: 2, facing: left, cellar: yes}
+      - {thing: chest, left: 1, front: 13, long: 12, high: 2, facing: front, cellar: yes}
+      - {thing: chest, left: 1, front: 0, long: 12, high: 2, facing: back, cellar: yes}
+      - barrel, 0 from left, 10 from front, facing up, in the cellar   # the drop-off
+      - {thing: blast furnace, left: 0, front: 11, facing: right, cellar: yes}   # debris to scrap
+      - {thing: smithing table, left: 0, front: 12, cellar: yes}   # netherite upgrades
+      - barrel, 0 from left, 0 from front, 2 high, facing up, in the cellar
+      - barrel, 13 from left, 0 from front, 2 high, facing up, in the cellar
+      - barrel, 0 from left, 13 from front, 2 high, facing up, in the cellar
+      - barrel, 13 from left, 13 from front, 2 high, facing up, in the cellar
+      - {thing: lantern, left: 4, front: 1, cellar: yes}
+      - {thing: lantern, left: 9, front: 1, cellar: yes}
+      - {thing: lantern, left: 12, front: 6, cellar: yes}
+      - {thing: lantern, left: 6, front: 6, cellar: yes}
+      - {thing: lantern, left: 4, front: 11, cellar: yes}
+      - {thing: lantern, left: 9, front: 11, cellar: yes}

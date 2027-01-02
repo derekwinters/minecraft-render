@@ -1,0 +1,96 @@
+# The Palespire family house: the largest of the three homes, a broad two-storey
+# stone house with its eaves to the street and a slender square tower rising out
+# of each front corner through the roof to a deepslate brick spire, the castle's
+# twin towers brought down to a house. Corner pilasters, a pointed double door
+# between pointed windows, and a chimney up the back. Ground floor: one open room,
+# the kitchen along the right wall, the dining table in the middle and the hearth
+# in the back wall, the stair turning up the back-left corner. Upstairs: a landing,
+# the main bedroom and the children's room at the front, a store room at the back
+# right, each behind its own door.
+# One of the three Palespire homes (README.md). Told apart from greymantle by its
+# shape and height: towers twice the height of the walls with spires to y 24.
+#
+# Named sizes (Sources: USER = stated by the user, ESTIMATE = proposed here):
+#   FAMILY_WIDE         12  ESTIMATE  across the front, corner to corner (the pilasters 1 more each side)
+#   FAMILY_DEEP          9  ESTIMATE
+#   STOREY_ROWS          4  USER      4 rows of air over each floor, the next floor on row 5 (as the tower hall)
+#   FAMILY_STOREYS       2  ESTIMATE
+#   TOWER_WIDE           3  ESTIMATE  one in each front corner
+#   TOWER_STOREYS        4  ESTIMATE  two past the house's, the walls to y 19 and the spires' points to y 24
+#   WINDOW_TALL          3  ESTIMATE  2 wide, the top row a pointed arch
+#   ROOF_PITCH          45  USER      degrees: the tower hall's accepted pitch, not the theme's steep
+# Places are counted from the house's front-left corner (x across the front, y up
+# from the floor course, z into the house); furniture and partitions from the inside
+# faces of the left and front walls.
+theme: palespire                      # scenes/palespire/palespire.theme
+site: 1x1 chunks                      # ESTIMATE: one 16 x 16 town plot
+
+buildings:
+  - name: house
+    at: {left: 2, front: 3}           # ESTIMATE: centred across the plot, the chimney behind
+    box: {wide: 12, deep: 9, tall: 4} # FAMILY_WIDE, FAMILY_DEEP, STOREY_ROWS
+    storeys: 2                        # FAMILY_STOREYS
+    corners: {block: stone bricks, standing out: yes}   # the style's 2 x 2 corner pilasters
+    door: {wall: front, wide: 2, arched: yes}           # a pointed double door in the middle of the front
+    windows:
+      tall: 3                         # WINDOW_TALL
+      wide: 2
+      arched: yes                     # pointed heads
+      front: [2, 8]                   # either side of the door, a block of wall between
+      front upstairs: [3, 7]          # one for each front bedroom
+      back: [8]                       # the stair climbs along the back's left half
+      left: [1, 6]                    # either side of the hearth
+      left upstairs: [1, 6]           # the children's room and the landing
+      right: [3]                      # over the kitchen
+      right upstairs: [1, 6]          # the main bedroom and the store room
+    trim: yes                         # stone brick lintels and sills (theme)
+    floor: {under the roof: yes}      # a ceiling over the bedrooms (row 5), the lanterns hung from it
+    stairs: {block: spruce, top step in the floor: yes}   # up the back-left corner, turning onto the back wall
+    chimney: {where: left, block: stone bricks, hearth: yes, capped: yes}
+    roof: {style: gable, pitch: normal, solid: yes}   # ROOF_PITCH; eaves to the street; solid: no dark loft
+    tower: {where: front left and front right, wide: 3, storeys: 4, spire: yes, solid: yes}   # TOWER_WIDE, TOWER_STOREYS
+    # Upstairs: a wall across 3 from the front with a door into each front bedroom, a wall between the
+    # two, and a wall closing off the store room at the back right; the landing is the rest.
+    partition:
+      - 3 from front, 0 to 4 from left, door 2 from left, upstairs
+      - 3 from front, 5 to 9 from left, door 0 from left, upstairs
+      - 4 from left, 0 to 2 from front, no doorway, upstairs
+      - 6 from left, 4 to 6 from front, door 1 from front, upstairs
+    furniture:
+      # Ground floor: the kitchen along the right wall
+      - {thing: barrel, left: 9, front: 0, facing: left}
+      - {thing: smoker, left: 9, front: 1, facing: left}
+      - {thing: crafting table, left: 9, front: 2}
+      - {thing: furnace, left: 9, front: 3, facing: left}
+      - {thing: water cauldron, left: 9, front: 5}
+      - {thing: chest, left: 8, front: 6, long: 2, facing: front}   # a double chest of food
+      - {thing: barrel, left: 6, front: 6, facing: front}
+      # the dining table in the middle, a chair either side of each end
+      - {thing: spruce slab, left: 2, front: 2, long: 2, deep: 2, upside down: yes}
+      - {thing: spruce stairs, left: 1, front: 2, deep: 2, facing: left}
+      - {thing: spruce stairs, left: 4, front: 2, deep: 2, facing: right}
+      - {thing: lantern, left: 2, front: 1}
+      - {thing: lantern, left: 7, front: 1}
+      - {thing: lantern, left: 3, front: 4}
+      - {thing: lantern, left: 7, front: 4}
+      # Upstairs, the children's room (front left): two beds, a chest
+      - {thing: blue bed, left: 0, front: 0, facing: left, storey: 2}
+      - {thing: blue bed, left: 0, front: 2, facing: left, storey: 2}
+      - {thing: chest, left: 3, front: 0, facing: back, storey: 2}
+      - {thing: lantern, left: 2, front: 1, storey: 2}
+      # the main bedroom (front right): a double bed, night stands, a clothes chest
+      - {thing: red bed, left: 7, front: 0, facing: front, storey: 2}
+      - {thing: red bed, left: 8, front: 0, facing: front, storey: 2}
+      - {thing: barrel, left: 6, front: 0, storey: 2}
+      - {thing: barrel, left: 9, front: 0, storey: 2}
+      - {thing: candle, left: 6, front: 0, floor: 1, lit: yes, storey: 2}
+      - {thing: candle, left: 9, front: 0, floor: 1, lit: yes, storey: 2}
+      - {thing: chest, left: 5, front: 0, facing: back, storey: 2}
+      - {thing: lantern, left: 6, front: 2, storey: 2}
+      # the store room (back right): chests and barrels round the walls
+      - {thing: chest, left: 9, front: 4, deep: 2, facing: left, storey: 2}
+      - {thing: barrel, left: 9, front: 6, storey: 2}
+      - {thing: barrel, left: 8, front: 6, facing: front, storey: 2}
+      - {thing: lantern, left: 8, front: 5, storey: 2}
+      # the landing
+      - {thing: lantern, left: 3, front: 5, storey: 2}

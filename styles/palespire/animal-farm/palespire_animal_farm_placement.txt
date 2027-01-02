@@ -1,0 +1,61 @@
+palespire_animal_farm: placement
+
+The Palespire animal farm: an 11 x 9 stone byre-barn of 2 storeys (ridge y 14) with a corbelled corner turret
+under a deepslate brick spire (tip y 17): four cow stalls below, a hay loft above reached by a ladder, a hay door
+under a hoist beam. In front of it a 3-wide path between four fenced pens (10 x 7 inside each): cows and pigs
+at the front, sheep and chickens (with a coop) behind. Sizes are proposals (ESTIMATE). No site is given yet:
+the barn's front-left corner (its front wall's left end, not the pilaster) at X 0, Z 0, its floor course and the
+pens' ground at Y 63, the walking level Y 64. The front faces north; the path runs north from the barn doors to
+the street. The grass is left out of the files (ground = false): the path, coarse dirt and mud stand at Y 63 in
+place of it. The animals are not exported: lead or tempt them in, or use spawn eggs (7 cows, 4 pigs, 5 sheep,
+one of them black, 6 chickens).
+
+World box: X -9..19, Y 63..81, Z -20..9  (size 29 x 19 x 30: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -9  Y 63  Z -20
+Blocks: 1651 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -9, Y 63, Z -20 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  palespire_animal_farm.nbt: corner X -9 Y 63 Z -20, size 29 x 19 x 30
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import palespire_animal_farm_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:palespire_animal_farm -9 63 -20      (size 29 x 19 x 30)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  black_sheep (an entity, place it by hand): 1
+  chicken (an entity, place it by hand): 6
+  cow (an entity, place it by hand): 7
+  pig (an entity, place it by hand): 4
+  sheep (an entity, place it by hand): 4
+
+Files:
+  palespire_animal_farm.litematic
+  palespire_animal_farm.nbt
+  palespire_animal_farm.mcstructure
+  palespire_animal_farm_bedrock.mcpack
+  palespire_animal_farm_viewer.html

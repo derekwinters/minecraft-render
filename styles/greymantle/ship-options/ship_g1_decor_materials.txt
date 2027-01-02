@@ -1,0 +1,50 @@
+The ship, a caravel with a pirate-flag sail: decoration materials (blocks and items to bring)
+
+Decoration only: no hull, wall, floor, roof, door or window changes.
+
+Lower room (captain's cabin):
+  blue_carpet          4
+  barrel               2
+  bookshelf            2
+  candle               2
+  chest                2
+  dark_oak_slab        2
+  lantern              2
+  oak_stairs           2
+  lectern              1
+  red_bed              1
+
+Upper room (navigation room):
+  barrel               3
+  blue_carpet          2
+  candle               1
+  cartography_table    1
+  chest                1
+  lantern              1
+  lectern              1
+
+Decks (main deck, quarterdeck, forecastle):
+  barrel               7
+  lantern              4
+  chest                3
+  anvil                2
+  bell                 1
+  dark_oak_trapdoor    1
+  oak_fence            1
+
+All decoration (49 items):
+  barrel               12
+  lantern              7
+  blue_carpet          6
+  chest                6
+  candle               3
+  anvil                2
+  bookshelf            2
+  dark_oak_slab        2
+  lectern              2
+  oak_stairs           2
+  bell                 1
+  cartography_table    1
+  dark_oak_trapdoor    1
+  oak_fence            1
+  red_bed              1

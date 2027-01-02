@@ -1,0 +1,10 @@
+# Step 11: the step 3 house with a hip roof: all four sides slope,
+# so there are no gable ends.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    walls: stone bricks
+    corners: oak logs
+    roof: {style: hip, block: oak}

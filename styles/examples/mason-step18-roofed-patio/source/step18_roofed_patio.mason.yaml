@@ -1,0 +1,19 @@
+# Step 18: the step 9 house with a roof over its patio: a lean-to of oak
+# stairs and slabs on two fence posts, sloping down away from the house.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    patio: {wall: front, deep: 3, block: oak, roofed: yes}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

@@ -1,0 +1,1333 @@
+{
+ "atlas": "atlas-ea5a051e5a82.png",
+ "buildings": [
+  {
+   "buildings": [
+    {
+     "file": "scenes/greymantle/animal-pens/animal_pens.mason.yaml",
+     "label": "Animal pens"
+    },
+    {
+     "file": "scenes/greymantle/apiary/apiary.mason.yaml",
+     "label": "Apiary"
+    },
+    {
+     "file": "scenes/greymantle/apothecary/apothecary.mason.yaml",
+     "label": "Apothecary"
+    },
+    {
+     "file": "scenes/greymantle/armory/armory.mason.yaml",
+     "label": "Armory and smithy"
+    },
+    {
+     "file": "scenes/greymantle/bakery/bakery.mason.yaml",
+     "label": "Bakery"
+    },
+    {
+     "file": "scenes/greymantle/bank/bank_large.mason.yaml",
+     "label": "Bank (large, two plots)"
+    },
+    {
+     "file": "scenes/greymantle/bank/bank_small.mason.yaml",
+     "label": "Bank (small, one plot)"
+    },
+    {
+     "file": "scenes/greymantle/barracks/barracks.mason.yaml",
+     "label": "Barracks"
+    },
+    {
+     "file": "scenes/greymantle/butcher/butcher.mason.yaml",
+     "label": "Butcher"
+    },
+    {
+     "file": "scenes/greymantle/cliff-dock/cliff_dock.mason.yaml",
+     "label": "Cliff dock"
+    },
+    {
+     "file": "scenes/greymantle/cliff-dock/cliff_dock_lettering.mason.yaml",
+     "label": "Cliff dock, J\u00e4rng\u00e5rd lettering"
+    },
+    {
+     "file": "scenes/greymantle/curtain.mason.yaml",
+     "label": "Curtain wall and towers"
+    },
+    {
+     "file": "scenes/greymantle/dyehouse/dyehouse.mason.yaml",
+     "label": "Dyehouse (F\u00e4rgarg\u00e5rden)"
+    },
+    {
+     "file": "scenes/greymantle/enchanting-tower/enchant_tower.mason.yaml",
+     "label": "Enchanting bell tower"
+    },
+    {
+     "file": "scenes/greymantle/farmhouse_ranch/cottage.mason.yaml",
+     "label": "Farmhouse cottage, Spruce"
+    },
+    {
+     "file": "scenes/greymantle/food_farm.mason.yaml",
+     "label": "Food farm"
+    },
+    {
+     "file": "scenes/greymantle/gate_court.mason.yaml",
+     "label": "Gate court and fountain"
+    },
+    {
+     "file": "scenes/greymantle/gatehouse.mason.yaml",
+     "label": "Gatehouse"
+    },
+    {
+     "file": "scenes/greymantle/gatehouse_curtain_stub.mason.yaml",
+     "label": "Gatehouse (gatehouse_curtain_stub)"
+    },
+    {
+     "file": "scenes/greymantle/gatehouse_roofed.mason.yaml",
+     "label": "Gatehouse (gatehouse_roofed)"
+    },
+    {
+     "file": "scenes/greymantle/gatehouse_plain_arch.mason.yaml",
+     "label": "Gatehouse, Plain arch"
+    },
+    {
+     "file": "scenes/greymantle/kiln_house/kiln_house.mason.yaml",
+     "label": "Kiln house (F\u00e4rgarg\u00e5rden)"
+    },
+    {
+     "file": "scenes/greymantle/kitchen_house/kitchen_house.mason.yaml",
+     "label": "Kitchen house"
+    },
+    {
+     "file": "scenes/greymantle/lava_house/lava_house.mason.yaml",
+     "label": "Lava house"
+    },
+    {
+     "file": "scenes/greymantle/lighthouse/lighthouse_round.mason.yaml",
+     "label": "Lighthouse"
+    },
+    {
+     "file": "scenes/greymantle/logging-hut/logging_hut.mason.yaml",
+     "label": "Logging hut"
+    },
+    {
+     "file": "scenes/greymantle/mini-gate/mini_gate.mason.yaml",
+     "label": "Mini gate between wards"
+    },
+    {
+     "file": "scenes/greymantle/mini-gate/mini_gate_as_built.mason.yaml",
+     "label": "Mini gate between wards (mini_gate_as_built)"
+    },
+    {
+     "file": "scenes/greymantle/mini-gate/mini_gate_ward2_curtain.mason.yaml",
+     "label": "Mini gate between wards (mini_gate_ward2_curtain)"
+    },
+    {
+     "file": "scenes/greymantle/mini-gate/mini_gate_b2.mason.yaml",
+     "label": "Mini gate between wards, B2: wall gate"
+    },
+    {
+     "file": "scenes/greymantle/mini-gate/mini_gate_b.mason.yaml",
+     "label": "Mini gate between wards, B: gate tower"
+    },
+    {
+     "file": "scenes/greymantle/mini-gate/mini_gate_b_as_built.mason.yaml",
+     "label": "Mini gate between wards, B: gate tower"
+    },
+    {
+     "file": "scenes/greymantle/nether-portal/nether_portal.mason.yaml",
+     "label": "Nether portal hall"
+    },
+    {
+     "file": "scenes/greymantle/path/path.mason.yaml",
+     "label": "Path"
+    },
+    {
+     "file": "scenes/greymantle/path/path_bridge.mason.yaml",
+     "label": "Path (path_bridge)"
+    },
+    {
+     "file": "scenes/greymantle/path/path_layout.mason.yaml",
+     "label": "Path (path_layout)"
+    },
+    {
+     "file": "scenes/greymantle/cliff-dock/ship_g1.mason.yaml",
+     "label": "Ship at the crane berth"
+    },
+    {
+     "file": "scenes/greymantle/stable/stable.mason.yaml",
+     "label": "Stable and paddock"
+    },
+    {
+     "file": "scenes/greymantle/vault/standard_vault.mason.yaml",
+     "label": "Standard chunk vault"
+    },
+    {
+     "file": "scenes/greymantle/vault/standard_vault_farmhouse.mason.yaml",
+     "label": "Standard chunk vault (standard_vault_farmhouse)"
+    },
+    {
+     "file": "scenes/greymantle/vault/standard_vault_network.mason.yaml",
+     "label": "Standard chunk vault (standard_vault_network)"
+    },
+    {
+     "file": "scenes/greymantle/vault/standard_vault_orientations.mason.yaml",
+     "label": "Standard chunk vault (standard_vault_orientations)"
+    },
+    {
+     "file": "scenes/greymantle/vault/standard_vault_section.mason.yaml",
+     "label": "Standard chunk vault (standard_vault_section)"
+    },
+    {
+     "file": "scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml",
+     "label": "Stone arch bridge"
+    },
+    {
+     "file": "scenes/greymantle/stonemason/stonemason.mason.yaml",
+     "label": "Stonemason"
+    },
+    {
+     "file": "scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml",
+     "label": "Tall tower house"
+    },
+    {
+     "file": "scenes/greymantle/tall-tower-house/tower_workshop.mason.yaml",
+     "label": "Tall tower house (tower_workshop)"
+    },
+    {
+     "file": "scenes/greymantle/tavern/tavern.mason.yaml",
+     "label": "Tavern"
+    },
+    {
+     "file": "scenes/greymantle/bridges/timber/timber_bridge.mason.yaml",
+     "label": "Timber covered bridge"
+    },
+    {
+     "file": "scenes/greymantle/bridges/timber/timber_bridge_short.mason.yaml",
+     "label": "Timber covered bridge (timber_bridge_short)"
+    },
+    {
+     "file": "scenes/greymantle/bridges/timber/timber_bridge_short_land.mason.yaml",
+     "label": "Timber covered bridge (timber_bridge_short_land)"
+    },
+    {
+     "file": "scenes/greymantle/ward-keep/keep.mason.yaml",
+     "label": "Ward keep"
+    },
+    {
+     "file": "scenes/greymantle/watch-tower/watch_tower.mason.yaml",
+     "label": "Watch tower"
+    },
+    {
+     "file": "scenes/greymantle/chapel/chapel.mason.yaml",
+     "label": "Wayside chapel"
+    },
+    {
+     "file": "scenes/greymantle/windmill/windmill.mason.yaml",
+     "label": "Windmill"
+    }
+   ],
+   "style": "greymantle",
+   "title": "Greymantle"
+  },
+  {
+   "buildings": [
+    {
+     "file": "scenes/palespire/animal_farm/animal_farm.mason.yaml",
+     "label": "Animal farm"
+    },
+    {
+     "file": "scenes/palespire/homes/apartments.mason.yaml",
+     "label": "Apartments"
+    },
+    {
+     "file": "scenes/palespire/workshops/brewery.mason.yaml",
+     "label": "Brewery"
+    },
+    {
+     "file": "scenes/palespire/homes/cottage.mason.yaml",
+     "label": "Cottage"
+    },
+    {
+     "file": "scenes/palespire/enchanting_house/enchanting_house.mason.yaml",
+     "label": "Enchanting house"
+    },
+    {
+     "file": "scenes/palespire/homes/family_house.mason.yaml",
+     "label": "Family house"
+    },
+    {
+     "file": "scenes/palespire/workshops/glassmaker.mason.yaml",
+     "label": "Glassmaker"
+    },
+    {
+     "file": "scenes/palespire/workshops/stonemason.mason.yaml",
+     "label": "Stonemason"
+    },
+    {
+     "file": "scenes/palespire/castle/tower.mason.yaml",
+     "label": "Tower"
+    },
+    {
+     "file": "scenes/palespire/tower_hall/tower_hall.mason.yaml",
+     "label": "Tower hall"
+    },
+    {
+     "file": "scenes/palespire/homes/townhouse.mason.yaml",
+     "label": "Townhouse"
+    },
+    {
+     "file": "scenes/palespire/castle/castle.mason.yaml",
+     "label": "Twin-tower castle"
+    }
+   ],
+   "style": "palespire",
+   "title": "Palespire"
+  },
+  {
+   "buildings": [
+    {
+     "file": "scenes/frosthaven/animal_pens/animal_pens.mason.yaml",
+     "label": "Animal pens"
+    },
+    {
+     "file": "scenes/frosthaven/dwelling/dwelling.mason.yaml",
+     "label": "Dwelling"
+    },
+    {
+     "file": "scenes/frosthaven/dwelling/dwelling_porch.mason.yaml",
+     "label": "Dwelling, Porch"
+    },
+    {
+     "file": "scenes/frosthaven/dwelling/dwelling_annex.mason.yaml",
+     "label": "Dwelling, Store wing"
+    },
+    {
+     "file": "scenes/frosthaven/enchanting_house/enchanting_house.mason.yaml",
+     "label": "Enchanting house"
+    },
+    {
+     "file": "scenes/frosthaven/farm/farm.mason.yaml",
+     "label": "Farm"
+    },
+    {
+     "file": "scenes/frosthaven/granary/granary.mason.yaml",
+     "label": "Granary and food store"
+    },
+    {
+     "file": "scenes/frosthaven/jetty/jetty.mason.yaml",
+     "label": "Jetty and longship"
+    },
+    {
+     "file": "scenes/frosthaven/longhouse/longhouse.mason.yaml",
+     "label": "Longhouse"
+    },
+    {
+     "file": "scenes/frosthaven/mining_outpost/mining_outpost.mason.yaml",
+     "label": "Mining outpost"
+    },
+    {
+     "file": "scenes/frosthaven/palisade/palisade.mason.yaml",
+     "label": "Palisade, gate and watchtower"
+    },
+    {
+     "file": "scenes/frosthaven/palisade/palisade_ring.mason.yaml",
+     "label": "Palisade, gate and watchtower (palisade_ring)"
+    },
+    {
+     "file": "scenes/frosthaven/smithy/smithy.mason.yaml",
+     "label": "Smithy"
+    }
+   ],
+   "style": "frosthaven",
+   "title": "Frosthaven"
+  },
+  {
+   "buildings": [
+    {
+     "file": "scenes/examples/mason/step01_box.mason.yaml",
+     "label": "Mason step 1: a box"
+    },
+    {
+     "file": "scenes/examples/mason/step02_gable.mason.yaml",
+     "label": "Mason step 2: a gable roof"
+    },
+    {
+     "file": "scenes/examples/mason/step03_corners.mason.yaml",
+     "label": "Mason step 3: corner posts"
+    },
+    {
+     "file": "scenes/examples/mason/step04_raised.mason.yaml",
+     "label": "Mason step 4: raised on a plinth"
+    },
+    {
+     "file": "scenes/examples/mason/step05_sunk.mason.yaml",
+     "label": "Mason step 5: sunk into the ground"
+    },
+    {
+     "file": "scenes/examples/mason/step06_door_and_windows.mason.yaml",
+     "label": "Mason step 6: a door and windows"
+    },
+    {
+     "file": "scenes/examples/mason/step07_chimney.mason.yaml",
+     "label": "Mason step 7: a chimney"
+    },
+    {
+     "file": "scenes/examples/mason/step08_two_storeys.mason.yaml",
+     "label": "Mason step 8: a second storey"
+    },
+    {
+     "file": "scenes/examples/mason/step09_patio.mason.yaml",
+     "label": "Mason step 9: a patio"
+    },
+    {
+     "file": "scenes/examples/mason/step10_stairs.mason.yaml",
+     "label": "Mason step 10: stairs inside"
+    },
+    {
+     "file": "scenes/examples/mason/step11_hip_roof.mason.yaml",
+     "label": "Mason step 11: a hip roof"
+    },
+    {
+     "file": "scenes/examples/mason/step11b_shed_roof.mason.yaml",
+     "label": "Mason step 11b: a shed roof"
+    },
+    {
+     "file": "scenes/examples/mason/step12_wing.mason.yaml",
+     "label": "Mason step 12: a wing (an L-shaped plan)"
+    },
+    {
+     "file": "scenes/examples/mason/step13_wing_door_and_windows.mason.yaml",
+     "label": "Mason step 13: doors and windows in the wing"
+    },
+    {
+     "file": "scenes/examples/mason/step14_flat_roof.mason.yaml",
+     "label": "Mason step 14: a flat roof"
+    },
+    {
+     "file": "scenes/examples/mason/step15_balcony.mason.yaml",
+     "label": "Mason step 15: a balcony over the patio"
+    },
+    {
+     "file": "scenes/examples/mason/step16_back_door.mason.yaml",
+     "label": "Mason step 16: a back door"
+    },
+    {
+     "file": "scenes/examples/mason/step17_parapet.mason.yaml",
+     "label": "Mason step 17: a parapet on a flat roof"
+    },
+    {
+     "file": "scenes/examples/mason/step18_roofed_patio.mason.yaml",
+     "label": "Mason step 18: a roof over the patio"
+    },
+    {
+     "file": "scenes/examples/mason/step19_side_door.mason.yaml",
+     "label": "Mason step 19: a side door"
+    },
+    {
+     "file": "scenes/examples/mason/step20_balcony_on_posts.mason.yaml",
+     "label": "Mason step 20: a balcony on posts"
+    },
+    {
+     "file": "scenes/examples/mason/step21_timber_upstairs.mason.yaml",
+     "label": "Mason step 21: timber walls upstairs"
+    },
+    {
+     "file": "scenes/examples/mason/step22_jetty.mason.yaml",
+     "label": "Mason step 22: a jetty"
+    },
+    {
+     "file": "scenes/examples/mason/step23_cellar.mason.yaml",
+     "label": "Mason step 23: a cellar"
+    },
+    {
+     "file": "scenes/examples/mason/step24_tile_roof.mason.yaml",
+     "label": "Mason step 24: a stone tile roof"
+    },
+    {
+     "file": "scenes/examples/mason/step25_base_course.mason.yaml",
+     "label": "Mason step 25: a base course"
+    },
+    {
+     "file": "scenes/examples/mason/step26_side_chimney.mason.yaml",
+     "label": "Mason step 26: a side chimney with a hearth"
+    },
+    {
+     "file": "scenes/examples/mason/step27_steep_roof.mason.yaml",
+     "label": "Mason step 27: a steep roof"
+    },
+    {
+     "file": "scenes/examples/mason/step28_trim.mason.yaml",
+     "label": "Mason step 28: trim round doors and windows"
+    },
+    {
+     "file": "scenes/examples/mason/step29_weathered_walls.mason.yaml",
+     "label": "Mason step 29: weathered walls"
+    },
+    {
+     "file": "scenes/examples/mason/step30_tall_windows.mason.yaml",
+     "label": "Mason step 30: taller windows"
+    },
+    {
+     "file": "scenes/examples/mason/step31_double_door.mason.yaml",
+     "label": "Mason step 31: a double front door"
+    },
+    {
+     "file": "scenes/examples/mason/step32_front_gable.mason.yaml",
+     "label": "Mason step 32: a gable at the front"
+    },
+    {
+     "file": "scenes/examples/mason/step33_windows_upstairs.mason.yaml",
+     "label": "Mason step 33: fewer windows upstairs"
+    },
+    {
+     "file": "scenes/examples/mason/step34_lower_wing.mason.yaml",
+     "label": "Mason step 34: a wing one storey high"
+    },
+    {
+     "file": "scenes/examples/mason/step35_paired_windows.mason.yaml",
+     "label": "Mason step 35: paired windows"
+    },
+    {
+     "file": "scenes/examples/mason/step36_shed_on_the_wing.mason.yaml",
+     "label": "Mason step 36: a shed roof on the wing"
+    },
+    {
+     "file": "scenes/examples/mason/step37_corner_tower.mason.yaml",
+     "label": "Mason step 37: a corner tower"
+    },
+    {
+     "file": "scenes/examples/mason/step38_half_storey.mason.yaml",
+     "label": "Mason step 38: a half storey"
+    },
+    {
+     "file": "scenes/examples/mason/step39_dormers.mason.yaml",
+     "label": "Mason step 39: dormers"
+    },
+    {
+     "file": "scenes/examples/mason/step40_off_centre_door.mason.yaml",
+     "label": "Mason step 40: a door off the middle"
+    },
+    {
+     "file": "scenes/examples/mason/step41_windows_per_wall.mason.yaml",
+     "label": "Mason step 41: windows wall by wall"
+    },
+    {
+     "file": "scenes/examples/mason/step42_turning_stairs.mason.yaml",
+     "label": "Mason step 42: stairs that turn"
+    },
+    {
+     "file": "scenes/examples/mason/step43_porch.mason.yaml",
+     "label": "Mason step 43: a porch roof of its own, on posts, with a railing"
+    },
+    {
+     "file": "scenes/examples/mason/step44_inside_chimney.mason.yaml",
+     "label": "Mason step 44: a chimney inside, through the roof"
+    },
+    {
+     "file": "scenes/examples/mason/step45_open_windows.mason.yaml",
+     "label": "Mason step 45: open windows"
+    },
+    {
+     "file": "scenes/examples/mason/step46_arches.mason.yaml",
+     "label": "Mason step 46: pointed arches over windows and doors"
+    },
+    {
+     "file": "scenes/examples/mason/step47_spire.mason.yaml",
+     "label": "Mason step 47: a spire on the tower"
+    },
+    {
+     "file": "scenes/examples/mason/step47b_spire_roof.mason.yaml",
+     "label": "Mason step 47b: a spire for the whole roof"
+    },
+    {
+     "file": "scenes/examples/mason/step48_pilasters.mason.yaml",
+     "label": "Mason step 48: corner pilasters standing out of the walls"
+    },
+    {
+     "file": "scenes/examples/mason/step49_door_upstairs.mason.yaml",
+     "label": "Mason step 49: a door upstairs"
+    },
+    {
+     "file": "scenes/examples/mason/step50_tower_outside.mason.yaml",
+     "label": "Mason step 50: a tower outside the box"
+    },
+    {
+     "file": "scenes/examples/mason/step51_corners_upstairs.mason.yaml",
+     "label": "Mason step 51: corner posts upstairs only"
+    },
+    {
+     "file": "scenes/examples/mason/step52_wide_chimney.mason.yaml",
+     "label": "Mason step 52: a wide chimney"
+    },
+    {
+     "file": "scenes/examples/mason/step53_chimney_breast.mason.yaml",
+     "label": "Mason step 53: a chimney breast inside a wall"
+    },
+    {
+     "file": "scenes/examples/mason/step54_band.mason.yaml",
+     "label": "Mason step 54: a band round the walls"
+    },
+    {
+     "file": "scenes/examples/mason/step55_posts.mason.yaml",
+     "label": "Mason step 55: posts along the upper walls"
+    },
+    {
+     "file": "scenes/examples/mason/step56_flush_eaves.mason.yaml",
+     "label": "Mason step 56: a roof with no overhang"
+    },
+    {
+     "file": "scenes/examples/mason/step56b_flush_gable.mason.yaml",
+     "label": "Mason step 56b: a steep gable with no overhang"
+    },
+    {
+     "file": "scenes/examples/mason/step57_chimney_cap.mason.yaml",
+     "label": "Mason step 57: a cap on the chimney"
+    },
+    {
+     "file": "scenes/examples/mason/step57b_cap_above_the_ridge.mason.yaml",
+     "label": "Mason step 57b: a capped stack 1 above the ridge"
+    },
+    {
+     "file": "scenes/examples/mason/step58_crenellations.mason.yaml",
+     "label": "Mason step 58: crenellations on the parapet"
+    },
+    {
+     "file": "scenes/examples/mason/step58b_crenellated_wing.mason.yaml",
+     "label": "Mason step 58b: a crenellated keep and its lower wing"
+    },
+    {
+     "file": "scenes/examples/mason/step59_set_back.mason.yaml",
+     "label": "Mason step 59: storeys set back"
+    },
+    {
+     "file": "scenes/examples/mason/step59b_tiers_of_two.mason.yaml",
+     "label": "Mason step 59b: two tiers of two storeys"
+    },
+    {
+     "file": "scenes/examples/mason/step60_yard.mason.yaml",
+     "label": "Mason step 60: a yard"
+    },
+    {
+     "file": "scenes/examples/mason/step60b_walled_yard.mason.yaml",
+     "label": "Mason step 60b: a walled yard"
+    },
+    {
+     "file": "scenes/examples/mason/step61_spire_on_the_deck.mason.yaml",
+     "label": "Mason step 61: a spire on the deck"
+    },
+    {
+     "file": "scenes/examples/mason/step61b_even_spire.mason.yaml",
+     "label": "Mason step 61b: an even spire on the deck"
+    },
+    {
+     "file": "scenes/examples/mason/step62_two_buildings.mason.yaml",
+     "label": "Mason step 62: two buildings on one site"
+    },
+    {
+     "file": "scenes/examples/mason/step62b_shared_wall.mason.yaml",
+     "label": "Mason step 62b: a smokehouse sharing the house's wall"
+    },
+    {
+     "file": "scenes/examples/mason/step63_open_on_posts.mason.yaml",
+     "label": "Mason step 63: open on posts"
+    },
+    {
+     "file": "scenes/examples/mason/step63b_open_front.mason.yaml",
+     "label": "Mason step 63b: open at the front"
+    },
+    {
+     "file": "scenes/examples/mason/step64_posts_in_the_open_front.mason.yaml",
+     "label": "Mason step 64: posts in the open front"
+    },
+    {
+     "file": "scenes/examples/mason/step64b_posts_from_the_right.mason.yaml",
+     "label": "Mason step 64b: posts from the right"
+    },
+    {
+     "file": "scenes/examples/mason/step65_fence_into_the_house.mason.yaml",
+     "label": "Mason step 65: a fence into the house"
+    },
+    {
+     "file": "scenes/examples/mason/step65b_walled_along_the_sides.mason.yaml",
+     "label": "Mason step 65b: walled along the sides"
+    },
+    {
+     "file": "scenes/examples/mason/step66_fence_to_the_shed.mason.yaml",
+     "label": "Mason step 66: a fence to the shed"
+    },
+    {
+     "file": "scenes/examples/mason/step66b_high_at_the_front.mason.yaml",
+     "label": "Mason step 66b: a lean-to high at the front"
+    },
+    {
+     "file": "scenes/examples/mason/step67_lookout_on_the_roof.mason.yaml",
+     "label": "Mason step 67: a lookout on the roof"
+    },
+    {
+     "file": "scenes/examples/mason/step67b_no_beam.mason.yaml",
+     "label": "Mason step 67b: no beam"
+    },
+    {
+     "file": "scenes/examples/mason/step68_in_from_the_edge.mason.yaml",
+     "label": "Mason step 68: the yard in from the edge"
+    },
+    {
+     "file": "scenes/examples/mason/step68b_walled_in_from_the_edge.mason.yaml",
+     "label": "Mason step 68b: walled in from the edge"
+    },
+    {
+     "file": "scenes/examples/mason/step69_gate_placed.mason.yaml",
+     "label": "Mason step 69: a gate placed"
+    },
+    {
+     "file": "scenes/examples/mason/step69b_wide_gate_round_the_path.mason.yaml",
+     "label": "Mason step 69b: a wide gate round the path"
+    },
+    {
+     "file": "scenes/examples/mason/step70_flush_at_the_sides.mason.yaml",
+     "label": "Mason step 70: flush at the sides"
+    },
+    {
+     "file": "scenes/examples/mason/step70b_turned_flush_at_the_sides.mason.yaml",
+     "label": "Mason step 70b: turned, flush at the sides"
+    },
+    {
+     "file": "scenes/examples/mason/step71_posts_on_piers.mason.yaml",
+     "label": "Mason step 71: posts on piers"
+    },
+    {
+     "file": "scenes/examples/mason/step71b_beam_of_another_wood.mason.yaml",
+     "label": "Mason step 71b: a beam of another wood"
+    },
+    {
+     "file": "scenes/examples/mason/step72_corbelled_deck.mason.yaml",
+     "label": "Mason step 72: a corbelled deck"
+    },
+    {
+     "file": "scenes/examples/mason/step72b_lookout_on_a_corbelled_deck.mason.yaml",
+     "label": "Mason step 72b: a lookout on a corbelled deck"
+    },
+    {
+     "file": "scenes/examples/mason/step73_cellar_under_the_site.mason.yaml",
+     "label": "Mason step 73: a cellar under the whole site"
+    },
+    {
+     "file": "scenes/examples/mason/step73b_cellar_of_its_own_block.mason.yaml",
+     "label": "Mason step 73b: a cellar of its own block"
+    },
+    {
+     "file": "scenes/examples/mason/step74_patio_at_a_side.mason.yaml",
+     "label": "Mason step 74: a patio at a side"
+    },
+    {
+     "file": "scenes/examples/mason/step74b_steep_patio_roof.mason.yaml",
+     "label": "Mason step 74b: a patio roof of all stairs"
+    },
+    {
+     "file": "scenes/examples/mason/step75_towers_at_every_corner.mason.yaml",
+     "label": "Mason step 75: towers at every corner"
+    },
+    {
+     "file": "scenes/examples/mason/step75b_towers_at_the_front_corners.mason.yaml",
+     "label": "Mason step 75b: towers at the front corners"
+    },
+    {
+     "file": "scenes/examples/mason/step76_cross_wing.mason.yaml",
+     "label": "Mason step 76: cross wing"
+    },
+    {
+     "file": "scenes/examples/mason/step76b_taller_cross_wing.mason.yaml",
+     "label": "Mason step 76b: taller cross wing"
+    },
+    {
+     "file": "scenes/examples/mason/step77_crow_stepped_gables.mason.yaml",
+     "label": "Mason step 77: crow stepped gables"
+    },
+    {
+     "file": "scenes/examples/mason/step77b_crow_steps_of_their_own_block.mason.yaml",
+     "label": "Mason step 77b: crow steps of their own block"
+    },
+    {
+     "file": "scenes/examples/mason/step78_corbelled_turrets.mason.yaml",
+     "label": "Mason step 78: corbelled turrets"
+    },
+    {
+     "file": "scenes/examples/mason/step78b_turret_windows.mason.yaml",
+     "label": "Mason step 78b: turret windows"
+    },
+    {
+     "file": "scenes/examples/mason/step79_floors_two_thick.mason.yaml",
+     "label": "Mason step 79: floors two thick"
+    },
+    {
+     "file": "scenes/examples/mason/step79b_floor_under_the_roof.mason.yaml",
+     "label": "Mason step 79b: floor under the roof"
+    },
+    {
+     "file": "scenes/examples/mason/step80_band_at_the_top.mason.yaml",
+     "label": "Mason step 80: band at the top"
+    },
+    {
+     "file": "scenes/examples/mason/step80b_on_corbels.mason.yaml",
+     "label": "Mason step 80b: on corbels"
+    },
+    {
+     "file": "scenes/examples/mason/step81_towers_standing_out.mason.yaml",
+     "label": "Mason step 81: towers standing out"
+    },
+    {
+     "file": "scenes/examples/mason/step81b_crenellated_towers.mason.yaml",
+     "label": "Mason step 81b: crenellated towers"
+    },
+    {
+     "file": "scenes/examples/mason/step82_by_the_lot_corner.mason.yaml",
+     "label": "Mason step 82: by the lot corner"
+    },
+    {
+     "file": "scenes/examples/mason/step82b_against_another_building.mason.yaml",
+     "label": "Mason step 82b: against another building"
+    },
+    {
+     "file": "scenes/examples/mason/step83_open_to_the_house.mason.yaml",
+     "label": "Mason step 83: open to the house"
+    },
+    {
+     "file": "scenes/examples/mason/step83b_open_on_every_storey.mason.yaml",
+     "label": "Mason step 83b: open on every storey"
+    },
+    {
+     "file": "scenes/examples/mason/step84_deck_on_the_floor_under_the_roof.mason.yaml",
+     "label": "Mason step 84: deck on the floor under the roof"
+    },
+    {
+     "file": "scenes/examples/mason/step85_tower_in_rows.mason.yaml",
+     "label": "Mason step 85: tower in rows"
+    },
+    {
+     "file": "scenes/examples/mason/step86_band_at_every_floor.mason.yaml",
+     "label": "Mason step 86: band at every floor"
+    },
+    {
+     "file": "scenes/examples/mason/step86b_band_one_high_round_the_towers.mason.yaml",
+     "label": "Mason step 86b: band one high round the towers"
+    },
+    {
+     "file": "scenes/examples/mason/step87_porch_in_the_middle.mason.yaml",
+     "label": "Mason step 87: porch in the middle"
+    },
+    {
+     "file": "scenes/examples/mason/step87b_portico.mason.yaml",
+     "label": "Mason step 87b: portico"
+    },
+    {
+     "file": "scenes/examples/mason/step88_round_plan.mason.yaml",
+     "label": "Mason step 88: round plan"
+    },
+    {
+     "file": "scenes/examples/mason/step88b_octagon_set_back.mason.yaml",
+     "label": "Mason step 88b: octagon set back"
+    },
+    {
+     "file": "scenes/examples/mason/step89_winding_stairs.mason.yaml",
+     "label": "Mason step 89: winding stairs"
+    },
+    {
+     "file": "scenes/examples/mason/step89b_round_a_newel.mason.yaml",
+     "label": "Mason step 89b: round a newel"
+    },
+    {
+     "file": "scenes/examples/mason/step90_top_storey_of_its_own.mason.yaml",
+     "label": "Mason step 90: top storey of its own"
+    },
+    {
+     "file": "scenes/examples/mason/step90b_stairs_up_to_the_roof.mason.yaml",
+     "label": "Mason step 90b: stairs up to the roof"
+    },
+    {
+     "file": "scenes/examples/mason/step91_wall_run.mason.yaml",
+     "label": "Mason step 91: wall run"
+    },
+    {
+     "file": "scenes/examples/mason/step91b_round_a_square.mason.yaml",
+     "label": "Mason step 91b: round a square"
+    },
+    {
+     "file": "scenes/examples/mason/step92_gate_passage.mason.yaml",
+     "label": "Mason step 92: gate passage"
+    },
+    {
+     "file": "scenes/examples/mason/step92b_through_a_box.mason.yaml",
+     "label": "Mason step 92b: through a box"
+    },
+    {
+     "file": "scenes/examples/mason/step93_buttresses.mason.yaml",
+     "label": "Mason step 93: buttresses"
+    },
+    {
+     "file": "scenes/examples/mason/step93b_buttresses_on_a_box.mason.yaml",
+     "label": "Mason step 93b: buttresses on a box"
+    },
+    {
+     "file": "scenes/examples/mason/step94_battered_foot.mason.yaml",
+     "label": "Mason step 94: a battered foot"
+    },
+    {
+     "file": "scenes/examples/mason/step94b_battered_wall_and_towers.mason.yaml",
+     "label": "Mason step 94b: a battered wall and towers"
+    },
+    {
+     "file": "scenes/examples/mason/step95_bridge_on_arches.mason.yaml",
+     "label": "Mason step 95: a bridge on arches"
+    },
+    {
+     "file": "scenes/examples/mason/step95b_covered_bridge_on_piers.mason.yaml",
+     "label": "Mason step 95b: a covered bridge on piers"
+    },
+    {
+     "file": "scenes/examples/mason/step96_crop_plots.mason.yaml",
+     "label": "Mason step 96: crop plots in a yard"
+    },
+    {
+     "file": "scenes/examples/mason/step96b_pens.mason.yaml",
+     "label": "Mason step 96b: pens in a yard"
+    },
+    {
+     "file": "scenes/examples/mason/step97_paths.mason.yaml",
+     "label": "Mason step 97: paths"
+    },
+    {
+     "file": "scenes/examples/mason/step98_set_back_by_side.mason.yaml",
+     "label": "Mason step 98: set-backs that differ side by side"
+    },
+    {
+     "file": "scenes/examples/mason/step98b_outside_stairs.mason.yaml",
+     "label": "Mason step 98b: outside stairs"
+    },
+    {
+     "file": "scenes/examples/mason/step99_towers_out_by_side.mason.yaml",
+     "label": "Mason step 99: towers standing out by side"
+    },
+    {
+     "file": "scenes/examples/mason/step99b_colonnade_and_attic.mason.yaml",
+     "label": "Mason step 99b: a colonnade and an attic"
+    },
+    {
+     "file": "scenes/examples/mason/step100_path_bends_and_climbs.mason.yaml",
+     "label": "Mason step 100: a path that bends and climbs"
+    },
+    {
+     "file": "scenes/examples/mason/step100b_path_stairs_and_junctions.mason.yaml",
+     "label": "Mason step 100b: path stairs and junctions"
+    },
+    {
+     "file": "scenes/examples/mason/step101_fountain.mason.yaml",
+     "label": "Mason step 101: a fountain in a paved yard"
+    },
+    {
+     "file": "scenes/examples/mason/step101b_stores_and_lantern_posts.mason.yaml",
+     "label": "Mason step 101b: yard stores and lantern posts"
+    },
+    {
+     "file": "scenes/examples/mason/step102_cliff.mason.yaml",
+     "label": "Mason step 102: ground that isn't flat, a cliff and water"
+    },
+    {
+     "file": "scenes/examples/mason/step103_stairs_cut_into_the_cliff.mason.yaml",
+     "label": "Mason step 103: a path cut into the ground, down a cliff"
+    },
+    {
+     "file": "scenes/examples/mason/step104_dock.mason.yaml",
+     "label": "Mason step 104: a dock with slips at a cliff's foot"
+    },
+    {
+     "file": "scenes/examples/mason/step105_river.mason.yaml",
+     "label": "Mason step 105: a river with banks under a bridge"
+    },
+    {
+     "file": "scenes/examples/mason/step105b_sloping_banks.mason.yaml",
+     "label": "Mason step 105b: sloping banks under a bridge on arches"
+    },
+    {
+     "file": "scenes/examples/mason/step106_smooth_arches.mason.yaml",
+     "label": "Mason step 106: smooth arches in slabs and stairs"
+    },
+    {
+     "file": "scenes/examples/mason/step107_quoins.mason.yaml",
+     "label": "Mason step 107: long and short quoins"
+    },
+    {
+     "file": "scenes/examples/mason/step107b_quoins_every_other_row.mason.yaml",
+     "label": "Mason step 107b: quoins every other row"
+    },
+    {
+     "file": "scenes/examples/mason/step108_bases_capitals_and_cornice.mason.yaml",
+     "label": "Mason step 108: column bases, capitals and a cornice"
+    },
+    {
+     "file": "scenes/examples/mason/step108b_band_along_the_entablature.mason.yaml",
+     "label": "Mason step 108b: the band along the entablature"
+    },
+    {
+     "file": "scenes/examples/mason/step109_thick_walls.mason.yaml",
+     "label": "Mason step 109: walls 2 thick"
+    },
+    {
+     "file": "scenes/examples/mason/step110_wall_rail_and_lantern_posts.mason.yaml",
+     "label": "Mason step 110: a wall rail and lantern posts on the walk"
+    },
+    {
+     "file": "scenes/examples/mason/step111_coping.mason.yaml",
+     "label": "Mason step 111: copings on the parapet and the merlons"
+    },
+    {
+     "file": "scenes/examples/mason/step111b_parapet_two_tall.mason.yaml",
+     "label": "Mason step 111b: a parapet 2 rows tall under a coping"
+    },
+    {
+     "file": "scenes/examples/mason/step112_corbelled_tops.mason.yaml",
+     "label": "Mason step 112: a parapet and tower tops on corbels"
+    },
+    {
+     "file": "scenes/examples/mason/step112b_corbelled_towers_on_a_wall.mason.yaml",
+     "label": "Mason step 112b: a wall run's towers crenellated on corbels"
+    },
+    {
+     "file": "scenes/examples/mason/step113_yaml.mason.yaml",
+     "label": "Mason step 113: the YAML form, a list of buildings"
+    },
+    {
+     "file": "scenes/examples/mason/step114_upper_storey_over_part_of_the_plan.mason.yaml",
+     "label": "Mason step 114: an upper storey over part of the plan"
+    },
+    {
+     "file": "scenes/examples/mason/step114b_two_storeys_over_part_of_the_plan.mason.yaml",
+     "label": "Mason step 114b: two storeys over part of the plan, in YAML"
+    },
+    {
+     "file": "scenes/examples/mason/step115_solid_towers.mason.yaml",
+     "label": "Mason step 115: solid towers"
+    },
+    {
+     "file": "scenes/examples/mason/step115b_solid_spire.mason.yaml",
+     "label": "Mason step 115b: a solid spire"
+    },
+    {
+     "file": "scenes/examples/mason/step116_merlons_on_even_blocks.mason.yaml",
+     "label": "Mason step 116: merlons on the site's even blocks"
+    },
+    {
+     "file": "scenes/examples/mason/step117_eaves_above_the_walls.mason.yaml",
+     "label": "Mason step 117: eaves above the walls"
+    },
+    {
+     "file": "scenes/examples/mason/step118_crenellated_yard_wall.mason.yaml",
+     "label": "Mason step 118: a crenellated yard wall under a coping"
+    },
+    {
+     "file": "scenes/examples/mason/step119_three_rows_a_ring.mason.yaml",
+     "label": "Mason step 119: a spire's rows a ring"
+    },
+    {
+     "file": "scenes/examples/mason/step119b_one_row_a_ring.mason.yaml",
+     "label": "Mason step 119b: one row a ring, a low cone"
+    },
+    {
+     "file": "scenes/examples/mason/step120_windows_at_chosen_blocks.mason.yaml",
+     "label": "Mason step 120: windows at chosen blocks"
+    },
+    {
+     "file": "scenes/examples/mason/step120b_windows_at_chosen_blocks_in_yaml.mason.yaml",
+     "label": "Mason step 120b: windows at chosen blocks in YAML"
+    },
+    {
+     "file": "scenes/examples/mason/step121_windows_up_over_a_base_course.mason.yaml",
+     "label": "Mason step 121: windows 2 up over a base course"
+    },
+    {
+     "file": "scenes/examples/mason/step122_windows_between_the_columns.mason.yaml",
+     "label": "Mason step 122: windows between the columns"
+    },
+    {
+     "file": "scenes/examples/mason/step123_windows_at_rows.mason.yaml",
+     "label": "Mason step 123: windows at rows"
+    },
+    {
+     "file": "scenes/examples/mason/step123b_slits_in_the_towers.mason.yaml",
+     "label": "Mason step 123b: slits in the towers"
+    },
+    {
+     "file": "scenes/examples/mason/step124_spire_in_stages.mason.yaml",
+     "label": "Mason step 124: a spire in stages"
+    },
+    {
+     "file": "scenes/examples/mason/step124b_deck_spire_in_stages.mason.yaml",
+     "label": "Mason step 124b: a spire in stages on a drum"
+    },
+    {
+     "file": "scenes/examples/mason/step125_drum_two_thick.mason.yaml",
+     "label": "Mason step 125: a drum 2 thick"
+    },
+    {
+     "file": "scenes/examples/mason/step126_hip_roof_on_the_deck.mason.yaml",
+     "label": "Mason step 126: a hip roof on the deck"
+    },
+    {
+     "file": "scenes/examples/mason/step127_topped_with_a_finial.mason.yaml",
+     "label": "Mason step 127: a finial on a spire"
+    },
+    {
+     "file": "scenes/examples/mason/step127b_beacon_on_the_spire.mason.yaml",
+     "label": "Mason step 127b: a beacon on a spire in stages"
+    },
+    {
+     "file": "scenes/examples/mason/step128_corner_pinnacles.mason.yaml",
+     "label": "Mason step 128: corner pinnacles"
+    },
+    {
+     "file": "scenes/examples/mason/step129_recessed_panels.mason.yaml",
+     "label": "Mason step 129: recessed panels between corner pilasters"
+    },
+    {
+     "file": "scenes/examples/mason/step129b_foot_two_high.mason.yaml",
+     "label": "Mason step 129b: a foot 2 high"
+    },
+    {
+     "file": "scenes/examples/mason/step130_trees.mason.yaml",
+     "label": "Mason step 130: trees in the yard"
+    },
+    {
+     "file": "scenes/examples/mason/step131_belfry_openings.mason.yaml",
+     "label": "Mason step 131: belfry openings in a spire's drum"
+    },
+    {
+     "file": "scenes/examples/mason/step131b_drum_rings.mason.yaml",
+     "label": "Mason step 131b: a drum's rings and corners"
+    },
+    {
+     "file": "scenes/examples/mason/step132_bands_at_every_set_back.mason.yaml",
+     "label": "Mason step 132: bands at every set-back"
+    },
+    {
+     "file": "scenes/examples/mason/step133_frontispiece.mason.yaml",
+     "label": "Mason step 133: a frontispiece"
+    },
+    {
+     "file": "scenes/examples/mason/step133b_arch_ring_and_doors.mason.yaml",
+     "label": "Mason step 133b: an arch ring, a lowered portcullis and doors"
+    },
+    {
+     "file": "scenes/examples/mason/step134_slits_beside_the_windows.mason.yaml",
+     "label": "Mason step 134: slits beside the windows"
+    },
+    {
+     "file": "scenes/examples/mason/step135_rooms_and_cellar_stairs.mason.yaml",
+     "label": "Mason step 135: rooms and a stair down to the cellar"
+    },
+    {
+     "file": "scenes/examples/mason/step136_cottage.mason.yaml",
+     "label": "Mason step 136: a cottage and its variants"
+    },
+    {
+     "file": "scenes/examples/mason/step136c_cottage_two_storeys.mason.yaml",
+     "label": "Mason step 136: a cottage and its variants, Two storeys (shape variant)"
+    },
+    {
+     "file": "scenes/examples/mason/step137_roof_pitch.mason.yaml",
+     "label": "Mason step 137: a roof's pitch"
+    },
+    {
+     "file": "scenes/examples/mason/theme01_greymantle.mason.yaml",
+     "label": "Mason theme 1: greymantle"
+    },
+    {
+     "file": "scenes/examples/mason/theme01b_override.mason.yaml",
+     "label": "Mason theme 1b: a block in the file wins"
+    },
+    {
+     "file": "scenes/examples/mason/theme02_every_part.mason.yaml",
+     "label": "Mason theme 2: every part from the theme"
+    },
+    {
+     "file": "scenes/examples/mason/theme03_timber.mason.yaml",
+     "label": "Mason theme 3: the same house in the timber theme"
+    },
+    {
+     "file": "scenes/examples/mason/theme04_marks.mason.yaml",
+     "label": "Mason theme 4: weathered walls and a steep pitch from the theme"
+    },
+    {
+     "file": "scenes/examples/mason/theme04b_not_weathered.mason.yaml",
+     "label": "Mason theme 4b: 'not' turns a theme's mark off"
+    },
+    {
+     "file": "scenes/examples/mason/theme05_swap.mason.yaml",
+     "label": "Mason theme 5: swap a material"
+    },
+    {
+     "file": "scenes/examples/mason/theme05b_theme_built_on_another.mason.yaml",
+     "label": "Mason theme 5b: a theme built on another"
+    }
+   ],
+   "style": "examples",
+   "title": "Examples"
+  }
+ ],
+ "bundle": "blockrender-9d4dd0d47f99.zip",
+ "examples": [
+  {
+   "file": "scenes/examples/mason/step07_chimney.mason.yaml",
+   "label": "Step 7: a house with a chimney",
+   "source": "scenes/examples/mason/step07_chimney.mason.yaml",
+   "text": "# Step 7: the step 6 house with a brick chimney outside the right wall,\n# at the back corner.\nsite: 1x1 chunks\n\nbuildings:\n  - name: house\n    box: {wide: 7, deep: 5, tall: 4}\n    foundation:\n      type: raised\n      height: 1\n      block: cobblestone\n    walls: stone bricks\n    corners: oak logs\n    door: {wall: front, block: oak}\n    windows: {per wall: 2, block: glass panes}\n    roof: {style: gable, block: oak}\n    chimney: {where: back right, block: bricks}\n",
+   "themes": {
+    "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+   }
+  },
+  {
+   "file": "scenes/examples/mason/theme01_greymantle.mason.yaml",
+   "label": "Theme 1: a house the greymantle theme dresses",
+   "source": "scenes/examples/mason/theme01_greymantle.mason.yaml",
+   "text": "# Theme 1: a house in the greymantle theme. The theme gives the walls,\n# the foot, the corners and the roof's block; the file says only what\n# the house is and which roof.\ntheme: greymantle\n\nbuildings:\n  - name: house\n    box: {wide: 7, deep: 5, tall: 4}\n    roof: gable\n",
+   "themes": {
+    "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+   }
+  },
+  {
+   "file": "scenes/examples/mason/step39_dormers.mason.yaml",
+   "label": "Step 39: dormers",
+   "source": "scenes/examples/mason/step39_dormers.mason.yaml",
+   "text": "# Step 39: the step 38 house with two dormers on the front slope: small\n# gabled windows standing out of the roof, lighting the half storey.\nsite: 1x1 chunks\n\nbuildings:\n  - name: house\n    box: {wide: 7, deep: 5, tall: 4, tall upstairs: 2}\n    storeys: 2\n    foundation:\n      type: raised\n      height: 1\n      block: cobblestone\n    walls: {block: stone bricks, upstairs: spruce}\n    corners: oak logs\n    door: {wall: front, block: oak}\n    windows: {per wall: 2, block: glass panes}\n    roof: {style: gable, block: oak}\n    dormers: 2 at the front\n    chimney: {where: back right, block: bricks}\n",
+   "themes": {
+    "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+   }
+  },
+  {
+   "file": "scenes/examples/mason/step78_corbelled_turrets.mason.yaml",
+   "label": "Step 78: corbelled turrets",
+   "source": "scenes/examples/mason/step78_corbelled_turrets.mason.yaml",
+   "text": "# Step 78: turrets corbelled out of the corners ('tower: front left and\n# front right, 3 wide, 6 tall, corbelled, spire'): the step 77 house with\n# a 3 x 3 turret hung off each front corner, a block out of both walls,\n# its walls from 3 under the eaves to 3 over, on a ring of corbels, under\n# a spire, as the greymantle tower houses' turrets.\nsite: 1x1 chunks\n\nbuildings:\n  - name: house\n    box: {wide: 7, deep: 9, tall: 4}\n    storeys: 2\n    walls: stone bricks\n    corners: stone bricks\n    door: {wall: front, block: oak}\n    windows: {per wall: 1, block: glass panes}\n    roof: {style: gable, block: deepslate tiles, pitch: steep, crow-stepped: yes}\n    tower: the front corners, 3 wide, 6 tall, corbelled, spire\n",
+   "themes": {
+    "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+   }
+  },
+  {
+   "file": "scenes/examples/mason/step113_yaml.mason.yaml",
+   "label": "Step 113: four buildings on one plot",
+   "source": "scenes/examples/mason/step113_yaml.mason.yaml",
+   "text": "# Step 113: the step 83 house written in Mason's YAML form, a list of\n# buildings, on a site two chunks wide, with one more entry: a workshop\n# in the front right corner of the yard. Each building is an entry with\n# its name, size, place, walls, door, windows and roof; the words are\n# Mason's, and a value is the text of its Mason line or, for a few\n# words, a short mapping. The site, the yard and the theme go at the\n# top, once for every building.\nsite: 2x1 chunks\nyard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate\n\nbuildings:\n  - name: house\n    at: {left: 6, front: 6}\n    box: {wide: 7, deep: 5, tall: 4}\n    foundation: {type: raised, height: 1, block: cobblestone}\n    walls: stone bricks\n    corners: oak logs\n    door: {wall: front, block: oak}\n    windows: {per wall: 2, block: glass panes}\n    roof: {style: gable, block: oak}\n\n  - name: shed\n    box: {wide: 3, deep: 2, tall: 3}\n    at: back left\n    walls: spruce\n    door: {wall: front, block: spruce}\n    roof: {style: shed, block: spruce}\n\n  - name: room\n    box: {wide: 5, deep: 3, tall: 3}\n    at: {against: house, wall: back right}\n    foundation: {type: raised, height: 1, block: cobblestone}\n    walls: cobblestone\n    corners: oak logs\n    windows: {per wall: 1, block: glass panes}\n    roof: shed, dark oak, high at the front\n    open to: house\n\n  - name: workshop                      # the new entry: another size, another corner\n    box: {wide: 6, deep: 4, tall: 3}\n    at: {corner: front right}\n    walls: oak planks\n    corners: stripped oak logs\n    door: {wall: front, block: oak}\n    windows: {per wall: 1, block: glass panes}\n    roof: {style: gable, block: spruce, ridge: front to back}\n",
+   "themes": {
+    "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+   }
+  },
+  {
+   "file": "scenes/examples/mason/step136_cottage.mason.yaml",
+   "label": "Step 136: a cottage",
+   "source": "scenes/examples/mason/step136_cottage.mason.yaml",
+   "text": "# Step 136: a cottage and its variants. This file is the cottage itself:\n# oak plank walls on a cobblestone foot, oak log corners, a spruce roof.\n# Its material variant, step136b_cottage_dark.variant.toml, builds this\n# same file again with its blocks swapped (oak planks for dark oak planks,\n# cobblestone for mossy cobblestone, oak logs for spruce logs): edit this\n# file and both change. Its shape variant, step136c_cottage_two_storeys,\n# is a building file of its own, as a change of shape always is.\nsite: 1x1 chunks\nyard: grass, dirt path to the door\n\nbuildings:\n  - name: house\n    box: {wide: 9, deep: 7, tall: 4}\n    walls: {block: oak planks, foot: cobblestone}\n    corners: oak logs\n    floor: spruce planks\n    door: {wall: front, block: spruce}\n    windows: {per wall: 2, block: glass panes}\n    roof: {style: gable, block: spruce}\n",
+   "themes": {
+    "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+   }
+  },
+  {
+   "file": "scenes/greymantle/bakery/bakery.mason.yaml",
+   "label": "Greymantle bakery",
+   "source": "scenes/greymantle/bakery/bakery.mason.yaml",
+   "text": "# The bakery in Mason: a new greymantle module, written in YAML first\n# (no Python form exists). A baker's shop of the greymantle theme's\n# weathered stone bricks on a cobblestone foot, polished diorite quoins,\n# a loft under a steep slate gable lit by dormers, a door hood on posts\n# over the shop door and stone sills and lintels; against its east wall\n# the bakehouse, a lower brick oven room under a hipped roof, its wide\n# chimney stack at the back over the oven; flour and grain stores before\n# the bakehouse, a lantern post by the shop path. Inside, all in YAML too:\n# a domed brick oven with its fire in an arched mouth, a shop counter and\n# a window of cakes, the baker's bed and chest in the loft, lanterns; a\n# hanging sign at the shop's corner and a banner on the bakehouse.\n# Sources: every number is an ESTIMATE (Claude's proposal, not yet seen\n# by the user), sized to the greymantle catalog's 16 x 16 plot and its\n# 4 clear rows per storey; the plot's own frame, its walking level at y 0.\ntheme: greymantle\nsite: 1x1 chunks                     # PLOT 16: one plot (catalog)\n# BORDER 2 of gravel lane (catalog), the lawn inside it, the path to the shop door\nyard:\n  block: grass\n  path: dirt path to the door\n  lane: {block: gravel, wide: 2}\n# FLOUR_STORE 2 x 2 at x 11..12, z 2..3, in front of the bakehouse: barrels (flour) and hay\n# (grain); ESTIMATE\nstores: {wide: 2, deep: 2, left: 11, front: 2, goods: [barrels, hay]}\n# LAMP_X 7, LAMP_Z 1: one post beside the path, in front of the shop; ESTIMATE\nlantern posts: at 7 from left, at 1 from front\n\nbuildings:\n  - name: house\n    at: {left: 2, front: 5}          # SHOP_X0 2, SHOP_Z0 5: the shop x 2..8, z 5..10; ESTIMATE\n    # SHOP_W 7, SHOP_D 6; SHOP_ROWS 4 (catalog CLEAR); LOFT_KNEE 2 rows under the roof; ESTIMATE\n    box: {wide: 7, deep: 6, tall: 4, tall upstairs: 2}\n    storeys: 2                       # the shop and the baker's loft\n    corners: {block: polished diorite, quoins: yes}   # accent A quoins (catalog colourway light)\n    floor: {block: spruce, upstairs: spruce}   # the shop floor and the loft floor; ESTIMATE\n    door: {wall: front, move: 1 left}   # DOOR_X 4, the theme's dark oak; ESTIMATE\n    # SHOP_WIN x 6 and 7 (2 wide) the shop window; SIDE_WIN z 5; WIN_ROWS 2 (catalog WIN_H)\n    windows:\n      tall: 2\n      front: [4]\n      wide: 2\n      back: none\n      left: [2]\n      right: none\n    trim: yes                        # the theme's sills and lintels (catalog LINTEL_UP)\n    # HOOD_W 3, HOOD_D 2: a door hood on two posts over the shop door; ESTIMATE\n    patio: {wall: front, deep: 2, wide: 3, roofed: yes}\n    dormers: 1 at the front          # the loft's dormer over the shop front; ESTIMATE\n    roof: {style: gable, pitch: steep}   # the theme's deepslate tiles, the ridge along x\n    # SHOP_SIGN: a spruce hanging sign on a fence bracket at the shop's right front corner (x 8),\n    # under the ground storey's top row, over the street; ESTIMATE\n    sign: hanging, spruce, front, 6 from left\n    # The shop (room x 3..7, z 6..9 inside the walls; the ladder in its back left corner, x 3, z 9),\n    # then the baker's loft over it; ESTIMATE, every place in the room's own coordinates (ROOMS.md)\n    furniture:\n      - barrels, 3 from left, 0 from front, 2 long, topped with cake   # WINDOW_SHOW: cakes in the shop window\n      - counter, spruce planks, 1 from left, 2 from front, 3 long, topped with candle and cake   # COUNTER x 4..6\n      - barrel, 2 from left, 3 from front                 # flour behind the counter\n      - crafting table, 3 from left, 3 from front         # the baker's board\n      - lantern, 2 from left, 1 from front                # hanging from the loft floor\n      - red bed, 3 from left, 3 from front, upstairs, facing right   # the baker's bed, its head to the right\n      - chest, 2 from left, 3 from front, upstairs, facing front\n      - lantern, 2 from left, 3 from front, upstairs, floor +1, standing   # on the chest\n\n  - name: bakehouse\n    # OVEN_W 5 (x 8..12, its left wall the shop's), OVEN_D 6 like the shop; OVEN_ROWS 4, one tall room; ESTIMATE\n    box: {wide: 5, deep: 6, tall: 4}\n    at: right of the house           # against the shop's east wall, its front in line\n    walls: {block: bricks, foot: cobblestone}   # the oven room's brick, on the theme's foot\n    corners: stone bricks            # stone corners against the brick, as the shop's walls\n    floor: stone bricks              # an oven floor that does not burn\n    doors: left                      # through the shared wall from the shop\n    windows: {tall: 2, front: 1}     # one window to the street; ESTIMATE\n    roof: {style: hip, pitch: normal}    # a low hip under the shop's eaves\n    # OVEN_STACK 3 wide on the back wall, over the oven against it, capped; ESTIMATE\n    chimney:\n      where: back\n      block: bricks\n      wide: 3\n      capped: stone bricks\n    # BAKEHOUSE_BANNER: a red banner on the bakehouse front, right of its window; ESTIMATE\n    sign: banner, red, front, 3 from left, at row 2\n    # The bakehouse (room x 9..11, z 6..9): the oven across its back at the chimney's foot; ESTIMATE\n    furniture:\n      - oven, bricks, 0 from left, 2 from front, facing front, on polished andesite  # OVEN 3 x 2, 3 rows: x 9..11, z 8..9\n      - barrel, 2 from left, 0 from front                 # flour by the oven\n      - lantern, 2 from left, 0 from front, floor +1, standing   # on the barrel\n",
+   "themes": {}
+  },
+  {
+   "file": "scenes/palespire/tower_hall/tower_hall.mason.yaml",
+   "label": "Palespire tower hall",
+   "source": "scenes/palespire/tower_hall/tower_hall.mason.yaml",
+   "text": "# The Palespire tower hall in Mason: a one-storey stone hall with a gently\n# pitched deepslate brick roof and a slender tower at its front-left corner.\n# Named generically (USER: \"This could be a lot of things besides just a\n# store\"): it can serve as a shop, workshop, guild hall and so on. It was\n# first designed as a store selling netherite upgrades, netherrack,\n# cobblestone and dirt, and copper,\n# with room for goods to come (USER: the goods list). Built only with the\n# words Mason has today; what the design needs that Mason can't say yet\n# (pointed arches, pilasters, corbelled turrets, cone spires, the\n# fittings, a way up the tower) is listed in README.md.\n# Sources: the goods are USER; one storey and a tower are USER (\"Make it one\n# story and a tower\"); the 4 blocks of open air are USER (\"Interior should be\n# 4 blocks of open air height\"); the smaller box, the shallower roof and the\n# shorter tower follow the user's \"Try a smaller box and more shallow roof\n# pitch. Probably shorter tower too\" (USER), their sizes ESTIMATES; the walls\n# are a row taller after \"That building feels too low. Is it 4 blocks high\n# before starting the ceiling on 5?\" (USER): Mason can't put a ceiling under\n# the roof yet (#204), so the hall has 5 rows of air open to the roof; the\n# tower is 2 storeys after \"Try 2 storey tower not 3\" (USER); the rest are\n# ESTIMATES in the palespire proportions (the style README, \"What makes it\n# Palespire\").\ntheme: palespire                     # scenes/palespire/palespire.theme\nsite: 1x1 chunks                     # ESTIMATE: one 16 x 16 chunk, the smallest plot\n\nbuildings:\n  - name: house\n    # USER: \"Is it 4 blocks high before starting the ceiling on 5?\": Mason has no ceiling under a\n    # roof yet, so 5 rows of air open to the roof; ESTIMATE: 7 x 9 after \"Try a smaller box\"\n    box: {wide: 7, deep: 9, tall per storey: 5}\n    # USER: \"Make it one story and a tower\": the hall is the one floor\n    storeys: 1\n    # ESTIMATE: one door, centred in the 7-wide front; the goods door at the back\n    doors: {wall: front and back, wide: 1}\n    # ESTIMATE: 3-tall slits on the taller wall (were 2 tall), one each side of the doors, two down\n    # each side\n    windows: {per wall: 2, tall: 3}\n    trim: yes                        # stone brick lintels and sills (theme)\n    # USER: \"more shallow roof pitch\": the normal pitch, not the theme's steep; deepslate bricks\n    # (theme); the gable faces the street\n    roof: {style: gable, ridge: front to back, pitch: normal}\n    # USER: \"Try 2 storey tower not 3\" (after \"Probably shorter tower too\"); ESTIMATE: 3 wide\n    tower: {where: front left, wide: 3, storeys: 2}\n",
+   "themes": {}
+  },
+  {
+   "file": "scenes/frosthaven/longhouse/longhouse.mason.yaml",
+   "label": "Frosthaven longhouse",
+   "source": "scenes/frosthaven/longhouse/longhouse.mason.yaml",
+   "text": "# The Frosthaven longhouse: the chieftain's hall, centrepiece of the Frosthaven village\n# concept. A bow-sided timber hall 29 x 11 (9 at the gables) on a cobble footing,\n# walls to row 3, its roof down to 2 above the yard and sweeping up toward both\n# gables, crossed bargeboards with dragon heads, a gabled porch over the side door,\n# a long fire under a smoke louvre; benches, tables, tapestries, a high seat and a\n# loft over the stores inside; a dressed yard round it.\n# Places are counted from the hall's front-left corner at its widest (the front\n# wall's left end), y 0 the footing course (the walking surface inside y 0, the\n# floor in the grass row y -1). Every size: ESTIMATE (design concept, no build yet).\n# The `blocks:` lines are the fittings and the yard no word says, written from\n# the hall the Python builder made (scenes/frosthaven/longhouse/longhouse.py, retired).\ntheme: frosthaven\nsite: 39x23 blocks\n\nbuildings:\n  - name: house\n    at: {left: 5, front: 6}\n    norse hall:\n      long: 29\n      wide: 11\n      walls: 4\n      eaves: 2\n      overhang: 1\n      bowed: {by: 1, end: 5}\n      sheer: 1 and 2\n      posts: 4\n      side door: 10\n      porch: yes\n      gable doors: left and right\n      finials: dragon\n    long fire: {at: 14 5, each way: 3}   # ESTIMATE: 7 long on the centre line, a cauldron at the right end\n    woodpile:   # ESTIMATE: by the east gable\n      - from: {from: 30, to: 30, at: 8}\n        tall: 2\n        logs along: z\n    lantern pole:   # ESTIMATE: either side of the porch\n      - {at: 6 -5, tall: 3}\n      - {at: 14 -5, tall: 3}\n    drying rack:   # ESTIMATE: off the west gable\n      - from: {from: -4, to: -2, at: 2}\n        tall: 2\n        hung with: leather\n    blocks:\n      # the yard: trodden earth, paths, beds of earth and sand\n      - coarse dirt at -1 -1 -6 to -1 -1 16\n      - coarse dirt at 29 -1 -6 to 29 -1 16\n      - coarse dirt at -2 -1 -2 to -2 -1 3\n      - coarse dirt at 0 -1 -2 to 7 -1 -1\n      - coarse dirt at 13 -1 -2 to 28 -1 -2\n      - coarse dirt at 30 -1 -2 to 30 -1 3\n      - coarse dirt at 13 -1 -1 to 15 -1 -1\n      - coarse dirt at 17 -1 -1 to 19 -1 -1\n      - coarse dirt at 21 -1 -1 to 28 -1 -1\n      - coarse dirt at 0 -1 0 to 3 -1 0\n      - coarse dirt at 25 -1 0 to 28 -1 0\n      - coarse dirt at -2 -1 7 to -2 -1 12\n      - coarse dirt at 30 -1 7 to 30 -1 12\n      - coarse dirt at 0 -1 10 to 3 -1 12\n      - coarse dirt at 25 -1 10 to 28 -1 12\n      - coarse dirt at 4 -1 11 to 15 -1 12\n      - coarse dirt at 17 -1 11 to 19 -1 12\n      - coarse dirt at 21 -1 11 to 24 -1 12\n      - coarse dirt at 16 -1 12\n      - coarse dirt at 20 -1 12\n      - cobblestone at 4 0 1\n      - cobblestone at 24 0 1 to 26 0 1\n      - cobblestone at 28 0 1\n      - cobblestone at 0 0 3\n      - cobblestone at 0 0 8\n      - cobblestone at 1 0 9 to 2 0 9\n      - cobblestone at 4 0 9\n      - cobblestone at 24 0 9\n      - cobblestone at 27 0 9\n      - cobblestone at 5 0 10\n      - cobblestone at 8 0 10\n      - cobblestone at 12 0 10 to 13 0 10\n      - cobblestone at 23 0 10\n      - dirt at 17 -1 -3 to 21 -1 -3\n      - dirt path at 9 -1 -6 to 11 -1 -5\n      - dirt path at -5 -1 4 to -2 -1 6\n      - dirt path at 30 -1 4 to 33 -1 6\n      - mossy cobblestone at 6 0 0 to 8 0 0\n      - mossy cobblestone at 22 0 0\n      - mossy cobblestone at 0 0 1 to 1 0 1\n      - mossy cobblestone at 3 0 9\n      - mossy cobblestone at 28 0 9\n      - mossy cobblestone at 6 0 10 to 7 0 10\n      - mossy cobblestone at 17 0 10\n      - mossy cobblestone at 21 0 10 to 22 0 10\n      - spruce planks at 25 3 2 to 27 3 8\n      - spruce planks at 24 3 3 to 24 3 7\n      # furniture and fittings\n      - black banner at 10 2 9, wall +z\n      - black banner at 18 2 9, wall +z\n      - blue banner at 6 2 9, wall +z\n      - blue banner at 22 2 9, wall +z\n      - chest at 2 0 2, facing back\n      - chest at 25 4 3, facing back\n      - chest at 5 0 -2, facing front\n      - chest at 26 0 8, facing front\n      - dark oak stairs at 5 0 9 to 9 0 9, facing back\n      - dark oak stairs at 11 0 9 to 12 0 9, facing back\n      - dark oak stairs at 14 0 9, facing back\n      - dark oak stairs at 16 0 9 to 23 0 9, facing back\n      - dark oak stairs at 5 0 1 to 9 0 1, facing front\n      - dark oak stairs at 11 0 1 to 23 0 1, facing front\n      - ladder at 23 0 5 to 23 3 5, wall +x\n      - lantern at 13 1 9\n      - lantern at 15 1 9\n      - lantern at 6 7 5, hanging\n      - lantern at 22 7 5, hanging\n      - loom at 2 0 8, facing front\n      - red banner at 12 2 9, wall +z\n      - red banner at 16 2 9, wall +z\n      - red bed at 1 0 7, facing back, part foot\n      - red bed at 1 0 8, facing back, part head\n      - red bed at 1 0 3, facing front, part foot\n      - red bed at 1 0 2, facing front, part head\n      - red carpet at 14 0 8\n      - white bed at 3 0 7, facing back, part foot\n      - white bed at 3 0 8, facing back, part head\n      - white bed at 3 0 3, facing front, part foot\n      - white bed at 3 0 2, facing front, part head\n      # feasting tables: two, in line with the long fire on its centre line\n      # (z 5), one off each end of the kerb: the west one x 6 to 9 (the side\n      # door's way in at x 10 and the gable door's at x 1 to 5 stay open), the\n      # east one x 19 to 21 (a block clear of the cauldron at x 17 and of the\n      # ladder at x 23). Dark oak stair stools down both long sides (z 4 and\n      # z 6); the walk round them is z 3 and z 7. A barrel keg by the east end,\n      # off the ladder's approach at x 22 z 5.\n      # (ESTIMATE)\n      - oak slab at 6 0 5 to 9 0 5, half top\n      - oak slab at 19 0 5 to 21 0 5, half top\n      - dark oak stairs at 6 0 4 to 9 0 4, facing front\n      - dark oak stairs at 6 0 6 to 9 0 6, facing back\n      - dark oak stairs at 19 0 4 to 21 0 4, facing front\n      - dark oak stairs at 19 0 6 to 21 0 6, facing back\n      - candle at 6 1 5\n      - cake at 7 1 5\n      - flower pot at 8 1 5\n      - candle at 9 1 5\n      - candle at 19 1 5\n      - lantern at 20 1 5\n      - cake at 21 1 5\n      - barrel at 22 0 4, facing up\n      # stores and dressing\n      - armor stand at 15 0 -3, facing front\n      - barrel at 26 0 2 to 27 0 2\n      - barrel at 27 0 3\n      - barrel at 27 0 7 to 27 0 8\n      - barrel at 26 1 2\n      - barrel at 25 4 7\n      - barrel at 4 0 -3 to 5 0 -3, facing front\n      - barrel at 5 1 -3, facing front\n      - stripped oak log at 30 0 2\n      - cornflower at 17 0 -3\n      - cornflower at 20 0 -3\n      - dandelion at 19 0 -3\n      - dark oak planks at 13 0 9\n      - dark oak planks at 15 0 9\n      - hay block at 25 0 8\n      - hay block at 26 4 3\n      - hay block at 26 4 7\n      - item frame at 18 2 -1, item shield, wall +z\n      - item frame at 22 2 -1, item shield, wall +z\n      - item frame at 12 2 1, item shield, wall -z\n      - item frame at 16 2 1, item shield, wall -z\n      - item frame at 20 2 1, item shield, wall -z\n      - spruce log at 5 0 11 to 7 0 11, axis x\n      - spruce log at 9 0 11 to 11 0 11, axis x\n      - spruce log at 13 0 11 to 15 0 11, axis x\n      - spruce log at 17 0 11 to 19 0 11, axis x\n      - spruce log at 21 0 11 to 23 0 11, axis x\n      - poppy at 18 0 -3\n      - poppy at 21 0 -3\n      - stripped spruce log at 24 0 5 to 24 2 5\n",
+   "themes": {}
+  }
+ ],
+ "folder_themes": {
+  "scenes/colour-themes/azurhold": {
+   "azurhold": "# azurhold: the Azurhold colour theme idea,\n# for Mason houses (docs/tools/mason.md, \"Themes\"). It starts from the\n# library's lapis theme (lapis walls on quartz bricks, quartz pillar\n# corners and quartz trim) and lowers the roofs to classical pitches of\n# quartz, for pediments, porticoes and domes.\ntheme: lapis\nroof: quartz, pitch normal\n"
+  },
+  "scenes/colour-themes/blossomvale": {
+   "blossomvale": "# blossomvale: the Blossomvale colour theme idea, for\n# Mason houses (docs/tools/mason.md, \"Themes\"). It starts from the\n# library's cherry theme (white calcite walls, cherry posts and trim, a pink\n# cherry roof) and lowers the roofs: Blossomvale's are low hips with wide\n# eaves, not steep gables, over cherry log posts.\ntheme: cherry\ncorners: cherry log\nroof: cherry, pitch normal\n"
+  },
+  "scenes/colour-themes/capwold": {
+   "capwold": "# capwold: the Capwold colour theme idea, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). It starts from the library's\n# endstone theme (end stone brick walls, warped corners, trim and roofs)\n# and flattens the roofs into wide warped caps that overhang the walls,\n# over round stalk-like plans.\ntheme: endstone\nroof: warped, pitch normal\n"
+  },
+  "scenes/colour-themes/embergate": {
+   "embergate": "# embergate: the Embergate colour theme idea, for\n# Mason houses (docs/tools/mason.md, \"Themes\"). It starts from the\n# library's nether theme (nether bricks on blackstone, red nether brick\n# corners) and gives it flat, crenellated tops of polished blackstone in\n# place of pitched crimson roofs, with polished blackstone trim.\ntheme: nether\ntrim: polished blackstone\nroof: polished blackstone bricks, pitch normal\n"
+  },
+  "scenes/colour-themes/hearthholm": {
+   "hearthholm": "# hearthholm: the Hearthholm colour theme idea,\n# for Mason houses (docs/tools/mason.md, \"Themes\"). It starts from the\n# library's birch theme and turns it dark: spruce plank walls on a\n# cobblestone foot, dark oak log corner posts, dark oak trim and doors, and\n# steep turf roofs of mossy cobblestone.\ntheme: birch\nwalls: spruce, cobblestone at the foot\ncorners: dark oak log\ndoor: dark oak\ntrim: dark oak planks\nroof: mossy cobblestone, pitch steep\nchimney: cobblestone\n"
+  },
+  "scenes/colour-themes/kettleford": {
+   "kettleford": "# kettleford: the Kettleford colour theme idea,\n# for Mason houses (docs/tools/mason.md, \"Themes\"). It starts\n# from the library's brick theme (red brick on stone bricks, dark oak) and\n# swaps the spruce roof for oxidised cut copper, with polished andesite\n# corners and white quartz trim round the windows.\ntheme: brick\ncorners: polished andesite\ntrim: quartz block\nroof: oxidized cut copper, pitch normal\nchimney: bricks\n"
+  },
+  "scenes/colour-themes/mirehollow": {
+   "mirehollow": "# mirehollow: the Mirehollow colour theme idea, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). It starts from the library's mud\n# theme (mud bricks on packed mud, mangrove posts, trim and roofs) and\n# raises every house on a mangrove roots plinth against the wet; the roofs\n# stay steep, as cones over round plans.\ntheme: mud\nfoundation: mangrove roots\n"
+  },
+  "scenes/colour-themes/patinholt": {
+   "patinholt": "# patinholt: the Patinholt colour theme idea, for\n# Mason houses (docs/tools/mason.md, \"Themes\"). It starts from the\n# library's copper theme (deepslate bricks, oxidised copper roofs) and\n# makes it light and vertical: clean deepslate brick walls, not weathered,\n# weathered cut copper corner strips and trim, and very steep oxidised\n# copper roofs.\ntheme: copper\nwalls: deepslate bricks, polished deepslate at the foot, not weathered\ncorners: weathered cut copper\ntrim: weathered cut copper\nroof: oxidized cut copper, pitch steep\n"
+  },
+  "scenes/colour-themes/sablecourt": {
+   "sablecourt": "# sablecourt: the Sablecourt colour theme idea, for\n# Mason houses (docs/tools/mason.md, \"Themes\"). It starts from the\n# library's blackstone theme (polished blackstone bricks, gold block\n# corners) and makes it regal: smooth, unweathered polished blackstone,\n# gold quoins and bands, polished blackstone trim and flat roofs.\ntheme: blackstone\nwalls: polished blackstone bricks, blackstone at the foot, not weathered\ncorners: gold block\ntrim: polished blackstone\nroof: polished blackstone bricks, pitch normal\n"
+  },
+  "scenes/colour-themes/saltmere": {
+   "saltmere": "# saltmere: the Saltmere colour theme idea, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). It starts from the library's\n# seaside theme (light blue terracotta, white concrete corners, quartz\n# trim, spruce roof) and stands the houses on stone quays with birch\n# railings; the roofs stay steep, their gables to the water.\ntheme: seaside\nfoundation: stone bricks\nroof: spruce, pitch steep\n"
+  },
+  "scenes/colour-themes/sunreach": {
+   "sunreach": "# sunreach: the Sunreach colour theme idea, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). It starts from the library's\n# sandstone theme and changes what makes Sunreach: flat roofs of smooth\n# sandstone (no pitch), orange terracotta corners, cut sandstone trim and\n# open window holes for shade and air.\ntheme: sandstone\ncorners: orange terracotta\ntrim: cut sandstone\nwindows: open\nroof: smooth sandstone, pitch normal\n"
+  },
+  "scenes/colour-themes/voidcrest": {
+   "voidcrest": "# voidcrest: the Voidcrest colour theme idea, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). It starts from the library's\n# purpur theme (purpur walls on end stone bricks, end stone brick corners\n# and trim) and makes the roofs purpur needles; trim and corners are purpur\n# pillars.\ntheme: purpur\nwalls: end stone bricks, purpur block at the foot\ncorners: purpur pillar\ntrim: purpur block\nroof: purpur, pitch normal\n"
+  },
+  "scenes/examples/mason": {
+   "harbour": "# harbour: the timber theme by the sea, for theme step 5b\n# (docs/tools/mason.md, \"Swapping a material\"). It starts from timber,\n# gives the walls its own block, and swaps timber's woods: oak for pale\n# oak (the floors, patio, balcony and stairs) and spruce for dark oak\n# (the door, trim and roof, their stairs and slabs too).\ntheme: timber\nwalls: white concrete, stone bricks at the foot\nswap: oak with pale oak, spruce with dark oak\n"
+  }
+ },
+ "looks": "looks-9a27b036fd23.json",
+ "reference": "reference-744a12bed823.json",
+ "theme_texts": {
+  "birch": "# birch: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): nordic birch plank walls on a cobblestone foot, spruce log\n# corners, spruce trim and roof. Each line says what a part is made of\n# when a house's own file doesn't; a block in the house's file wins. The\n# roof is steep.\nstairs: spruce\nfoundation: cobblestone\nwalls: birch planks, cobblestone at the foot\ncorners: spruce log\nfloor: spruce\ndoor: spruce\npatio: spruce\nbalcony: spruce\nwindows: glass panes\ntrim: spruce planks\nroof: spruce, pitch steep\nchimney: birch planks\n",
+  "blackstone": "# blackstone: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): weathered polished blackstone brick walls on a blackstone\n# foot, gold block corners (costly), polished blackstone trim, a\n# blackstone roof. Each line says what a part is made of when a house's\n# own file doesn't; a block in the house's file wins. The roof is steep.\nstairs: dark oak\nfoundation: blackstone\nwalls: polished blackstone bricks, blackstone at the foot, weathered\ncorners: gold block\nfloor: dark oak\ndoor: dark oak\npatio: dark oak\nbalcony: dark oak\nwindows: glass panes\ntrim: polished blackstone\nroof: blackstone, pitch steep\nchimney: polished blackstone bricks\n",
+  "brick": "# brick: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): townhouse red brick walls on a stone brick foot, stripped\n# dark oak corners, dark oak trim, a spruce roof. Each line says what a\n# part is made of when a house's own file doesn't; a block in the house's\n# file wins. The roof is steep.\nstairs: dark oak\nfoundation: stone bricks\nwalls: bricks, stone bricks at the foot\ncorners: stripped dark oak log\nfloor: dark oak\ndoor: dark oak\npatio: dark oak\nbalcony: dark oak\nwindows: glass panes\ntrim: dark oak planks\nroof: spruce, pitch steep\nchimney: bricks\n",
+  "cherry": "# cherry: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): white calcite walls on a quartz foot, cherry corners and\n# trim, a pink cherry roof. Each line says what a part is made of when a\n# house's own file doesn't; a block in the house's file wins. The roof is\n# steep.\nstairs: cherry\nfoundation: quartz block\nwalls: calcite, quartz block at the foot\ncorners: cherry planks\nfloor: pale oak\ndoor: pale oak\npatio: cherry\nbalcony: cherry\nwindows: glass panes\ntrim: cherry planks\nroof: cherry, pitch steep\nchimney: calcite\n",
+  "copper": "# copper: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): weathered deepslate brick walls on a cobbled deepslate foot,\n# polished deepslate corners, weathered copper trim, an oxidised copper\n# roof. Each line says what a part is made of when a house's own file\n# doesn't; a block in the house's file wins. The roof is steep.\nstairs: spruce\nfoundation: cobbled deepslate\nwalls: deepslate bricks, cobbled deepslate at the foot, weathered\ncorners: polished deepslate\nfloor: spruce\ndoor: iron\npatio: spruce\nbalcony: spruce\nwindows: glass panes\ntrim: weathered cut copper\nroof: oxidized cut copper, pitch steep\nchimney: deepslate bricks\n",
+  "endstone": "# endstone: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): teal on cream, end stone brick walls on an end stone foot,\n# warped corners, trim and roof. Each line says what a part is made of\n# when a house's own file doesn't; a block in the house's file wins. The\n# roof is steep.\nstairs: warped\nfoundation: end stone\nwalls: end stone bricks, end stone at the foot\ncorners: warped planks\nfloor: warped\ndoor: dark oak\npatio: warped\nbalcony: warped\nwindows: glass panes\ntrim: warped planks\nroof: warped, pitch steep\nchimney: end stone bricks\n",
+  "frosthaven": "# frosthaven: the Norse (viking) timber look of the Frosthaven style, for Mason buildings\n# (docs/tools/mason.md, \"Themes\"). Each line says what a part is made of\n# when a building's own file doesn't. The `norse hall:` words take their\n# blocks from these lines (blockrender/mason/norse.py, \"Roles\"): the stave\n# walls and the cobble footing from `walls`, the dark oak corner and gate\n# posts from `corners`, the stripped spruce posts, sill and tie beams from\n# `trim`, the shingles from `roof`, the dark oak verges, shingle bands,\n# ridge cap and gable boards from `stairs`, the floors and roof boarding\n# from `floor`, and the doors, hatches and fences from `door`. The daub\n# (packed mud and mud bricks), the moss in the footing and the red and\n# gold accents are the words' own. Every choice: ESTIMATE (design concept).\nwalls: spruce planks, cobblestone at the foot   # stave walls on a cobble sill course\ncorners: dark oak logs                          # corner posts, gate posts, finial horns\ntrim: stripped spruce logs                      # wall posts, sill beams, tie beams, door frames\nfloor: spruce                                   # floors and the inner roof boarding\nroof: spruce                                    # the shingled roof skin\nstairs: dark oak                                # verges, shingle bands, ridge cap, gable triangles\ndoor: spruce                                    # doors, vent hatches, fences\nchimney: cobblestone                            # the smithy's chimney\n",
+  "greymantle": "# greymantle: the grey stone look of the greymantle style, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). Each line says what a part is\n# made of when a house's own file doesn't; a block in the house's file\n# wins. The blocks are the style's roles (styles/greymantle.json); the\n# walls are weathered as the style weathers them (its 'weathering' mix:\n# 18 cracked and 12 mossy in 100) and the roof is steep as the castle's\n# slate roofs are (two rows up for each one in). A house turns either off\n# with 'walls: not weathered' or 'roof: gable, pitch normal'.\nstairs: spruce                                 # role bench\nfoundation: cobblestone                        # role base\nwalls: stone bricks, cobblestone at the foot, weathered   # roles wall and base; weathering\ncorners: dark oak logs                         # role beam\nfloor: smooth stone, spruce upstairs           # roles ground_floor and timber_planks\ndoor: dark oak                                 # role door\npatio: spruce                                  # role timber_planks\nbalcony: spruce\nwindows: glass panes                           # role glass\ntrim: polished diorite                         # accent a, light colourway\nroof: deepslate tiles, pitch steep             # role roof; the castle's steep gables\nchimney: deepslate bricks                      # accent b, light colourway\n",
+  "lapis": "# lapis: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): royal blue lapis walls on a quartz brick foot, quartz pillar\n# corners, quartz trim and a white quartz roof. Each line says what a part\n# is made of when a house's own file doesn't; a block in the house's file\n# wins. The roof is steep.\nstairs: pale oak\nfoundation: quartz bricks\nwalls: lapis block, quartz bricks at the foot\ncorners: quartz pillar\nfloor: birch\ndoor: iron\npatio: pale oak\nbalcony: pale oak\nwindows: glass panes\ntrim: quartz block\nroof: quartz, pitch steep\nchimney: lapis block\n",
+  "mud": "# mud: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): earthy mud brick walls on a packed mud foot, mangrove log\n# corners, mangrove trim and roof. Each line says what a part is made of\n# when a house's own file doesn't; a block in the house's file wins. The\n# roof is steep.\nstairs: mangrove\nfoundation: packed mud\nwalls: mud bricks, packed mud at the foot\ncorners: mangrove log\nfloor: mangrove\ndoor: spruce\npatio: mangrove\nbalcony: mangrove\nwindows: glass panes\ntrim: mangrove planks\nroof: mangrove, pitch steep\nchimney: mud bricks\n",
+  "nether": "# nether: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): bold nether brick walls on a blackstone foot, red nether\n# brick corners and trim, a crimson roof. Each line says what a part is\n# made of when a house's own file doesn't; a block in the house's file\n# wins. The roof is steep.\nstairs: crimson\nfoundation: blackstone\nwalls: nether bricks, blackstone at the foot\ncorners: red nether bricks\nfloor: crimson\ndoor: dark oak\npatio: crimson\nbalcony: crimson\nwindows: glass panes\ntrim: red nether bricks\nroof: crimson, pitch steep\nchimney: nether bricks\n",
+  "palespire": "# palespire: the pale stone gothic look of the palespire style, for Mason\n# houses (docs/tools/mason.md, \"Themes\"). Each line says what a part is\n# made of when a house's own file doesn't; a block in the house's file\n# wins. The blocks are the style's roles (roles.py; style README, \"Palette\n# roles\"): plain stone walls on a stone brick base and deepslate brick\n# roofs (USER: \"mostly pure stone and deep slate brick for the roofs\"),\n# stone brick trim and spruce floors. The roof is steep for the style's\n# tall gothic gables. No 'weathered': Mason's weathering reaches the full\n# height of the walls, and the castle weathers only low down. Palespire's\n# windows are open holes; Mason needs a window block, so the theme gives\n# glass panes (see tower_hall/README.md).\n# Separate from greymantle: nothing here is read from that style.\nstairs: stone bricks                           # stone brick stairs, as the castle's corbels and steps\nfoundation: stone bricks                       # role base\nwalls: stone, stone bricks at the foot         # roles wall and base\ncorners: stone bricks                          # role frame: the corner posts stand in for the pilasters\nfloor: spruce                                  # role floor: spruce planks\ndoor: spruce                                   # ESTIMATE: the castle has no doors; spruce as the floors\nwindows: glass panes                           # ESTIMATE: Mason has no open window (see tower_hall/README.md)\ntrim: stone bricks                             # role frame: lintels and sills round the openings\nroof: deepslate bricks, pitch steep            # roles roof and roof_stairs (USER)\nchimney: stone bricks                          # role base\n",
+  "plain": "# plain: Mason's own blocks, for a house file with no 'theme:' line.\n# Each line says what a part is made of when the house's file doesn't.\n# Left out: the corners and the floor (the corners are then the walls'\n# block, the ground floor too, and the floors between storeys oak), and\n# the stairs and trim (a house file names their block).\nfoundation: cobblestone\nwalls: stone bricks\ndoor: oak\npatio: oak\nbalcony: oak\nwindows: glass panes\nroof: oak\nchimney: bricks\n",
+  "purpur": "# purpur: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): lilac purpur walls on an end stone brick foot, end stone\n# brick corners and trim, a purpur roof. Each line says what a part is\n# made of when a house's own file doesn't; a block in the house's file\n# wins. The roof is steep.\nstairs: birch\nfoundation: end stone bricks\nwalls: purpur block, end stone bricks at the foot\ncorners: end stone bricks\nfloor: birch\ndoor: pale oak\npatio: birch\nbalcony: birch\nwindows: glass panes\ntrim: end stone bricks\nroof: purpur, pitch steep\nchimney: purpur block\n",
+  "sandstone": "# sandstone: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): desert, layered sandstone walls on a cut sandstone foot,\n# polished granite corners, trim and roof. Each line says what a part is\n# made of when a house's own file doesn't; a block in the house's file\n# wins. The roof is steep.\nstairs: acacia\nfoundation: cut sandstone\nwalls: sandstone, cut sandstone at the foot\ncorners: polished granite\nfloor: acacia\ndoor: oak\npatio: acacia\nbalcony: acacia\nwindows: glass panes\ntrim: polished granite\nroof: polished granite, pitch steep\nchimney: sandstone\n",
+  "seaside": "# seaside: a material palette for Mason houses (docs/tools/mason.md,\n# \"Themes\"): dusty light blue terracotta walls on a smooth stone foot,\n# white concrete corners, quartz trim, a spruce roof. Each line says what\n# a part is made of when a house's own file doesn't; a block in the\n# house's file wins. The roof is steep.\nstairs: birch\nfoundation: smooth stone\nwalls: light blue terracotta, smooth stone at the foot\ncorners: white concrete\nfloor: birch\ndoor: pale oak\npatio: birch\nbalcony: birch\nwindows: glass panes\ntrim: quartz block\nroof: spruce, pitch steep\nchimney: light blue terracotta\n",
+  "timber": "# timber: a light timber-framed look, plaster between oak posts on a\n# stone foot, for Mason houses (docs/tools/mason.md, \"Themes\"). Each line\n# says what a part is made of when a house's own file doesn't; a block\n# in the house's file wins.\nstairs: oak\nfoundation: stone bricks\nwalls: calcite, stone bricks at the foot\ncorners: oak logs\nfloor: oak\ndoor: spruce\npatio: oak\nbalcony: oak\nwindows: glass panes\ntrim: spruce\nroof: spruce\nchimney: bricks\n"
+ },
+ "themes": [
+  "birch",
+  "blackstone",
+  "brick",
+  "cherry",
+  "copper",
+  "endstone",
+  "frosthaven",
+  "greymantle",
+  "lapis",
+  "mud",
+  "nether",
+  "palespire",
+  "plain",
+  "purpur",
+  "sandstone",
+  "seaside",
+  "timber"
+ ],
+ "viewer": "viewer.html"
+}

@@ -1,0 +1,50 @@
+palespire_brewery: placement
+
+The Palespire brewery: an 11 x 9 brewhouse hall (ridge y 10) with a round tower 7 across on its
+front-left corner, 2 storeys to y 11, a deepslate brick cone spire to y 18 and a stone brick flue
+to y 20 round an open shaft over a lit campfire walled in at the spire top; casks, cauldrons and the
+brewing stand (cleric). Sizes are proposals (ESTIMATE). No site is given yet: x and z are the hall's
+own frame (its front-left corner at X 0, Z 0, the tower round it) and its floor course stands on a
+default ground at Y 64. The front faces north. The smoke in the pictures is a drawing only.
+
+World box: X -4..11, Y 64..84, Z -4..9  (size 16 x 21 x 14: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -4  Y 64  Z -4
+Blocks: 965 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -4, Y 64, Z -4 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  palespire_brewery.nbt: corner X -4 Y 64 Z -4, size 16 x 21 x 14
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import palespire_brewery_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:palespire_brewery -4 64 -4      (size 16 x 21 x 14)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Files:
+  palespire_brewery.litematic
+  palespire_brewery.nbt
+  palespire_brewery.mcstructure
+  palespire_brewery_bedrock.mcpack
+  palespire_brewery_viewer.html

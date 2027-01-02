@@ -1,0 +1,27 @@
+# Step 63: the step 62 house with its shed open on posts: no walls, an
+# oak log post at each corner, a beam along the top of each open side,
+# the shed roof on them and the posts at the high back carried up to it.
+# Open all round, it stands on the yard's grass, with no floor or door.
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}
+    box: {wide: 7, deep: 5, tall: 4}
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: shed
+    box: {wide: 3, deep: 2, tall: 3}
+    at: {left: 3, front: 3}
+    walls: open
+    roof: {style: shed, block: spruce}
+    corners: oak logs

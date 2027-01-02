@@ -1,0 +1,25 @@
+# The standard chunk vault with the deep straight core, no copper
+# chests: a panel of the core options sheet (standard_vault.mason.toml's
+# core_options); no pictures or 3D files of its own.
+of = "standard_vault.mason.yaml"
+title = "Deep straight"
+views = []
+sheets = {}
+
+[house]
+"chunk vault" = "corner at 0 0, turned mirror x, core deep straight, no slots"
+
+[cuts.panel]  # ESTIMATE (view only): every panel at one scale
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs"]}]
+without = ["hopper", "lantern"]
+labels = false
+scale = 34
+title = "33 double chests"
+guides = [
+  {box = {x = [9, 9], z = [12, 12]}, y = -4.6, colour = [200, 60, 40]},
+  {box = {x = [8, 8], z = [12, 12]}, y = -4.6, colour = [200, 60, 40]},
+  {box = {x = [7, 7], z = [12, 12]}, y = -4.6, colour = [200, 60, 40]},
+  {box = {x = [6, 6], z = [12, 12]}, y = -4.6, colour = [200, 60, 40]},
+]

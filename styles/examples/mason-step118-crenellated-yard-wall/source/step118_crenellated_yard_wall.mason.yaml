@@ -1,0 +1,28 @@
+# Step 118: a crenellated yard wall under a coping ('yard: cobblestone, 3
+# wide path to the door, walled, 3 tall, crenellated, polished diorite
+# coping, gate'): the step 60b house, its yard wall 3 rows of the house's
+# walls with merlons on top every other block, counted from each corner,
+# and a polished diorite slab on every column, merlon or not, as the
+# greymantle watch tower's yard wall.
+site: 1x1 chunks
+yard:
+  block: cobblestone
+  path: 3 wide path to the door
+  walled: yes
+  tall: 3
+  crenellated: yes
+  coping: polished diorite
+  gate: yes
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: {block: stone bricks, foot: cobblestone, weathered: yes}
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}

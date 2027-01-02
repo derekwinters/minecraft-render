@@ -1,0 +1,19 @@
+# Step 73: a cellar under the whole site ('cellar: 3 tall, under the
+# whole site'): dug under the whole plot, not the box alone, its walls
+# on the site's edge and the ground left over it as its ceiling round
+# the house, the lane and path on top; the ladder still climbs into the
+# house in its back right corner. As the greymantle stonemason's vault
+# and the logging hut's basement, under the whole 16 x 16 plot.
+site: 1x1 chunks
+yard: grass, dirt path, gravel lane 2 wide
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    storeys: 2
+    cellar: {tall: 3, under the whole site: yes}
+    walls: {block: stone bricks, upstairs: spruce}
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}

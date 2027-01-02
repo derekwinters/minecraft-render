@@ -1,0 +1,75 @@
+# The food farm: a yard on three plots, no building. An oak fence a block in
+# from the edge along the front (north) and left (west), a gate 2 wide in
+# the middle, dirt-path walks, and fifteen crop plots 2 wide and 8 deep in
+# pairs either side of water channels, a path between every four: sugar
+# cane to bamboo, the cocoa on jungle posts, a berry bed and a service bay
+# (composters, a chest, a barrel, a crafting table) on the back. Its frame
+# is the strip's own, y 0 the walking level. Sources: the farm's layout
+# (plan D), named on each line.
+site: 3x1 chunks                     # FARM_W 48, FARM_D 16: the 1 x 3 chunk strip
+yard:                                # FENCE_Z 1, FENCE_X 1; GATE_X 23..24
+  block: grass
+  label: "Yard: grass, a gravel lane along the front and left, the fence on it"
+  lane: {block: gravel, wide: 2, along: front and left}
+  in from the edge: 1
+  clear: {wide: 2, along: right and back}   # the strip along the curtain and the east tower kept clear
+  fence: {block: oak, along: front and left}
+  gate: 2 wide
+  left: 23
+  gate posts: oak fence
+  gate lanterns: yes
+# PLOT_W 2, PLOT_L 8, PLOT_Z 4..11; COLS, PLOTS in order: the dye flowers a mix in turn, the
+# mushrooms red and brown, a walk before the bamboo's channel
+plots:
+  wide: 2
+  deep: 8
+  left: 3
+  front: 4
+  path every: 4
+  cane water: yes                    # the sugar cane plot has water on its outer side too
+  crops:
+    - sugar cane
+    - cactus
+    - wheat
+    - carrots
+    - potatoes
+    - beetroot
+    - torchflower
+    - pitcher plant
+    - pumpkins
+    - melons
+    - red tulip + blue orchid + poppy + dandelion + cornflower + allium + azure bluet + oxeye daisy
+    - nether wart
+    - red mushroom + brown mushroom
+    - cocoa
+    - path
+    - bamboo
+# WALK_Z 2..3: the dirt-path walk along the front, in through the gate, and along the back of the
+# middle plots
+paths:
+  wide: 2
+  routes:
+    - across: 2
+    - start: {left: 24, front: 0}
+      then: [2 to the back]
+    - start: {left: 13, front: 12}
+      then: [22 to the right]
+# LAMP_POSTS: a lantern on an oak post at each end of the walks between the plots
+lantern posts:
+  - {left: [13, 24, 35], front: [4, 11]}
+  - {left: [41], front: [4]}
+  - {left: [42], front: [11]}
+# the back: the service bay (composters, a chest, a barrel, a crafting table) and the berry bed
+things:
+  - composter, 3 from left, 13 from front, 2 long
+  - chest, 6 from left, 13 from front, facing front
+  - barrel, 7 from left, 13 from front
+  - crafting table, 8 from left, 13 from front
+  - sweet berry bush, 36 from left, 12 from front, 8 long, 2 times, 1 apart, going back
+# the ground no word lays, x y z from the site's front-left corner: the service bay's floor of
+# coarse dirt (planks under the composters), the walk's end beside it and the berry bed's dirt, at the back
+blocks:
+  - coarse dirt at 3 -1 12 to 12 -1 13
+  - dirt path at 2 -1 12 to 2 -1 13    # the walk's end beside the service bay
+  - oak planks at 3 -1 13 to 4 -1 13
+  - dirt at 36 -1 12 to 43 -1 13

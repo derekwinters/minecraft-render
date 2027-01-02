@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitchen house</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #ece9e2; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; overflow: hidden; }
+  #side { position: absolute; left: 0; top: 0; bottom: 0; width: 330px; overflow-y: auto; background: #f8f6f1; border-right: 1px solid #d6d1c4; padding: 12px 14px; box-sizing: border-box; }
+  #view { position: absolute; left: 330px; top: 0; right: 0; bottom: 0; touch-action: none; }
+  #gl, #ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #gl { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #ov { pointer-events: none; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+  .box { background: #fff; border: 1px solid #ddd6c8; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+  .big { font-size: 15px; font-weight: 600; }
+  .muted { color: #666; }
+  #hand.off { opacity: 0.45; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  input[type=range] { flex: 1; min-width: 0; }
+  button { font: inherit; padding: 3px 8px; border: 1px solid #bdb6a6; background: #fff; border-radius: 6px; cursor: pointer; color: #222; }
+  button:hover { background: #f0ece2; }
+  button.on, button.on:hover { background: #3a3f4b; color: #fff; border-color: #3a3f4b; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 4px; border-bottom: 1px solid #eee8dc; vertical-align: top; }
+  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sw { display: inline-block; width: 11px; height: 11px; border: 1px solid #0003; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  #yval { font-weight: 700; min-width: 54px; text-align: center; font-size: 15px; }
+  #info { min-height: 58px; }
+  code { font: 12px ui-monospace, Menlo, Consolas, monospace; }
+  #help { position: absolute; right: 10px; bottom: 8px; background: #fffc; padding: 4px 8px; border-radius: 6px; color: #555; font-size: 12px; pointer-events: none; }
+  #err { position: absolute; left: 20px; top: 20px; color: #a00; font-weight: 600; }
+  #tog, #tip, #gbtn, #hide { display: none; }
+  /* the panel folds away (body.folded): in the wide layout to a slim strip at the left (#fold) */
+  #fold { position: absolute; z-index: 3; left: 298px; top: 8px; width: 26px; height: 26px; padding: 0; border-radius: 6px;
+          font-size: 17px; line-height: 1; color: #555; background: #f8f6f1; }
+  #fold .lab { display: none; }
+  #bar h1 { padding-right: 26px; }
+  body.folded #side { width: 28px; padding: 0; overflow: hidden; }
+  body.folded #side > * { display: none; }
+  body.folded #view { left: 28px; }
+  body.folded #fold { left: 0; top: 0; bottom: 0; width: 28px; height: auto; border: 0; border-right: 1px solid #d6d1c4; border-radius: 0;
+                      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; background: #f8f6f1; color: #3a3f4b; }
+  body.folded #fold:hover { background: #f0ece2; }
+  body.folded #fold .lab { display: block; writing-mode: vertical-rl; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #555; }
+  #more svg { max-width: 100%; height: auto; }
+  #more table { display: table; }
+  /* touch screens: bigger targets */
+  @media (pointer: coarse) {
+    button { min-height: 40px; min-width: 40px; padding: 6px 10px; }
+    input[type=range] { height: 32px; }
+    input[type=checkbox] { width: 20px; height: 20px; vertical-align: -4px; }
+    .row label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+  }
+  /* ---- compact layout: phones (portrait or landscape) and narrow windows ---- */
+  @media (max-width: 760px), (max-height: 520px) and (orientation: landscape) {
+    #view { left: 0; top: 0; right: 0; bottom: 0; }
+    #side { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 72%; padding: 0;
+            display: flex; flex-direction: column; overflow: hidden; border-right: 0; border-top: 1px solid #d6d1c4;
+            border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px #0002; z-index: 5; }
+    #bar { flex: none; display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "t b g" "l l l"; align-items: center; column-gap: 8px;
+           padding: 8px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    body.open #bar { padding-bottom: 6px; border-bottom: 1px solid #e3ded2; }
+    #bar h1 { grid-area: t; font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tog { grid-area: g; display: inline-block; }
+    #fold { display: none; }
+    #bar h1 { padding-right: 0; }
+    #bar { grid-template-columns: 1fr auto auto auto; grid-template-areas: "t b g h" "l l l l"; }
+    #hide { grid-area: h; display: inline-block; font-size: 16px; line-height: 1; }
+    /* folded: the sheet hides behind a small tab at the bottom left (#fold) */
+    body.folded #side { display: none; }
+    body.folded #view { left: 0; }
+    body.folded #fold { display: flex; flex-direction: row; align-items: center; gap: 6px; position: fixed; z-index: 6; top: auto; bottom: 0; width: auto;
+                        height: auto; min-height: 36px; left: max(10px, env(safe-area-inset-left)); padding: 4px 14px calc(4px + env(safe-area-inset-bottom));
+                        border: 1px solid #d6d1c4; border-bottom: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -2px 10px #0002; }
+    body.folded #fold .lab { writing-mode: horizontal-tb; }
+    #gbtn { grid-area: b; display: inline-block; }
+    #barlayer { grid-area: l; }
+    #barlayer .row { margin: 4px 0 0; }
+    #more { display: none; flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            padding: 4px max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    body.open #more { display: block; }
+    #help { display: none; }
+    button { min-height: 40px; min-width: 40px; padding: 6px 10px; }
+    #tip { display: block; position: absolute; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+           top: calc(8px + env(safe-area-inset-top)); background: #fffe; border: 1px solid #ddd6c8; border-radius: 10px;
+           padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px #0001; pointer-events: none; }
+    #tip .big { font-size: 14px; }
+    #err { top: calc(60px + env(safe-area-inset-top)); }
+  }
+  /* landscape phones: the opened panel slides in from the left, full height */
+  @media (max-height: 520px) and (orientation: landscape) {
+    #bar { grid-template-columns: minmax(80px, 30%) 1fr auto auto auto; grid-template-areas: "t l b g h"; }
+    #barlayer .row { margin: 0; }
+    body.open #side { top: 0; right: auto; width: min(380px, 55vw); max-height: none; border-radius: 0 14px 14px 0; border-top: 0; border-right: 1px solid #d6d1c4; }
+    body.open #bar { grid-template-columns: 1fr auto auto auto; grid-template-areas: "t b g h" "l l l l"; padding-top: calc(8px + env(safe-area-inset-top)); }
+    body.open #barlayer .row { margin-top: 4px; }
+    #tip { right: auto; max-width: 46%; }
+  }
+</style>
+</head>
+<body>
+<div id="side">
+  <div id="bar"><h1 id="title"></h1><div id="barlayer"></div><button id="gbtn" aria-pressed="false" title="grid lines on blocks (also: G)">Grid</button><button id="tog" aria-expanded="false" aria-controls="more">Controls</button><button id="hide" aria-controls="side" aria-expanded="true" aria-label="Fold the panel away" title="Fold the panel away (a tab at the bottom opens it again)">&#9662;</button></div>
+  <div id="more">
+  <div class="muted" id="note"></div>
+  <div class="box" id="place"></div>
+  <h2>Layer</h2>
+  <div id="layerslot"><div class="row" id="layerrow"><button id="ydn" title="one layer down (also: PageDown / S)">&minus;</button><input type="range" id="ys" aria-label="layer"><button id="yup" title="one layer up (also: PageUp / W)">+</button><span id="yval"></span></div></div>
+  <div class="row"><label><input type="checkbox" id="only"> This layer only (layers below ghosted)</label></div>
+  <div class="row"><label title="thin lines along every block's edges, for telling blocks apart and counting them (also: G)"><input type="checkbox" id="lines"> Grid lines on blocks (G)</label></div>
+  <div class="row" id="handrow" hidden><label><input type="checkbox" id="showhand" checked> Show hand-placed items (entities, decor)</label></div>
+  <div class="row"><button id="all">Show whole build</button></div>
+  <h2>Camera</h2>
+  <div class="row" style="flex-wrap:wrap">
+    <button data-v="n">From north</button><button data-v="e">From east</button><button data-v="s">From south</button><button data-v="w">From west</button><button data-v="top">Top</button><button data-v="iso">3/4</button>
+  </div>
+  <div class="row" id="fliprow" style="flex-wrap:wrap"><button id="flip" aria-pressed="false" title="Mirror the build east-west, to build it flipped (also: F). The pictures and the .litematic / .nbt are not flipped.">Flip (mirror east&ndash;west)</button><span class="muted" id="flipnote" hidden>Showing the mirror image: blocks, states and coordinates as you build it flipped. The .litematic / .nbt are not flipped.</span></div>
+  <h2 id="infoh">Block under the mouse</h2>
+  <div class="box" id="info"></div>
+  <h2>Materials</h2>
+  <div class="row"><button id="tl" class="on">This layer</button><button id="tw">Whole build</button></div>
+  <div id="mat"></div>
+  <div id="hand"></div>
+  <div class="muted" id="unm" style="margin-top:8px"></div>
+  </div>
+</div>
+<button id="fold" aria-controls="side" aria-expanded="true"><span class="chev" aria-hidden="true">&lsaquo;</span><span class="lab" aria-hidden="true">Layers &amp; controls</span></button>
+<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas>
+  <div id="help">Drag: orbit &middot; Right-drag or Shift-drag: pan &middot; Wheel: zoom &middot; Click: pin block &middot; G: grid lines</div>
+  <div id="tip"></div>
+  <div id="err"></div>
+</div>
+<script>
+"use strict";
+// The build's data: written into the page by export.write_html (D), or handed
+// over later (and again, as often as wanted) with window.viewer.load(data), as
+// the docs site's live Mason editor does; the camera stays where it is then.
+const D = {"title":"Kitchen house","note":"Built from kitchen_house.mason.yaml by blockrender.mason","origin":[2658,92,-190],"size":[13,18,12],"max":[2670,109,-179],"palette":[{"id":"minecraft:smooth_stone","props":"","mprops":"","item":"smooth_stone","count":1,"top":[161,161,161],"side":[161,161,161],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":0},{"id":"minecraft:stone_bricks","props":"","mprops":"","item":"stone_bricks","count":1,"top":[122,122,122],"side":[122,122,122],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":2},{"id":"minecraft:dirt_path","props":"","mprops":"","item":"dirt_path","count":1,"top":[145,118,67],"side":[119,84,56],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":4},{"id":"minecraft:farmland","props":"moisture=7","mprops":"moisture=7","item":"farmland","count":1,"top":[86,54,30],"side":[119,84,56],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":6},{"id":"minecraft:cobblestone","props":"","mprops":"","item":"cobblestone","count":1,"top":[127,127,126],"side":[127,127,126],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":8},{"id":"minecraft:polished_diorite","props":"","mprops":"","item":"polished_diorite","count":1,"top":[194,194,197],"side":[194,194,197],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":10},{"id":"minecraft:deepslate_bricks","props":"","mprops":"","item":"deepslate_bricks","count":1,"top":[70,70,70],"side":[70,70,70],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":12},{"id":"minecraft:dark_oak_door","props":"facing=south,half=lower,hinge=right,open=false","mprops":"facing=south,half=lower,hinge=left,open=false","item":"dark_oak_door","count":1,"top":[64,42,22],"side":[64,42,22],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0,1.0,1.0,0.1875]],"tile":14},{"id":"minecraft:water_cauldron","props":"level=3","mprops":"level=3","item":"cauldron","count":1,"top":[54,54,60],"side":[54,54,60],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":16},{"id":"minecraft:composter","props":"level=6","mprops":"level=6","item":"composter","count":1,"top":[131,97,53],"side":[131,97,53],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":18},{"id":"minecraft:spruce_slab","props":"type=top","mprops":"type=top","item":"spruce_slab","count":1,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":false,"boxes":[[0,0.5,0,1,1,1]],"tile":20},{"id":"minecraft:spruce_stairs","props":"facing=east,half=bottom,shape=straight","mprops":"facing=west,half=bottom,shape=straight","item":"spruce_stairs","count":1,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,1]],"tile":20},{"id":"minecraft:chest","props":"facing=north,type=single","mprops":"facing=north,type=single","item":"chest","count":1,"top":[119,82,40],"side":[116,80,40],"alpha":1.0,"full":false,"boxes":[[0.0625,0,0.0625,0.9375,0.875,0.9375]],"tile":22},{"id":"minecraft:campfire","props":"facing=north,lit=true,signal_fire=false","mprops":"facing=north,lit=true,signal_fire=false","item":"campfire","count":1,"top":[95,73,43],"side":[95,73,43],"alpha":1.0,"full":false,"boxes":[[0.0625,0.0,0.0,0.3125,0.25,1.0],[0.6875,0.0,0.0,0.9375,0.25,1.0],[0.0,0.1875,0.0625,1.0,0.4375,0.3125],[0.0,0.1875,0.6875,1.0,0.4375,0.9375],[0.3125,0.0,0.0,0.6875,0.0625,1.0,26]],"tile":24,"planes":[[0.1818,0,0.1818,0.8182,1,0.8182,28],[0.8182,0,0.1818,0.1818,1,0.8182,28]]},{"id":"minecraft:cracked_stone_bricks","props":"","mprops":"","item":"cracked_stone_bricks","count":1,"top":[118,118,117],"side":[118,118,117],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":30},{"id":"minecraft:hopper","props":"facing=north","mprops":"facing=north","item":"hopper","count":1,"top":[44,44,49],"side":[66,66,72],"alpha":1.0,"full":false,"boxes":[[0.125,0,0.125,0.875,0.875,0.875]],"tile":32},{"id":"minecraft:barrel","props":"","mprops":"","item":"barrel","count":1,"top":[89,65,43],"side":[97,71,46],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":34},{"id":"minecraft:mossy_cobblestone","props":"","mprops":"","item":"mossy_cobblestone","count":1,"top":[109,115,101],"side":[109,115,101],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":36},{"id":"minecraft:ladder","props":"facing=east","mprops":"facing=west","item":"ladder","count":1,"top":[143,109,61],"side":[143,109,61],"alpha":1.0,"full":false,"boxes":[[0,0.0,0.0,0.125,1.0,1.0]],"tile":38},{"id":"minecraft:hay_block","props":"axis=y","mprops":"axis=y","item":"hay_block","count":1,"top":[213,175,59],"side":[191,139,48],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":40},{"id":"minecraft:dark_oak_door","props":"facing=north,half=lower,hinge=right,open=false","mprops":"facing=north,half=lower,hinge=left,open=false","item":"dark_oak_door","count":1,"top":[64,42,22],"side":[64,42,22],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0.8125,1.0,1.0,1]],"tile":14},{"id":"minecraft:oak_fence","props":"east=true,north=false,south=true,west=false","mprops":"east=false,north=false,south=true,west=true","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0.4375,0.375,0.625,0.5625,0.5625,1],[0.4375,0.75,0.625,0.5625,0.9375,1],[0.625,0.375,0.4375,1,0.5625,0.5625],[0.625,0.75,0.4375,1,0.9375,0.5625]],"tile":42},{"id":"minecraft:oak_fence","props":"east=false,north=false,south=false,west=true","mprops":"east=true,north=false,south=false,west=false","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0,0.375,0.4375,0.375,0.5625,0.5625],[0,0.75,0.4375,0.375,0.9375,0.5625]],"tile":42},{"id":"minecraft:oak_fence","props":"east=true,north=false,south=false,west=false","mprops":"east=false,north=false,south=false,west=true","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0.625,0.375,0.4375,1,0.5625,0.5625],[0.625,0.75,0.4375,1,0.9375,0.5625]],"tile":42},{"id":"minecraft:oak_fence","props":"east=true,north=false,south=false,west=true","mprops":"east=true,north=false,south=false,west=true","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0,0.375,0.4375,0.375,0.5625,0.5625],[0,0.75,0.4375,0.375,0.9375,0.5625],[0.625,0.375,0.4375,1,0.5625,0.5625],[0.625,0.75,0.4375,1,0.9375,0.5625]],"tile":42},{"id":"minecraft:oak_fence","props":"east=false,north=false,south=true,west=true","mprops":"east=true,north=false,south=true,west=false","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0.4375,0.375,0.625,0.5625,0.5625,1],[0.4375,0.75,0.625,0.5625,0.9375,1],[0,0.375,0.4375,0.375,0.5625,0.5625],[0,0.75,0.4375,0.375,0.9375,0.5625]],"tile":42},{"id":"minecraft:oak_fence","props":"east=false,north=true,south=true,west=false","mprops":"east=false,north=true,south=true,west=false","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0.4375,0.375,0,0.5625,0.5625,0.375],[0.4375,0.75,0,0.5625,0.9375,0.375],[0.4375,0.375,0.625,0.5625,0.5625,1],[0.4375,0.75,0.625,0.5625,0.9375,1]],"tile":42},{"id":"minecraft:carrots","props":"age=7","mprops":"age=7","item":"carrot","count":1,"top":[137,132,39],"side":[137,132,39],"alpha":1.0,"full":false,"boxes":[[0.1875,0,0.46875,0.8125,0.8,0.53125],[0.46875,0,0.1875,0.53125,0.8,0.8125]],"tile":44},{"id":"minecraft:beetroots","props":"age=3","mprops":"age=3","item":"beetroot_seeds","count":1,"top":[114,76,49],"side":[114,76,49],"alpha":1.0,"full":false,"boxes":[[0.1875,0,0.46875,0.8125,0.8,0.53125],[0.46875,0,0.1875,0.53125,0.8,0.8125]],"tile":46},{"id":"minecraft:oak_fence","props":"east=false,north=true,south=false,west=false","mprops":"east=false,north=true,south=false,west=false","item":"oak_fence","count":1,"top":[146,115,69],"side":[146,115,69],"alpha":1.0,"full":false,"boxes":[[0.375,0,0.375,0.625,1,0.625],[0.4375,0.375,0,0.5625,0.5625,0.375],[0.4375,0.75,0,0.5625,0.9375,0.375]],"tile":42},{"id":"minecraft:glass_pane","props":"east=true,north=false,south=false,west=true","mprops":"east=true,north=false,south=false,west=true","item":"glass_pane","count":1,"top":[218,237,244],"side":[218,237,244],"alpha":0.45,"full":false,"boxes":[[0.4375,0,0.4375,0.5625,1,0.5625],[0,0,0.4375,0.4375,1,0.5625],[0.5625,0,0.4375,1,1,0.5625]],"tile":48},{"id":"minecraft:dark_oak_door","props":"facing=south,half=upper,hinge=right,open=false","mprops":"facing=south,half=upper,hinge=left,open=false","item":"dark_oak_door","count":0,"top":[64,42,22],"side":[64,42,22],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0,1.0,1.0,0.1875]],"tile":14},{"id":"minecraft:mossy_stone_bricks","props":"","mprops":"","item":"mossy_stone_bricks","count":1,"top":[113,122,101],"side":[113,122,101],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":50},{"id":"minecraft:glass_pane","props":"east=false,north=true,south=true,west=false","mprops":"east=false,north=true,south=true,west=false","item":"glass_pane","count":1,"top":[218,237,244],"side":[218,237,244],"alpha":0.45,"full":false,"boxes":[[0.4375,0,0.4375,0.5625,1,0.5625],[0.4375,0,0,0.5625,1,0.4375],[0.4375,0,0.5625,0.5625,1,1]],"tile":48},{"id":"minecraft:cake","props":"","mprops":"","item":"cake","count":1,"top":[241,227,223],"side":[197,153,115],"alpha":1.0,"full":false,"boxes":[[0.0625,0,0.0625,0.9375,0.5,0.9375]],"tile":52},{"id":"minecraft:smoker","props":"facing=north,lit=true","mprops":"facing=north,lit=true","item":"smoker","count":1,"top":[59,57,56],"side":[84,75,67],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":54},{"id":"minecraft:candle","props":"candles=1,lit=true","mprops":"candles=1,lit=true","item":"candle","count":1,"top":[231,215,175],"side":[231,215,175],"alpha":1.0,"full":false,"boxes":[[0.4375,0,0.4375,0.5625,0.375,0.5625]],"tile":56},{"id":"minecraft:dark_oak_door","props":"facing=north,half=upper,hinge=right,open=false","mprops":"facing=north,half=upper,hinge=left,open=false","item":"dark_oak_door","count":0,"top":[64,42,22],"side":[64,42,22],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0.8125,1.0,1.0,1]],"tile":14},{"id":"minecraft:hopper","props":"facing=down","mprops":"facing=down","item":"hopper","count":1,"top":[44,44,49],"side":[66,66,72],"alpha":1.0,"full":false,"boxes":[[0.125,0,0.125,0.875,0.875,0.875]],"tile":32},{"id":"minecraft:chest","props":"facing=south,type=single","mprops":"facing=south,type=single","item":"chest","count":1,"top":[119,82,40],"side":[116,80,40],"alpha":1.0,"full":false,"boxes":[[0.0625,0,0.0625,0.9375,0.875,0.9375]],"tile":22},{"id":"minecraft:lantern","props":"hanging=true","mprops":"hanging=true","item":"lantern","count":1,"top":[166,137,84],"side":[166,137,84],"alpha":1.0,"full":false,"boxes":[[0.3125,0.0625,0.3125,0.6875,0.625,0.6875]],"tile":58},{"id":"minecraft:spruce_planks","props":"","mprops":"","item":"spruce_planks","count":1,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":20},{"id":"minecraft:deepslate_tiles","props":"","mprops":"","item":"deepslate_tiles","count":1,"top":[55,55,55],"side":[55,55,55],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":60},{"id":"minecraft:lantern","props":"hanging=false","mprops":"hanging=false","item":"lantern","count":1,"top":[166,137,84],"side":[166,137,84],"alpha":1.0,"full":false,"boxes":[[0.3125,0,0.3125,0.6875,0.5625,0.6875]],"tile":58},{"id":"minecraft:red_bed","props":"facing=north,part=head","mprops":"facing=north,part=head","item":"red_bed","count":0,"top":[159,37,33],"side":[159,37,33],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5625,1]],"tile":62},{"id":"minecraft:red_bed","props":"facing=north,part=foot","mprops":"facing=north,part=foot","item":"red_bed","count":1,"top":[159,37,33],"side":[159,37,33],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5625,1]],"tile":62},{"id":"minecraft:chest","props":"facing=east,type=single","mprops":"facing=west,type=single","item":"chest","count":1,"top":[119,82,40],"side":[116,80,40],"alpha":1.0,"full":false,"boxes":[[0.0625,0,0.0625,0.9375,0.875,0.9375]],"tile":22},{"id":"minecraft:deepslate_tile_stairs","props":"facing=south,half=bottom,shape=straight","mprops":"facing=south,half=bottom,shape=straight","item":"deepslate_tile_stairs","count":1,"top":[55,55,55],"side":[55,55,55],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0.5,1,1,1]],"tile":60},{"id":"minecraft:deepslate_tile_stairs","props":"facing=north,half=bottom,shape=straight","mprops":"facing=north,half=bottom,shape=straight","item":"deepslate_tile_stairs","count":1,"top":[55,55,55],"side":[55,55,55],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0,1,1,0.5]],"tile":60},{"id":"minecraft:dark_oak_trapdoor","props":"facing=north,half=bottom,open=true,powered=false,waterlogged=false","mprops":"facing=north,half=bottom,open=true,powered=false,waterlogged=false","item":"dark_oak_trapdoor","count":1,"top":[60,39,20],"side":[60,39,20],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0.8125,1.0,1.0,1]],"tile":64},{"id":"minecraft:dark_oak_trapdoor","props":"facing=west,half=bottom,open=true,powered=false,waterlogged=false","mprops":"facing=east,half=bottom,open=true,powered=false,waterlogged=false","item":"dark_oak_trapdoor","count":1,"top":[60,39,20],"side":[60,39,20],"alpha":1.0,"full":false,"boxes":[[0.8125,0.0,0.0,1,1.0,1.0]],"tile":64},{"id":"minecraft:dark_oak_trapdoor","props":"facing=east,half=bottom,open=true,powered=false,waterlogged=false","mprops":"facing=west,half=bottom,open=true,powered=false,waterlogged=false","item":"dark_oak_trapdoor","count":1,"top":[60,39,20],"side":[60,39,20],"alpha":1.0,"full":false,"boxes":[[0,0.0,0.0,0.1875,1.0,1.0]],"tile":64},{"id":"minecraft:deepslate_brick_slab","props":"type=bottom","mprops":"type=bottom","item":"deepslate_brick_slab","count":1,"top":[70,70,70],"side":[70,70,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1]],"tile":12},{"id":"minecraft:dark_oak_trapdoor","props":"facing=south,half=bottom,open=true,powered=false,waterlogged=false","mprops":"facing=south,half=bottom,open=true,powered=false,waterlogged=false","item":"dark_oak_trapdoor","count":1,"top":[60,39,20],"side":[60,39,20],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0,1.0,1.0,0.1875]],"tile":64},{"id":"chopping_block","props":"","mprops":"","item":"chopping_block","count":0,"hand":"decor","top":[153,122,77],"side":[99,77,47],"alpha":1.0,"full":false,"boxes":[[0.1,0,0.1,0.9,0.62,0.9],[0.47,0.62,0.3,0.55,1.05,0.38,42],[0.44,0.55,0.38,0.58,0.8,0.62,66]],"tile":68},{"id":"log_pile","props":"","mprops":"","item":"log_pile","count":0,"hand":"decor","top":[94,73,45],"side":[94,73,45],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,1,1]],"tile":70}],"blocks":[1,0,1,0,2,0,1,0,3,0,1,0,4,0,1,0,5,0,1,0,6,0,1,0,7,0,1,0,8,0,1,0,9,0,1,0,10,0,1,0,1,0,2,0,2,0,2,0,3,0,2,0,4,0,2,0,5,0,2,0,6,0,2,0,7,0,2,0,8,0,2,0,9,0,2,0,10,0,2,0,1,0,3,0,2,0,3,0,3,0,3,0,4,0,3,0,5,0,3,0,6,0,3,0,7,0,3,0,8,0,3,0,9,0,3,0,10,0,3,1,11,0,3,1,1,0,4,0,2,0,4,0,3,0,4,0,4,0,4,0,5,0,4,0,6,0,4,0,7,0,4,0,8,0,4,0,9,0,4,0,10,0,4,1,11,0,4,1,1,0,5,0,2,0,5,0,3,0,5,0,4,0,5,0,5,0,5,0,6,0,5,0,7,0,5,0,8,0,5,0,9,0,5,0,10,0,5,0,1,0,6,0,2,0,6,0,3,0,6,0,4,0,6,0,5,0,6,0,6,0,6,0,7,0,6,0,8,0,6,0,9,0,6,0,10,0,6,0,8,0,8,2,8,0,9,2,1,0,10,3,2,0,10,3,3,0,10,3,4,0,10,3,1,0,11,3,2,0,11,3,3,0,11,3,4,0,11,3,0,1,0,4,1,1,0,4,2,1,0,5,3,1,0,4,4,1,0,5,5,1,0,4,6,1,0,5,7,1,0,6,8,1,0,7,9,1,0,6,10,1,0,4,11,1,0,4,0,1,1,4,1,1,1,8,10,1,1,9,11,1,1,4,0,1,2,4,1,1,2,10,7,1,2,10,8,1,2,11,11,1,2,4,0,1,3,5,1,1,3,10,4,1,3,12,7,1,3,10,8,1,3,11,10,1,3,13,11,1,3,14,0,1,4,5,1,1,4,10,3,1,4,10,4,1,4,15,5,1,4,10,7,1,4,10,8,1,4,11,10,1,4,1,11,1,4,1,0,1,5,4,1,1,5,10,4,1,5,1,7,1,5,10,8,1,5,11,10,1,5,16,11,1,5,17,0,1,6,4,1,1,6,18,9,1,6,19,10,1,6,16,11,1,6,4,0,1,7,4,1,1,7,5,2,1,7,4,3,1,7,4,4,1,7,4,5,1,7,4,6,1,7,17,7,1,7,6,8,1,7,20,9,1,7,6,10,1,7,4,11,1,7,4,0,1,9,21,1,1,9,22,3,1,9,23,4,1,9,24,5,1,9,25,11,1,9,9,0,1,10,26,1,1,10,27,2,1,10,28,3,1,10,27,4,1,10,28,5,1,10,26,11,1,10,16,0,1,11,29,1,1,11,27,2,1,11,28,3,1,11,27,4,1,11,28,5,1,11,29,7,1,11,8,11,1,11,16,0,2,0,1,1,2,0,1,2,2,0,30,3,2,0,1,4,2,0,30,5,2,0,14,6,2,0,30,7,2,0,6,8,2,0,31,9,2,0,6,10,2,0,1,11,2,0,32,0,2,1,1,11,2,1,1,0,2,2,14,11,2,2,1,0,2,3,33,7,2,3,34,11,2,3,14,0,2,4,33,4,2,4,35,7,2,4,36,10,2,4,1,11,2,4,14,0,2,5,1,4,2,5,15,11,2,5,1,0,2,6,1,1,2,6,18,11,2,6,1,0,2,7,1,1,2,7,30,2,2,7,1,3,2,7,1,4,2,7,1,5,2,7,1,6,2,7,32,7,2,7,6,8,2,7,37,9,2,7,6,10,2,7,1,11,2,7,14,0,3,0,1,1,3,0,14,2,3,0,30,3,3,0,1,4,3,0,30,5,3,0,1,6,3,0,30,7,3,0,6,8,3,0,6,9,3,0,6,10,3,0,1,11,3,0,1,0,3,1,1,11,3,1,1,0,3,2,14,11,3,2,1,0,3,3,33,10,3,3,1,11,3,3,14,0,3,4,33,4,3,4,38,10,3,4,1,11,3,4,1,0,3,5,1,4,3,5,39,11,3,5,1,0,3,6,1,1,3,6,18,11,3,6,1,0,3,7,14,1,3,7,30,2,3,7,1,3,3,7,14,4,3,7,1,5,3,7,32,6,3,7,1,7,3,7,6,8,3,7,6,9,3,7,6,10,3,7,1,11,3,7,14,0,4,0,1,1,4,0,32,2,4,0,1,3,4,0,14,4,4,0,1,5,4,0,1,6,4,0,1,7,4,0,32,8,4,0,1,9,4,0,32,10,4,0,14,11,4,0,32,0,4,1,1,11,4,1,1,0,4,2,1,4,4,2,40,11,4,2,1,0,4,3,1,9,4,3,40,10,4,3,1,11,4,3,14,0,4,4,32,4,4,4,12,10,4,4,1,11,4,4,1,0,4,5,14,11,4,5,1,0,4,6,1,1,4,6,18,11,4,6,1,0,4,7,1,1,4,7,14,2,4,7,1,3,4,7,1,4,4,7,14,5,4,7,14,6,4,7,1,7,4,7,1,8,4,7,1,9,4,7,14,10,4,7,1,11,4,7,1,0,5,0,1,1,5,0,32,2,5,0,1,3,5,0,1,4,5,0,1,5,5,0,32,6,5,0,1,7,5,0,1,8,5,0,14,9,5,0,1,10,5,0,1,11,5,0,32,0,5,1,1,1,5,1,1,2,5,1,1,3,5,1,1,4,5,1,1,5,5,1,1,6,5,1,1,7,5,1,1,8,5,1,1,9,5,1,1,10,5,1,1,11,5,1,1,0,5,2,1,1,5,2,1,2,5,2,1,3,5,2,1,4,5,2,1,5,5,2,1,6,5,2,1,7,5,2,1,8,5,2,1,9,5,2,1,10,5,2,1,11,5,2,1,0,5,3,14,1,5,3,1,2,5,3,1,3,5,3,1,4,5,3,1,5,5,3,1,6,5,3,1,7,5,3,1,8,5,3,1,9,5,3,1,10,5,3,1,11,5,3,14,0,5,4,1,1,5,4,1,2,5,4,1,3,5,4,1,4,5,4,1,5,5,4,1,6,5,4,1,7,5,4,1,8,5,4,1,9,5,4,1,10,5,4,1,11,5,4,1,0,5,5,1,1,5,5,1,2,5,5,1,3,5,5,1,4,5,5,1,5,5,5,1,6,5,5,1,7,5,5,1,8,5,5,1,9,5,5,1,10,5,5,1,11,5,5,1,0,5,6,32,1,5,6,18,2,5,6,1,3,5,6,1,4,5,6,1,5,5,6,1,6,5,6,1,7,5,6,1,8,5,6,1,9,5,6,1,10,5,6,1,11,5,6,1,0,5,7,1,1,5,7,32,2,5,7,1,3,5,7,14,4,5,7,1,5,5,7,1,6,5,7,1,7,5,7,14,8,5,7,1,9,5,7,14,10,5,7,1,11,5,7,1,0,6,0,1,1,6,0,1,2,6,0,1,3,6,0,32,4,6,0,1,5,6,0,1,6,6,0,1,7,6,0,14,8,6,0,1,9,6,0,14,10,6,0,32,11,6,0,1,0,6,1,1,1,6,1,41,2,6,1,41,3,6,1,41,4,6,1,41,5,6,1,41,6,6,1,41,7,6,1,41,8,6,1,41,9,6,1,41,10,6,1,41,11,6,1,14,0,6,2,32,1,6,2,41,2,6,2,41,3,6,2,41,4,6,2,41,5,6,2,41,6,6,2,41,7,6,2,41,8,6,2,41,9,6,2,41,10,6,2,41,11,6,2,1,0,6,3,1,1,6,3,41,2,6,3,41,3,6,3,41,4,6,3,41,5,6,3,41,6,6,3,41,7,6,3,41,8,6,3,41,9,6,3,41,10,6,3,1,11,6,3,1,0,6,4,1,1,6,4,41,2,6,4,41,3,6,4,41,4,6,4,41,5,6,4,41,6,6,4,41,7,6,4,41,8,6,4,41,9,6,4,41,10,6,4,1,11,6,4,1,0,6,5,14,1,6,5,41,2,6,5,41,3,6,5,41,4,6,5,41,5,6,5,41,6,6,5,41,7,6,5,41,8,6,5,41,9,6,5,41,10,6,5,41,11,6,5,14,0,6,6,1,1,6,6,18,2,6,6,41,3,6,6,41,4,6,6,41,5,6,6,41,6,6,6,41,7,6,6,41,8,6,6,41,9,6,6,41,10,6,6,41,11,6,6,32,0,6,7,1,1,6,7,1,2,6,7,1,3,6,7,1,4,6,7,1,5,6,7,1,6,6,7,1,7,6,7,1,8,6,7,1,9,6,7,32,10,6,7,14,11,6,7,1,0,7,0,14,1,7,0,42,2,7,0,42,3,7,0,42,4,7,0,42,5,7,0,42,6,7,0,42,7,7,0,42,8,7,0,42,9,7,0,42,10,7,0,42,11,7,0,1,0,7,1,1,1,7,1,43,4,7,1,1,5,7,1,19,6,7,1,19,7,7,1,19,8,7,1,19,11,7,1,1,0,7,2,1,1,7,2,44,4,7,2,1,6,7,2,19,11,7,2,1,0,7,3,32,1,7,3,45,4,7,3,1,10,7,3,1,11,7,3,32,0,7,4,1,1,7,4,46,4,7,4,1,10,7,4,1,11,7,4,1,0,7,5,1,1,7,5,1,2,7,5,20,3,7,5,1,4,7,5,1,10,7,5,16,11,7,5,32,0,7,6,1,6,7,6,16,7,7,6,16,8,7,6,16,9,7,6,16,10,7,6,16,11,7,6,1,0,7,7,1,1,7,7,42,2,7,7,42,3,7,7,42,4,7,7,42,5,7,7,42,6,7,7,42,7,7,7,42,8,7,7,42,9,7,7,42,10,7,7,42,11,7,7,1,0,8,0,1,1,8,0,47,2,8,0,47,3,8,0,47,4,8,0,47,5,8,0,47,6,8,0,47,7,8,0,47,8,8,0,47,9,8,0,47,10,8,0,47,11,8,0,1,0,8,1,14,4,8,1,1,11,8,1,1,0,8,2,1,4,8,2,1,11,8,2,1,0,8,3,1,4,8,3,1,10,8,3,1,11,8,3,1,0,8,4,14,4,8,4,1,10,8,4,1,11,8,4,1,0,8,5,1,1,8,5,1,2,8,5,37,3,8,5,1,4,8,5,1,11,8,5,1,0,8,6,1,11,8,6,1,0,8,7,1,1,8,7,48,2,8,7,48,3,8,7,48,4,8,7,48,5,8,7,48,6,8,7,48,7,8,7,48,8,8,7,48,9,8,7,48,10,8,7,48,11,8,7,1,0,9,1,1,1,9,1,42,2,9,1,42,3,9,1,42,4,9,1,42,5,9,1,42,6,9,1,42,7,9,1,42,8,9,1,42,9,9,1,42,10,9,1,42,11,9,1,1,0,9,2,14,4,9,2,1,11,9,2,1,0,9,3,1,4,9,3,1,10,9,3,1,11,9,3,1,0,9,4,32,4,9,4,1,10,9,4,1,11,9,4,1,0,9,5,1,1,9,5,1,2,9,5,1,3,9,5,1,4,9,5,1,11,9,5,1,0,9,6,32,1,9,6,42,2,9,6,42,3,9,6,42,4,9,6,42,5,9,6,42,6,9,6,42,7,9,6,42,8,9,6,42,9,9,6,42,10,9,6,42,11,9,6,1,0,10,1,1,1,10,1,47,2,10,1,47,3,10,1,47,4,10,1,47,5,10,1,47,6,10,1,47,7,10,1,47,8,10,1,47,9,10,1,47,10,10,1,47,11,10,1,1,0,10,2,1,4,10,2,1,11,10,2,1,0,10,3,1,4,10,3,1,10,10,3,1,11,10,3,1,0,10,4,1,4,10,4,1,10,10,4,1,11,10,4,1,0,10,5,32,1,10,5,1,2,10,5,1,3,10,5,1,4,10,5,1,11,10,5,1,0,10,6,14,1,10,6,48,2,10,6,48,3,10,6,48,4,10,6,48,5,10,6,48,6,10,6,48,7,10,6,48,8,10,6,48,9,10,6,48,10,10,6,48,11,10,6,1,0,11,2,1,1,11,2,42,2,11,2,42,3,11,2,42,4,11,2,42,5,11,2,42,6,11,2,42,7,11,2,42,8,11,2,42,9,11,2,42,10,11,2,42,11,11,2,32,0,11,3,1,4,11,3,1,10,11,3,1,11,11,3,1,0,11,4,14,4,11,4,1,10,11,4,1,11,11,4,1,0,11,5,1,1,11,5,42,2,11,5,42,3,11,5,42,4,11,5,42,5,11,5,42,6,11,5,42,7,11,5,42,8,11,5,42,9,11,5,42,10,11,5,42,11,11,5,14,0,12,2,1,1,12,2,47,2,12,2,47,3,12,2,47,4,12,2,47,5,12,2,47,6,12,2,47,7,12,2,47,8,12,2,47,9,12,2,47,10,12,2,47,11,12,2,1,0,12,3,1,4,12,3,1,10,12,3,1,11,12,3,1,0,12,4,1,4,12,4,1,10,12,4,1,11,12,4,1,0,12,5,32,1,12,5,48,2,12,5,48,3,12,5,48,4,12,5,48,5,12,5,48,6,12,5,48,7,12,5,48,8,12,5,48,9,12,5,48,10,12,5,48,11,12,5,1,0,13,3,14,1,13,3,42,2,13,3,42,3,13,3,42,4,13,3,42,5,13,3,42,6,13,3,42,7,13,3,42,8,13,3,42,9,13,3,42,10,13,3,1,11,13,3,1,0,13,4,14,1,13,4,42,2,13,4,42,3,13,4,42,4,13,4,42,5,13,4,42,6,13,4,42,7,13,4,42,8,13,4,42,9,13,4,42,10,13,4,1,11,13,4,1,0,14,3,1,1,14,3,47,2,14,3,47,3,14,3,47,4,14,3,47,5,14,3,47,6,14,3,47,7,14,3,47,8,14,3,47,9,14,3,47,10,14,3,1,11,14,3,32,0,14,4,1,1,14,4,48,2,14,4,48,3,14,4,48,4,14,4,48,5,14,4,48,6,14,4,48,7,14,4,48,8,14,4,48,9,14,4,48,10,14,4,1,11,14,4,1,10,15,3,1,11,15,3,14,10,15,4,1,11,15,4,1,10,16,3,6,11,16,3,6,10,16,4,6,11,16,4,6,11,17,2,49,10,17,3,50,11,17,3,13,12,17,3,51,10,17,4,52,11,17,4,53,8,1,9,54,10,1,10,55,8,1,11,55,9,1,11,55,10,1,11,55],"total":786,"hand_total":5,"ylo":92,"yhi":109,"atlas":{"png":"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","cols":32,"rows":3},"unmapped":["chopping_block (no vanilla block): 1","log_pile (no vanilla block): 4"]};
+let B = null, O, SZ, PAL, NB, YLO, YHI;
+const BG = [236/255, 233/255, 226/255];
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------ side panel text
+function panel() {
+$('title').textContent = B.title;
+$('note').textContent = B.note || '';
+$('place').innerHTML =
+  '<div class="big">Paste corner: X ' + O[0] + ' &nbsp;Y ' + O[1] + ' &nbsp;Z ' + O[2] + '</div>' +
+  '<div class="muted">the minimum corner (north-west, bottom) of the box</div>' +
+  '<div>World box X ' + O[0] + '..' + B.max[0] + ', Y ' + O[1] + '..' + B.max[1] + ', Z ' + O[2] + '..' + B.max[2] + '</div>' +
+  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + B.total + ' blocks' +
+  (B.hand_total ? ' + ' + B.hand_total + ' to place by hand' : '') + '</div>' +
+  '<div class="muted">Minecraft axes: +X east, +Z south, +Y up (as in game, not mirrored)</div>';
+$('unm').textContent = B.unmapped && B.unmapped.length ? 'Not in the .litematic / .nbt: ' + B.unmapped.join('; ') : '';
+}
+
+// ------------------------------------------------------------ occupancy
+const occ = new Map();
+const key = (x, y, z) => (x * 4096 + y) * 4096 + z + 1;     // relative coords, small
+function occupancy() {
+  occ.clear();
+  for (let i = 0; i < NB; i++) { const b = B.blocks; occ.set(key(b[4*i], b[4*i+1], b[4*i+2]), b[4*i+3]); }
+}
+const isFull = (x, y, z) => { const p = occ.get(key(x, y, z)); return p !== undefined && PAL[p].full; };
+
+// ------------------------------------------------------------ GL
+const cv = $('gl'), ov = $('ov'), ctx = ov.getContext('2d');
+const gl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+if (!gl) { $('err').textContent = 'WebGL is not available in this browser.'; throw new Error('no webgl'); }
+
+function shader(src, type) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(vs, gl.VERTEX_SHADER)); gl.attachShader(p, shader(fs, gl.FRAGMENT_SHADER));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const VS = `
+attribute vec3 aPos; attribute float aFace; attribute vec4 aCol; attribute float aId; attribute float aY; attribute float aCap; attribute float aTile;
+uniform mat4 uMVP; uniform float uMaxY; uniform float uOnly; uniform float uPick; uniform vec3 uBg; uniform float uSel;
+varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG;
+void main() {
+  vP = aPos; vF = aFace; vT = aTile; vG = 0.0;
+  if (aY > uMaxY + 0.5 || (aCap > 0.5 && abs(aY - uMaxY) > 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vCol = vec4(0.0); return; }
+  gl_Position = uMVP * vec4(aPos, 1.0);
+  if (uPick > 0.5) {
+    float id = aId + 1.0;
+    vCol = vec4(mod(id, 256.0) / 255.0, mod(floor(id / 256.0), 256.0) / 255.0, floor(id / 65536.0) / 255.0, 1.0);
+    return;
+  }
+  // face index: 0 +x, 1 -x, 2 +y, 3 -y, 4 +z, 5 -z ; three-tone shading
+  // 6 + u: an upright sprite plane (campfire fire), unshaded, u across it
+  float sh = aFace < 0.5 ? 0.92 : aFace < 1.5 ? 0.76 : aFace < 2.5 ? 1.0 : aFace < 3.5 ? 0.56 : aFace < 4.5 ? 0.82 : aFace < 5.5 ? 0.96 : 1.0;
+  vec3 c = aCol.rgb * sh;
+  float a = aCol.a;
+  if (abs(aId - uSel) < 0.5) c = mix(c, vec3(1.0, 0.85, 0.2), 0.45);
+  // ghost the layers below: the fragment stage fades the final (textured) colour
+  if (uOnly > 0.5 && aY < uMaxY - 0.5) vG = 1.0;
+  vCol = vec4(c, a);
+}`;
+// By default no drawn seams at block edges: coplanar blocks blend as in the game, faces read
+// by their shade, and real block borders come baked into the textures. The "Grid lines"
+// toggle (uGrid) draws thin dark lines on every face along the 1x1 block grid, for telling
+// blocks apart and counting them: about uLineW device pixels wide where the GPU has screen
+// derivatives (OES_standard_derivatives), fading out where blocks get too small to count,
+// else a fixed fraction of a block. Never on sprite planes or in the pick pass.
+const DERIV = !!gl.getExtension('OES_standard_derivatives');
+const FS = (DERIV ? '#extension GL_OES_standard_derivatives : enable\n' : '') + `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG; uniform float uPick;
+uniform vec3 uBg; uniform sampler2D uAtlas; uniform vec3 uAtlasN;   // tiles per row, rows, 1 when the atlas is loaded
+uniform float uGrid; uniform float uLineW;
+void main() {
+  vec4 c = vCol;
+  vec2 fp = vF < 1.5 ? vec2(vP.z, vP.y) : vF < 3.5 ? vec2(vP.x, vP.z) : vec2(vP.x, vP.y);   // world coords on the face
+  ` + (DERIV ? `vec2 w = fwidth(fp);   // blocks per device pixel (outside any branch, as derivatives need)
+  ` : ``) + `  if (uPick < 0.5 && uAtlasN.z > 0.5 && vT > -0.5) {
+    // real procedural texture: the tile maps onto the world-aligned 1x1 block face
+    vec2 f = clamp(fract(fp + 0.0001), 0.002, 0.998);
+    if (vF > 5.5) f = vec2(clamp(vF - 6.0, 0.002, 0.998), clamp(fract(vP.y - 0.0001), 0.002, 0.998));
+    f.y = 1.0 - f.y;
+    float col = mod(vT, uAtlasN.x), row = floor(vT / uAtlasN.x);
+    vec4 t = texture2D(uAtlas, vec2((col + f.x) / uAtlasN.x, (row + f.y) / uAtlasN.y));
+    if (t.a < 0.5) discard;
+    // the vertex stage sends the face shade (and highlight tints) in rgb; the texture supplies the hue
+    c = vec4(t.rgb * vCol.rgb, vCol.a);
+  }
+  if (uPick < 0.5 && uGrid > 0.5 && vF < 5.5) {
+    vec2 e = abs(fract(fp - 0.5) - 0.5);                  // distance to the nearest block edge, in blocks
+    ` + (DERIV ? `vec2 g = e / max(w, vec2(1e-6));                      // ... in device pixels
+    float l = 1.0 - smoothstep(uLineW * 0.5 - 0.5, uLineW * 0.5 + 0.5, min(g.x, g.y));
+    l *= 1.0 - smoothstep(0.12, 0.3, max(w.x, w.y));      // blocks under ~4 px: no lines` : `float l = 1.0 - smoothstep(0.018, 0.03, min(e.x, e.y));`) + `
+    c.rgb = mix(c.rgb, vec3(0.05, 0.05, 0.08), 0.62 * l);
+    c.a = mix(c.a, 1.0, 0.4 * l);
+  }
+  if (uPick < 0.5) {
+    if (vG > 0.5) c.rgb = mix(c.rgb, uBg, 0.78);      // ghosted layers fade their grid lines too
+  }
+  gl_FragColor = c;
+}`;
+const LFS = `precision mediump float; varying vec4 vCol; void main() { gl_FragColor = vCol; }`;
+const LVS = `attribute vec3 aPos; attribute vec4 aCol; uniform mat4 uMVP; varying vec4 vCol;
+void main() { gl_Position = uMVP * vec4(aPos, 1.0); vCol = aCol; }`;
+const prog = program(VS, FS), lprog = program(LVS, LFS);
+
+// ------------------------------------------------------------ mesh
+const FACES = [ // corner offsets (0/1 of lo/hi) per face, two triangles
+  [[1,0,0],[1,1,0],[1,1,1],[1,0,1]], [[0,0,1],[0,1,1],[0,1,0],[0,0,0]],
+  [[0,1,0],[0,1,1],[1,1,1],[1,1,0]], [[0,0,0],[1,0,0],[1,0,1],[0,0,1]],
+  [[1,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,0,0],[0,1,0],[1,1,0],[1,0,0]]];
+const STEP = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function buildMesh(translucent) {
+  const v = [], hv = [];   // x y z face r g b a id y cap tile (12 floats); hv: place-by-hand items, drawn last
+  for (let i = 0; i < NB; i++) {
+    const b = B.blocks, x = b[4*i], y = b[4*i+1], z = b[4*i+2], e = PAL[b[4*i+3]];
+    if ((e.alpha < 1) !== translucent) continue;
+    const out = e.hand ? hv : v;
+    for (const bx of e.boxes) {
+      for (let f = 0; f < 6; f++) {
+        let cap = 0;
+        if (e.full) {
+          const s = STEP[f];
+          if (isFull(x + s[0], y + s[1], z + s[2])) {
+            if (f === 2) cap = 1; else continue;     // keep top faces as caps for layer cuts
+          }
+        }
+        const col = f === 2 || f === 3 ? e.top : e.side;
+        const q = FACES[f].map(c => [x + bx[0] + c[0] * (bx[3] - bx[0]), y + bx[1] + c[1] * (bx[4] - bx[1]), z + bx[2] + c[2] * (bx[5] - bx[2])]);
+        const t0 = bx.length > 6 ? bx[6] : e.tile;   // a box may carry its own texture (armour stand: wood / plate)
+        const tile = ATLAS && t0 !== undefined ? t0 + (f === 2 || f === 3 ? 0 : 1) : -1;
+        const cc = tile >= 0 ? [1, 1, 1] : [col[0] / 255, col[1] / 255, col[2] / 255];
+        for (const k of [0, 1, 2, 0, 2, 3]) out.push(q[k][0], q[k][1], q[k][2], f, cc[0], cc[1], cc[2], e.alpha, i, y, cap, tile);
+      }
+    }
+    // upright sprite planes (a campfire's crossed fire): bottom corner lo to top corner hi,
+    // double-sided, alpha-tested; drawn only once the atlas has loaded
+    if (ATLAS) for (const p of e.planes || []) {
+      if (p.length < 7) continue;
+      const q = [[p[0], p[1], p[2], 0], [p[3], p[1], p[5], 1], [p[3], p[4], p[5], 1], [p[0], p[4], p[2], 0]];
+      for (const k of [0, 1, 2, 0, 2, 3]) out.push(x + q[k][0], y + q[k][1], z + q[k][2], 6 + q[k][3], 1, 1, 1, e.alpha, i, y, 0, p[6]);
+    }
+  }
+  const nb = v.length / 12;
+  for (const x of hv) v.push(x);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  // hand-placed items sit after the first nb vertices: hiding them only shortens the draw
+  return { buf, n: v.length / 12, nb };
+}
+let opaque = null, glass = null;
+function buildAll() {
+  for (const m of [opaque, glass]) if (m) gl.deleteBuffer(m.buf);
+  opaque = buildMesh(false); glass = buildMesh(true);
+}
+// texture atlas: B.atlas = { png: base64, cols, rows } (or { url, cols, rows }: an
+// image file, as the live editor sends); palette entry .tile = top tile, .tile + 1 = side tile.
+// The same atlas handed over again is not loaded again.
+let ATLAS = null, atlasSrc = null;
+function setAtlas(a) {
+  const src = !a ? null : a.png ? 'data:image/png;base64,' + a.png : a.url;
+  if (src === atlasSrc) { if (ATLAS) ATLAS = a; return; }
+  atlasSrc = src; ATLAS = null;
+  if (!src) return;
+  const img = new Image();
+  img.onload = () => {
+    if (src !== atlasSrc) return;
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    ATLAS = a; if (B) { buildAll(); draw(); }
+  };
+  img.src = src;
+}
+
+// ground grid (one block, chunk lines darker) and axes, relative coords
+function lineBuf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { buf: b, n: arr.length / 7 }; }
+const PADG = 6;
+let gx0, gx1, gz0, gz1, grid = null;
+function gridLines() {
+  gx0 = -PADG; gx1 = SZ[0] + PADG; gz0 = -PADG; gz1 = SZ[2] + PADG;
+  const a = [];
+  const add = (p, q, c) => a.push(...p, ...c, ...q, ...c);
+  for (let x = gx0; x <= gx1; x++) {
+    const wx = x + O[0], chunk = ((wx % 16) + 16) % 16 === 0;
+    add([x, 0, gz0], [x, 0, gz1], chunk ? [0.35, 0.33, 0.6, 0.9] : [0.55, 0.52, 0.45, 0.35]);
+  }
+  for (let z = gz0; z <= gz1; z++) {
+    const wz = z + O[2], chunk = ((wz % 16) + 16) % 16 === 0;
+    add([gx0, 0, z], [gx1, 0, z], chunk ? [0.35, 0.33, 0.6, 0.9] : [0.55, 0.52, 0.45, 0.35]);
+  }
+  const L = 4;
+  add([0, 0, 0], [L, 0, 0], [0.85, 0.15, 0.1, 1]);   // +X east
+  add([0, 0, 0], [0, L, 0], [0.1, 0.6, 0.15, 1]);    // +Y up
+  add([0, 0, 0], [0, 0, L], [0.1, 0.3, 0.85, 1]);    // +Z south
+  return lineBuf(a);
+}
+const selBuf = gl.createBuffer();
+
+// ------------------------------------------------------------ camera
+const C = {};     // set from the first build's size (load); later builds keep it
+function frame() { Object.assign(C, { tx: SZ[0] / 2, ty: SZ[1] * 0.4, tz: SZ[2] / 2, yaw: Math.PI * 0.8, pitch: 0.5, dist: Math.max(SZ[0], SZ[1], SZ[2]) * 2.0 }); }
+function mat4mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+function eyePos() { const cp = Math.cos(C.pitch); return [C.tx + C.dist * cp * Math.sin(C.yaw), C.ty + C.dist * Math.sin(C.pitch), C.tz + C.dist * cp * Math.cos(C.yaw)]; }
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function norm(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+let MVP = null, VIEWR = null;
+function matrices() {
+  const e = eyePos(), t = [C.tx, C.ty, C.tz];
+  const f = norm(sub(t, e));
+  let up = [0, 1, 0];
+  if (Math.abs(f[1]) > 0.999) up = [0, 0, -1];
+  const s = norm(cross(f, up)), u = cross(s, f);
+  VIEWR = { s, u, f };
+  const V = [s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, e), -dot(u, e), dot(f, e), 1];
+  const asp = cv.width / cv.height, fov = 0.75, n = Math.max(0.1, C.dist / 200), far = C.dist * 20 + 500;
+  const ft = 1 / Math.tan(fov / 2);
+  const P = [ft / asp, 0, 0, 0, 0, ft, 0, 0, 0, 0, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0];
+  MVP = mat4mul(P, V);
+}
+function project(p) {
+  const m = MVP, x = p[0], y = p[1], z = p[2];
+  const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+  if (cw <= 0) return null;
+  return [(cx / cw * 0.5 + 0.5) * ov.width, (1 - (cy / cw * 0.5 + 0.5)) * ov.height];
+}
+const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-Math.PI / 2, 0.35], top: [Math.PI, 1.5], iso: [Math.PI * 0.8, 0.5] };
+
+// ------------------------------------------------------------ layers
+const ys = $('ys');
+let maxY = 0, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true, lines = false;
+function setY(wy) { if (!B) return; wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
+ys.oninput = () => setY(+ys.value);
+$('ydn').onclick = () => setY(+ys.value - 1);
+$('yup').onclick = () => setY(+ys.value + 1);
+$('all').onclick = () => { $('only').checked = false; only = false; setY(YHI); };
+$('only').onchange = () => { only = $('only').checked; draw(); };
+// entities and non-vanilla decor: a cheap show / hide (no mesh rebuild); hidden ones are not picked either
+function setShowHand(on) {
+  showHand = on; $('showhand').checked = on; $('hand').classList.toggle('off', !on);
+  const isHand = i => i >= 0 && PAL[B.blocks[4*i+3]].hand;
+  if (!on && isHand(pinned)) { pinned = -1; showInfo(-1, false); }
+  if (!on && isHand(sel)) sel = pinned;
+  draw();
+}
+function handRow() {
+  $('handrow').hidden = true;
+  if (B.hand_total) $('handrow').hidden = false;
+}
+$('showhand').onchange = () => setShowHand($('showhand').checked);
+// grid lines on the blocks: off by default (the build reads as in the game); the choice
+// is kept in this browser where storage is allowed
+const LINES_KEY = 'blockrender.viewer.gridLines';
+function setLines(on) {
+  lines = !!on; showLines();
+  try { window.localStorage.setItem(LINES_KEY, lines ? '1' : '0'); } catch (_) {}
+  draw();
+}
+// the checkbox in the panel; in the compact layout also a "Grid" button in the always-visible bar
+function showLines() { $('lines').checked = lines; $('gbtn').className = lines ? 'on' : ''; $('gbtn').setAttribute('aria-pressed', lines ? 'true' : 'false'); }
+$('lines').onchange = () => setLines($('lines').checked);
+$('gbtn').onclick = () => setLines(!lines);
+try { lines = window.localStorage.getItem(LINES_KEY) === '1'; } catch (_) {}
+showLines();
+$('tl').onclick = () => { matMode = 'layer'; $('tl').className = 'on'; $('tw').className = ''; materials(); };
+$('tw').onclick = () => { matMode = 'all'; $('tw').className = 'on'; $('tl').className = ''; materials(); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIEWS[b.dataset.v]; C.yaw = v[0]; C.pitch = v[1]; draw(); });
+window.addEventListener('keydown', e => {
+  if (e.key === 'PageUp' || e.key === 'w' || e.key === 'W') setY(+ys.value + 1);
+  if (e.key === 'PageDown' || e.key === 's' || e.key === 'S') setY(+ys.value - 1);
+  if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey) setLines(!lines);
+});
+
+function pretty(n) { return n.replace(/_/g, ' '); }
+function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '&times;64' + (r ? ' + ' + r : '')) : ''; }
+function materials() {
+  if (!B) return;
+  const cnt = new Map(), col = new Map(), hand = new Map();
+  let ground = 0;
+  for (let i = 0; i < NB; i++) {
+    const b = B.blocks, e = PAL[b[4*i+3]];
+    if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
+    if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
+    if (e.site) { ground++; continue; }    // the site's ground: drawn, not counted (export.py, site=False)
+    if (!e.count) continue;
+    cnt.set(e.item, (cnt.get(e.item) || 0) + e.count);
+    if (!col.has(e.item)) col.set(e.item, e.side);
+  }
+  const rows = [...cnt.entries()].sort((a, b) => b[1] - a[1]);
+  let tot = 0; rows.forEach(r => tot += r[1]);
+  const head = matMode === 'layer' ? 'Layer Y ' + (maxY + O[1]) : 'Whole build';
+  $('mat').innerHTML = '<div class="muted">' + head + ': ' + tot + ' items</div><table>' +
+    rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>' +
+    (ground ? '<div class="muted" id="groundnote">Ground of the site (grass, gravel lanes, earth...) isn\'t counted: ' + ground + ' blocks</div>' : '');
+  // entities and library-only decor: not blocks, not in the .litematic / .nbt
+  if (!B.hand_total) { $('hand').innerHTML = ''; return; }
+  const hr = [...hand.values()].sort((a, b) => b.n - a.n);
+  let hn = 0; hr.forEach(h => hn += h.n);
+  $('hand').innerHTML = '<h2>Place by hand (entities / non-vanilla decor)</h2>' +
+    '<div class="muted">' + head + ': ' + (hn ? hn + ' to place by hand' : 'none') + ' &middot; not in the .litematic / .nbt</div>' +
+    (hn ? '<table>' + hr.map(h => '<tr><td><span class="sw" style="background:' + rgb(h.e.side) + '"></span>' + pretty(h.e.id) +
+      '</td><td class="n">' + h.n + '</td><td class="n muted">' + (h.e.hand === 'entity' ? 'entity' : 'decor') + '</td></tr>').join('') + '</table>' : '');
+}
+
+// touch-first devices have no hover: say "tap" and show block info over the canvas too
+const COARSE = window.matchMedia('(hover: none), (pointer: coarse)');
+const COMPACT = window.matchMedia('(max-width: 760px), (max-height: 520px) and (orientation: landscape)');
+function idleText() {
+  return COARSE.matches ? 'Tap a block to see what it is. Drag: orbit &middot; pinch: zoom &middot; two fingers: pan.'
+                        : 'Hover over a block (click to pin).';
+}
+function showInfo(i, pin) {
+  $('infoh').textContent = COARSE.matches ? 'Tapped block' : 'Block under the mouse';
+  if (i < 0) { $('info').innerHTML = '<span class="muted">' + idleText() + '</span>'; $('tip').innerHTML = '<span class="muted">' + idleText() + '</span>'; return; }
+  const b = B.blocks, e = PAL[b[4*i+3]];
+  const X = b[4*i] + O[0], Y = b[4*i+1] + O[1], Z = b[4*i+2] + O[2];
+  const name = '<div class="big"><span class="sw" style="background:' + rgb(e.side) + '"></span>' + pretty(e.id.replace('minecraft:', '')) + '</div>';
+  const hand = e.hand ? '<div><b>Place by hand</b>: ' + (e.hand === 'entity' ? 'an entity' : 'decor with no vanilla block') + ', not in the .litematic / .nbt</div>' : '';
+  const props = e.props ? '<div><code>' + e.props.replace(/,/g, ', ') + '</code></div>' : '';
+  const xyz = '<div style="font-size:14px;margin-top:3px">X <b>' + X + '</b> &nbsp; Y <b>' + Y + '</b> &nbsp; Z <b>' + Z + '</b></div>';
+  const unpin = COARSE.matches ? 'tap empty space to unpin' : 'click empty space to unpin';
+  $('info').innerHTML = name + hand + props + xyz + '<div class="muted">' + e.id + (pin ? ' &middot; pinned (' + unpin + ')' : '') + '</div>';
+  $('tip').innerHTML = name + hand + props + xyz;
+}
+
+// ------------------------------------------------------------ layout (wide sidebar / compact bottom sheet)
+const side = $('side'), view = $('view');
+function setOpen(on) {
+  document.body.classList.toggle('open', on);
+  $('tog').textContent = on ? 'Close' : 'Controls';
+  $('tog').setAttribute('aria-expanded', on ? 'true' : 'false');
+  layout();
+}
+$('tog').onclick = () => setOpen(!document.body.classList.contains('open'));
+// the panel folds away and the canvas takes its room: in the wide layout to a slim
+// strip (#fold, a chevron at its top right; folded, the whole strip opens it again),
+// in the compact layout the sheet, layer stepper and all, behind a small tab at the
+// bottom (#hide in its bar folds it). The choice is kept in this browser where
+// storage is allowed.
+const FOLD_KEY = 'blockrender.viewer.panelFolded';
+let folded = false;
+try { folded = window.localStorage.getItem(FOLD_KEY) === '1'; } catch (_) {}
+function setFolded(on) {
+  folded = !!on;
+  if (folded) document.body.classList.remove('open');
+  try { window.localStorage.setItem(FOLD_KEY, folded ? '1' : '0'); } catch (_) {}
+  layout();
+}
+$('fold').onclick = () => { setFolded(!folded); (!folded && COMPACT.matches ? $('hide') : $('fold')).focus(); };
+$('hide').onclick = () => { setFolded(true); $('fold').focus(); };
+function layout() {
+  const compact = COMPACT.matches;
+  document.body.classList.toggle('folded', folded);
+  const fb = $('fold');
+  fb.setAttribute('aria-expanded', folded ? 'false' : 'true');
+  fb.title = folded ? 'Open the panel: layers, camera, block info, materials' : 'Fold the panel away to a strip';
+  fb.setAttribute('aria-label', folded ? 'Open the panel' : 'Fold the panel');
+  fb.querySelector('.chev').innerHTML = !folded ? '&lsaquo;' : compact ? '&#9652;' : '&rsaquo;';
+  // the layer stepper lives in the always-visible bar in compact mode
+  const row = $('layerrow'), home = compact ? $('barlayer') : $('layerslot');
+  if (row.parentNode !== home) home.appendChild(row);
+  // keep the canvas clear of the sheet / panel so the whole view stays visible
+  view.style.left = view.style.bottom = '';
+  if (compact && !folded) {
+    const r = side.getBoundingClientRect();
+    if (r.top <= 1 && r.right < window.innerWidth - 1) view.style.left = Math.round(r.right) + 'px';   // side panel
+    else view.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top)) + 'px';             // bottom sheet
+  }
+  resize(); draw();
+}
+const onMode = () => { if (!COMPACT.matches) document.body.classList.remove('open'); setOpen(document.body.classList.contains('open')); };
+for (const m of [COMPACT, COARSE]) { if (m.addEventListener) m.addEventListener('change', () => { onMode(); showInfo(pinned, pinned >= 0); }); else if (m.addListener) m.addListener(onMode); }
+
+// ------------------------------------------------------------ drawing
+function bindMesh(m) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+  const st = 48, A = n => gl.getAttribLocation(prog, n);
+  const set = (n, size, off) => { const l = A(n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, st, off); };
+  set('aPos', 3, 0); set('aFace', 1, 12); set('aCol', 4, 16); set('aId', 1, 32); set('aY', 1, 36); set('aCap', 1, 40); set('aTile', 1, 44);
+}
+function uniforms(pick) {
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMVP'), false, new Float32Array(MVP));
+  gl.uniform1f(gl.getUniformLocation(prog, 'uMaxY'), maxY);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uOnly'), only ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uPick'), pick ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uSel'), sel);
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uBg'), BG);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 1);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uGrid'), lines && !pick ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uLineW'), 1.5 * (window.devicePixelRatio || 1));
+  gl.uniform3f(gl.getUniformLocation(prog, 'uAtlasN'), ATLAS ? ATLAS.cols : 1, ATLAS ? ATLAS.rows : 1, ATLAS ? 1 : 0);
+}
+function drawLines(m, mode) {
+  gl.useProgram(lprog);
+  gl.uniformMatrix4fv(gl.getUniformLocation(lprog, 'uMVP'), false, new Float32Array(MVP));
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+  const lp = gl.getAttribLocation(lprog, 'aPos'), lc = gl.getAttribLocation(lprog, 'aCol');
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 4, gl.FLOAT, false, 28, 12);
+  gl.drawArrays(mode || gl.LINES, 0, m.n);
+  gl.disableVertexAttribArray(lc);
+}
+let fitted = false;
+function resize() {
+  const r = $('view').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  // first fit only: on a tall narrow (portrait) view, back off so the build fits across
+  if (!fitted && C.dist && r.width > 0 && r.height > 0) { fitted = true; C.dist *= Math.pow(Math.max(1, r.height / r.width), 0.75); }
+  for (const c of [cv, ov]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+}
+function scene(pick) {
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(pick ? 0 : BG[0], pick ? 0 : BG[1], pick ? 0 : BG[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.BLEND);
+  const cnt = m => showHand ? m.n : m.nb;
+  gl.useProgram(prog); uniforms(pick); bindMesh(opaque); gl.drawArrays(gl.TRIANGLES, 0, cnt(opaque));
+  if (pick) { bindMesh(glass); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); return; }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  drawLines(grid);
+  gl.useProgram(prog); uniforms(false); bindMesh(glass);
+  gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); gl.depthMask(true);
+  if (sel >= 0) {
+    const b = B.blocks, x = b[4*sel], y = b[4*sel+1], z = b[4*sel+2], c = [0.1, 0.1, 0.1, 1], e = 0.02;
+    const P = [[x-e,y-e,z-e],[x+1+e,y-e,z-e],[x+1+e,y+1+e,z-e],[x-e,y+1+e,z-e],[x-e,y-e,z+1+e],[x+1+e,y-e,z+1+e],[x+1+e,y+1+e,z+1+e],[x-e,y+1+e,z+1+e]];
+    const E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const a = []; E.forEach(([i, j]) => a.push(...P[i], ...c, ...P[j], ...c));
+    gl.bindBuffer(gl.ARRAY_BUFFER, selBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.DYNAMIC_DRAW);
+    gl.disable(gl.DEPTH_TEST); drawLines({ buf: selBuf, n: a.length / 7 }); gl.enable(gl.DEPTH_TEST);
+  }
+}
+function overlay() {
+  ctx.clearRect(0, 0, ov.width, ov.height);
+  const dpr = window.devicePixelRatio || 1;
+  const cx = SZ[0] / 2, cz = SZ[2] / 2, r = Math.max(SZ[0], SZ[2]) / 2 + PADG - 1.5;
+  const e = eyePos(), tgt = [C.tx, C.ty, C.tz];
+  const lab = (p, t, c, size, bold, fade) => {
+    const s = project(p); if (!s) return;
+    // compass letters on the far side of the build are drawn faint (they are behind it)
+    ctx.globalAlpha = fade && dot(sub(p, tgt), sub(e, tgt)) < -1 && C.pitch < 1.2 ? 0.25 : 1;
+    ctx.font = (bold ? '700 ' : '600 ') + Math.round(size * dpr) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4 * dpr; ctx.strokeStyle = 'rgba(248,246,241,0.9)'; ctx.strokeText(t, s[0], s[1]);
+    ctx.fillStyle = c; ctx.fillText(t, s[0], s[1]);
+    ctx.globalAlpha = 1;
+  };
+  lab([cx, 0, cz - r], 'N', '#b3261e', 26, true, true);
+  lab([cx + r, 0, cz], 'E', '#333', 22, true, true);
+  lab([cx, 0, cz + r], 'S', '#333', 22, true, true);
+  lab([cx - r, 0, cz], 'W', '#333', 22, true, true);
+  lab([4.6, 0, 0], '+X east', '#c0281a', 13, false, true);
+  lab([0, 4.6, 0], '+Y', '#1d7a2a', 13, false, true);
+  lab([0, 0, 4.6], '+Z south', '#1f4fc0', 13, false, true);
+  lab([0, 0, 0], O[0] + ' ' + O[1] + ' ' + O[2], '#222', 12, false, true);
+  // chunk labels along the north edge of the grid
+  for (let x = gx0; x <= gx1; x++) { const wx = x + O[0]; if (((wx % 16) + 16) % 16 === 8) lab([x, 0, gz0 - 0.8], 'chunk ' + Math.floor(wx / 16), '#55507a', 11, false, true); }
+  for (let z = gz0; z <= gz1; z++) { const wz = z + O[2]; if (((wz % 16) + 16) % 16 === 8) lab([gx0 - 1.5, 0, z], 'chunk z ' + Math.floor(wz / 16), '#55507a', 11, false, true); }
+}
+let pending = false;
+function draw() { if (pending || !B) return; pending = true; requestAnimationFrame(() => { pending = false; matrices(); scene(false); overlay(); }); }
+
+// ------------------------------------------------------------ picking
+const fb = gl.createFramebuffer(), tex = gl.createTexture(), rb = gl.createRenderbuffer();
+function pickAt(px, py) {
+  if (!B) return -1;
+  const w = cv.width, h = cv.height;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  matrices(); scene(true);
+  const px8 = new Uint8Array(4);
+  gl.readPixels(px, h - 1 - py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px8);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return px8[0] + px8[1] * 256 + px8[2] * 65536 - 1;
+}
+
+// ------------------------------------------------------------ input
+// Pointer events cover mouse, pen and touch. Mouse: drag orbit, right/shift-drag pan,
+// wheel zoom, hover shows a block, click pins. Touch: one finger orbits, two fingers
+// pinch-zoom and pan, a tap pins the block under the finger (tap empty space to unpin).
+const ptrs = new Map();   // pointerId -> [clientX, clientY]
+let gest = null;          // current gesture: { type, pan, moved, multi, sx, sy }
+function pickClient(x, y) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  return pickAt(Math.round((x - r.left) * dpr), Math.round((y - r.top) * dpr));
+}
+function orbit(dx, dy) { C.yaw -= dx * 0.008; C.pitch = Math.max(-1.45, Math.min(1.52, C.pitch + dy * 0.008)); }
+function pan(dx, dy) {
+  if (!VIEWR) matrices();
+  const k = C.dist * 0.0016 * (1000 / Math.max(300, cv.clientHeight || 1000)), s = VIEWR.s, u = VIEWR.u;
+  C.tx -= (s[0] * dx - u[0] * dy) * k; C.ty -= (s[1] * dx - u[1] * dy) * k; C.tz -= (s[2] * dx - u[2] * dy) * k;
+}
+function zoom(f) { C.dist = Math.max(2, Math.min(2000, C.dist * f)); }
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) gest = { type: e.pointerType, pan: e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey), moved: false, multi: false, sx: e.clientX, sy: e.clientY };
+  else if (gest) { gest.multi = true; gest.moved = true; }
+});
+let hoverT = 0;
+cv.addEventListener('pointermove', e => {
+  const old = ptrs.get(e.pointerId);
+  if (!old) {   // no button down: hover (mouse / pen only)
+    if (e.pointerType === 'touch' || pinned >= 0) return;
+    const now = performance.now(); if (now - hoverT < 40) return; hoverT = now;
+    const i = pickClient(e.clientX, e.clientY);
+    if (i !== sel) { sel = i; showInfo(i, false); }
+    draw(); return;
+  }
+  e.preventDefault();
+  if (ptrs.size === 1) {
+    const dx = e.clientX - old[0], dy = e.clientY - old[1];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const slop = gest.type === 'mouse' ? 2 : 8;   // a finger wobbles more than a mouse
+    if (!gest.moved && Math.abs(e.clientX - gest.sx) + Math.abs(e.clientY - gest.sy) > slop) gest.moved = true;
+    if (!gest.moved || gest.multi) return;        // after a pinch, a leftover finger does nothing
+    if (gest.pan) pan(dx, dy); else orbit(dx, dy);
+    draw(); return;
+  }
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const [c, d] = [...ptrs.values()];
+    const d1 = Math.hypot(c[0] - d[0], c[1] - d[1]), m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+    if (d0 > 0 && d1 > 0) zoom(d0 / d1);
+    pan(m1[0] - m0[0], m1[1] - m0[1]);
+    draw(); return;
+  }
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+});
+function pointerEnd(e, cancelled) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size || !gest) return;
+  const g = gest; gest = null;
+  if (cancelled || g.moved || g.multi) return;
+  const i = pickClient(e.clientX, e.clientY);   // click / tap: pin (or unpin on empty space)
+  pinned = i; sel = i; showInfo(i, i >= 0); draw();
+}
+cv.addEventListener('pointerup', e => pointerEnd(e, false));
+cv.addEventListener('pointercancel', e => pointerEnd(e, true));
+cv.addEventListener('lostpointercapture', e => { if (ptrs.has(e.pointerId)) pointerEnd(e, true); });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); draw(); }, { passive: false });
+// stop page scroll / double-tap zoom / iOS gesture zoom over the canvas
+for (const t of ['touchstart', 'touchmove']) cv.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+cv.addEventListener('gesturestart', e => e.preventDefault());
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+if (window.ResizeObserver) { new ResizeObserver(() => { resize(); draw(); }).observe(view); new ResizeObserver(() => { if (COMPACT.matches) layout(); }).observe(side); }
+
+// ------------------------------------------------------------ flip (mirror east-west)
+// Flip shows the build mirrored across its box's east-west middle (world X:
+// x -> size X - 1 - x, so the same box and paste corner), to build it flipped.
+// Only this view changes: the pictures and the .litematic / .nbt stay as they are.
+// Block positions and each palette entry's boxes are remapped (no negative scale,
+// so faces keep their winding and shading), and block states show `mprops`, the
+// state mirrored as Minecraft does (export.mirror_x_props). Block order is kept,
+// so a pinned block stays pinned. Compass, grid and camera views stay true north.
+let FLIP = false, RAW = null;
+function mirrorData(d) {
+  const W = d.size[0], blocks = d.blocks.slice();
+  for (let i = 0; i < blocks.length; i += 4) blocks[i] = W - 1 - blocks[i];
+  const mx = b => { const o = b.slice(); o[0] = 1 - b[3]; o[3] = 1 - b[0]; return o; };     // [x0 y0 z0 x1 y1 z1 (tile)]
+  const palette = d.palette.map(e => Object.assign({}, e, {
+    props: e.mprops !== undefined ? e.mprops : e.props,
+    boxes: e.boxes.map(mx),
+    planes: e.planes && e.planes.map(p => { const o = p.slice(); o[0] = 1 - p[0]; o[3] = 1 - p[3]; return o; }),
+  }));
+  return Object.assign({}, d, { blocks, palette, title: d.title + ' (flipped east\u2013west)', flipped: true });
+}
+function setFlip(on) {
+  FLIP = !!on;
+  $('flip').classList.toggle('on', FLIP); $('flip').setAttribute('aria-pressed', FLIP ? 'true' : 'false');
+  $('flipnote').hidden = !FLIP;
+  if (!RAW) return;
+  B = FLIP ? mirrorData(RAW) : RAW; PAL = B.palette;
+  panel(); occupancy(); buildAll();
+  showInfo(pinned, pinned >= 0); materials(); draw();      // the camera stays where it is
+}
+$('flip').onclick = () => setFlip(!FLIP);
+window.addEventListener('keydown', e => {
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) setFlip(!FLIP);
+});
+
+// ------------------------------------------------------------ loading a build
+// load(data): show a build. The first one frames the camera and shows the top
+// layer; a later one (the same building edited) keeps the camera, and the layer
+// slider stays at the top if it was there.
+let loaded = false;
+function load(data) {
+  const first = !loaded, wasTop = loaded && +ys.value >= YHI;
+  loaded = true;
+  RAW = data; B = FLIP ? mirrorData(data) : data; O = B.origin; SZ = B.size; PAL = B.palette; NB = B.blocks.length / 4;
+  // layer range: the files' box, grown for any place-by-hand item outside it
+  YLO = B.ylo !== undefined ? B.ylo : O[1]; YHI = B.yhi !== undefined ? B.yhi : B.max[1];
+  $('err').textContent = '';
+  panel(); occupancy(); handRow();
+  if (grid) gl.deleteBuffer(grid.buf);
+  grid = gridLines();
+  setAtlas(B.atlas); buildAll();
+  pinned = sel = -1; showInfo(-1, false);
+  ys.min = YLO; ys.max = YHI;
+  if (first) { frame(); fitted = false; resize(); }
+  setY(first || wasTop ? YHI : +ys.value);
+}
+
+// test hooks (used by automated checks): window.viewer.setY(93) etc.
+window.viewer = { load, setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, lines: setLines, camera: C, draw, pickAt, open: setOpen, fold: setFolded, state: () => ({ pinned, sel, showHand, lines, compact: COMPACT.matches, open: document.body.classList.contains('open'), folded: document.body.classList.contains('folded') }) };
+setOpen(false);
+if (D) load(D); else $('err').textContent = 'No build loaded yet.';
+window.viewer.flip = setFlip;
+</script>
+</body>
+</html>

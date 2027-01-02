@@ -1,0 +1,19 @@
+# Step 58b: the step 34 house with a flat crenellated roof in stone, a
+# keep and its lower wing: each parapet with its own merlons, the wing's
+# a storey under the box's.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks
+    corners: stone bricks
+    wing: {wall: left, wide: 5, deep: 3, storeys: 1}
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: flat, block: stone bricks, crenellated parapet: yes}

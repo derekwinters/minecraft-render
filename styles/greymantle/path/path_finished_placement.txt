@@ -1,0 +1,41 @@
+path_finished: placement
+
+Showcase layout, not a site; the stone arch bridge's short span (path_bridge.mason.yaml, bank ends on X 50 and 90) is included.
+
+World box: X -15..102, Y 52..78, Z -12..40  (size 118 x 27 x 53: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -15  Y 52  Z -12
+Blocks: 12798 (air not counted)
+  of them 9732 the site's ground (grass, gravel lanes, earth...): in the files and
+  drawn in the 3D viewer, not counted in its materials list
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -15, Y 52, Z -12 (rotation none, mirror none).
+
+Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:
+east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.
+Step 3 needs cheats on (world or Realm settings) and operator rights.
+  1. Import path_finished_bedrock.mcpack (open it with Minecraft; on Windows
+     double-click it). It is a behaviour pack holding the structure file(s).
+  2. Single-player world: Edit world > Behavior Packs > activate the pack.
+     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded
+     with the Realm); if the pack is not offered there, download the Realm
+     world, activate the pack on it and upload it again (Replace World).
+  3. Stand near the spot and run (the structure's corner lands on X Y Z):
+       /structure load blockrender:path_finished_tile_0_0_0 -15 52 -12      (size 64 x 27 x 53)
+       /structure load blockrender:path_finished_tile_1_0_0 49 52 -12      (size 54 x 27 x 53)
+     or place a structure block in Load mode, type the name above, and set
+     its relative position so the structure starts at that corner.
+  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):
+     open the .mcstructure in it to get a resource pack that shows the build
+     as see-through ghost blocks around an armour stand, layer by layer.
+     It needs no behaviour pack and no cheats.
+  Not in the file: chest contents, sign text and other block entity data
+  except bed and banner colours and potted plants.
+
+Files:
+  path_finished.litematic
+  path_finished_tile_0_0_0.mcstructure
+  path_finished_tile_1_0_0.mcstructure
+  path_finished_bedrock.mcpack
+  path_finished_viewer.html

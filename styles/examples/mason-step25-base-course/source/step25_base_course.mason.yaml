@@ -1,0 +1,20 @@
+# Step 25: the step 24 house with a base course: the bottom row of the
+# stone walls is cobblestone, as on greymantle's buildings.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    cellar: 3 tall
+    walls: {block: stone bricks, foot: cobblestone, upstairs: calcite}
+    jetty: 1 block at the front
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: deepslate tiles}
+    chimney: {where: back right, block: bricks}

@@ -1,0 +1,69 @@
+# The stonemason: a 12 x 12 one-storey stone workshop over a golem storage
+# vault under its whole plot. The workshop: weathered stone bricks on a
+# cobblestone foot, polished diorite quoins, a 2-wide door under a chiseled
+# head in a diorite surround, panes under deepslate lintels, a steep slate
+# gable on dark oak tie beams, a furnace bank feeding the vault and the
+# stonemason's fit-out (stonecutters, a crafting table, barrels). The
+# vault: chest columns 3 high round the walls and a spine of double chests,
+# a copper chest with its golem in each run fed by a hopper column, an iron
+# door from the stair vestibule. Sources: the stonemason's fit-out and its
+# front-east corner plot (stated by the user); every size from the ward's
+# workshop design (styles/greymantle.json). The plot's frame, y 0 the
+# walking level; places counted from the plot's front-left corner.
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 2, front: 2}
+    vault workshop:
+      wide: 12
+      deep: 12
+      walls: 4
+      storey: 6
+      door: {wide: 2, at: 7}
+      windows: {tall: 2, row: 1}
+      front windows: [4, 11]
+      back windows: [4, 7, 8, 11]
+      left windows: [4, 6]
+      right windows: [5, 10]
+      tie beams: [5, 10]
+      lanterns: [8, 12]              # hung under the tie beams, the z of each
+    furnace bank:
+      furnaces: {count: 4, at: 4, from: 8}
+      fuel: 3
+      hand-over: 3 13                # a line of hoppers in the floor slab to bay 1's copper chest
+      deposit barrel: 3 12
+    golem vault:
+      chests: 3
+      with spacers: yes
+      band: 2
+      cornice: 3
+      under the house: {from: 1 2, to: 14 15}
+      left run: {from: 3, to: 10}
+      front run: {from: 3, to: 12}
+      right run: {from: 3, to: 12}
+      back run: {from: 8, to: 12}
+      corner posts: [1 1, 2 1, 1 2, 13 1, 14 1, 14 2, 13 14, 14 14, 14 13]
+      end posts: [1 11, 7 14]
+      steps: [2 11 facing back, 7 13 facing front]
+      strip: {from: 2, to: 13}
+      spine: {across: 7, from: 5, to: 10, high: 2}
+      # the stair from the workshop: down the right wall, turning under the back wall
+      vestibule wall: {at: 13, from: 1, to: 6}
+      vestibule stair: {at: 14, from: 2, to: 6, turning: 7}
+      iron door: 1
+      lanterns: [4 4, 11 4, 4 10, 11 11]
+    copper chest:
+      - {at: 2 13, facing: front, golem at: 3 12}
+      - {at: 6 3, facing: back, golem at: 6 4}
+      - {at: 12 6, facing: left, golem at: 11 6}
+      - {at: 10 12, facing: front, golem at: 10 11}
+    # the stonemason's fit-out, counted from the inside of the workshop's front-left corner (x 3, z 3)
+    furniture:
+      - {thing: barrels, left: 8, front: 0, long: 2}
+      - {thing: stonecutter, left: 9, front: 5}
+      - {thing: crafting table, left: 9, front: 6}
+      - {thing: stonecutter, left: 9, front: 7}
+      - {thing: barrels, left: 9, front: 8, high: 2}
+      - stone brick slab, 5 from left, 5 from front, 2 long, upside down

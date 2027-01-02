@@ -1,0 +1,35 @@
+# The farmhouse cottage in its white pale oak finish: the same building
+# (cottage.mason.yaml, the spruce finish) with its materials swapped, the
+# stairs, slabs, fences and doors of each following it. Sources: the kit's
+# two finishes (stated by the user: both are kept).
+of = "cottage.mason.yaml"
+swap = { "stripped spruce log" = "stripped pale oak log", "spruce planks" = "pale oak planks", "oak planks" = "spruce planks", "birch planks" = "spruce planks", "oak fence" = "pale oak fence", "mud bricks" = "bricks", "red carpet" = "green carpet", "oak trapdoor" = "oxidized copper trapdoor", "oak slab" = "pale oak slab", "spruce stairs" = "dark oak stairs", "oak stairs" = "spruce stairs", "red bed" = "white bed", "blue bed" = "green bed" }
+title = "Farmhouse cottage, white pale oak"
+name = "farmhouse_cottage_white_pale_oak"
+
+# the boxes with swaps of their own, x y z in the plot's frame
+[[within]]                     # the vault's ceiling boards under the kitchen stay spruce
+box = { x = [5, 10], y = [-1, -1], z = [7, 10] }
+swap = {}
+
+[[within]]                     # the kitchen's counter and stools: pale oak, not the roof's dark oak
+box = { x = [5, 7], y = [1, 1], z = [8, 9] }
+swap = { "dark oak planks" = "pale oak planks" }
+
+[[within]]                     # the reading corner's table upstairs
+box = { x = [5, 5], y = [6, 6], z = [9, 9] }
+swap = { "dark oak planks" = "pale oak planks" }
+
+[files]                        # the pictures' file names on the module page
+iso = "cottage_kit_a_iso_front"
+rear = "cottage_kit_a_iso_rear"
+front = "cottage_kit_a_elevation_front"
+plan_cellar = "cottage_kit_a_plan_basement"
+plan_ground = "cottage_kit_a_plan_main"
+plan_storey2 = "cottage_kit_a_plan_upper"
+cutaway_cellar = "cottage_kit_a_cutaway_basement"
+cutaway_ground = "cottage_kit_a_cutaway_main"
+cutaway_storey2 = "cottage_kit_a_cutaway_upper"
+cutaway_vault = "cottage_kit_a_cutaway_vault"
+section_stairs = "cottage_kit_a_section_stairs"
+section_upstairs = "cottage_kit_a_section_upstairs"

@@ -1,0 +1,38 @@
+# The Frosthaven palisade, gate and watchtower: a 31-log stretch of the village ring.
+# Spruce logs on a cobble footing up to row 4, every other one a row taller with a
+# fence tip; a fighting walk of slabs on fence posts behind it on row 2; raking
+# buttresses on the field side every 6 logs; a 4 x 4 gate under a gabled hood with
+# a carved lintel and banners, its plank leaves swung open; a 5 x 5 watchtower on
+# knee-braced posts with its deck on row 7 and a hipped roof.
+# Places are counted from the gate's centre on the palisade line (x 0, z 0; the
+# field at negative z), y 0 the footing course (the grass row y -1). Every size:
+# ESTIMATE (design concept, no build yet). The `blocks:` lines are the earth strip,
+# the gate path and the walk ladders no word says, written from the stretch the
+# Python builder made (scenes/frosthaven/palisade/palisade.py, retired).
+theme: frosthaven
+site: 35x17 blocks
+
+buildings:
+  - name: house
+    at: {left: 17, front: 6}
+    palisade:   # ESTIMATE: a 31-log stretch of the village ring, the gate in its middle
+      run: {from: -15, to: 15}
+      gate gap: 4
+      buttresses: {every: 6, from: -13}
+    palisade gate: {wide: 4, tall: 4, at: 0}   # ESTIMATE: a cart wide
+    watchtower: {corner: 4 2, square: 5, deck: 7}   # ESTIMATE: 2 behind the palisade, right of the gate
+    blocks:
+      # the yard: trodden earth, paths, beds of earth and sand
+      - coarse dirt at -17 -1 -2 to -3 -1 -2
+      - coarse dirt at 2 -1 -2 to 17 -1 -2
+      - coarse dirt at -17 -1 -1 to -14 -1 -1
+      - coarse dirt at -12 -1 -1 to -8 -1 -1
+      - coarse dirt at -6 -1 -1 to -3 -1 -1
+      - coarse dirt at 2 -1 -1 to 4 -1 -1
+      - coarse dirt at 6 -1 -1 to 10 -1 -1
+      - coarse dirt at 12 -1 -1 to 17 -1 -1
+      - dirt path at -2 -1 -6 to 1 -1 -1
+      - dirt path at -2 -1 1 to 1 -1 10
+      # furniture and fittings
+      - ladder at -12 0 2 to -12 2 2, wall -z
+      - ladder at 12 0 2 to 12 2 2, wall -z

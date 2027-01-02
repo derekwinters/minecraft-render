@@ -1,0 +1,69 @@
+# A worked example: the greymantle farmhouse cottage in its white pale oak
+# finish (scenes/greymantle/farmhouse_ranch/cottage_white_pale_oak.variant.toml,
+# its main floor and everything over it), unmoved on its plot (Järngård
+# ward 1, plot (3, 2)), over a standard chunk vault whose core is the
+# cottage's own cellar stair: a straight stair of 7 treads at x 10 from its
+# landing on the front ring, an arch into the front hall and the iron door
+# beside the landing, so the vault holds 36 double chests (bays W 9, K 9,
+# E 9, F 3, C 3, D 3). Its one copper chest is column D1, the core face
+# beside the stair, inside the iron door: the cottage's main floor has one
+# free spot for a deposit barrel, beside the stair top by the kitchen, over
+# the core wall; a hopper under it, a step back at g-2 to the core wall
+# behind D1 and down it (9 hoppers, none seen); its golem sorts the
+# cottage's 10 crops into the 10 lower-row double chests nearest it; further
+# chests are overflow, sorted more slowly or filled by hand.
+# Drawn as an example only: the cottage's own whole-plot cellar is its own
+# design.
+# Frame: world-true as standard_vault.mason.yaml (x from the plot's east
+# edge); the vault's own places (its core, runs, pillars, copper chests and
+# lines) are the vault's as drawn (x west to east), turned with it.
+# Sources: the stair, the door and the house (read from the cottage's
+# design); the landing's second cell, the arch, the square-off cells, the
+# copper column and its barrel (an estimate from the main floor); one
+# copper chest a vault in a standard chest column, fed from behind (stated
+# by the user).
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    vault plot: bare
+    chunk vault:
+      corner: {x: 0, z: 0}
+      turned: mirror x
+      core: own
+      own stair: {from: 10 4, to: 10 10}  # the cottage's 7 treads, walk g-6 up to the house floor
+      stair top: 0                   # the ceiling opened up to the house's floor row
+      headroom: 3
+      landing: [10 2, 10 3]
+      door: {at: 9 3, facing: -x}
+      arches: [10 1]                 # into the front hall
+      approach: 9 10                 # the cottage's landing at the stair top
+      solid: [9 11, 11 11]           # the cottage's vestibule corners square off the core
+      runs:
+        - W +x from 2 4 to 2 11
+        - K -z from 4 13 to 11 13
+        - E -x from 13 4 to 13 11
+        - F +z from 4 2 to 7 2
+        - C -x from 8 4 to 8 6
+        - D -x from 8 8 to 8 9
+      pillars: [2 2, 3 2, 2 3, 12 2, 13 2, 13 3, 12 13, 13 13, 13 12, 2 13, 3 13, 2 12, 8 2]
+      building floor: {from: 5 7, to: 10 10}   # the house's room over the vault (the rest is yard)
+      # the copper column: D1, the core face beside the stair, fed from the barrel beside the stair
+      # top on the main floor (the cottage's floor row at y 0), down under it, a step back at g-2
+      # into the core wall behind D1, down that wall into the copper chest's back
+      copper column: D1 line 9 0 7 then 9 -2 7 then 9 -2 8 barrel at 9 1 7
+      # the golem bay: its 10 nearest double chests in the lower two rows (a vault starts 2 high; the
+      # third row is a later expansion), nearest first, one crop each; further chests are overflow
+      bay holding: [wheat, potato, carrot, beetroot, beetroot seeds, pumpkin, melon slice, wheat seeds, pumpkin seeds, sugar cane]
+    vault ground:
+      yard: {block: grass block, from: 2 2, to: 13 13}
+      lanes: gravel
+    stamp:
+      file: ../farmhouse_ranch/cottage_white_pale_oak.variant.toml
+      at: 0 0 0
+      mirrored: yes
+      rows from: -1                    # the house from its floor row up, not its own cellar
+    house things:
+      - label: "Floor: the cottage's own deposit barrel left out"
+        things: [spruce planks at 8 -1 10 to 8 0 10, air at 8 1 10 to 8 2 10]

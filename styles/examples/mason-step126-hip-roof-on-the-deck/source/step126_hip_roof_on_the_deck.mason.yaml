@@ -1,0 +1,17 @@
+# Step 126: a roof on the deck (roof: flat, ..., hip of deepslate tiles):
+# the step 112 house, a low hip roof of deepslate tiles standing on its
+# deck inside the parapet, flush, at the normal pitch, on the largest rectangle of
+# the deck that the towers' tops leave clear (12 x 6, behind them): rings
+# 12 x 6 and 10 x 4, a top 8 x 2, as the greymantle gatehouse's.
+site: 2x1 chunks
+buildings:
+  - name: house
+    box: {wide: 12, deep: 7, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: stone bricks
+    floor: spruce, 2 thick, stone bricks under the roof
+    door: {wall: front, wide: 2, arched: yes}
+    windows: 2 at the front, 2 at the back, 2 tall
+    roof: flat, stone bricks, parapet on polished diorite corbels, crenellated, hip of deepslate tiles
+    tower: the front corners, 3 wide, 3 storeys, standing out, 2 out at the front, flush at the sides, crenellated on polished diorite corbels

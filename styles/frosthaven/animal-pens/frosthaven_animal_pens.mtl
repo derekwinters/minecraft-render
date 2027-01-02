@@ -1,0 +1,128 @@
+newmtl minecraft_grass_block
+Kd 0.451 0.373 0.227
+d 1.00
+
+newmtl minecraft_coarse_dirt
+Kd 0.427 0.310 0.216
+d 1.00
+
+newmtl minecraft_dirt_path
+Kd 0.467 0.329 0.220
+d 1.00
+
+newmtl minecraft_cobblestone
+Kd 0.498 0.498 0.494
+d 1.00
+
+newmtl minecraft_gravel
+Kd 0.514 0.502 0.494
+d 1.00
+
+newmtl minecraft_mud
+Kd 0.259 0.216 0.192
+d 1.00
+
+newmtl minecraft_spruce_planks
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_spruce_fence
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_dark_oak_log
+Kd 0.220 0.157 0.094
+d 1.00
+
+newmtl minecraft_hay_block
+Kd 0.749 0.545 0.188
+d 1.00
+
+newmtl minecraft_water_cauldron
+Kd 0.212 0.212 0.235
+d 1.00
+
+newmtl minecraft_barrel
+Kd 0.380 0.278 0.180
+d 1.00
+
+newmtl minecraft_stripped_spruce_log
+Kd 0.541 0.392 0.227
+d 1.00
+
+newmtl minecraft_white_wool
+Kd 0.906 0.906 0.890
+d 1.00
+
+newmtl minecraft_composter
+Kd 0.514 0.380 0.208
+d 1.00
+
+newmtl minecraft_spruce_fence_gate
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_mossy_cobblestone
+Kd 0.427 0.451 0.396
+d 1.00
+
+newmtl minecraft_spruce_door
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_spruce_log
+Kd 0.271 0.184 0.106
+d 1.00
+
+newmtl minecraft_chest
+Kd 0.455 0.314 0.157
+d 1.00
+
+newmtl minecraft_loom
+Kd 0.545 0.396 0.239
+d 1.00
+
+newmtl minecraft_oak_log
+Kd 0.388 0.302 0.184
+d 1.00
+
+newmtl minecraft_lantern
+Kd 0.651 0.537 0.329
+d 1.00
+
+newmtl minecraft_white_carpet
+Kd 0.906 0.906 0.890
+d 1.00
+
+newmtl minecraft_dark_oak_trapdoor
+Kd 0.235 0.153 0.078
+d 1.00
+
+newmtl minecraft_spruce_leaves
+Kd 0.157 0.275 0.184
+d 1.00
+
+newmtl minecraft_dark_oak_stairs
+Kd 0.251 0.165 0.086
+d 1.00
+
+newmtl minecraft_spruce_stairs
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_packed_mud
+Kd 0.596 0.443 0.314
+d 1.00
+
+newmtl minecraft_mud_bricks
+Kd 0.498 0.388 0.290
+d 1.00
+
+newmtl minecraft_dark_oak_slab
+Kd 0.251 0.165 0.086
+d 1.00
+
+newmtl minecraft_dark_oak_planks
+Kd 0.251 0.165 0.086
+d 1.00
+

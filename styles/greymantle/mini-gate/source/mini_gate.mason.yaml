@@ -1,0 +1,78 @@
+# The mini gate, form A: ward 1's east seam tower opened into a gate
+# between ward 1 and ward 2. A stretch of ward 1's east curtain, 28 long,
+# with the seam tower on seam 2 (between the lava house and farmhouse
+# plots), the tower's ground storey opened through as a 2-wide, 4-high
+# passage on the lane's line: the gatehouse's arch on both faces, a raised
+# portcullis behind the field face, spruce fence gates on the old
+# field-face line, torches beside both arches and one inside. The ladder
+# now starts at the first floor (its floor hole closed); the walk, the
+# upper storey and the railed deck stay as built.
+#
+# Frame: the wall seen from ward 2, north on the right; x along the wall
+# (the seam between x 13 and 14), z 8 the curtain's old field face, ward 2
+# in front (z 0..7), ward 1 behind (z 12..19); y 0 the walking level
+# (world Y 93). The 3D files turn it into world coordinates (the sidecar's
+# placement). Sources: ward 1's curtain (wards/v10_ward.json and
+# curtain.mason.yaml: 4 thick, walk at g + 7, the railed seam tower 4 wide,
+# 2 out, floors at g + 7 and g + 12); the gate's sizes (USER: plots 16 x 16,
+# a 2-block border, so a 4-wide lane on each seam; the passage 2 wide
+# inside the 4-wide tower, 4 high as the gatehouse's opening, CODE).
+# mini_gate_as_built.mason.yaml is this stretch as built, before the work.
+theme: greymantle
+site: 28x20 blocks                   # the stretch: 14 either side of the seam, 8 out and 12 in
+yard: grass                          # ward 2's staked ground and ward 1's plot borders
+paths: gravel, back 12 from left from 0 to 5, back 12 from left from 12 to 19, 4 wide, 2 wide across 10 from front   # the lane on the seam both sides (4 wide, USER) and ward 1's lane along the wall
+blocks:
+  - dirt at 0 -2 -8 to 27 -2 -1      # one-off: ward 2's staked ground, a row of dirt under the grass
+  - cobblestone at 0 -2 0 to 27 -2 11   # one-off: ward 1's base row under the curtain and its border
+buildings:
+  - name: house
+    at: {left: 0, front: 8}          # the field face, x 0..27
+    wall run: {long: 28, thick: 4, tall: 7}   # the curtain: 4 thick, walk at g + 7 (counted)
+    walls: {foot: cobblestone, weathered: yes}
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}   # the tower's floors
+    field face:
+      foundation: cobblestone
+      plinth to the ends: 1          # the plinth row runs off the stretch's ends
+      band: polished diorite
+      buttresses: deepslate bricks   # under each lantern post
+      quoins: polished diorite
+      join: polished diorite
+      slits at: {tall: 3, at: [7, 18, 26]}   # the curtain's slits in its bays (as built)
+      slits deep: 2
+      slit heads: chiseled stone bricks
+    walk:
+      parapet: yes
+      corbelled: on polished diorite
+      tiers: 2
+      second tier on: odd            # as ward 1's ring, on the world's grid
+      railed: yes
+      rail on the parapet: deepslate brick wall
+      posts every: 5
+      lantern posts every: 10
+      posts: deepslate bricks
+      starting: 1 from the left      # world Z ending in 0 at x 1, 11, 21
+    tower:
+      - where: middle                # the seam tower, x 12..15, z 6..11
+        wide: 4
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        foot: cobblestone
+        floors at: [7, 12]
+        ladder: {corner: front left, wall: front, from: first floor}   # the ground storey's ladder taken out
+        walk doors framed: polished diorite
+        banner: {colour: red, row: 9, side: left}
+        capped: yes
+    passage:                         # through the tower's ground storey, x 13..14
+      wide: 2
+      tall: 4
+      portcullis: yes
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: polished diorite    # the tower's dark colourway
+      teeth: iron bars
+      torches: both
+      fence gates: {block: spruce, in: 2}   # on the old field-face line
+      torch inside: {in: 3, side: left}
+      ceiling up to the floor: yes   # the ceiling over it closed up to the first floor

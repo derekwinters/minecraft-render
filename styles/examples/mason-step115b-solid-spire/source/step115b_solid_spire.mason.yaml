@@ -1,0 +1,15 @@
+# Refinement after step 115: a solid spire ('roof: flat, oak, parapet,
+# crenellated, spire of deepslate tiles, drum 4 tall, solid'): the step 61
+# house, its spire filled with deepslate tiles under its rings down to the
+# drum's top, as the greymantle ward keep's spire is.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 15, deep: 15, tall: 4}
+    storeys: {count: 2, set back: 2 every storey}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: flat, oak, parapet, crenellated, spire of deepslate tiles, drum 4 tall, solid

@@ -1,0 +1,57 @@
+# The Palespire brewery: a small brewhouse hall with its eaves to the street
+# and a short round tower on its front-left corner: two storeys of stone
+# with slit windows, a stepped corbel ring under its eave and a round
+# deepslate brick cone spire ending in a stone brick flue, a campfire closed
+# in the spire's top row sending its smoke up the flue's open shaft (the
+# smoking spire). A pointed open doorway in the middle of the hall front,
+# casks and a cauldron outside, the brewing stand between two cauldrons
+# inside. A villager workplace (USER: "Maybe villagers"): the brewing stand
+# is a cleric's job site with free floor in front of it; the rest of the
+# interior stays plain (no stairs or ladders yet) and can change.
+# Places are counted from the hall's front-left corner, y 0 the floor
+# course (the walking surface inside y 1, the grass y -1).
+# Sources: USER = stated by the user, ESTIMATE = proposed here.
+theme: palespire
+site: 1x1 chunks                      # ESTIMATE: one chunk holds the hall, the tower's spire and the casks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}           # the hall's front-left corner on the site, the tower round it
+    workshop hall:
+      wide: 11                        # ESTIMATE (USER: compact halls, roughly 7 x 9 to 11 x 13)
+      deep: 9                         # ESTIMATE
+      walls: 5                        # USER (tower hall): 4 rows of air and the ceiling on row 5
+      pilasters: {wide: 2, at: front right and back left and back right}   # ESTIMATE: the tower takes the front-left corner
+      corbels: {every: 2, along: front and back}   # ESTIMATE: under the eaves
+      ridge: along the front          # ESTIMATE: the eaves to the street, the tower at the gable end
+      roof: 45-degree                 # ESTIMATE: the tower hall's accepted pitch; ridge y 10
+      eaves: 1                        # ESTIMATE
+      weathered: {row: 1, seed: 11}   # ESTIMATE: moss and cracks at the foot and the first stone row only
+    hall opening:
+      # the pointed doorway, 3 wide and open (USER: interiors and their use still open), in the middle of the
+      # front the tower leaves (x 4-10): full width y 1-3, the head y 4 (ESTIMATE)
+      - {wall: front, at: 6 to 8, rows: 1 to 3, frame: ring, step: yes}
+      - {wall: right, at: [2, 6], rows: 2 to 4}      # ESTIMATE: 3-tall open slits (only the glassmaker has glass)
+      - {wall: back, at: [2, 5, 8], rows: 2 to 4}    # ESTIMATE: three at the back, from its left seen from behind
+      - {wall: back, at: [7], rows: 1 to 2, door: yes}   # ESTIMATE: a goods door toward the right end (seen from the front)
+    round tower:
+      across: 7                       # ESTIMATE: rows 3-5-7-7-7-5-3
+      centred at: 0 0                 # ESTIMATE: on the hall's corner block, standing 3 out of the front and side
+      walls: 11                       # ESTIMATE: two storeys (USER: "Try 2 storey tower not 3"), a row over the ridge
+      upper floor: 5                  # ESTIMATE: level with the hall's ceiling, 5 rows of air over it (y 6-10)
+      opening: {at: 2 2, low: 3, high: 2}   # ESTIMATE: into the hall through the wall block on the diagonal
+      slits: {sides: front and left, rows: 2 to 4 and 8 to 10}   # ESTIMATE: an open slit on each storey
+      spire radii: 4.5 3.8 3.2 2.6 2.0 1.5 1.0   # ESTIMATE: the castle's round cone rule, y 12-18, overhanging by 1
+      flue: 2                         # ESTIMATE: y 19-20, open at the top so the smoke rises in game
+      smoke: 4                        # ESTIMATE (the pictures only): puffs over the flue
+    hall blocks:
+      - barrel at 9 0 -1, axis z                  # ESTIMATE: casks outside, right of the doorway
+      - barrel at 10 0 -2, axis z
+      - barrel at 9 0 -2, axis z
+      - barrel at 9 1 -2                          # one more on top of the stack
+      - water cauldron at 5 0 -1                  # ESTIMATE: a water cauldron outside, left of the doorway
+      - brewing stand at 7 1 3                    # ESTIMATE: the job block, inside, in line with the doorway
+      - water cauldron at 6 1 4                   # ESTIMATE: a cauldron either side of it
+      - water cauldron at 8 1 4
+      - barrel at 2 1 7 to 3 1 7, axis x          # ESTIMATE: casks along the back wall inside, lying along x
+      - barrel at 8 1 7 to 9 1 7, axis x

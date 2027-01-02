@@ -1,0 +1,20 @@
+# Step 42: the step 41 house with oak stairs that turn: up the left
+# wall, a landing in the back left corner, then along the back wall.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4, tall upstairs: 2}
+    storeys: 2
+    stairs: {block: oak, turning: yes}
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: {block: stone bricks, upstairs: spruce}
+    corners: oak logs
+    door: {wall: front, block: oak, move: 1 right}
+    windows: {front: 1, back: 3, each side: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    dormers: 2 at the front
+    chimney: {where: back right, block: bricks}

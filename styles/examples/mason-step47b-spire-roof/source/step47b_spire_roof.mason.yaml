@@ -1,0 +1,17 @@
+# Step 47b: the step 47 house made a 9 x 9 square, with no tower: the
+# whole roof a spire of deepslate tiles.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 9, tall: 5}
+    foundation:
+      type: raised
+      height: 1
+      block: cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak, wide: 2, arched: yes}
+    windows: {per wall: 2, open: yes, wide: 2, tall: 3, arched: yes}
+    trim: polished andesite
+    roof: {style: spire, block: deepslate tiles}

@@ -1,0 +1,68 @@
+# The standard chunk vault's 10 chest columns drawn as the menu of
+# copper columns (a building turns ONE into its copper column, picked from
+# where its main level puts the deposit barrel: stated by the user): each
+# column by its bay letter and number (the `copper column` name), the wall
+# behind it dashed, where its hopper column would come down. No copper chest
+# is fitted here: the plan shows the choices, not a vault with every one.
+of = "standard_vault.mason.yaml"
+title = "Copper columns (corner core)"
+views = []
+sheets = {}
+
+[files]
+copper_columns = "standard_vault_copper_columns"
+
+[house]
+"chunk vault" = "corner at 0 0, turned mirror x, core corner, no slots"
+
+[cuts.copper_columns]
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs"]}]
+without = ["hopper", "lantern"]
+labels = false
+scale = 56
+title = "the menu: a building turns one chest column into its copper column"
+marks = [
+  {text = "A1", at = [2.5, -4, 5.0], colour = [40, 110, 200], ringed = false},
+  {text = "A2", at = [2.5, -4, 8.0], colour = [40, 110, 200], ringed = false},
+  {text = "A3", at = [2.5, -4, 11.0], colour = [40, 110, 200], ringed = false},
+  {text = "B1", at = [5.0, -4, 13.5], colour = [40, 110, 200], ringed = false},
+  {text = "B2", at = [8.0, -4, 13.5], colour = [40, 110, 200], ringed = false},
+  {text = "B3", at = [11.0, -4, 13.5], colour = [40, 110, 200], ringed = false},
+  {text = "C1", at = [8.0, -4, 2.5], colour = [40, 110, 200], ringed = false},
+  {text = "C2", at = [5.0, -4, 2.5], colour = [40, 110, 200], ringed = false},
+  {text = "D1", at = [10.5, -4, 5.0], colour = [140, 50, 170], ringed = false},
+  {text = "D2", at = [10.5, -4, 8.0], colour = [140, 50, 170], ringed = false},
+]
+guides = [
+  {box = {x = [1, 1], z = [4, 5]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [1, 1], z = [7, 8]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [1, 1], z = [10, 11]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [4, 5], z = [14, 14]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [7, 8], z = [14, 14]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [10, 11], z = [14, 14]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [7, 8], z = [1, 1]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [4, 5], z = [1, 1]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [11, 11], z = [4, 5]}, y = -4.6, colour = [200, 110, 30]},
+  {box = {x = [11, 11], z = [7, 8]}, y = -4.6, colour = [200, 110, 30]},
+]
+note = "Blue: the ring-wall columns A, B, C; purple: the core-face columns D. Orange dash: the wall behind each column, where its hopper column comes down (the ring, or the core wall behind D). The copper chest takes the column's foot (1 double chest); its golem tries the 10 nearest chests of the lower two rows first (the main goods) and further chests more slowly; the third row is a later expansion."
+
+[[labels]]
+text = "Ring-wall column: its hoppers come down the ring behind it"
+at = [1.5, -4, 8.0]
+side = "right"
+views = []
+
+[[labels]]
+text = "Core-face column: its hoppers come down the core wall behind it"
+at = [11.5, -4, 8.0]
+side = "left"
+views = []
+
+[[labels]]
+text = "Iron door: the copper chest is always on this side, with the golems"
+at = [11.5, -5.5, 3.5]
+side = "left"
+views = []

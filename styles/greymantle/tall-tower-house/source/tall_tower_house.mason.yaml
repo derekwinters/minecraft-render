@@ -1,0 +1,219 @@
+# The tall tower house: four storeys of weathered stone on a cobblestone
+# foot under a steep crow-stepped slate roof, three turrets corbelled out
+# of its corners, the chimney stack over the right wall, on one 16 x 16
+# plot of the greymantle ward (plot (2, 2)). Inside, a switchback stair
+# runs up the back from the ground floor to the garret (straight flights,
+# turning only on flat landings), and the rooms are furnished: the store on
+# the ground floor, the hall a floor up, the main bedroom over it, then
+# personal storage, and bunks in the garret (storeys 1 to 5, the ground
+# storey 1). Sources: the four storeys, the switchback with no turning
+# treads and the room plan (stated by the user, Dec 2026); the shell's
+# sizes the style's tower house (8 x 10, storeys of 6 rows on floors 2
+# thick); the stair's cells and each piece of furniture an estimate
+# unless marked. The plot's own frame, its walking level at y 0.
+theme: greymantle
+site: 1x1 chunks                     # one 16 x 16 plot
+
+buildings:
+  - name: house
+    at: {left: 4, front: 3}          # the tower x 4..11, z 3..12
+    # walking levels 0, 6, 12, 18, the garret 24; the ground floor's own floor (user): stone under
+    # smooth stone; the crown the top 2 rows, the garret's floor
+    tower house:
+      wide: 8
+      deep: 10
+      storeys: {count: 4, rows: 6}
+      floors: 2
+      floor: stone bricks
+      ground floor: {under: stone, top: smooth stone}
+      quoins: {block: polished diorite, rows: 3}
+      crown: {corbels: deepslate brick stairs, block: polished diorite, rows: 2}
+      windows: {tall: 2, row: 1}
+      slits on the ground storey: yes
+      door at the front: yes
+      lintel: chiseled stone bricks
+      torches either side of the door: yes
+      banners: {colour: red, under the top: 3}
+      crow-stepped roof: front to back
+      garret windows in the gables: yes
+    corner turrets:
+      where: front left and front right and back left
+      wide: 3
+      tall: 6
+      under the top: 3
+      finials: oak fence
+    # the stack over the right wall's middle (z 7..8), a lit campfire in its flue
+    chimney stack:
+      wall: right
+      wide: 2
+      caps: stone brick slab
+      campfire: {trapdoors: pale oak}
+    # no turning treads (user): 3 treads up, a 2-cell landing, 3 treads back, the top one in the
+    # next floor
+    switchback stair:
+      lanes: {long: 5, at: 6 and 7, left: 1}
+      floor landing at the left end: yes
+      treads: polished andesite stairs
+      landings: polished andesite
+      rails: stone brick wall
+      rails upstairs: spruce fence
+    # The rooms, counted from the inside of the tower's front-left corner (x 5, z 4).
+    furniture:
+      # Ground floor: the store
+      - thing: barrel                # the cask rack, on their side
+        left: 5
+        front: 0
+        deep: 2
+        high: 2
+        lying: left to right
+      - {thing: barrel, left: 0, front: 0, deep: 2}   # upright barrels
+      - {thing: chest, left: 0, front: 3, deep: 2, facing: right}   # a double chest
+      - {thing: hay block, left: 5, front: 3, deep: 2}
+      - {thing: hay block, left: 5, front: 3, floor: 1}
+      - {thing: lantern, left: 2, front: 3}
+      # Storey 2: the hall
+      - thing: spruce slab           # the long table
+        left: 2
+        front: 1
+        deep: 3
+        upside down: yes
+        storey: 2
+      - thing: spruce stairs         # benches either side
+        left: 1
+        front: 1
+        deep: 3
+        facing: left
+        storey: 2
+      - thing: spruce stairs
+        left: 3
+        front: 1
+        deep: 3
+        facing: right
+        storey: 2
+        # the lord's seat at the head
+      - {thing: dark oak stairs, left: 2, front: 0, facing: front, storey: 2}
+      - {thing: candle, left: 2, front: 1, floor: 1, lit: yes, storey: 2}
+      - {thing: candle, left: 2, front: 3, floor: 1, lit: yes, storey: 2}
+      - {thing: red carpet, left: 4, front: 0, deep: 5, storey: 2}   # the red runner
+      - {thing: barrel, left: 5, front: 0, storey: 2}   # the sideboard: barrel, candle and chest
+      - {thing: candle, left: 5, front: 0, floor: 1, lit: yes, storey: 2}
+      - {thing: chest, left: 5, front: 1, facing: left, storey: 2}
+        # the fireplace against the right wall
+      - {thing: campfire, left: 5, front: 3, deep: 2, lit: yes, storey: 2}
+      - thing: stone brick stairs    # its hood
+        left: 5
+        front: 3
+        deep: 2
+        floor: 2
+        facing: right
+        upside down: yes
+        storey: 2
+      - {thing: lantern, left: 2, front: 2, storey: 2}
+      - {thing: lantern, left: 4, front: 2, storey: 2}
+      # Storey 3: the main bedroom (ROOMS.md, user)
+      - {thing: red bed, left: 0, front: 3, facing: left, storey: 3}
+      - {thing: barrel, left: 0, front: 2, storey: 3}   # night stands
+      - {thing: barrel, left: 0, front: 4, storey: 3}
+      - {thing: candle, left: 0, front: 2, floor: 1, lit: yes, storey: 3}
+      - {thing: candle, left: 0, front: 4, floor: 1, lit: yes, storey: 3}
+      - thing: red banner            # over the bed
+        left: 0
+        front: 3
+        floor: 3
+        facing: right
+        storey: 3
+      - {thing: chest, left: 0, front: 5, facing: right, storey: 3}   # clothes chest
+      - {thing: red carpet, left: 2, front: 2, long: 2, deep: 3, storey: 3}   # the rug
+      - thing: dark oak slab         # the writing desk
+        left: 2
+        front: 0
+        long: 2
+        upside down: yes
+        storey: 3
+      - {thing: candle, left: 2, front: 0, floor: 1, lit: yes, storey: 3}
+      - {thing: dark oak stairs, left: 3, front: 1, facing: back, storey: 3}   # the chair
+      - {thing: lectern, left: 4, front: 0, storey: 3}
+      - {thing: barrel, left: 5, front: 1, storey: 3}   # blanket barrel
+      - {thing: campfire, left: 5, front: 0, lit: yes, storey: 3}   # the fireplace
+      - thing: stone brick stairs
+        left: 5
+        front: 0
+        floor: 2
+        facing: right
+        upside down: yes
+        storey: 3
+        # the wardrobe, on the right wall (user)
+      - {thing: spruce planks, left: 5, front: 3, deep: 2, high: 2, storey: 3}
+      - thing: spruce trapdoor
+        left: 4
+        front: 3
+        deep: 2
+        high: 2
+        facing: right
+        open: yes
+        storey: 3
+      - {thing: lantern, left: 2, front: 3, storey: 3}
+      # Storey 4: personal storage (ROOMS.md, user)
+      - thing: chest
+        left: 0
+        front: 3
+        deep: 2
+        high: 2
+        facing: right
+        storey: 4
+      - thing: item frame
+        left: 0
+        front: 3
+        deep: 2
+        floor: 2
+        facing: right
+        holding: [food, sword]
+        storey: 4
+      - thing: chest                 # moved to the front wall (user)
+        left: 2
+        front: 0
+        long: 2
+        high: 2
+        facing: back
+        storey: 4
+      - thing: item frame
+        left: 2
+        front: 0
+        long: 2
+        floor: 2
+        facing: back
+        holding: [arrow, paper]
+        storey: 4
+      - {thing: barrel, left: 0, front: 2, storey: 4}   # under the windows
+      - {thing: barrel, left: 0, front: 5, storey: 4}
+      - {thing: crafting table, left: 1, front: 0, storey: 4}
+      - {thing: purple shulker box, left: 5, front: 1, deep: 2, storey: 4}
+      - thing: barrel                # the barrel row on the right wall
+        left: 5
+        front: 3
+        deep: 2
+        high: 2
+        facing: left
+        storey: 4
+      - thing: item frame
+        left: 5
+        front: 3
+        deep: 2
+        floor: 2
+        facing: left
+        holding: [iron ingot, leather]
+        storey: 4
+      - {thing: ender chest, left: 2, front: 4, facing: front, storey: 4}
+        # the corner nooks under the turrets' corbels
+      - {thing: barrel, left: 0, front: 0, storey: 4}
+      - {thing: barrel, left: 5, front: 0, storey: 4}
+      - {thing: lantern, left: 2, front: 2, storey: 4}
+      # Storey 5: the garret, bunks
+      - {thing: blue bed, left: 0, front: 1, facing: left, storey: 5}
+      - {thing: blue bed, left: 0, front: 2, facing: left, storey: 5}
+      - {thing: blue bed, left: 0, front: 3, facing: left, storey: 5}
+      - {thing: hay block, left: 5, front: 1, deep: 2, storey: 5}
+      - {thing: hay block, left: 5, front: 1, floor: 1, storey: 5}
+      - {thing: chest, left: 1, front: 0, facing: back, storey: 5}
+      - {thing: chest, left: 3, front: 0, facing: back, storey: 5}
+      - {thing: lantern, left: 2, front: 3, storey: 5}   # under the ridge
