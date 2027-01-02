@@ -8,8 +8,8 @@ here: the walls, gate and buildings on **16 x 16 plot modules**, and the
 standalone buildings and structures in the same stone.
 
 Järngård, the walled-ward city built in this style, has its own folder,
-`scenes/jarngard/` ([README](../jarngard/README.md)): the layout of ward 1, the
-proposed logging ward 2 and the wards 1 to 4 site plan. The modules below stay
+`scenes/jarngard/` ([README](../jarngard/README.md)): the layout of ward 1, ward 2
+(Färgargården, the dye ward), the logging ward proposal and the map of wards 1 to 4 as built. The modules below stay
 here, with the ward file they are placed by (`wards/v10_ward.json`).
 
 ## Ward 1 modules

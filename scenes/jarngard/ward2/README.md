@@ -1,6 +1,7 @@
-# Ward 2: the logging ward (proposal)
+# The logging ward (proposal, not yet placed)
 
-A plan for Järngård's second ward, a logging ward. It has 3 x 4 plots and sits
+A plan for a Järngård logging ward, first proposed as the second ward ("ward 2"; the
+files, scenes and outputs here keep that name). It has 3 x 4 plots and sits
 **west of ward 1** on ward 1's plot grid, sharing ward 1's west curtain (the
 "animal farm wall"). Each tree species gets its own grove plot. The logging hut
 module stands on the centre plot, and one plot is kept empty for a future
@@ -9,9 +10,12 @@ species. Every walking surface is dirt path, the paths between the plots are
 The light sits on the fence line (lanterns on the fence posts) plus a few
 shroomlights set flush into the grove floors, so nothing stands about between
 the trees. Mini gate form B carries ward 1's lane through the shared wall.
-**Its spot is now taken:** Färgargården, the dye ward (`../ward_dye/`), stands
+**Its spot is now taken:** ward 2 is Färgargården, the dye ward (`../ward_dye/`),
 west of ward 1 on chunks 162..164, -14..-11, sharing that same west curtain
-(USER, Dec 2026). This plan is kept as drawn; ward 2's new place is open.
+(USER, Dec 2026 and Jan 2027). This plan is kept as drawn; the logging ward is not
+ward 2 and has no place yet. The walls between Järngård's wards are being taken
+down as the city grows, with no gates between wards (USER, Jan 2027), so mini
+gate B below belongs to this first proposal only.
 Everything here is a **proposal**. Ward 1's ward file (`scenes/greymantle/wards/v10_ward.json`, kept with the style's data) and its renders
 are not changed.
 

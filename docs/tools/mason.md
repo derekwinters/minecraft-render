@@ -3062,7 +3062,7 @@ line's note names the measurement it follows. Its pictures are the module
 page's thirteen (the sidecar's cuts, their labels the sidecar's
 `[[labels]]`), and its 3D files go in `out/logging_hut_3d/`, in the module
 frame: the file's plot turned round, its front door to +Z, the paste corner
-the plot's corner at Y 84. Ward 2 stamps the same file onto its centre plot.
+the plot's corner at Y 84. Järngård's logging ward proposal stamps the same file onto its centre plot.
 
 ```
 hut: {wide: 9, deep: 9, walls: 5, door: 9, double door: {wall: left, at: 9}, windows: {tall: 2, row: 2}, ...}
@@ -3094,8 +3094,8 @@ are the wall as built on each seam: each form's sidecar names one as
 the gate and a block round it) come with the block-by-block work list.
 Each form's pictures are its sidecar's cuts (`yaw = 30` on the isos), its
 labels the sidecar's `[[labels]]`; `mini_gate_context.py` draws ward 1 and
-a staked ward 2 joined by gate A, stamped from its file. Järngård's ward 2
-builds gate B into ward 1's west curtain from Mason too: it stamps ward 1's
+a staked ward 2 joined by gate A, stamped from its file. Järngård's logging ward
+proposal builds gate B into ward 1's west curtain from Mason too: it stamps ward 1's
 ring from `scenes/jarngard/ward2/ward1_curtain_gate.variant.toml`, the
 ring with one more tower and a passage on its left side.
 
@@ -3881,7 +3881,7 @@ buttresses = "2 high, at 2 and 6 from the front, on the sides"
 
 A word said again and again takes its number: `"tower 3" = "..."` says a
 wall run's third tower again, and `"tower 8"` on a ring of seven adds one.
-Järngård's ward 2 stamps ward 1's ring that way with gate B in its west
+Järngård's logging ward proposal stamps ward 1's ring that way with gate B in its west
 curtain (`scenes/jarngard/ward2/ward1_curtain_gate.variant.toml`: one
 more tower and a `passage` line); it is the city's copy of the ring, not
 a module variant.
@@ -11573,7 +11573,7 @@ the module's own by family. Their pictures keep their names, their 3D
 files their names in `out/mini_gate_3d/`, the same blocks and paste
 corners in world coordinates, each with its change list against the wall
 as built (`mini_gate_as_built`, `mini_gate_b_as_built.mason.yaml`).
-Järngård's ward 2 now stamps gate B with ward 1's ring
+Järngård's logging ward proposal now stamps gate B with ward 1's ring
 (`ward2/ward1_curtain_gate.variant.toml`). The words it took:
 
 - `site: 28x20 blocks`, a site in blocks; a wall run's site with a yard,

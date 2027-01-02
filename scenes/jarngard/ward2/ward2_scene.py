@@ -1,4 +1,4 @@
-"""Logging ward 2 (PROPOSAL): renders. The builders and every design constant are in
+"""The logging ward (PROPOSAL, first drawn as ward 2; not yet placed): renders. The builders and every design constant are in
 ward2_kit.py; the constants here only say what to show.
 
     python -m blockrender scenes/jarngard/ward2/ward2_scene.py
@@ -72,7 +72,7 @@ def main():
     east = wd.grid_box[0] + WEST_COL - 1
     lo_light = min(r['min_ground'] for r in rep.values())
     lo_sap = min(r['min_sapling'] for r in rep.values() if r.get('min_sapling') is not None)
-    note = (f'PROPOSAL. Ward 2 = 3 x 4 plots, world X {gx0 + 2616}..{gx1 + 2616}, Z {gz0 - 248}..'
+    note = (f'PROPOSAL, not yet placed. Logging ward = 3 x 4 plots, world X {gx0 + 2616}..{gx1 + 2616}, Z {gz0 - 248}..'
             f'{gz1 - 248}, walking level Y 93; plot lights only on the fences (+ flush shroomlights '
             f'in the groves); lowest block light on any plot ground {lo_light} (mobs need 0), '
             f'lowest at a sapling {lo_sap} (needs 9); cellars not shown')
@@ -93,7 +93,7 @@ def main():
         side = 'left' if ij[0] == 2 else 'right'
         plan.append(L(plot_text(ij, sp), c(ij), side))
     plan += [
-        L('Mini gate B: ward 1 lane -> ward 2 path', gate_pt, 'left'),
+        L('Mini gate B: ward 1 lane -> logging ward path', gate_pt, 'left'),
         L('Ward 1: stable (plots (0, 0) + (1, 0))', (wd.grid_box[0] + 8, g, wd.grid_box[2] + 8), 'left'),
         L('Ward 1: animal pens (column 0)', (wd.grid_box[0] + 8, g, wd.grid_box[2] + 40), 'left'),
         L('Dirt paths between the plots, 2 wide', (gx0 + 16, g, gz0 + 44.5), 'right'),
@@ -102,7 +102,7 @@ def main():
     ]
     render(tw, ortho('top'), f'{OUT}/ward2_plan.png', labels=plan,
            clip={'x': (None, east)},
-           title='Logging ward 2 (proposal): top view, north at the bottom, east on the left',
+           title='Logging ward (proposal, not yet placed; first drawn as ward 2): top view, north at the bottom, east on the left',
            note=note, scale=PLAN_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- (b) iso from the front-west
@@ -141,7 +141,7 @@ def main():
     ]
     render(tw, iso('front-left'), f'{OUT}/ward2_iso_front.png', labels=front,
            clip={'x': (None, east), 'y': (g - 2, None)},
-           title='Logging ward 2 (proposal) from the north-west', note=note,
+           title='Logging ward (proposal, not yet placed; first drawn as ward 2) from the north-west', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- (c) iso from the back (south-west)
@@ -159,7 +159,7 @@ def main():
     ]
     render(tw, iso('back-left'), f'{OUT}/ward2_iso_back.png', labels=back,
            clip={'x': (None, east), 'y': (g - 2, None)},
-           title='Logging ward 2 (proposal) from the south-west', note=note,
+           title='Logging ward (proposal, not yet placed; first drawn as ward 2) from the south-west', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- (d) grove close-up
@@ -185,7 +185,7 @@ def main():
     ]
     render(tw, iso('back-left'), f'{OUT}/ward2_grove.png', labels=close,
            clip={'x': (x0 - 2, x1 - 2), 'z': (z0 - 2, z1 + 2), 'y': (g - 2, g + GROVE_CUT)},
-           title=f'Logging ward 2: the {name(gi["sp"]).lower()} grove, plot {GROVE}, '
+           title=f'Logging ward (proposal): the {name(gi["sp"]).lower()} grove, plot {GROVE}, '
                  f'canopy cut off {GROVE_CUT + 1} above the ground (from the south-west)',
            note=f'PROPOSAL; lowest ground block light on the plot {r["min_ground"]} (mobs spawn only at 0)',
            scale=CLOSE_SCALE, style=st, compass=rose)
@@ -214,7 +214,7 @@ def main():
     render(tw, iso('front-left'), f'{OUT}/ward2_fence.png', labels=det,
            clip={'x': (fx0 - 2, fx0 + FENCE_SPAN), 'z': (fz0 - 2, fz0 + FENCE_SPAN),
                         'y': (g - 2, g + FENCE_CUT)},
-           title=f'Logging ward 2: a plot fence corner and opening (empty plot {FENCE_PLOT}, '
+           title=f'Logging ward (proposal): a plot fence corner and opening (empty plot {FENCE_PLOT}, '
                  'north-west corner, from the north-west)',
            note='Every plot: one fence ring at local 1 / 14, openings at local 6..9 on all four sides; '
                 'lanterns only on the fence posts; left out where a curtain, tower or the mini gate stands',
@@ -224,8 +224,8 @@ def main():
     gxa, gxb, gza, gzb = gp
     gate = [
         L('Mini gate B: 8 x 4 gate tower in the curtain band', gt['deck'], 'right'),
-        L('Arch 4 wide x 4 high on the ward 2 face', gt['arch_out'], 'right'),
-        L('Ward 2\'s 2-wide dirt path; the apron stays clear of fences', (gxa - 6, g, gza + 2), 'right'),
+        L('Arch 4 wide x 4 high on the logging ward face', gt['arch_out'], 'right'),
+        L('The logging ward\'s 2-wide dirt path; the apron stays clear of fences', (gxa - 6, g, gza + 2), 'right'),
         L('Machicolation over the passage', gt['mach'], 'left'),
         L('Walk carries on through the gate room', gt['walk_door'], 'left'),
     ]
@@ -237,22 +237,22 @@ def main():
     render(gw, iso('front-left', yaw=GATE_YAW), f'{OUT}/ward2_gate.png', labels=gate,
            clip={'x': (gxa - 14, gxb + 8), 'z': (gza - GATE_SLICE, gzb + GATE_SLICE),
                         'y': (g - 2, None)},
-           title='Logging ward 2: mini gate B through ward 1\'s west curtain, seen from ward 2 (a slice along the path, trees left out)',
+           title='Logging ward (proposal): mini gate B through ward 1\'s west curtain, seen from the logging ward (a slice along the path, trees left out)',
            note=f'PROPOSAL; passage world X {gxa + 2616}..{gxb + 2616}, Z {gza - 248}..{gzb - 248}, '
                 f'mini gate B (mini_gate_b.mason.yaml) in the west curtain, seam {K.GATE_SEAM}',
            scale=GATE_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- (g) context with ward 1
     ctx = [
-        L('Logging ward 2 (proposal): 3 x 4 plots', top_pt((0, 1), 0.9), 'right'),
-        L('Ward 2\'s new NW corner tower', tower_top(res['own2'], 'corner_fl'), 'right'),
+        L('Logging ward (proposal): 3 x 4 plots', top_pt((0, 1), 0.9), 'right'),
+        L('The logging ward\'s new NW corner tower', tower_top(res['own2'], 'corner_fl'), 'right'),
         L('Mini gate B (ward 1\'s west curtain, first seam)', gt['deck'], 'right'),
         L('Ward 1 (as built, unchanged)', (wd.grid_box[0] + 40, g + 8, wd.grid_box[2] + 30), 'left'),
         L('Ward 1 gatehouse', res['infos1']['gatehouse']['at'], 'left'),
         L('Ward 1\'s west curtain: now the wall between the wards', (wd.ring[0] + 2, g + 8, wd.grid_box[2] + 6), 'right'),
     ]
     render(tw, iso('front-left'), f'{OUT}/ward2_context.png', labels=ctx, clip=under,
-           title='Logging ward 2 beside ward 1 (from the north-west)', note=note,
+           title='Logging ward (proposal) beside ward 1 (from the north-west)', note=note,
            scale=CONTEXT_SCALE, style=st, compass=rose)
 
     for ij, r in sorted(rep.items()):

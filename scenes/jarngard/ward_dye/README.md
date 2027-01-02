@@ -1,12 +1,13 @@
 # Färgargården: the dye ward
 
+Ward 2 of Järngård (USER, Jan 2027; see the wards map, `../wards_site_plan.py`).
 A Järngård ward (Dec 2026) that holds everything made with dye
 (USER: wool, banners, carpets, beds, stained glass, terracotta). It is the
 **first ward added to Järngård** (USER), built against ward 1: its left
 (design x 0) wall is ward 1's **west curtain**, to be taken down later (USER):
 the ward stands **west of ward 1** on chunks 162..164, -14..-11 (USER), behind
-ward 1's stable, planned Nether portal hall and animal pens, on the spot the
-logging ward 2 proposal had. The design is drawn in its own frame and mirrored
+ward 1's stable, animal pen and Nether portal hall (built on 165,-11, Jan 2027), on the
+spot the logging ward proposal (first drawn as ward 2) had. The design is drawn in its own frame and mirrored
 east-west into the world (*Orientation and world coordinates* below). Its
 buildings are greymantle modules written in Mason: the **Dyehouse**
 (`scenes/greymantle/dyehouse/dyehouse.mason.yaml`) and the **Kiln house**

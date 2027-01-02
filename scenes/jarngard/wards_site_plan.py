@@ -2,44 +2,38 @@
 
     python -m blockrender scenes/jarngard/wards_site_plan.py [--current]
 
-With --current (as the docs site renders it) only the approved plan, 'stagger'
-(core and offshoots, out/wards_site_plan_stagger.png), is drawn.
+With --current (as the docs site renders it) only the current map, 'stagger'
+(out/wards_site_plan_stagger.png), is drawn: the wards AS BUILT (USER, Jan 2027).
 
-Ward 1 is the settled ward (wards/v10_ward.json, read through ward_map.py); wards 2, 3
-and 4 are planned around it on the same 16 x 16 plot grid. This is a plan only: the ward
-file and every building stay as they are.
+- Ward 1 (165..168, -14..-11) as built: the ward file (wards/v10_ward.json, read through
+  ward_map.py) with ward_plan_top's as-built overrides: the Nether portal hall on 165,-11,
+  the food farm on 166..168,-11 and the animal pen on 165,-13..-12, unconfirmed (USER, Jan
+  2027; the owner is asked about the pen). The earlier plan's armory and barracks (166,-11,
+  167..168,-11) are not placed; its tavern on 167,-13 is still planned (the plot is free).
+- Ward 2 is Färgargården, the dye ward (162..164, -14..-11, even with ward 1's front wall;
+  USER), drawn with its as-built layout v5 (ward_dye/README.md).
+- Ward 3 is on the east: 169,-14 plus the 3 x 3 block 169..171, -13..-11 (USER). Only its walls
+  are built; every plot is "Undecided".
+- Ward 4 is the 4 x 4 ward behind ward 1 (165..168, -10..-7), planned, not built (USER): the
+  earlier plan's keep (166..167, -10..-9), apothecary (168,-10), watch tower (165,-7) and free
+  plots; its walls and towers are drawn pale (PLANNED_WALL, PLANNED_TOWER).
+- No walls and no gates between wards (USER: the inner walls are being torn down as the city
+  grows): 'stagger' sets walls='outer', so the walls and towers are derived from the union of
+  the wards as one region: one curtain round all four, its towers, and the main gate MG.
+  Ward 1's seam towers now stand inside the wards and are not drawn.
+- Not placed: the logging ward (its proposal, ward2/, keeps its own page) and the earlier farm
+  offshoot east of ward 1 (expansion pen, animal pens, apiary, windmill, farm field).
 
-- Ward 2 (logging): 3 x 4 plots west of ward 1, behind ward 1's west curtain. One tree
-  grove per plot (one species each) and the logging hut in the centre plot.
-  That spot is now taken by Färgargården, the dye ward (162..164, -14..-11; USER, Dec 2026):
-  the notes under both plans say so; ward 2 is not redrawn.
-- Ward 3: 7 x 2 plots behind (south of) wards 2 and 1: the ward keep (2 x 2), the
-  apothecary, the watch tower and free plots (the tavern moves to ward 1, on the bank's plot).
-- Ward 4 (farms): 2 x 6 plots east of wards 1 and 3: the animal pens and the food farm
-  moved out of ward 1, an expansion pen, the apiary, the windmill and a second field
-  ('stagger' instead has one 3 x 2 farm field in place of the food farm).
-- Ward 1 is drawn with its PROPOSED uses once ward 4 exists; the plots that change are
-  outlined in yellow, and so are their legend swatches. The tavern takes the plot the small
-  bank had (167,-13; USER, Dec 2026: "The bank will be replaced with the tavern"), so the
-  bank is not placed. The Nether portal hall goes in the back-west corner plot, 165,-11
-  (USER, Dec 2026: "swap the nether portal hall into 165,-11, in the corner"); 165,-13 and
-  165,-12 are freed.
+The second variant, 'rect' (out/wards_site_plan.png, plus the iso; not on the docs site), is the
+first, clean-rectangle proposal, kept as it was: logging ward 2 west of ward 1, a 7 x 2 ward 3
+behind wards 2 and 1, a farm ward 4 on the east, gates G1 to G4 between them, and ward 1
+drawn with its then proposed uses (plots that change outlined in yellow).
 
-Two variants come from one description each (VARIANTS: wards -> plot grid and uses, gates,
-text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus the iso), and
-'stagger' (out/wards_site_plan_stagger.png, top view only), core and offshoots, as
-requested (each expansion a little offset or uniquely shaped or placed; ward 3 a 4 x 4 ward
-like 1, wards 2 and 4 offshoots): ward 3 is a 4 x 4 core ward behind
-ward 1 (165..168, -10..-7; its keep on 166..167, -10..-9, as requested (the tall tower
-moved to 166, 167 instead of 165, 166), so G2 is a plain wall gate at the 165 | 166 seam), ward 2 is set back two chunks on the west (162..164, -12..-9) and
-ward 4 skips row -14 on the east (169..170, -13..-11 plus 169..171, -10..-9, that last
-3 x 2 block one farm field, the user's own crop layout, in place of ward 1's food farm); the other
-chunks of the bounding box are open grass outside the walls. Ward 3's outer back wall gets a
-seam tower at its midpoint shaped as ward 1's (`seam_towers`).
 Walls and new towers are derived from each variant's ward chunk sets (ward_walls,
-ward_towers): a wall on every chunk edge between two wards or a ward and the outside, a
-corner tower on every outline corner and a junction tower where three regions meet,
-except where ward 1 already has a tower or its gatehouse.
+ward_towers): a wall on every chunk edge between two regions (with walls='outer' only the
+wards' outline), a corner tower on every outline corner and a junction tower where three
+regions meet, except where ward 1 already has a tower or its gatehouse. A seam tower can be
+copied onto a new wall (`seam_towers`): ward 4's back wall gets one at its midpoint, as ward 1's.
 
 Top view text: as requested (the plan is read on a phone) the top view has no leader-line
 labels. Every plot shows its chunk id, drawn at the plot's projected world centre through
@@ -52,9 +46,9 @@ z = Z - Z_LO: x runs west, the world's frame mirrored, so both views are drawn w
 mirrored camera (blockrender.mirrored) and show the world as built.
 
 Sources: ward 1's grid, ring, towers and gatehouse come from the ward file (USER) via
-ward_map.Geo (tower footprints from the building forms, CODE). Every other plot box, wall,
-tower and gate below is this plan (ESTIMATE unless noted); plot uses were stated in the
-planning thread (USER proposal). Heights are drawing choices.
+ward_map.Geo (tower footprints from the building forms, CODE). The as-built ward chunks and
+uses are USER (Jan 2027) unless noted; ward 4's uses and the 'rect' plan are the planning
+thread's proposal (USER proposal; exact boxes ESTIMATE). Heights are drawing choices.
 """
 import os
 import sys
@@ -84,7 +78,6 @@ JUNCTION_T = 6            # simple square towers where an inner wall meets the o
 # ---------------------------------------------------------------- gates (both variants)
 GATE_SIDE_Z = -192        # seam of ward 1's west and east seam towers (USER: ward file, seam 2)
 GATE_BACK_X = 2672        # seam of ward 1's back seam tower (USER: ward file, seam 2)
-GATE_W3_X = 2656          # 'stagger' G2: seam between chunks 165 and 166 (ESTIMATE: this plan)
 GATE_PASS = 2             # passage width through a converted seam tower (mini gate form A)
 GATE_WALL = 4             # passage width of a plain wall gate (mini gate form B2)
 
@@ -177,13 +170,71 @@ W4_USES = [
 WARD1 = dict(ward=1, x0=W1_X0, z0=W1_Z0, cols=4, rows=4, uses=W1_USES, rest=None, ring_changed=True)
 WARD4 = dict(ward=4, x0=2704, z0=-224, cols=2, rows=6, uses=W4_USES, rest=None)   # east of wards 1 and 3 (ESTIMATE)
 
+# ---------------------------------------------------------------- as built (USER, Jan 2027)
+# Ward 1 as built: the ward file (check_built) with ward_plan_top's as-built overrides
+# (WPT.AS_BUILT_*): the Nether portal hall on 165,-11 (USER: "The nether portal hall is 165 -11"),
+# the food farm on 166..168,-11 (USER: "the farm takes 168,-11 to 166,-11"), the animal pen cut
+# back to 165,-13..-12 (unconfirmed: the owner is asked). (name, pad, plots (i, j), note, spec)
+W1_BUILT_USES = [
+    ('Stable', 'stable', [(0, 0), (1, 0)], '', 'stable'),
+    ('Gate court + fountain', 'gate_court', [(2, 0)], '', 'gate_court'),
+    ('Stonemason', 'stonemason', [(3, 0)], '', 'stonemason'),
+    ('Animal pen (unconfirmed)', 'animal_farm', [(0, 1), (0, 2)], '', 'animal_farm'),
+    ('Enchanting tower', 'enchant_tower', [(1, 1)], '', 'enchant_tower'),
+    ('Free plot', 'open_plot', [(2, 1)], '', 'open_plot'),   # tavern still planned here (USER, Dec 2026)
+    ('Lava house', 'lava_house', [(3, 1)], '', 'lava_house'),
+    ('Kitchen', 'kitchen_house', [(1, 2)], '', 'kitchen_house'),
+    ('Tall tower house', 'tall_tower_house', [(2, 2)], '', 'tall_tower_house'),
+    ('Farmhouse', 'farmhouse_cottage', [(3, 2)], '', 'farmhouse_cottage'),
+    ('Nether portal hall', 'nether_portal', [(0, 3)], '', 'nether_portal'),
+    ('Food farm', 'hay_block', [(1, 3), (2, 3), (3, 3)], '', 'food_farm'),   # hay: reads apart from the stable
+]
+WARD1_BUILT = dict(ward=1, x0=W1_X0, z0=W1_Z0, cols=4, rows=4, uses=W1_BUILT_USES, rest=None)
+# Ward 2, Färgargården, the dye ward: chunks 162..164, -14..-11 (USER, Jan 2027: "164,-14 and
+# 162,-11 are opposite corners of ward 2"), layout v5 as built (USER; ward_dye/README.md): the
+# design's x 0 is ward 1's wall, so its plot column 0 is chunk 164 (the design is mirrored).
+WARD2_DYE = dict(ward=2, x0=2592, z0=-224, cols=3, rows=4, rest=None, uses=[
+    ('Dye garden', 'purple_wool', [(0, 0), (1, 0), (2, 0)], ''),   # front (north) row
+    ('Dyehouse', 'blue_wool', [(0, 1)], ''),                       # 162,-13, beside the gate
+    ('Apiary', 'honeycomb_block', [(1, 1)], ''),                   # 163,-13
+    ('Kiln house', 'mud_bricks', [(2, 1)], ''),                    # 164,-13, beside ward 1
+    ('Sheep pens', 'green_wool', [(c, r) for r in (2, 3) for c in range(3)], ''),   # back two rows
+])
+# Ward 3, east: chunk 169,-14 plus the 3 x 3 block 169..171, -13..-11 (USER, Jan 2027: "ward 3
+# uses 169,-14, and then is a 3x3 grid with 169,-13 and 171,-11 as opposite corners"); walls
+# built, plot uses not decided (USER), so every plot is "Undecided".
+WARD3_EAST = dict(ward=3, x0=2704, z0=-224, cols=3, rows=4, uses=[], rest=('Undecided', 'sand'),
+                  plots=[(0, 0)] + [(c, r) for r in (1, 2, 3) for c in range(3)])
+# Ward 4, planned (not built; USER, Jan 2027: "I haven't done ward 4 yet"): the 4 x 4 ward
+# directly behind ward 1, chunks 165..168, -10..-7, with the earlier plan's uses (ward 3 then):
+# keep on 166..167, -10..-9 (USER, Dec 2026), apothecary 168,-10, watch tower 165,-7.
+WARD4_PLANNED = dict(ward=4, x0=2640, z0=-160, cols=4, rows=4, rest=('Free plot', 'gravel'), planned=True,
+                     uses=[('Ward keep', 'deepslate_bricks', [(1, 0), (2, 0), (1, 1), (2, 1)], ''),
+                           ('Apothecary', 'light_blue_terracotta', [(3, 0)], ''),
+                           ('Watch tower', 'cobblestone', [(0, 3)], '')])
+PLANNED_WALL = 'calcite'            # curtain of a planned ward, pale so it reads as not built (chosen)
+PLANNED_TOWER = 'polished_diorite'  # towers of a planned ward (chosen)
+FOOTNOTES_BUILT = [
+    'Order: in each ward, front row (north, gate side) first, each row west to east, '
+    'i.e. by chunk z, then chunk x.',
+    'Each plot is one chunk; the plan shows chunk x over chunk z. A range such as {eg} '
+    'is one building on chunks z {eg_z}.',
+    'Lanes are dirt paths; grey = walls and towers as built; pale = planned walls and towers '
+    '(ward 4). The ward file still has the animal pen on 165,-13..-11.',
+    'North (main gate) at the bottom, east on the left: the view walking in through the gate, '
+    'as in ward_plan_top.',
+]
+
 # ---------------------------------------------------------------- the variants
 # One description per plan: wards (plot grid origin, size, uses (name, pad, plots (c, r),
 # note); `rest` = (name, pad) for every plot no use names; optional `plots` = the (c, r)
 # that belong to the ward, default the full grid), gates, text, output. Walls and new towers
 # are derived from the ward chunk sets (ward_walls, ward_towers). Optional: `seam_towers`
 # (id, ward 1 tower to copy, its seam point, new seam point), `heads` (legend ward order and
-# headers, default WARD_HEADS), `range_eg` (footnote range example, default RANGE_EG).
+# headers, default WARD_HEADS), `range_eg` (footnote range example, default RANGE_EG),
+# `footnotes` (default FOOTNOTES), `walls` ('outer': walls and towers on the wards' outline only).
+# A ward may set `planned` (its outline walls and towers drawn pale) and `ring_changed`
+# (yellow outline round a plot and its swatch when its use has a change note).
 # Gate kinds: ('wall', axis, seam, at) = plain wall gate GATE_WALL wide centred on `at`;
 # ('tower', ward 1 tower id, axis of passage, at) = passage GATE_PASS wide through a seam tower.
 VARIANTS = {
@@ -216,67 +267,44 @@ VARIANTS = {
         notes=['Now taken: Färgargården, the dye ward, stands on ward 2\'s spot west of ward 1 '
                '(162..164, -14..-11; USER, Dec 2026). Ward 2 is not moved here (its new place is open).'],
     ),
-    # core and offshoots (USER): each expansion a little offset or uniquely shaped or placed,
-    # no row -14 in ward 4, ward 3 a 4 x 4 ward like 1, wards 2 and 4 offshoots; the exact chunks below are ESTIMATE (this plan). Walls and
-    # corner / junction towers come from the ward chunk sets (ward_walls / ward_towers).
+    # as built (USER, Jan 2027; the name 'stagger' is kept for the output file and the site):
+    # ward 2 the dye ward west of ward 1, ward 3 on the east, ward 4 planned behind ward 1;
+    # no inner walls and no gates between wards, one outer curtain round the union.
     'stagger': dict(
         out='out/wards_site_plan_stagger.png',
-        title='Järngård wards 1 to 4: core and offshoots',
+        title='Järngård wards 1 to 4: as built (ward 4 planned)',
+        walls='outer',      # one region for walls and towers: no wall between two wards
         wards=[
-            WARD1,
-            # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
-            dict(ward=3, x0=2640, z0=-160, cols=4, rows=4, rest=('Free plot', 'gravel'),
-                 # keep on 166..167, -10..-9 (USER, Dec 2026: "Move tall tower to 166,167 instead
-                 # of 165,166"); 165,-10 and 165,-9 are free
-                 uses=[('Ward keep', 'deepslate_bricks', [(1, 0), (2, 0), (1, 1), (2, 1)], ''),
-                       ('Apothecary', 'light_blue_terracotta', [(3, 0)], ''),
-                       ('Watch tower', 'cobblestone', [(0, 3)], '')]),   # back-west corner, 165,-7
-            # logging offshoot, west: chunks 162..164, -12..-9; logging hut on 163,-11
-            dict(ward=2, x0=2592, z0=-192, cols=3, rows=4, uses=W2_USES,
-                 rest=('Tree grove', W2_GROVE)),
-            # farm offshoot, east, skipping row -14: chunks 169..170, -13..-11 plus 169..171, -10..-9
-            dict(ward=4, x0=2704, z0=-208, cols=3, rows=5, rest=('Free plot', 'gravel'),
-                 plots=[(c, r) for c in (0, 1) for r in range(3)] + [(c, r) for c in range(3) for r in (3, 4)],
-                 uses=[('Expansion pen', 'podzol', [(0, 0)], ''),
-                       ('Animal pens', 'grass_block', [(1, 0), (1, 1), (1, 2)], 'from ward 1'),
-                       ('Apiary', 'honeycomb_block', [(0, 1)], ''),
-                       ('Windmill', 'white_wool', [(0, 2)], ''),
-                       # one 3 x 2 field, 169..171, -10..-9 (USER, Dec 2026: "use the whole farm
-                       # plot ... at once. I have a different layout I'm gonna try for the crops")
-                       ('Farm field (3 x 2)', 'farmland',
-                        [(c, r) for r in (3, 4) for c in range(3)], 'replaces food farm')]),
+            WARD1_BUILT,
+            WARD2_DYE,
+            WARD3_EAST,
+            WARD4_PLANNED,
         ],
-        gates={
-            'main': ('MG', 'Main gate (north)', None),
-            # between ward 1 plots (0,2) (freed) and (0,3) (Nether portal hall)
-            'w1w2': ('G1', 'Ward 1 – ward 2', ('wall', 'x', 2640, -176)),
-            # plain wall gate on the -160 wall at the 165 | 166 seam: the lane between the Nether
-            # portal hall and the armory, into the lane between 165 and the keep (ward 1's back
-            # seam tower, X 2672, would open into the keep, so it stays whole)
-            'w1w3': ('G2', 'Ward 1 – ward 3', ('wall', 'z', -160, GATE_W3_X)),
-            'w1w4': ('G3', 'Ward 1 – ward 4', ('tower', 'seam_right', 'z', GATE_SIDE_Z)),
-            'w2w3': ('G4', 'Ward 2 – ward 3', ('wall', 'x', 2640, -144)),
-            'w3w4': ('G5', 'Ward 3 – ward 4', ('wall', 'x', 2704, -144)),
-        },
-        # ward 3's outer back wall gets a seam tower at its midpoint, as ward 1's back wall
-        # (same form as ward 1's seam_back); its west and east midpoints get corner towers
-        # from ward_towers, where the offshoots end
-        seam_towers=[('w3_seam_back', 'seam_back', (GATE_BACK_X, -160), (GATE_BACK_X, -96))],
-        tags=[('WARD 1', (2680, -192)), ('WARD 2', (2616, -160)),
-              ('WARD 3', (2672, -112)), ('WARD 4', (2728, -176))],   # ward 3 tag clear of the keep
-        outside_tag=('OUTSIDE THE WALLS', (2616, -208)),
-        heads=[(1, 'WARD 1 — core'), (3, 'WARD 3 — core'),
-               (2, 'WARD 2 — logging offshoot'), (4, 'WARD 4 — farm offshoot')],
-        range_eg=('170,-11..-13', '-11 to -13'),
-        notes=['Ward 3 is a 4 x 4 core ward behind ward 1 (165..168, -10..-7); ward 2 (logging, '
-               '162..164, -12..-9) and ward 4 (farms, 169..170, -13..-11 plus 169..171, -10..-9) are '
-               'offshoots on the west and east; ward 4 skips row -14. Other chunks are open grass '
-               'outside the walls.',
-               'The food farm module from ward 1 is not moved: it is replaced by one 3 x 2 farm '
-               'field on 169..171, -10..-9, laid out with a custom crop layout.',
-               'Now taken: Färgargården, the dye ward, stands west of ward 1 on 162..164, -14..-11 (USER, '
-               'Dec 2026), the spot ward 2 had in the first plan; it overlaps this ward 2 on rows -12..-11. '
-               'Ward 2 is not moved here (its new place is open).'],
+        gates={'main': ('MG', 'Main gate (north)', None)},   # no gates between wards (USER, Jan 2027)
+        # ward 4's outer back wall gets a seam tower at its midpoint, as ward 1's back wall
+        # (same form as ward 1's seam_back); planned with ward 4
+        seam_towers=[('w4_seam_back', 'seam_back', (GATE_BACK_X, -160), (GATE_BACK_X, -96))],
+        tags=[('WARD 1', (2680, -192)), ('WARD 2', (2616, -192)),
+              ('WARD 3', (2728, -192)), ('WARD 4 (PLANNED)', (2672, -112))],   # ward 4 tag clear of the keep
+        outside_tag=('OUTSIDE THE WALLS', (2616, -128)),
+        heads=[(1, 'WARD 1 — as built'), (2, 'WARD 2 — Färgargården, the dye ward'),
+               (3, 'WARD 3 — east (walls only)'), (4, 'WARD 4 — PLANNED, not built')],
+        range_eg=('165,-12..-13', '-12 to -13'),
+        footnotes=FOOTNOTES_BUILT,
+        notes=['As built (Jan 2027): ward 2 is Färgargården, the dye ward (162..164, -14..-11), even with '
+               'ward 1\'s front wall; ward 3 is on the east (169,-14 plus 169..171, -13..-11), only its '
+               'walls built, its plots undecided; ward 4 (165..168, -10..-7, behind ward 1) is planned, '
+               'not built: its curtain and towers are drawn pale. Other chunks are open grass outside '
+               'the walls.',
+               'No walls and no gates between wards: the walls between joined wards are being taken '
+               'down as the city grows; one curtain runs round all four wards, with its towers and the '
+               'main gate (MG).',
+               'Ward 1: the food farm is on 166..168, -11 and the Nether portal hall on 165,-11, so the '
+               'armory and the barracks of the earlier plan are not placed. The animal pen on '
+               '165,-12..-13 is unconfirmed. The tavern on 167,-13 (the small bank\'s plot) is still '
+               'planned; the plot is free for now.',
+               'Not placed: the logging ward (its proposal stays on its own page) and the old ward 4 farm '
+               'offshoot east of ward 1 (expansion pen, animal pens, apiary, windmill, 3 x 2 farm field).'],
     ),
 }
 
@@ -371,10 +399,37 @@ def check_ward1(plot_rows):
     assert len({q for u in W1_USES for q in u[2]}) == 16
 
 
+def check_built(built_rows):
+    """Every ward 1 plot in W1_BUILT_USES must name the spec ward 1 has there as built (the
+    ward file with ward_plan_top's as-built overrides), so the plan cannot drift from it."""
+    now = {}
+    for _, _, _, b in built_rows:
+        for q in b['plots']:
+            now[tuple(q)] = b['spec']
+    for name, _, plots, _, spec in W1_BUILT_USES:
+        for q in plots:
+            assert now.get(q) == spec, f'ward 1 plot {q}: as built {now.get(q)}, plan expects {spec} ({name})'
+    assert len({q for u in W1_BUILT_USES for q in u[2]}) == 16
+
+
 def build(v, curtain_h, tower_h, rows, geo):
     """Variant `v` as world-coordinate draw calls; returns (world, extent, mods, towers, gates)."""
     chunks = ward_chunks(v)
-    walls = ward_walls(chunks)
+    inside = set().union(*chunks.values())
+    outer = v.get('walls') == 'outer'
+    # 'outer': all wards count as one region, so only the outline gets walls and towers
+    wall_regions = {0: inside} if outer else chunks
+    walls = ward_walls(wall_regions)
+    planned = set().union(set(), *(chunks[wd['ward']] for wd in v['wards'] if wd.get('planned')))
+
+    def around(X, Z):
+        """The chunks in the wards round world seam point (X, Z)."""
+        px, pz = X // PLOT, Z // PLOT
+        return {q for q in ((px - 1, pz - 1), (px, pz - 1), (px - 1, pz), (px, pz)) if q in inside}
+
+    def is_planned(X, Z):
+        qs = around(X, Z)
+        return bool(qs) and qs <= planned
     xs = [s for a, s, *_ in walls if a == 'x'] + [e for a, _, *ab in walls if a == 'z' for e in ab]
     zs = [s for a, s, *_ in walls if a == 'z'] + [e for a, _, *ab in walls if a == 'x' for e in ab]
     X_LO, X_HI = min(xs) - CORNER_T // 2 - MARGIN, max(xs) + CORNER_T // 2 - 1 + MARGIN
@@ -398,7 +453,6 @@ def build(v, curtain_h, tower_h, rows, geo):
                     put(X, 0, Z, name)
 
     # open ground outside the walls: every chunk of the wards' bounding box in no ward
-    inside = set().union(*chunks.values())
     cxs, czs = [q[0] for q in inside], [q[1] for q in inside]
     for cx in range(min(cxs), max(cxs) + 1):
         for cz in range(min(czs), max(czs) + 1):
@@ -433,26 +487,34 @@ def build(v, curtain_h, tower_h, rows, geo):
                     fill(pad_of(wb), 0, 0, wd['rest'][1])
                     mods.append((wd['ward'], wd['rest'][0], wb, pad_of(wb), ''))
 
-    # walls: ward 1's ring as built, then the variant's outer and inner walls
-    for _, _, wb, _ in (r for r in rows if r[1] == 'curtain wall'):
-        fill(wb, 0, curtain_h - 1, 'stone')
+    # walls: ward 1's ring as built (not with 'outer': the outline walls cover its outer runs),
+    # then the variant's outer and inner walls; a wall on a planned ward's edge drawn pale
+    if not outer:
+        for _, _, wb, _ in (r for r in rows if r[1] == 'curtain wall'):
+            fill(wb, 0, curtain_h - 1, 'stone')
     for spec in walls:
-        fill(wall_box(*spec), 0, curtain_h - 1, 'stone')
+        axis, seam, a, _ = spec
+        inner = {(seam // PLOT - 1, a // PLOT), (seam // PLOT, a // PLOT)} if axis == 'x' else \
+                {(a // PLOT, seam // PLOT - 1), (a // PLOT, seam // PLOT)}
+        fill(wall_box(*spec), 0, curtain_h - 1, PLANNED_WALL if inner & inside <= planned else 'stone')
     towers = {}
     for bid, kind, wb, _ in (r for r in rows if r[1] in ('corner tower', 'seam tower', 'gatehouse')):
+        cx, cz = (wb[0] + wb[1] + 1) // 2, (wb[2] + wb[3] + 1) // 2
+        if outer and kind != 'gatehouse' and len(around(PLOT * round(cx / PLOT), PLOT * round(cz / PLOT))) == 4:
+            continue            # a ward 1 tower now inside the wards: not on the curtain
         fill(wb, 0, tower_h - 1, 'stone_bricks')
         towers[bid] = wb
     # extra seam towers: a copy of a ward 1 seam tower moved from its seam point (lx, lz) to
     # (cx, cz), so it sits on its wall as the original does (flush inside, standing proud outside)
     for tid, like, (lx, lz), (cx, cz) in v.get('seam_towers', []):
-        lb = towers[like]
+        lb = next(r[2] for r in rows if r[0] == like)
         wb = (lb[0] - lx + cx, lb[1] - lx + cx, lb[2] - lz + cz, lb[3] - lz + cz)
-        fill(wb, 0, tower_h - 1, 'stone_bricks')
+        fill(wb, 0, tower_h - 1, PLANNED_TOWER if is_planned(cx, cz) else 'stone_bricks')
         towers[tid] = wb
-    corners, junctions = ward_towers(chunks, list(towers.values()))
+    corners, junctions = ward_towers(wall_regions, list(towers.values()))
     for i, (cx, cz) in enumerate(corners):
         wb = square(cx, cz, CORNER_T)
-        fill(wb, 0, tower_h - 1, 'stone_bricks')
+        fill(wb, 0, tower_h - 1, PLANNED_TOWER if is_planned(cx, cz) else 'stone_bricks')
         towers[f'new_corner{i}'] = wb
     for i, (cx, cz) in enumerate(junctions):
         wb = square(cx, cz, JUNCTION_T)
@@ -505,7 +567,7 @@ def site_plan(v, rows, geo):
     add_legend(out, v, mods, marks)
 
 
-CURRENT = 'stagger'          # USER (Dec 2026): the approved plan, core and offshoots
+CURRENT = 'stagger'          # the docs site's map: as built (USER, Jan 2027; was the Dec 2026 plan)
 
 
 def main(argv=None):
@@ -518,6 +580,7 @@ def main(argv=None):
     plot_rows = [r for r in rows if r[3] is not None and 'plots' in r[3]]
     assert geo.wbox(geo.grid_box)[::2] == (W1_X0, W1_Z0), 'ward 1 grid moved in the ward file'
     check_ward1(plot_rows)
+    check_built([r for r in WPT.as_built_rows(rows, geo) if r[3] is not None and 'plots' in r[3]])
 
     world = WPT.world_line(geo.w)     # seed and gate position, from the ward file's world block
     for k, v in VARIANTS.items():
@@ -632,14 +695,15 @@ def wrap(d, text, fnt, width):
 def legend_blocks(v, mods):
     """[(header, [(id text, name, note, swatch key, changed)])] in reading order."""
     blocks = []
+    ringed = {wd['ward'] for wd in v['wards'] if wd.get('ring_changed')}
     for ward, head in v.get('heads', WARD_HEADS):
         ms = sorted((m for m in mods if m[0] == ward), key=lambda m: (m[2][2], m[2][0]))
         rows = []
         for _, name, wb, _, note in ms:
             name = 'Freed' if note == 'freed' else LEGEND_NAME.get(name, name)
-            rows.append((chunk_id(wb), name, note, wb, ward == 1 and bool(note)))
+            rows.append((chunk_id(wb), name, note, wb, ward in ringed and bool(note)))
         blocks.append((head, rows))
-    blocks.append(('GATES', [(code, text, '', k, False) for k, (code, text, _) in v['gates'].items()]))
+    blocks.append(('GATES' if len(v['gates']) > 1 else 'GATE', [(code, text, '', k, False) for k, (code, text, _) in v['gates'].items()]))
     return blocks
 
 
@@ -673,7 +737,7 @@ def add_legend(path, v, mods, marks):
     fn = font(int(size * NOTE_SCALE), bold=False)
     kinds = {k: ', '.join(c for c, _, g in v['gates'].values() if g and g[0] == k) for k in ('wall', 'tower')}
     kinds['eg'], kinds['eg_z'] = v.get('range_eg', RANGE_EG)
-    notes = [ln for t in v['notes'] + [f.format(**kinds) for f in FOOTNOTES]
+    notes = [ln for t in v['notes'] + [f.format(**kinds) for f in v.get('footnotes', FOOTNOTES)]
              for ln in wrap(d, '• ' + t, fn, W - 2 * m)]
     note_h = fn.size * NOTE_LINE_H * len(notes)
     LH = int(m + max(col_h) + m / 2 + note_h + m)

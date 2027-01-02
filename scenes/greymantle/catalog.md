@@ -152,7 +152,8 @@ position of v5 (next section). Builder: `vision.py`; notes:
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
-- **Growth, alternative (Dec 2026, a proposal, not decided)**: the question
+- **Growth, alternative (Dec 2026, a proposal; in Järngård the owner has since taken the
+  walls down as wards join, with no gates between wards: USER, Jan 2027)**: the question
   is whether to tear down the wall and corner towers when another ward comes, or
   to build small gate buildings between the wards. `mini-gate/` draws the
   second answer: the old curtain **stays as an inner wall** between ward 1
@@ -162,7 +163,7 @@ position of v5 (next section). Builder: `vision.py`; notes:
   A converts the east seam tower as built (2 x 4 passage through its ground
   storey: 15 blocks out, 15 in, 32 replaced; walk and upper storey
   untouched); B a new 8 x 4 gate tower in the curtain band, 4 x 4 passage
-  (ward 2 of Järngård builds it into ward 1's west curtain); B2 a plain
+  (Järngård's logging ward proposal builds it into ward 1's west curtain); B2 a plain
   4 x 4 arched passage through the curtain. Only the east seam tower ends a lane (the
   west and back ones back onto the 3-plot animal pens and food farm). This
   sits beside the push-out above and the recorded "No inner walls" (v5
@@ -927,9 +928,12 @@ with deposit barrels on the main level dropping into the copper chests.
 | Path | dirt path from the foot of the castle ramp east along z 2..3, north at x 74..75, east along z 26..27 between the rows; spurs to the openings; lantern posts every 8 |
 | Floors | grass; podzol in the giant spruce grove; coarse dirt patches in the dark oak grove; 2 x 2 squares levelled with dirt to their highest block |
 
-## Ward 2: the logging ward (`scenes/jarngard/ward2/`, proposal, Dec 2026)
+## The logging ward (`scenes/jarngard/ward2/`, proposal, Dec 2026; not yet placed)
 
-A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
+First proposed as Järngård's ward 2; that spot is now ward 2, Färgargården, the dye ward,
+and the logging ward has no place yet (USER, Jan 2027). Järngård now takes the walls
+between joined wards down, with no gates between wards (USER, Jan 2027; see
+`scenes/jarngard/README.md`). A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
 animal farm wall (USER). Builders: `scenes/jarngard/ward2/ward2_kit.py` (Järngård, the city built in this style), which also adds the acacia,
 mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 

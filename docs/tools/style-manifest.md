@@ -37,7 +37,8 @@ village concept: the longhouse, dwelling, smithy, mining outpost, enchanting hou
 written in Mason with the Norse words, and the whole-village render in `village/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's cities are
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
-style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan) and
+style: ward 1, ward 2 (Färgargården, the dye ward), the logging ward proposal and the
+map of wards 1 to 4 as built) and
 `scenes/lothras/` (Lothras, the cloud-height city built in the highneedle
 style: the mountain site in `mountain/`, the city of needles in `lothras.py`).
 `python -m blockrender.style list` shows them all.

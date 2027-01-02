@@ -155,7 +155,7 @@ as step 113, `step113_yaml.mason.yaml`.
 
     [![Logging hut](../styles/greymantle/logging-hut/logging_hut_iso_front_left.webp){ loading=lazy .no-lightbox }](../styles/greymantle/logging-hut/index.md)
 
-    A timber-framed hut with a hearth and a sawmill, a covered log yard at the side, and a golem-sorted storage cellar under the whole plot. The module itself; ward 2 stamps it on its centre plot.
+    A timber-framed hut with a hearth and a sawmill, a covered log yard at the side, and a golem-sorted storage cellar under the whole plot. The module itself; Järngård's logging ward proposal stamps it on its centre plot.
 
     `scenes/greymantle/logging-hut/logging_hut.mason.yaml`
 
@@ -211,7 +211,7 @@ as step 113, `step113_yaml.mason.yaml`.
 
     [![Curtain wall](../styles/greymantle/curtain/curtain_iso_field.webp){ loading=lazy .no-lightbox }](../styles/greymantle/curtain/index.md)
 
-    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason. Järngård's ward 2 and dye ward build the same ring round their own plots (`ward2/ward2_curtain.mason.yaml`, `ward_dye/ward_dye_curtain.mason.yaml`, the dye ward's with a wall gate).
+    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason. Järngård's logging ward proposal and dye ward (ward 2) build the same ring round their own plots (`ward2/ward2_curtain.mason.yaml`, `ward_dye/ward_dye_curtain.mason.yaml`, the dye ward's with a wall gate).
 
     `scenes/greymantle/curtain.mason.yaml`
 
