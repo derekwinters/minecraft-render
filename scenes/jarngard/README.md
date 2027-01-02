@@ -183,7 +183,7 @@ The shared wall is drawn plain (it is to come down) and is left out of the files
 plan, the placement note's world coordinates and the Bedrock behaviour pack
 `ward_dye_bedrock.mcpack` (two `.mcstructure` tiles for `/structure load`, ward 1's wall
 columns void); the whole-ward `.litematic` and `.nbt` tiles
-(`ward_dye/export_ward_dye.py`, at the world site, 53 x 25 x 74, 17,064 blocks) are for Java.
+(`ward_dye/export_ward_dye.py`, at the world site, 53 x 27 x 74, 17,786 blocks) are for Java.
 Details, sources and the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault
