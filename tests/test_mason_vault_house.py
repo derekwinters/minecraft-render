@@ -145,7 +145,7 @@ class TheKilnHouse(Common, unittest.TestCase):
         h = self.b.vault_house['vaults'][0]['holding']
         bay = [c for c in h if c['golem']]
         self.assertEqual([c['good'] for c in bay], ['terracotta'] + [f'{c} glazed terracotta' for c in colours[:9]])
-        self.assertTrue(all(c['y'] < CV.B + 1 or c['bay'] == 'D' for c in bay))   # no top row over the strip
+        self.assertTrue(all(c['y'] in (CV.LOW, CV.B) for c in bay))   # the lower two rows only, built first
         rest = [c['good'] for c in h if not c['golem']]
         self.assertEqual(rest, [f'{c} glazed terracotta' for c in colours[9:]] + [f'{c} terracotta' for c in colours[:12]])
         self.assertEqual(len(set(c['good'] for c in h)), 29)      # one good a chest, no spare

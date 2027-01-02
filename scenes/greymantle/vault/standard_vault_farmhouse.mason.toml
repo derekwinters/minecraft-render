@@ -50,6 +50,7 @@ guides = [
   {box = {x = [7, 8], z = [13, 13]}, y = -4.4, colour = [40, 150, 70]},
   {box = {x = [13, 13], z = [7, 8]}, y = -4.4, colour = [40, 150, 70]},
   {box = {x = [9, 10], z = [2, 2]}, y = -4.4, colour = [40, 150, 70]},
+  {box = {x = [10, 11], z = [13, 13]}, y = -4.4, colour = [40, 150, 70]},
 ]
 marks = [
   {text = "1", at = [6.5, 2.2, 7.5], colour = [140, 50, 170], ringed = true},
@@ -57,7 +58,7 @@ marks = [
   {text = "3", at = [7.5, -6, 9.0], colour = [190, 100, 50], ringed = true},
   {text = "4", at = [6.5, -4, 3.5], colour = [60, 60, 60], ringed = true},
 ]
-note = "1 deposit barrel beside the stair top, 2 hopper column down the core wall behind D1 (9 hoppers, none seen), 3 copper chest at D1's foot, 4 iron door. Blue: the house. Green dash: the golem bay, the 10 usable chests nearest the golem, one crop each; the rest is hand-filled overflow."
+note = "1 deposit barrel beside the stair top, 2 hopper column down the core wall behind D1 (9 hoppers, none seen), 3 copper chest at D1's foot, 4 iron door. Blue: the house. Green dash: the golem bay, the 10 lower-row chests nearest the golem, one crop each; further chests and the third row (a later expansion) are overflow."
 
 [[labels]]
 text = "Deposit barrel: beside the stair top"
@@ -90,13 +91,13 @@ side = "right"
 views = ["feed"]
 
 [[labels]]
-text = "Golem bay D1: wheat, wheat seeds (top)"
+text = "Golem bay D1: wheat (over the copper chest)"
 at = [7.2, -4.4, 8.9]
 side = "left"
 views = ["feed"]
 
 [[labels]]
-text = "Golem bay C1: potato, carrot, pumpkin seeds (top)"
+text = "Golem bay C1: potato, carrot"
 at = [7.5, -4.4, 4.5]
 side = "right"
 views = ["feed"]
@@ -114,7 +115,7 @@ side = "left"
 views = ["feed"]
 
 [[labels]]
-text = "Golem bay F1: sugar cane (bottom); the rest of the vault: overflow, hand-filled"
+text = "Golem bay F1: wheat seeds, pumpkin seeds; top row and further chests: overflow"
 at = [9.5, -4.4, 2.5]
 side = "right"
 views = ["feed"]
@@ -136,3 +137,9 @@ text = "Stair opening: the cottage's own"
 at = [5.5, 1, 9.5]
 side = "right"
 views = ["surface"]
+
+[[labels]]
+text = "Golem bay K1: sugar cane"
+at = [11.0, -4.4, 13.5]
+side = "left"
+views = ["feed"]

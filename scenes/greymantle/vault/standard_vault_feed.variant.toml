@@ -42,7 +42,7 @@ marks = [
   {text = "3", at = [2.5, -6, 8.0], colour = [190, 100, 50], ringed = true},
   {text = "4", at = [11.5, -4, 3.5], colour = [60, 60, 60], ringed = true},
 ]
-note = "1 deposit barrel, 1 hopper under it and 5 along g-2; 2 the hopper column down the ring behind A2 (6 hoppers); 3 the copper chest at A2's foot; 4 the iron door. 12 hoppers. Green dash: the golem bay, main goods 1..10 in the 10 usable chests nearest the golem; top rows and the rest: overflow, hand-filled."
+note = "1 deposit barrel, 1 hopper under it and 5 along g-2; 2 the hopper column down the ring behind A2 (6 hoppers); 3 the copper chest at A2's foot; 4 the iron door. 12 hoppers. Green dash: the golem bay, main goods 1..10 in the 10 lower-row chests nearest the golem; further chests and the third row (a later expansion): overflow, sorted more slowly or by hand."
 
 [cuts.feed_section]  # ESTIMATE (view only): px per block 56
 camera = "ortho front"
@@ -96,7 +96,7 @@ side = "left"
 views = ["feed"]
 
 [[labels]]
-text = "Overflow, hand-filled: top rows over the strip and the far chests"
+text = "Overflow: further chests and the third row (a later expansion)"
 at = [8.0, -4.4, 2.5]
 side = "left"
 views = ["feed"]

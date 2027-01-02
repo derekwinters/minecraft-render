@@ -112,39 +112,43 @@ copper column gets none.
   when the barrel stands over it); the Kiln house's and the farmhouse's lines keep theirs hidden.
 - **The iron door** stays where the core puts it (a proposed follow-up: see *Open points*).
 
-**The golem-sorted bay.** A golem takes items from the copper chest and puts them only into a
-chest that is empty or already holds that item, checking the nearest chest it has not tried
-each time; after **10 misses** it wanders a few seconds and starts again from the nearest
-(RESEARCH). It cannot use a chest more than 1 block above the block it stands on, so a golem on
-the sunken strip (g-7) **never uses the top row over a strip** (g-5); a top chest counts only
-where it faces the room floor or a stair step. So the rule (USER):
+**Two rows first, the third later** (USER). A vault is built with its chests **2 high** (the
+bottom row g-7 and the middle row g-6); the **third row** (g-5) is a **later expansion**, not
+needed from the start. Most vaults start with **10 or fewer double chests**, built column by
+column; the renders draw the full build, 3 high, and label the top row as the later expansion.
+(Over the strip a golem could not use the third row anyway: it reaches at most 1 block above
+its own, RESEARCH.)
 
-> **The copper column's 10 nearest usable chests (never the top row over a strip) hold the
-> building's main goods, each seeded with one item, no spare chest among them; top rows and the
-> rest are hand-filled overflow.**
+**The golem bay.** A golem takes items from the copper chest and puts them only into a chest
+that is empty or already holds that item, trying the nearest chest it has not tried each time;
+after **10 misses** it wanders a few seconds and then tries other chests, so **farther chests
+are still sorted, only more slowly** (RESEARCH, USER). So the rule (USER):
 
-Nearest is walking distance on the room floor and the strip from the golem's cell, to the
-column's front (a top chest: to the floor or step cell it faces). A spare (empty) chest in the
-bay would swallow every item the golem cannot place, so none is left there; an item with no
-chest of its own stays in the copper chest for a hand to take. One golem is enough; a second
-on the same copper chest only adds speed, not reach. A vault names its bay's goods on its
-`chunk vault:` line (`bay holding: [...]`, exactly 10, nearest first, and optionally
-`overflow holding: [...]` for the hand-filled chests); the library checks the count. The bay of
-each column (corner core, hoppers behind the first cell; nearest first, double chests; `cell 2`
-can change the outer columns of the bay, as in the Kiln house):
+> **The copper column's 10 nearest chests in the lower two rows hold the building's main
+> goods, each seeded with one item, no spare chest among them; further chests and the third
+> row are overflow, sorted more slowly or filled by hand.**
 
-| Copper column | Wall behind | Golem-sorted bay (10 usable double chests) | Hand-filled overflow |
-|---|---|---|---|
-| A1 / A2 / A3 | ring, right wall | A1 1 + C2 2 + A2 2 + C1 2 + A3 2 + D1 1 / A2 1 + A1 2 + A3 2 + C2 2 + B1 2 + D2 1 / A3 1 + A2 2 + B1 2 + A1 2 + B2 2 + C2 1 | 19 |
-| B1 / B2 / B3 | ring, back wall | B1 1 + A3 2 + B2 2 + A2 2 + B3 2 + A1 1 / B2 1 + B1 2 + B3 2 + A3 2 + D2 3 / B3 1 + B2 2 + B1 2 + D2 3 + A3 2 | 19 |
-| C1 / C2 | ring, front wall | C1 1 + D1 3 + C2 2 + D2 2 + A1 2 / C2 1 + C1 2 + A1 2 + D1 3 + A2 2 | 19 |
-| D1 / D2 | core wall | D1 2 + C1 2 + D2 2 + C2 2 + A1 2 / D2 2 + D1 3 + C1 2 + A2 2 + B2 1 | 19 |
+Nearest is walking distance on the room floor and the strip from the golem's cell to the
+column's front. A spare (empty) chest among the nearest 10 would take every item the golem
+cannot place, so none is left there; an item with no chest of its own waits in the copper
+chest until the golem finds a chest for it or a hand takes it. One golem is enough; a second
+on the same copper chest only adds speed. A vault names its bay's goods on its `chunk vault:`
+line (`bay holding: [...]`, exactly 10, nearest first, and optionally `overflow holding: [...]`
+for the further chests, the lower rows first, then the third row); the library checks the
+count. The bay of each column (corner core, hoppers behind the first cell; nearest first,
+double chests; `cell 2` can change the outer columns of the bay, as in the Kiln house):
 
-The copper column itself gives its bottom-row double chest up to the copper chest and counts
-only its usable chests over it (1 over a strip, 2 on the core face beside the stair, where the
-top chest faces a step). A whole "3" is a core-face column (D1, D2) whose top chest faces the
-room floor or a step. The example's bay (A2) is labelled generically, "main goods 1..10", and
-the rest "overflow, hand-filled".
+| Copper column | Wall behind | Golem bay (10 lower-row double chests) | Further lower-row chests | Third row (later) |
+|---|---|---|---|---|
+| A1 / A2 / A3 | ring, right wall | A1 1 + C2 2 + A2 2 + C1 2 + A3 2 + D1 1 / A2 1 + A1 2 + A3 2 + C2 2 + B1 2 + D2 1 / A3 1 + A2 2 + B1 2 + A1 2 + B2 2 + C2 1 | 9 | 10 |
+| B1 / B2 / B3 | ring, back wall | B1 1 + A3 2 + B2 2 + A2 2 + B3 2 + A1 1 / B2 1 + B1 2 + B3 2 + A3 2 + D2 2 + A2 1 / B3 1 + B2 2 + B1 2 + D2 2 + A3 2 + D1 1 | 9 | 10 |
+| C1 / C2 | ring, front wall | C1 1 + D1 2 + C2 2 + D2 2 + A1 2 + A2 1 / C2 1 + C1 2 + A1 2 + D1 2 + A2 2 + D2 1 | 9 | 10 |
+| D1 / D2 | core wall | D1 1 + C1 2 + D2 2 + C2 2 + A1 2 + A2 1 / D2 1 + D1 2 + C1 2 + A2 2 + B2 2 + B3 1 | 9 | 10 |
+
+The copper column gives its bottom chest up to the copper chest and counts only its middle
+chest. A vault that starts with 10 or fewer double chests has no further chests yet: every
+chest it has is in the bay. The example's bay (A2) is labelled generically, "main goods
+1..10", and the rest "further chest" or "third row, later expansion".
 
 - **Picking the column.** Start from the main level: put the deposit barrel where the
   building's workers drop their goods, then pick the chest column nearest it, or the one whose
@@ -188,10 +192,10 @@ copper chest). **Its copper column is D1** (ESTIMATE), the core face beside the 
 the iron door: the cottage's main floor has one free cell for a deposit barrel, beside the
 stair top by the kitchen, over the core wall. A hopper under it in the raised floor, one down
 to g-2, a step back into the core wall behind D1 and down it: **9 hoppers, none seen**. Its
-golem bay holds the crops, nearest first: **D1** wheat, wheat seeds; **C1** potato, carrot,
-pumpkin seeds (its top chest faces the room floor); **K2** beetroot, beetroot seeds; **W2**
-pumpkin, melon slice; **F1** sugar cane (bottom chest). The rest of the vault (the top rows
-over the strip, the far bays) is hand-filled overflow. (The first draft fed 4
+golem bay holds the crops in the lower two rows, nearest first: **D1** wheat (over the copper
+chest); **C1** potato, carrot; **K2** beetroot, beetroot seeds; **W2** pumpkin, melon slice;
+**F1** wheat seeds, pumpkin seeds; **K1** sugar cane (bottom chest). The rest of the vault
+(further chests and the third row, a later expansion) is overflow. (The first draft fed 4
 copper chests through 32 hoppers; the next one copper chest in the core wall, CD, which was not a
 chest column.) `standard_vault_farmhouse_feed.png` draws the barrel, the line, the hopper
 column, the copper chest and the iron door in one plan.
@@ -200,10 +204,11 @@ This is drawn as an example only: the cottage module's own whole-plot cellar is 
 
 ## Open points
 
-- **Golem behaviour to test in game** before copying the vault: that the golem skips the top
-  chests over the strip (g-5) as assumed here and reaches the top chests facing the room floor
-  or a step; that it tries the 10 bay chests nearest first by walking distance as drawn; that a
-  seeded chest keeps its item and no spare chest sits in the bay; item frames on a hopper face.
+- **Golem behaviour to test in game** before copying the vault: that it tries the 10 bay chests
+  nearest first by walking distance as drawn, and how much slower the further chests fill after
+  its 10 misses; that a seeded chest keeps its item with no spare chest among the nearest 10;
+  whether a golem on the strip can use a third-row chest once that row is built; item frames
+  on a hopper face.
 - **The iron door in a chest column** (proposed follow-up, USER: less important): move the iron
   door into another of the vault's columns, so the copper column, the chests and the door all
   stand in the same standard places. Not done here: it means redrawing the core and its

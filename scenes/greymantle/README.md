@@ -211,8 +211,9 @@ files (where it has them) in its own frame:
   or go deep. One copper chest a vault, inside the iron door at the foot of
   one chest column the building picks from its main level, its hoppers
   coming down the wall behind it; its golem sorts the building's main
-  goods into its 10 nearest usable chests (never the top row over the
-  strip, each seeded with one item) and the rest is hand-filled overflow.
+  goods into its 10 nearest chests in the lower two rows (each seeded
+  with one item) first, and further chests more slowly. A vault starts with
+  its chests 2 high; the third row is a later expansion.
   A deposit barrel can stand anywhere on the building floor. Levels are relative to g (Järngård:
   g = Y 93, see `../jarngard/README.md`); the farmhouse cottage is the
   worked example. Written in Mason (`vault/standard_vault.mason.yaml`, a

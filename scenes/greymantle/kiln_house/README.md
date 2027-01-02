@@ -97,39 +97,40 @@ design frame the module sits at x + 4, z + 18.
   The standard is one copper chest a vault in a chest column picked by the
   main level (`../vault/README.md`).
 - **Vault** (walking Y 87): the standard chunk vault, corner option, turned so
-  its core and stair sit under the kiln room. 29 double chests, 3 high
-  (the copper chest takes column 10's foot), **all terracotta**: plain, the
-  16 glazed and 12 dyed, each in colour order (white, light gray, gray, black,
-  brown, red, orange, yellow, lime, green, cyan, light blue, blue, purple,
-  magenta, pink). Numbered round the room from the iron door, bottom, middle,
-  top (**bay**: the golem's 10 nearest usable chests; the rest hand-filled):
+  its core and stair sit under the kiln room. 29 double chests, 3 high in
+  full (the copper chest takes column 10's foot); it starts **2 high** (19
+  double chests) and the **third row is a later expansion**. **All
+  terracotta**: plain, the 16 glazed and 12 dyed, each in colour order (white,
+  light gray, gray, black, brown, red, orange, yellow, lime, green, cyan,
+  light blue, blue, purple, magenta, pink). Numbered round the room from the
+  iron door, bottom, middle, top (**bold**: the golem bay, its 10 nearest
+  lower-row chests; the top is the third row, dyed terracotta, built later):
 
-  | Column | Bay | Bottom, middle, top |
+  | Column | Bay | Bottom, middle; top (third row) |
   |---|---|---|
-  | 1 | C1 | blue, purple, magenta glazed |
-  | 2 | C2 | green, cyan, light blue dyed |
-  | 3 | A1 | orange, yellow, lime dyed |
-  | 4 | A2 | **yellow, lime glazed**; light blue glazed |
-  | 5 | A3 | white, light gray, gray dyed |
-  | 6 | B1 | black, brown, red dyed |
-  | 7 | B2 | **black, brown glazed**; green glazed |
-  | 8 | B3 | **red, orange glazed**; cyan glazed |
-  | 9 | D1 (core face) | **light gray, gray glazed**; pink glazed |
-  | 10 | D2, the copper column | the copper chest; **plain terracotta, white glazed** |
+  | 1 | C1 | **lime glazed**, green glazed; orange dyed |
+  | 2 | C2 | white, light gray dyed; light blue dyed |
+  | 3 | A1 | magenta, pink glazed; cyan dyed |
+  | 4 | A2 | **orange, yellow glazed**; red dyed |
+  | 5 | A3 | cyan, light blue glazed; lime dyed |
+  | 6 | B1 | blue, purple glazed; green dyed |
+  | 7 | B2 | **gray, black glazed**; black dyed |
+  | 8 | B3 | **brown, red glazed**; brown dyed |
+  | 9 | D1 (core face) | **white, light gray glazed**; yellow dyed |
+  | 10 | D2, the copper column | the copper chest, **plain terracotta**; gray dyed |
 
   1 copper chest (a double) and its golem at the foot of column 10 (D2).
   **Its golem bay** (the vault README's rule: the copper column's 10 nearest
-  usable chests, never the top row over the strip, each seeded with one item,
-  no spare among them), nearest first: D2 plain terracotta (every clay
-  firing) and white glazed (its top chest faces a stair step), D1 light gray
-  and gray glazed, B2 black and brown, B3 red and orange, A2 yellow and lime
-  glazed. The rest is **hand-filled overflow**: the top rows over the strip
-  and column 9's top (green, cyan, light blue, pink glazed), column 1 (blue,
-  purple, magenta glazed) and the dyed terracotta (columns 2, 3, 5, 6). The
-  glazed terracotta is in the bay because each firing turns a stack of plain
-  into one colour and drops it in the barrel; dyed terracotta is made in
-  batches at the dye works and stored by hand. Item frames on every chest
-  (place by hand).
+  chests in the lower two rows, each seeded with one item, no spare among
+  them), nearest first: D2 plain terracotta (every clay firing), D1 white and
+  light gray glazed, B2 gray and black, B3 brown and red, A2 orange and
+  yellow, C1 lime glazed. The rest is **overflow**, sorted more slowly (the
+  golem tries other chests after 10 misses) or filled by hand: the other 7
+  glazed and white and light gray dyed in the further lower-row chests
+  (columns 1, 2, 3, 5, 6), then the other 10 dyed in the third row once it is
+  built. The glazed terracotta is in the bay because each firing turns a stack
+  of plain into one colour and drops it in the barrel; dyed terracotta is made
+  in batches at the dye works. Item frames on every chest (place by hand).
 - **Ward edge.** The west curtain (shared with ward 1, to be taken down)
   covers module x -6..-3; every curtain block goes down only to g-1 (Y 92), so
   the vault's ceiling slab at g-2 lies under it and the vault leaves the g-1
@@ -145,8 +146,8 @@ design frame the module sits at x + 4, z + 18.
 |---|---|---|
 | 16 stained glass | kiln room barrels (west wall) | 16 |
 | plain terracotta | vault (golem bay) | 1 |
-| 16 glazed terracotta, double | vault (9 in the golem bay, 7 hand-filled) | 16 |
-| 16 dyed terracotta, double | vault 12 (hand-filled); kiln room barrels 4 (blue, purple, magenta, pink) | 16 |
+| 16 glazed terracotta, double | vault (9 in the golem bay, 7 in further lower-row chests) | 16 |
+| 16 dyed terracotta, double | vault 12 (2 lower-row, 10 in the third row, later); kiln room barrels 4 (blue, purple, magenta, pink) | 16 |
 | sand, clay, glass, fuel | kiln room barrels (east wall) | 6 |
 | furnaces | kiln room | 2, a hopper above and one beside each |
 
@@ -205,12 +206,12 @@ item frames.
   where the way from the door to the stair passes, and D2 is the chest column nearest it; its
   hoppers come in from behind through the core wall. It replaced slot 13 (a core-wall cell
   by the stair top, not a chest column) and, before that, 4 feeds (slots 1, 3, 5, 13; 38
-  hoppers). Its golem sorts into its 10 nearest usable chests; the rest are filled by
-  hand. It costs 1 double chest.
+  hoppers). Its golem sorts into its 10 nearest lower-row chests first and the further
+  ones more slowly. It costs 1 double chest.
 - **Terracotta in the vault, stained glass in the barrels** (a change: the vault held the
   stained glass and 13 dyed terracotta, the barrels the glazed): the golem bay holds the
   kiln's own output, plain and the first 9 glazed in colour order; the other 7 glazed and 12
-  dyed are hand-filled overflow; the 4 dyed that do not fit (blue, purple, magenta, pink) and
+  dyed are overflow, the dyed mostly in the third row (a later expansion); the 4 dyed that do not fit (blue, purple, magenta, pink) and
   the 16 stained glass go to barrels in the kiln room. The west-wall stack keeps its 16
   barrels; the back-wall stack grows from 3 to 4.
   Closing the gap would take the kit's `in2` core (36) or a second plot.

@@ -76,7 +76,7 @@ views = ["sheet_plan", "sheet_iso", "standard_vault_section.mason.yaml:sheet_sec
 columns = 2
 title = "the standard on one sheet"
 captions = ["Plan at vault level", "Cutaway from the north-west", "Section looking east", "3 x 2 chunks: the hall network"]
-footer = ["Dig every chunk g-9..g-1 before building (Järngård: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.", "Outer row of each chunk = hall: neighbours join into 2-wide halls on every chunk line.", "Ring 1 thick on rows 1 / 14; vault 12 x 12 on rows 2..13; chests 3 high on the Model one room rules.", "Core: corner standard (30 double chests), 8 orientations; slide in 2 (36) or 4 / middle (33);", "   deep: straight stair from any ring or a U-stair (33). One iron door, open arches to the halls.", "One copper chest a vault, at the foot of one chest column picked from the main level, inside the iron door;", "   its hoppers come down the wall behind it; its golem fills its 10 nearest usable chests, the rest by hand.", "   Its barrel: anywhere on the floor, a line at g-1 / g-2 along the vault ceiling (about 20 hoppers max)."]
+footer = ["Dig every chunk g-9..g-1 before building (Järngård: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.", "Outer row of each chunk = hall: neighbours join into 2-wide halls on every chunk line.", "Ring 1 thick on rows 1 / 14; vault 12 x 12 on rows 2..13; chests 2 high to start, 3 in full (Model one room).", "Core: corner standard (30 double chests), 8 orientations; slide in 2 (36) or 4 / middle (33);", "   deep: straight stair from any ring or a U-stair (33). One iron door, open arches to the halls.", "One copper chest a vault, at the foot of one chest column picked from the main level, inside the iron door;", "   its hoppers come down the wall behind it; its golem fills its 10 nearest lower-row chests first.", "   Its barrel: anywhere on the floor, a line at g-1 / g-2 along the vault ceiling (about 20 hoppers max)."]
 
 [sheets.core_options]
 views = ["standard_vault_core_corner.variant.toml:panel", "standard_vault_core_out1.variant.toml:panel", "standard_vault_core_in2.variant.toml:panel", "standard_vault_core_in4.variant.toml:panel", "standard_vault_core_mid.variant.toml:panel", "standard_vault_core_deep_straight.variant.toml:panel", "standard_vault_core_deep_u.variant.toml:panel", "standard_vault_orientations.mason.yaml:panel"]
@@ -111,7 +111,7 @@ side = "right"
 views = ["plan"]
 
 [[labels]]
-text = "Chests: 30 double, 3 high, in 4 wall bays"
+text = "Chests: 30 double, 3 high in full (2 high to start), in 4 wall bays"
 at = [2.5, -4, 10.5]
 side = "right"
 views = ["plan"]
@@ -123,7 +123,7 @@ side = "right"
 views = ["plan"]
 
 [[labels]]
-text = "Golem bay: main goods in its 10 nearest usable chests (A, C2, B1, D2); the rest overflow"
+text = "Golem bay: main goods in its 10 nearest lower-row chests (A, C2, B1, D2); the rest overflow"
 at = [2.5, -4, 11.0]
 side = "right"
 views = ["plan"]

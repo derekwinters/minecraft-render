@@ -10,8 +10,8 @@
 # free spot for a deposit barrel, beside the stair top by the kitchen, over
 # the core wall; a hopper under it, a step back at g-2 to the core wall
 # behind D1 and down it (9 hoppers, none seen); its golem sorts the
-# cottage's 10 crops into the 10 usable double chests nearest it, the rest
-# is hand-filled overflow.
+# cottage's 10 crops into the 10 lower-row double chests nearest it; further
+# chests are overflow, sorted more slowly or filled by hand.
 # Drawn as an example only: the cottage's own whole-plot cellar is its own
 # design.
 # Frame: world-true as standard_vault.mason.yaml (x from the plot's east
@@ -53,9 +53,9 @@ buildings:
       # top on the main floor (the cottage's floor row at y 0), down under it, a step back at g-2
       # into the core wall behind D1, down that wall into the copper chest's back
       copper column: D1 line 9 0 7 then 9 -2 7 then 9 -2 8 barrel at 9 1 7
-      # the golem's 10 nearest usable double chests (never a top row over the strip), nearest first,
-      # one crop each (the cottage's goods); the rest of the vault is hand-filled overflow
-      bay holding: [wheat, wheat seeds, potato, carrot, beetroot, beetroot seeds, pumpkin, melon slice, pumpkin seeds, sugar cane]
+      # the golem bay: its 10 nearest double chests in the lower two rows (a vault starts 2 high; the
+      # third row is a later expansion), nearest first, one crop each; further chests are overflow
+      bay holding: [wheat, potato, carrot, beetroot, beetroot seeds, pumpkin, melon slice, wheat seeds, pumpkin seeds, sugar cane]
     vault ground:
       yard: {block: grass block, from: 2 2, to: 13 13}
       lanes: gravel

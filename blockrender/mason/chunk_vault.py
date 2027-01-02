@@ -539,13 +539,13 @@ DIR3 = {(1, 0, 0): '+x', (-1, 0, 0): '-x', (0, 0, 1): '+z', (0, 0, -1): '-z', (0
 
 def _chest_order(info, s):
     """Every double chest of the vault by the golem's walking distance from
-    its copper chest -> [(distance, bay, column number, row, usable)]: the
-    distance on the vault walk from the golem's cell to the column's front
-    (to the room floor beside it for a top row it reaches from there); a
-    chest is usable if the golem can reach it: the bottom and walk rows
-    from the strip, the top row (2 over the strip) only from a room-floor
-    cell or step beside the column (RESEARCH: a golem uses a chest at most
-    1 block above its own)."""
+    its copper chest -> [(distance, bay, column number, row, in the bay)]:
+    the distance on the vault walk from the golem's cell to the column's
+    front (to the room floor beside it for a top row it reaches from
+    there). Only the lower two rows can be in the golem bay (USER: a vault
+    starts 2 high, built first; the third row is a later expansion, and
+    over the strip a golem could not reach it anyway, RESEARCH: a golem
+    uses a chest at most 1 block above its own)."""
     walk = info['main'] | info['strip']
     high = info['main'] | {q for q, _ in info['steps']}
     dist, todo = {s['golem']: 0}, [s['golem']]
@@ -565,13 +565,13 @@ def _chest_order(info, s):
         for y in ((B, B + 1) if c.get('copper') else (LOW, B, B + 1)):
             top = y == B + 1
             got.append((max(d, dtop) if top and dtop is not None else d, c['bay'], num[c['bay']], y,
-                        not top or dtop is not None))
+                        not top))
     return sorted(got)
 
 
 def golem_bay(info, s, n=GOLEM_CHECKS):
-    """The golem-sorted bay of a copper chest: the `n` usable double
-    chests nearest its golem (see _chest_order), nearest first ->
+    """The golem bay of a copper chest: the `n` lower-row double chests
+    nearest its golem, the ones it tries first (see _chest_order), nearest first ->
     [(bay, column number, chests)], each column once, in the order the
     golem first reaches it."""
     count = {}
@@ -581,14 +581,16 @@ def golem_bay(info, s, n=GOLEM_CHECKS):
 
 
 def _holding(info, s, bay, overflow, n=GOLEM_CHECKS):
-    """What each double chest holds -> [dict(bay, k, y, good, golem)],
-    nearest first: the golem-sorted bay (the `n` usable chests nearest the
-    copper chest) the building's main goods `bay`, in order, one each; the
-    rest (top rows over the strip, the far chests) the `overflow` goods in
-    order, then 'overflow, hand-filled'."""
+    """What each double chest holds -> [dict(bay, k, y, good, golem)]: the
+    golem bay (the `n` lower-row chests nearest the copper chest, the ones
+    its golem tries first) the building's main goods `bay`, in order, one
+    each; then the overflow, the further lower-row chests nearest first and
+    the third row (a later expansion) last, the `overflow` goods in order,
+    then 'further chest' or 'third row, later expansion'. The golem still
+    sorts into further chests after 10 misses, only more slowly (USER)."""
     order = _chest_order(info, s)
     near = [c for c in order if c[4]][:n]
-    rest = [c for c in order if c not in near]
+    rest = [c for c in order if c[4] and c not in near] + [c for c in order if not c[4]]
     if bay and len(bay) != len(near):
         raise ValueError(f'the golem bay is {len(near)} double chests: name {len(near)} main goods, one a chest '
                          f'(not {len(bay)})')
@@ -596,8 +598,9 @@ def _holding(info, s, bay, overflow, n=GOLEM_CHECKS):
         raise ValueError(f'{len(overflow)} overflow goods for {len(rest)} overflow chests')
     out = [dict(bay=b, k=k, y=y, good=bay[i] if bay else f'main goods {i + 1}', golem=True)
            for i, (_, b, k, y, _) in enumerate(near)]
-    out += [dict(bay=b, k=k, y=y, good=overflow[i] if i < len(overflow) else 'overflow, hand-filled', golem=False)
-            for i, (_, b, k, y, _) in enumerate(rest)]
+    out += [dict(bay=b, k=k, y=y, good=overflow[i] if i < len(overflow) else
+                 ('further chest' if low else 'third row, later expansion'), golem=False)
+            for i, (_, b, k, y, low) in enumerate(rest)]
     return out
 
 

@@ -41,10 +41,11 @@ buildings:
       - corner: {x: -4, z: -2}         # x and z swapped: its stair climbs east along the front ring
         turned: swap
         copper column: D2 cell 2       # the core face's column by the stair top, fed from behind through the core wall
-        # the golem's 10 nearest usable double chests (never a top row over the strip), nearest first, one
+        # the golem bay: its 10 nearest double chests in the lower two rows (built first), nearest first, one
         # good each: plain terracotta (every clay firing) and the first 9 glazed terracotta in colour order
         bay holding: [terracotta, white glazed terracotta, light gray glazed terracotta, gray glazed terracotta, black glazed terracotta, brown glazed terracotta, red glazed terracotta, orange glazed terracotta, yellow glazed terracotta, lime glazed terracotta]
-        # the rest, hand-filled, nearest first: the other 7 glazed, then dyed terracotta in colour order
+        # the overflow, sorted more slowly or by hand: the other 7 glazed and 2 dyed in the further lower-row
+        # chests, then the other dyed in the third row (a later expansion), in colour order
         overflow holding: [green glazed terracotta, cyan glazed terracotta, light blue glazed terracotta, blue glazed terracotta, purple glazed terracotta, magenta glazed terracotta, pink glazed terracotta, white terracotta, light gray terracotta, gray terracotta, black terracotta, brown terracotta, red terracotta, orange terracotta, yellow terracotta, lime terracotta, green terracotta, cyan terracotta, light blue terracotta]
     vault ground:
       yard: {block: grass block, from: -2 0, to: 9 11}   # the plot inside its lanes

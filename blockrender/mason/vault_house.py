@@ -123,7 +123,7 @@ class Vault:
     own: object = None           # CV.Own for a core of its own
     coppers: list = field(default_factory=list)   # CV.Copper fitted afterwards
     holding: tuple = ()          # the golem bay's main goods, nearest chest first, one a chest
-    overflow: tuple = ()         # the overflow chests' goods, nearest first (the rest: hand-filled)
+    overflow: tuple = ()         # the overflow chests' goods: further lower-row chests nearest first, then the third row
 
     def more(self):
         """placed()'s keywords beyond the turn, corner and slots."""
