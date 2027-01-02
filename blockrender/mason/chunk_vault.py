@@ -573,7 +573,9 @@ def golem_bay(info, s, n=GOLEM_CHECKS):
     """The golem bay of a copper chest: the `n` lower-row double chests
     nearest its golem, the ones it tries first (see _chest_order), nearest first ->
     [(bay, column number, chests)], each column once, in the order the
-    golem first reaches it."""
+    golem first reaches it. The same rule as copper_column.golem_bay,
+    which finds the bay in a built World for the other vaults (storage
+    cellar, golem vault, chest spine)."""
     count = {}
     for _, bay, k, _, _ in [c for c in _chest_order(info, s) if c[4]][:n]:
         count[(bay, k)] = count.get((bay, k), 0) + 1

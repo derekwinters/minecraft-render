@@ -67,6 +67,7 @@ REFERENCE_MEANS = {
     'diorite': (189, 189, 190),
     'polished_diorite': (195, 195, 197),
     'polished_granite': (155, 107, 89),
+    'granite': (149, 103, 85),
     'calcite': (224, 225, 221),
     'tuff_bricks': (98, 103, 95),
     'polished_tuff': (98, 104, 100),
@@ -1238,6 +1239,15 @@ def mossy_stone_bricks():
         t[m, :3] = np.array([(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
     noise(t, rng, 4)
     return done(calibrate(t, 'mossy_stone_bricks', hue=False))
+
+
+def granite():
+    """Natural granite: warm pinkish-brown with darker red and pale speckle."""
+    rng = rng_for('granite')
+    t = blobs((150, 104, 86), [(176, 124, 104), (118, 74, 60), (134, 90, 74),
+                               (196, 150, 132)], rng, count=18, rmin=0.7, rmax=1.6)
+    noise(t, rng, 6)
+    return done(calibrate(t, 'granite'))
 
 
 def andesite():

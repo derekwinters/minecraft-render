@@ -58,7 +58,7 @@ STACKS = 'log stacks: cherry and dark oak and oak, at 2 5, 2 long, 3 and 2 and 3
 CART = 'hand cart: at 2 2, 3 long'
 SAWBUCK = 'sawbuck: at 5 2, 3 long, stripped spruce log in front, oak log behind'
 WORDS = ('theme', 'site', 'yard', 'at', 'walls', 'hut', 'log yard', 'log stacks', 'hand cart', 'sawbuck',
-         'storage cellar', 'chest run', 'copper chest', 'furniture')
+         'storage cellar', 'chest run', 'copper chest', 'copper column', 'furniture')
 FACE = {'front': '-z', 'back': '+z', 'left': '-x', 'right': '+x'}
 SIDE = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
 BACK = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}

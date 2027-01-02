@@ -960,8 +960,9 @@ def s_brewing_stand(world, pos, b, mat, cam):
 def s_item_frame(world, pos, b, mat, cam):
     """Item frame on the `wall` side of its cell (wall='-y' lies flat on the
     block below, e.g. a barrel lid), showing icon `item` (a texture key
-    'item:<name>' of the material). item='map' fills the frame with a map,
-    like a filled map in the game."""
+    'item:<name>' of the material, else a block's own face: a block item,
+    such as cobblestone). item='map' fills the frame with a map, like a
+    filled map in the game."""
     w = b.get('wall', '+z')
     th = 1 / 16
     a0, a1 = 2 / 16, 14 / 16
@@ -979,13 +980,14 @@ def s_item_frame(world, pos, b, mat, cam):
     q = box(world, pos, mat, b, lo, hi, tex=mat.texture('map' if item == 'map' else 'frame'),
             cull=False)
     if item and item != 'map':
+        icon = _item_icon(mat, item)
         o = np.array(pos, float)
         s0, s1 = 3 / 16, 13 / 16
         e = s1 - s0
         off = th + 0.01
         if w == '-y':
             q.append(Quad(o + (s0, off, s1), (e, 0, 0), (0, 0, -e),
-                          mat.texture('item:' + item), outline=False, two_sided=True))
+                          icon, outline=False, two_sided=True))
             return q
         if w == '+z':
             p0, e1 = (s0, s1, 1 - off), (e, 0, 0)
@@ -995,9 +997,17 @@ def s_item_frame(world, pos, b, mat, cam):
             p0, e1 = (1 - off, s1, s1), (0, 0, -e)
         else:
             p0, e1 = (off, s1, s0), (0, 0, e)
-        q.append(Quad(o + p0, e1, (0, -e, 0), mat.texture('item:' + item), outline=False,
-                      two_sided=True))
+        q.append(Quad(o + p0, e1, (0, -e, 0), icon, outline=False, two_sided=True))
     return q
+
+
+def _item_icon(mat, item):
+    """The texture an item frame shows for `item`: its icon, else the block's own side face."""
+    try:
+        return mat.texture('item:' + item)
+    except KeyError:
+        from .palette import material
+        return material(item).texture('side')
 
 
 def s_anvil(world, pos, b, mat, cam):
