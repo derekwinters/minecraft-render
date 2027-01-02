@@ -1729,9 +1729,13 @@ def split_long(lb, longest=56):
 
 def canvas(labs):
     """The image's long side: wider when both label columns are long, so
-    the house keeps its size between them."""
+    the house keeps its size between them. A label wraps at
+    render.LABEL_MAX_W, so a column is never wider than one wrapped box
+    and its gap: 1800 px leaves the house over 1000 px between two."""
+    from ..render import COL_GAP, LABEL_MAX_W
     widest = [max([len(lb.text) for lb in labs if lb.side == side] or [0]) for side in ('left', 'right')]
-    return max(1800, 18 * sum(widest))
+    cols = sum(min(18 * w, LABEL_MAX_W + 24 + COL_GAP) for w in widest)
+    return max(1800, cols + 1000)
 
 
 def cut_reach(b):

@@ -272,7 +272,7 @@ class Style:
     #                                rooms, lit only through windows, darken (see sky_light)
     sky_full: int = 13             # sky light level (0-15) at and above which a face keeps full brightness
     sky_span: int = 3              # levels below sky_full over which the darkening reaches `sky`
-    margin: int = 48               # px around everything
+    margin: int = 32               # px around everything
     label_size: int = 24
     label_gap: int = 14            # vertical gap between stacked labels
 
@@ -772,23 +772,33 @@ def choose_sides(labels, camera, cx, gw, slack=2):
             sides[i] = short
 
 
-def _column_order(groups, targets, col_x, tie, top, bottom, h, gap):
+def _column_order(groups, targets, col_x, tie, top, bottom, h, gap, heights=None):
     """The order (top first) and box top y of each group of one column:
     first by the height of its point, then one group at a time moves to
     another place in the column while that leaves fewer leader lines
     crossing (each move must lower the count, so it ends); if any still
     cross, the whole column is tried a quarter row to a row up or down, and
     the place with the fewest crossings kept. `col_x[i]` is where the
-    leader of label i leaves its box."""
+    leader of label i leaves its box; `heights[i]` is label i's box height
+    (default `h`: one line)."""
     n = len(groups)
+    hs = heights or [h] * len(targets)
+    off = {}                                       # each label's top below its group's top
+    tall = []
+    for g in groups:
+        o = 0
+        for i in g:
+            off[i] = o
+            o += hs[i] + gap
+        tall.append(o - gap)
     want = [targets[g[0]][1] for g in groups]
-    sizes = [len(g) for g in groups]
     pitch = h + gap
+    sizes = [(t + gap) / pitch for t in tall]
 
     def place(order, shift=0.0):
         ys = _stack(order, [w + shift for w in want], top, bottom, h, gap, sizes)
-        return ys, [Leader('', '', None, (col_x[i], ys[k] + j * pitch + h / 2), targets[i])
-                    for k, g in enumerate(groups) for j, i in enumerate(g)]
+        return ys, [Leader('', '', None, (col_x[i], ys[k] + off[i] + hs[i] / 2), targets[i])
+                    for k, g in enumerate(groups) for i in g]
 
     order = sorted(range(n), key=lambda k: (round(want[k] / 4), tie[groups[k][0]]))
     ys, leaders = place(order)
@@ -827,7 +837,7 @@ CROSS_COST = 600                 # px of leader over the picture one crossing is
 
 
 def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_max, edge=None,
-                 fewer=False):
+                 fewer=False, heights=None):
     """Move the free labels (Label.free) between the columns while that lowers
     the layout's cost: CROSS_COST for each pair of crossing leaders, plus each
     pixel of leader over the picture (`mask` true). A side the first pass
@@ -838,7 +848,8 @@ def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_
     column}; `edge(i, side)`: label i's point when it stands on `side`
     (default its target); with `fewer`, a move must also leave fewer
     crossings (for sides a scene chose on purpose: they change only to
-    untangle leaders). Moves one group at a time, the best move first;
+    untangle leaders). `heights[i]`: label i's box height (default `h`); a
+    column's rows are counted in one-line rows. Moves one group at a time, the best move first;
     while leaders cross and no move alone helps, a group from each column
     may swap places, if that leaves fewer crossings. Groups and sides go in order,
     so the result is the same every time -> sides."""
@@ -847,6 +858,9 @@ def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_
     if not groups:
         return sides
     edge = edge or (lambda i, side: targets[i])
+    hs = heights or [h] * len(labels)
+    unit = [(x + gap) / (h + gap) for x in hs]
+    rows = lambda sd, side: sum(u for u, s_ in zip(unit, sd) if s_ == side)   # noqa: E731
     tie = lambda sd: [-targets[i][0] if sd[i] == 'right' else targets[i][0] for i in range(len(labels))]   # noqa: E731
 
     def cost(sd):
@@ -859,10 +873,12 @@ def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_
             if not gs:
                 continue
             cx = [col_x[side]] * len(labels)
-            ys = _column_order(gs, tgt, cx, tb, top, bottom, h, gap)
+            ys = _column_order(gs, tgt, cx, tb, top, bottom, h, gap, hs)
             for g, y0 in zip(gs, ys):
-                for j, i in enumerate(g):
-                    a = (col_x[side], y0 + j * (h + gap) + h / 2)
+                o = 0
+                for i in g:
+                    a = (col_x[side], y0 + o + hs[i] / 2)
+                    o += hs[i] + gap
                     leaders.append(Leader('', side, None, a, tgt[i]))
                     over += _over(mask, a, tgt[i])
         n = leader_crossings(leaders)
@@ -875,7 +891,7 @@ def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_
         pick = None
         for g in groups:
             to = 'left' if sides[g[0]] == 'right' else 'right'
-            if sides.count(to) + len(g) > rows_max:
+            if rows(sides, to) + sum(unit[i] for i in g) > rows_max + 1e-9:
                 continue
             sd = list(sides)
             for i in g:
@@ -888,8 +904,9 @@ def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_
                 for g in groups:
                     if sides[a[0]] != 'left' or sides[g[0]] != 'right':
                         continue
-                    if (sides.count('left') - len(a) + len(g) > rows_max
-                            or sides.count('right') - len(g) + len(a) > rows_max):
+                    ua, ug = sum(unit[i] for i in a), sum(unit[i] for i in g)
+                    if (rows(sides, 'left') - ua + ug > rows_max + 1e-9
+                            or rows(sides, 'right') - ug + ua > rows_max + 1e-9):
                         continue
                     sd = list(sides)
                     for i in a:
@@ -915,17 +932,72 @@ def _over(mask, a, b):
 
 
 # ======================================================================
-# Public entry point
+# Canvas layout
 # ======================================================================
 MIN_FILL = 0.9     # a picture with an automatic scale is at least this share of min_long_side long
+COL_GAP = 36       # px between a label column and the drawing (or its ruler): room for the leaders
+CROP_PAD = 8       # px of background kept round the drawing (its blocks, glow and label points)
+LABEL_MAX_W = 320  # px: a label's text wraps to lines no wider than this (a box of several lines)
+MIN_TEXT_W = 600   # px: a title or note wraps at the content's width, but never narrower than this
+MIN_CANVAS_LONG = 1600   # px: a fixed-scale render the earlier layout made at least this long is drawn
+#                          bigger, not padded, when the tighter layout would make it shorter
 
 
+def wrap_text(text, fnt, width, draw=None):
+    """`text` as lines no wider than `width` px in `fnt`, broken at spaces
+    (a word wider than that stands on a line of its own); a newline in
+    `text` always starts a new line."""
+    draw = draw or ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    out = []
+    for para in text.split('\n'):
+        if draw.textlength(para, font=fnt) <= width:   # kept as written, spaces and all
+            out.append(para)
+            continue
+        cur = ''
+        for word in para.split(' '):
+            if cur and draw.textlength(cur + ' ' + word, font=fnt) > width:
+                out.append(cur)
+                cur = word
+            else:
+                cur = cur + ' ' + word if cur else word
+        out.append(cur)
+    return out
+
+
+def _tight(geo, to_screen, points, background, top=CROP_PAD):
+    """The picture cut to what it draws (every pixel off the background) and
+    the canvas points in `points` (label targets, guide ends), with CROP_PAD
+    round it (`top` above): the glow room rasterize leaves round the blocks
+    is mostly empty. -> (picture, to_screen for the cut picture)."""
+    a = np.asarray(geo, np.int16)
+    on = np.abs(a - np.asarray(background, np.int16)).max(axis=2) > 0
+    ys, xs = np.nonzero(on)
+    if not len(xs):
+        return geo, to_screen
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    for px, py in points:
+        x0, x1 = min(x0, math.floor(px)), max(x1, math.ceil(px))
+        y0, y1 = min(y0, math.floor(py)), max(y1, math.ceil(py))
+    x0, y0 = max(0, int(x0) - CROP_PAD), max(0, int(y0) - top)
+    x1, y1 = min(geo.size[0], int(x1) + CROP_PAD), min(geo.size[1], int(y1) + CROP_PAD)
+    if (x0, y0, x1, y1) == (0, 0) + geo.size:
+        return geo, to_screen
+
+    def cut(p):
+        x, y = to_screen(p)
+        return x - x0, y - y0
+    return geo.crop((x0, y0, x1, y1)), cut
+
+
+# ======================================================================
+# Public entry point
+# ======================================================================
 def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
            ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
            compass=None, guides=(), style: Style | None = None, light_world=None,
-           overlay=None, layout=None, refine=False):
+           overlay=None, layout=None, refine=False, min_canvas=None):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -950,6 +1022,11 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             scene can draw its own marks at world points (e.g. text on a plan).
     layout: optional list; each drawn label is appended to it as a Leader
             (see leader_crossings), to measure how tidy the labels are.
+    min_canvas: with a fixed `scale`, the long side (px) below which the
+            drawing is drawn bigger to reach it (default: MIN_CANVAS_LONG,
+            but only for a picture the earlier, looser layout made that long;
+            0 under an `_`-named folder, an intermediate tile a scene lays
+            out on a sheet of its own). No canvas is padded with background.
     refine: move free labels (Label.free) to the other column when that
             leaves fewer crossing leaders and less leader over the picture
             (refine_sides); 'crossings': only when that leaves fewer
@@ -975,51 +1052,82 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     gw, gh = maxx - minx, maxy - miny
     cx = (minx + maxx) / 2
     sides = choose_sides(labels, camera, cx, gw)
-    colw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
-                   default=0) for s in ('left', 'right')}
-    col_gap = 70
-    extra_w = sum(colw[s] + 2 * box_pad + col_gap for s in colw if colw[s]) + 2 * style.margin
+    m = style.margin
+    line_h = int(style.label_size * 1.25)           # a label's further lines
+    wraps = {}
+
+    def lines_of(text):
+        if text not in wraps:
+            wraps[text] = wrap_text(text, fl, LABEL_MAX_W, tmp)
+        return wraps[text]
+
+    def label_sizes():
+        """Each label's box text width and box height: wrapped at LABEL_MAX_W."""
+        ws = [max(tmp.textlength(t, font=fl) for t in lines_of(lb.text)) for lb in labels]
+        hs = [lab_h + line_h * (len(lines_of(lb.text)) - 1) for lb in labels]
+        return ws, hs
+    widths, heights = label_sizes()
+
+    def col_widths():
+        return {s: max([w for w, sd in zip(widths, sides) if sd == s], default=0) for s in ('left', 'right')}
+
+    def col_room():
+        """The room each label column takes beside the drawing."""
+        return {s: (colw[s] + 2 * box_pad + COL_GAP) if colw[s] else 0 for s in colw}
+    colw = col_widths()
+    colw_raw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
+                       default=0) for s in ('left', 'right')}   # unwrapped, as the earlier layout had them
+    extra_w = sum(col_room().values()) + 2 * m
     ruler_extra = 120 if ruler else 0
     if scale is None:
         scale_w = (min_long_side - extra_w - ruler_extra) / gw
-        scale_h = (min_long_side - 2 * style.margin - ruler_extra) / gh
+        scale_h = (min_long_side - 2 * m - ruler_extra) / gh
         scale = max(scale_w, scale_h) if gw >= gh else scale_h
         scale = max(12, min(scale, 120))
-        # keep the long side near the target
-        while (gw * scale + extra_w + ruler_extra) > min_long_side * 1.25 and \
+        # keep the long side at the target: a wider picture shows smaller on a page
+        while (gw * scale + extra_w + ruler_extra) > min_long_side and \
                 (gh * scale) < (gw * scale + extra_w):
             scale *= 0.95
     scale = float(scale)
 
-    geo, to_screen, _ = rasterize(world, camera, scale, style, light_world)
+    def ruler_font_px(scale):
+        return ruler_size or max(11, int(scale * 0.42))
+
+    def picture(scale):
+        """The drawing at `scale`, cut to what it draws -> (picture, to_screen,
+        the uncut picture's size)."""
+        img, to_scr, _ = rasterize(world, camera, scale, style, light_world)
+        pts = [to_scr(lb.at) for lb in labels] + [to_scr(p) for g in guides for p in g[:2]]
+        top = max(CROP_PAD, int(ruler_font_px(scale) * 2.3)) if ruler else CROP_PAD   # the ruler's axis title
+        img2, to_scr2 = _tight(img, to_scr, pts, style.background, top)
+        return img2, to_scr2, img.size
+    geo, to_screen, full = picture(scale)
     GW, GH = geo.size
 
     # canvas layout
-    m = style.margin
-    left_w = (colw['left'] + 2 * box_pad + col_gap) if colw['left'] else 0
-    right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
-    title_h = int(ft.size * 1.9) if title else 0
+    title_h1 = int(ft.size * 1.9) if title else 0       # one line of title
     rose = int(ft.size * 3.6) if compass else 0
-    if compass:
-        title_h = max(title_h, rose + 16)
-    note_lines = note.split('\n') if note else []
-    note_h = int(fn.size * (0.6 + 1.4 * len(note_lines))) if note else 0
 
-    def ruler_room(scale):
-        """The ruler's room at the left and bottom, at this scale."""
+    def ruler_room(scale, fit=False):
+        """The ruler's room at the left and bottom, at this scale: at the left
+        as wide as its widest number or title (with `fit`, the earlier
+        layout's fixed 70 px unless the numbers are formatted)."""
         r_left = 70 if ruler else 0
-        if ruler and (ruler_vfmt or ruler_vtitle or ruler_vmap):
-            rf = font(ruler_size or max(11, int(scale * 0.42)), bold=True)
+        if ruler and (not fit or ruler_vfmt or ruler_vtitle or ruler_vmap):
+            rf = font(ruler_font_px(scale), bold=True)
             (lo, hi) = world.bounds()
             vi = _axis(-camera.down)[0]
             texts = [ruler_vfmt(v) if ruler_vfmt else str((ruler_vmap or (lambda q: q))(v))
                      for v in range(lo[vi], hi[vi] + 1)]
-            texts.append(ruler_vtitle or '')
+            texts.append(ruler_vtitle or ('' if fit else 'xyz'[vi]))
             r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
-        r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
+        r_bot = max(100, int(ruler_font_px(scale) * 3.4) + 24) if ruler else 0
         return r_left, r_bot
     r_left, r_bot = ruler_room(scale)
     pitch = lab_h + style.label_gap
+
+    def column_h(side):
+        return sum(hh + style.label_gap for hh, sd in zip(heights, sides) if sd == side)
     if refine and any(lb.free for lb in labels):
         vert = ruler and abs(abs(float(camera.down[1])) - 1) < 1e-9   # an elevation: y runs up the ruler
 
@@ -1029,12 +1137,12 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
                 return (lb.at[0], round(lb.at[1]), lb.at[2])
             return lb.at
         mask = np.abs(np.asarray(geo, np.int16) - np.asarray(style.background, np.int16)).max(axis=2) > 6
-        rows0 = max(sides.count('left'), sides.count('right'))
-        stack0 = rows0 * pitch
+        stack0 = max(column_h('left'), column_h('right'))
+        rows0 = stack0 / pitch
         top0 = -max(0, (stack0 - GH - r_bot) // 2)
         bot0 = top0 + max(GH + r_bot, stack0)
-        rows_max = max(rows0, int((GH + r_bot) // pitch))
-        col0 = {'left': -(col_gap + r_left), 'right': GW + col_gap}
+        rows_max = max(rows0, (GH + r_bot) // pitch)
+        col0 = {'left': -(COL_GAP + r_left), 'right': GW + COL_GAP}
         scr = {}
 
         def edge(i, side):
@@ -1044,35 +1152,82 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             return scr[p]
         tg = [edge(i, sides[i]) for i in range(len(labels))]
         sides = refine_sides(labels, sides, tg, mask, col0, top0, bot0, lab_h, style.label_gap, rows_max, edge,
-                             fewer=refine == 'crossings')
+                             fewer=refine == 'crossings', heights=heights)
         labels = [Label(lb.text, at(i, sides[i]), sides[i], lb.free) for i, lb in enumerate(labels)]
-        colw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
-                       default=0) for s in ('left', 'right')}
-        left_w = (colw['left'] + 2 * box_pad + col_gap) if colw['left'] else 0
-        right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
-    n_left = sum(1 for s in sides if s == 'left')
-    n_right = len(sides) - n_left
-    stack_h = max(n_left, n_right) * (lab_h + style.label_gap)
-    # the scale was chosen for label columns on both sides; when the labels
-    # ended up in one column (refine, or every label on one side) the picture
-    # came out short of its long side: draw the build bigger to fill it
-    if auto_scale and scale < 120:
-        sides_w = m + left_w + r_left + right_w + m
-        long0 = max(sides_w + GW, GH + r_bot + title_h + 2 * m, stack_h + title_h + 2 * m)
-        want = MIN_FILL * min_long_side
-        if long0 < want and sides_w + GW >= GH + r_bot + title_h + 2 * m:
-            scale = min(120.0, scale * (want - sides_w) / GW)
-            geo, to_screen, _ = rasterize(world, camera, scale, style, light_world)
+        colw = col_widths()
+        colw_raw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
+                           default=0) for s in ('left', 'right')}
+    stack_h = max(column_h('left'), column_h('right'))
+    room = col_room()
+    left_w, right_w = room['left'], room['right']
+
+    def text_block(content_w):
+        """The title's and note's lines wrapped to the content's width (at least
+        MIN_TEXT_W), and the heights of their bands."""
+        text_max = max(content_w, MIN_TEXT_W)
+        tl = wrap_text(title, ft, text_max - (rose + 40 if rose else 0), tmp) if title else []
+        nl = wrap_text(note, fn, text_max, tmp) if note else []
+        th = int(ft.size * (1.9 + 1.3 * (len(tl) - 1))) if tl else 0
+        if compass:
+            th = max(th, rose + 16)
+        nh = int(fn.size * (0.6 + 1.4 * len(nl))) if nl else 0
+        tw = max([tmp.textlength(t, font=ft) + (rose + 40 if rose else 0) for t in tl] +
+                 [tmp.textlength(t, font=fn) for t in nl] + [0])
+        return tl, nl, th, nh, tw
+
+    def canvas_size():
+        cw = int(left_w + r_left + GW + right_w)
+        _, _, th, nh, tw = text_block(cw)
+        return int(2 * m + max(cw, math.ceil(tw))), int(2 * m + th + max(GH + r_bot, stack_h) + nh)
+
+    def legacy_long():
+        """The long side the earlier, looser layout gave this picture (labels
+        on one line, wider gaps and margins, the canvas as wide as its title)."""
+        fit = {s: (colw_raw[s] + 2 * box_pad + 70) if colw_raw[s] else 0 for s in colw_raw}
+        FW, FH = full
+        lw = 2 * 48 + fit['left'] + ruler_room(scale, fit=True)[0] + FW + fit['right']
+        raw = note.split('\n') if note else []
+        tw = max(([tmp.textlength(title, font=ft) + (rose + 40 if rose else 0)] if title else [0]) +
+                 [tmp.textlength(t, font=fn) for t in raw])
+        lw = max(lw, tw + 2 * 48)
+        th = max(title_h1, rose + 16) if compass else title_h1
+        rows = max(sides.count('left'), sides.count('right'))
+        lh = 2 * 48 + th + max(FH + r_bot, rows * pitch) + (int(fn.size * (0.6 + 1.4 * len(raw))) if raw else 0)
+        return max(lw, lh)
+
+    # the long side to reach: with an automatic scale about min_long_side
+    # (the first guess can miss it once refine has moved labels between the
+    # columns); a fixed scale is kept unless the earlier layout made the
+    # picture at least MIN_CANVAS_LONG long and the tighter one would not:
+    # then the drawing is drawn bigger to fill it (no empty padding)
+    hi = math.inf
+    if auto_scale:
+        want, hi = MIN_FILL * min_long_side, min_long_side * 1.04
+    elif min_canvas is None:
+        tile = any(part.startswith('_') for part in os.path.normpath(os.path.dirname(str(path))).split(os.sep))
+        want = MIN_CANVAS_LONG if not tile and legacy_long() >= MIN_CANVAS_LONG else 0
+    else:
+        want = min_canvas
+    W, H = canvas_size()
+    if (max(W, H) < want and scale < 120) or max(W, H) > hi:
+        goal = want if max(W, H) < want else min_long_side
+        kw = (goal - (W - GW)) / GW
+        kh = (goal - (H - GH)) / GH if GH + r_bot >= stack_h else math.inf
+        k = min(kw, kh)
+        if (max(W, H) < want and k > 1.01) or (max(W, H) > hi and 0 < k < 0.99):
+            scale = max(12.0, min(120.0, scale * k))
+            geo, to_screen, full = picture(scale)
             GW, GH = geo.size
             r_left, r_bot = ruler_room(scale)
     body_h = max(GH + r_bot, stack_h)
-    W = int(m + left_w + r_left + GW + right_w + m)
-    text_w = max([(tmp.textlength(title, font=ft) if title else 0) + (rose + 40 if rose else 0)] +
-                 [tmp.textlength(t, font=fn) for t in note_lines])
-    extra = max(0, int(text_w + 2 * m - W))
-    W += extra                                    # widen so title/note fit
+    content_w = int(left_w + r_left + GW + right_w)
+    title_lines, note_lines, title_h, note_h, text_w = text_block(content_w)
+    inner_w = max(content_w, int(math.ceil(text_w)))
+    W = int(m + inner_w + m)
     H = int(m + title_h + body_h + note_h + m)
-    gx, gy = m + left_w + r_left + extra // 2, m + title_h + max(0, (stack_h - GH - r_bot) // 2)
+    cx0 = m + (inner_w - content_w) // 2              # the content, centred under a wider title
+    gx = cx0 + left_w + r_left
+    gy = m + title_h + max(0, (stack_h - GH - r_bot) // 2)
     canvas = Image.new('RGBA', (W, H), style.background + (255,))
     canvas.paste(geo, (int(gx), int(gy)))
     d = ImageDraw.Draw(canvas)
@@ -1091,8 +1246,8 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     if overlay:
         overlay(canvas, lambda p: tuple(a + b for a, b in zip(to_screen(p), (gx, gy))))
     d = ImageDraw.Draw(canvas)
-    if title:
-        d.text((m, m), title, font=ft, fill=INK)
+    for i, line in enumerate(title_lines):
+        d.text((m, m + ft.size * 1.3 * i), line, font=ft, fill=INK)
     for i, line in enumerate(note_lines):
         d.text((m, H - m - fn.size * (1 + 1.4 * (len(note_lines) - 1 - i))), line, font=fn,
                fill=(70, 70, 78))
@@ -1105,9 +1260,8 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     top_lim = m + title_h
     bot_lim = H - m - note_h
     boxes = []                       # drawn after every leader, so no line crosses a box
-    widths = [d.textlength(lb.text, font=fl) for lb in labels]
-    right_x0 = W - m - colw['right'] - 2 * box_pad
-    left_x1 = m + colw['left'] + 2 * box_pad       # the left column is right-aligned: every
+    right_x0 = cx0 + content_w - colw['right'] - 2 * box_pad
+    left_x1 = cx0 + colw['left'] + 2 * box_pad     # the left column is right-aligned: every
     col_x = [right_x0 if sides[i] == 'right' else left_x1 for i in range(len(labels))]   # leader starts on one line
     # on one row, the point nearest the label column gets the top label
     tie = [-targets[i][0] if sides[i] == 'right' else targets[i][0] for i in range(len(labels))]
@@ -1120,26 +1274,29 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         groups = [g for g in label_groups(labels, sides) if sides[g[0]] == side]
         if not groups:
             continue
-        ys = _column_order(groups, targets, col_x, tie, top_lim, bot_lim, lab_h, style.label_gap)
+        ys = _column_order(groups, targets, col_x, tie, top_lim, bot_lim, lab_h, style.label_gap, heights)
         for g, y0 in zip(groups, ys):
-            for j, i in enumerate(g):
+            y = y0
+            for i in g:
                 lb = labels[i]
-                y = y0 + j * (lab_h + style.label_gap)
+                bh = heights[i]
                 bx0 = right_x0 if side == 'right' else left_x1 - widths[i] - 2 * box_pad
                 bx1 = bx0 + widths[i] + 2 * box_pad
                 tx, ty = targets[i]
-                anchor = (bx0, y + lab_h / 2) if side == 'right' else (bx1, y + lab_h / 2)
+                anchor = (bx0, y + bh / 2) if side == 'right' else (bx1, y + bh / 2)
                 d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
                 d.line([anchor, (tx, ty)], fill=INK, width=2)
                 d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
-                boxes.append((bx0, y, bx1, lb.text))
+                boxes.append((bx0, y, bx1, bh, lines_of(lb.text)))
                 if layout is not None:
-                    layout.append(Leader(lb.text, side, (bx0, y, bx1, y + lab_h), anchor, (tx, ty),
+                    layout.append(Leader(lb.text, side, (bx0, y, bx1, y + bh), anchor, (tx, ty),
                                          _over(mask, anchor, (tx, ty))))
-    for bx0, y, bx1, text in boxes:
-        d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
+                y += bh + style.label_gap
+    for bx0, y, bx1, bh, lines in boxes:
+        d.rounded_rectangle([bx0, y, bx1, y + bh], 9, fill=(255, 255, 255),
                             outline=(196, 192, 184), width=2)
-        d.text((bx0 + box_pad, y + box_pad - 2), text, font=fl, fill=INK)
+        for k, line in enumerate(lines):
+            d.text((bx0 + box_pad, y + box_pad - 2 + k * line_h), line, font=fl, fill=INK)
 
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     canvas.convert('RGB').save(path)
