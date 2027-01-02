@@ -1,0 +1,132 @@
+# Test fixture (tests/test_mason_roofed_ring.py): the earlier stone-rail
+# ring Färgargården was first drawn with, kept for the Mason words it took
+# (a field face's `stair on the plinth`, a storeyed tower's own battered
+# foot, a tower's banner on a named face). The dye ward now builds the
+# railed ring (scenes/jarngard/ward_dye/ward_dye_curtain.mason.yaml). The
+# file as it stood:
+#
+# The dye ward's curtain wall in Mason: Färgargården's ring (a proposal)
+# round its 3 x 4 plots, the ring it was laid out against: ward 1's earlier
+# stone-rail wall (the curtain's "buttressed_wallrail" face) with plain
+# crenellated corner towers in two colourways. The wall 4 thick on the
+# outer plot seams, 52 x 68 outside, its walk at g + 6 behind a stone
+# parapet on two tiers of stone brick corbels, a stone brick wall rail on
+# the parapet with a block post every 5 and a lantern post every 10 on the
+# world's grid, a stone brick buttress under each lantern post (its corbel
+# a full block), a battered cobblestone plinth; the front left and back
+# right towers light (polished diorite base course, stair ring and merlon
+# caps), the front right and back left dark (deepslate bricks), each 8 x 8
+# and 2 out, walls to g + 11 under crenellations, floors at g + 6 and the
+# deck. The ward's gate is a wall gate in the right (east, design x 48)
+# side, centred on z 32 at the lane between the middle row and the pens:
+# a 4-wide, 4-high arched passage through the curtain with nothing built
+# up (the mini gate's form B2, scenes/greymantle/mini-gate/), the walk
+# crossing over it; the front wall is closed. The left (west) side is
+# the wall shared with ward 1, to be taken down later: the ward kit
+# strips its field-face dressing (ward_dye_kit.plain_side). Sources: the wall
+# standard (styles/greymantle.json: wall_thick 4, walk_rows 1..2, rail_row
+# 3, floor_slab 2, storey 6); the curtain's variant (buildings/curtain.json
+# buttressed_wallrail); the corner towers (styles/greymantle.json
+# square_corner: 8 wide, 2 out, 2 storeys) and their colourways (ward 1's
+# ward file then); the ward's size, the gate in the right side at z 32 and
+# the plain shared left side (stated by the user: 3 x 4 plots); the
+# passage 4 wide (the gatehouse's opening) and 4 high (the mini gate). The
+# site is the ward's design frame from design x and z -16; y 0 the ward's
+# ground g (Y 93). The ward weathers the walls with the rest of the ward.
+theme: greymantle
+site: 5x6 chunks                     # design x -16..63, z -16..79: the ring x -2..49, z -2..65, towers to -5 and 68
+
+buildings:
+  - name: house
+    at: {left: 14, front: 14}        # the ring's field face, design x -2, z -2
+    wall run: {wide: 52, deep: 68, thick: 4, tall: 6}   # the walk on row 5, the parapet at g + 6 (wall_walk 6)
+    walls: {foot: cobblestone, weathered: no}           # the ward weathers it
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}   # the towers' floors and decks
+    field face:
+      foundation: cobblestone
+      plinth: 1                        # the battered plinth: a cobblestone row and its stair, 1 out
+      stair on the plinth: yes
+      buttresses: stone bricks         # under each lantern post (world grid 10), a block from the run's ends
+      join: stone bricks               # the corbel over each buttress a full block
+    walk:
+      parapet: yes
+      corbelled: on stone bricks
+      tiers: 2                       # the second tier on the even blocks
+      railed: yes                    # the inner railing, stone brick wall, on rail_row 3
+      rail on the parapet: stone brick wall
+      posts every: 5
+      lantern posts every: 10
+      starting: 2 from the left and 6 from the front   # the posts on design x and z ending in 0 and 5 (sides: z ending in 4 and 9)
+    passage:                         # the ward gate: design x 46..49, z 30..33 (the lane)
+      wide: 4
+      tall: 4
+      side: right
+      portcullis: yes
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: deepslate bricks
+      teeth: iron bars
+      torches: front                 # on the field face only: an inner torch would stand 1 from the Dyehouse
+      fence gates: {block: spruce, in: 2}
+      face cleared below the corbels: yes
+    tower:
+        # the corner towers (square_corner): 8 x 8 at -2..5 on both sides, walls to g + 11, floors
+        # 2 thick under g + 6 and the deck, crenellated on the even squares with a slab on each
+        # merlon, the base course and a stair ring round the foot; the ground door in the inner
+        # corner facing along the first wall's lane; a red banner on the first wall's face
+      - where: front left
+        wide: 8
+        tall: 12
+        standing out: 2
+        floors at: [6, 12]
+        crenellated: yes
+        merlons: the even squares
+        coping: polished diorite
+        battered: 1 high
+        foot: polished diorite
+        ladder: {corner: front right, wall: front}
+        door: in the inner corner facing right
+        lintel: chiseled stone bricks
+        banner: {colour: red, row: 9, face: front, side: left}
+      - where: front right
+        wide: 8
+        tall: 12
+        standing out: 2
+        floors at: [6, 12]
+        crenellated: yes
+        merlons: the even squares
+        coping: deepslate bricks
+        battered: 1 high
+        foot: deepslate bricks
+        ladder: {corner: front right, wall: front}
+        door: in the inner corner facing left
+        lintel: chiseled stone bricks
+        banner: {colour: red, row: 9, face: front, side: left}
+      - where: back right
+        wide: 8
+        tall: 12
+        standing out: 2
+        floors at: [6, 12]
+        crenellated: yes
+        merlons: the even squares
+        coping: polished diorite
+        battered: 1 high
+        foot: polished diorite
+        ladder: {corner: back right, wall: right}
+        door: in the inner corner facing front
+        lintel: chiseled stone bricks
+        banner: {colour: red, row: 9, face: right, side: left}
+      - where: back left
+        wide: 8
+        tall: 12
+        standing out: 2
+        floors at: [6, 12]
+        crenellated: yes
+        merlons: the even squares
+        coping: deepslate bricks
+        battered: 1 high
+        foot: deepslate bricks
+        ladder: {corner: back left, wall: back}
+        door: in the inner corner facing right
+        lintel: chiseled stone bricks
+        banner: {colour: red, row: 9, face: back, side: left}

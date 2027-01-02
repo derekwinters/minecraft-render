@@ -18,14 +18,25 @@ Layout v5 (USER, the layout as built in game):
 
 - **Size**: 3 x 4 plots of 16 x 16, 48 x 64 (USER),
   inside a greymantle curtain (4 thick on the outer plot seams) with
-  its four 8 x 8 corner towers. The ring is ward 1's earlier one (the
-  stone-rail wall of curtain variant `buttressed_wallrail`, plain crenellated
-  corner towers in two colourways), the ring this proposal was laid out
-  against; ward 1 now builds the railed design, whose corbelled tower heads
-  would take a building's 2-block clearance to 1. It is written in Mason:
-  `ward_dye_curtain.mason.yaml` (the curtain, its four towers and the gate's
-  passage); `ward()` in the kit has the castle kit's Ward stamp it
-  (`RING_FILE`). No seam towers are drawn (ESTIMATE: none were asked for).
+  its four 8 x 8 corner towers. The ring is **ward 1's current one**, the
+  railed Dec 2026 design (`scenes/greymantle/curtain.mason.yaml`), as ward
+  2's is: the walk at g + 7 (Y 100) behind a stone parapet on two tiers of
+  polished diorite corbels, a deepslate brick wall rail on the parapet with a
+  deepslate post every 5 and a lantern post every 10 on the world's grid
+  (world X ending in 0 on the north and south walls, design x 9, 19, 29, 39;
+  world Z ending in 0 on the west wall, design z 4, 14, .., 54), a deepslate
+  buttress under each lantern post with its diorite quoin and corbel, the
+  diorite band over the cobblestone foot and plinth, a slit with a chiseled
+  head in every bay; the railed corner towers (their deck at g + 13 behind a
+  parapet on a diorite corbel ring 1 out, the diorite band, floors at g + 7
+  and g + 12, the smooth stone skirt, a tall lantern post on each corner).
+  It replaces ward 1's earlier ring the ward was first laid out against
+  (the stone-rail curtain variant `buttressed_wallrail`, walk at g + 6, plain
+  crenellated corner towers in two colourways; USER, Jan 2027: "walls are the
+  old style still"). It is written in Mason: `ward_dye_curtain.mason.yaml`
+  (the curtain, its four towers and the gate's passage); `ward()` in the kit
+  has the castle kit's Ward stamp it (`RING_FILE`). No seam towers are drawn
+  (ESTIMATE: none were asked for).
 - **The gate** (USER: on the x 48 border, centred on z 32): a **wall gate**
   through the right curtain at the lane between the middle row and the pens.
   The front wall is closed (no gatehouse). See *The gate*.
@@ -46,7 +57,7 @@ Layout v5 (USER, the layout as built in game):
   another's, so bone meal can't spread a flower into the next strip. Lapis
   gives blue too. The other dyes need no strip: black comes from squid; lime,
   cyan, purple, gray and light gray are crafted. The placement note says how
-  to plant and refill each strip in Bedrock. The front curtain is plain.
+  to plant and refill each strip in Bedrock. The front curtain is closed (no gate).
 - **Middle row (plots (0..2, 1))** (USER): the **Kiln house** on plot (0, 1)
   (10 x 8, x 4..13, z 18..25) over its own vault; plot (1, 1) the **apiary**
   (USER: the style's apiary module) over the Dyehouse's second vault; the **Dyehouse** on plot (2, 1)
@@ -70,7 +81,8 @@ carried across (ESTIMATE, the form; the place is USER).
 | Footprint | design x 46..49 (the curtain's thickness), z 30..33: the lane's 4 columns, centred on z 32 |
 | Opening | 4 wide, 4 tall, round-arched, polished diorite voussoirs, chiseled keystones, deepslate brick springers on both faces |
 | Closing | a portcullis (iron bars teeth) and spruce fence gates 2 blocks in |
-| Light | torches on the field face only (an inner torch would stand 1 from the Dyehouse) |
+| Light | torches on the field face only (an inner torch would stand 1 from the Dyehouse); the south one stands on the front of the lantern post's buttress at z 34 (world Z -190), which flanks the arch |
+| Over it | 2 solid rows of the curtain over the 4-high arch (g + 4, g + 5), the walk's floor at g + 6, walked at g + 7 (Y 100) with the rail and posts on the parapet; the field face cleared below the corbels in front of the passage |
 | Inner face | x 46; the Dyehouse's back corner on the gate side (43, 29) keeps 2 open blocks to it diagonally, the pens' front fence (z 36) 2 |
 
 ## The clearance rule and the ward edge
@@ -82,6 +94,15 @@ curtain's inner face, the gate passage and every tower. The sheep pens are as
 built (USER): their fences touch the side curtains and the back curtain, and
 the two back corner pens are cut round the towers. `test_ward_dye.py` measures
 it on the built World (Chebyshev gap, in blocks of air between the two):
+
+The railed towers' corbel rings stand a block out of the towers' bodies
+high up (the deck's row), over design x 4 and 43 and z 4 and 59. Measured on
+the built World they stay far from every building: the nearest, the Kiln
+house, keeps 13 open blocks to the front-left tower and the Dyehouse 12 to the
+front-right; the nearest ring block to each building is the side curtain's
+inner face, 2 away, as before. (The README used to say the corbelled heads
+would take the Kiln house's clearance to 1; that does not hold for this
+layout, so the ward takes the railed ring with no building moved.)
 
 | | Box (design x, z) | Gap above ground | Gap to the gate | Cellar (full chunks) |
 |---|---|---|---|---|
@@ -250,10 +271,10 @@ end.
 | File | What it is |
 |---|---|
 | `ward_dye_kit.py` | the constants, `ward()` (the curtain, towers and gate stamped from their Mason file on ward 1's ward file), `build()` (the plain shared side, garden, pens, both modules) and the clearance measure `clearances()` |
-| `ward_dye_curtain.mason.yaml` | the curtain, its four corner towers and the wall gate in Mason |
+| `ward_dye_curtain.mason.yaml` | the railed curtain, its four railed corner towers and the wall gate in Mason |
 | `ward_dye_scene.py` | the seven renders (below) |
 | `export_ward_dye.py` | the whole-ward export and its two check renders |
-| `test_ward_dye.py` | the ring geometry, the gate, the plain shared side, the clearance rule, the ward edge, the pens (16, the colour order, sizes, grass), the airlocks, the lock fences joining up, the garden strips (one per plant dye in the order given, beetroot on watered farmland, small flowers in a checkerboard on grass, no grass touching another strip's, 4 spare farmland, the composters) and the export |
+| `test_ward_dye.py` | the railed ring (walk at g + 7, deepslate rail, lantern posts on the world grid, railed towers), the ring geometry, the gate, the plain shared side, the clearance rule, the ward edge, the pens (16, the colour order, sizes, grass), the airlocks, the lock fences joining up, the garden strips (one per plant dye in the order given, beetroot on watered farmland, small flowers in a checkerboard on grass, no grass touching another strip's, 4 spare farmland, the composters) and the export |
 
 ```
 python -m blockrender scenes/jarngard/ward_dye/ward_dye_scene.py
@@ -312,19 +333,23 @@ the renders draw (`ward_dye_kit.build()`), placed at the world site with the
 frame mirrored east-west (`Placement(mirror_x=True)`: every block's facing,
 wall side, stair corner and door hinge mirrors with it; fences, panes and
 stair shapes are worked out again from their mirrored neighbours). The shared
-east curtain and ward 1's two corner towers are **left out** (2,850 blocks):
+east curtain and ward 1's two corner towers are **left out** (3,364 blocks):
 they are ward 1's and already stand there. Nothing of the ward is written in
 their columns from Y 92 (ward 1's curtain foundation, g-1) up. Below that the
 ward's ground pad is left out too, except the Kiln house vault's ceiling at
-Y 91 (g-2), which runs under the shared wall. Ten of the ward's own blocks
-stand over ward 1's tower foot, so they are not in the files: two pen fence
-posts and the front and back curtains' corbel ends. The placement note lists
-them to build by hand.
+Y 91 (g-2), which runs under the shared wall.
+The railed towers' corbel rings overhang a block past their footprint, over
+the ward's north and south curtain ends (X 2635): those ring cells are ward 1's
+too, kept as `structure_void`, and the curtain ends under them are in the
+files. Eight of the ward's own blocks stand over ward 1's tower foot (its
+skirt), so they are not in the files: the north and south curtains' parapet
+ends at X 2635 (two corbels, a parapet block and a rail post each). The
+placement note lists them to build by hand.
 
 The box still reaches over ward 1's wall and towers (X 2635..2639). So a paste
 cannot clear them, every empty cell the ward does not own is marked: every
 empty cell over ward 1's wall and tower footprint, and every cell of a box
-column the ward does not use (10,929 cells). The `.nbt` tiles hold them as
+column the ward does not use (11,495 cells). The `.nbt` tiles hold them as
 `structure_void` and the `.mcstructure` tiles as void, so a structure block or
 Bedrock's `/structure load` keeps what stands there. A `.litematic`
 can only hold them as air, so paste it with Litematica's replace behaviour set
@@ -342,7 +367,7 @@ tiles in the behaviour pack `ward_dye_bedrock.mcpack` (the placement note
 gives the `/structure load` command for each tile); plus two check
 renders, `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,115 blocks.
+- **Box** X 2587..2639, Y 84..110, Z -229..-156 (53 x 27 x 74), 17,784 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
   Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
   three chunks out to Y 84 first (X 2592..2639, Z -208..-193).

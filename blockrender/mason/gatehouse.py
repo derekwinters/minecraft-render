@@ -183,8 +183,9 @@ def arch_faces(w, passage, x0, x1, faces):
     """The passage's arch (its voussoirs, keystones, springers and teeth)
     on each face z in `faces` (z, outward dz), and a torch either side
     on both faces (`torches either side`) or the front's (`in front`: the
-    field face, the first in `faces`, whichever way it looks); a passage
-    through a side wall: along z, each face an x."""
+    field face, the first in `faces`, whichever way it looks), on the front
+    of a buttress where one stands beside the jamb; a passage through a
+    side wall: along z, each face an x."""
     p = passage
     side = p.side in ('left', 'right')
     across = 'x' if side else 'z'
@@ -193,7 +194,12 @@ def arch_faces(w, passage, x0, x1, faces):
         if p.torches == 'both' or p.torches == 'front' and i == 0:
             wall = ('+' if dz < 0 else '-') + across
             for x in (x0 - 1, x1 + 1):
-                w.put(*((z + dz, 2, x) if side else (x, 2, z + dz)), 'torch', wall=wall)
+                out = z + dz                           # a buttress beside the jamb: on its front
+                for _ in range(3):
+                    if w.get(*((out, 2, x) if side else (x, 2, out))) is None:
+                        break
+                    out += dz
+                w.put(*((out, 2, x) if side else (x, 2, out)), 'torch', wall=wall)
 
 
 def machicolate(w, x0, x1, z0, z1, top, corbel, walls):

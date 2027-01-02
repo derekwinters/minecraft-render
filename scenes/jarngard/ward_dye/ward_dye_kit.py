@@ -13,9 +13,9 @@ curtain (USER), drawn in its own design frame and mirrored east-west into the wo
 
 Frame: x 0..47 across the front, y up (walking level g = 9 = world Y 93, as ward 1), z 0..63
 into the ward; world X = WORLD_X0 - x, Z = WORLD_Z0 + z (USER: west of ward 1), so +x is
-west, the front north and the x 0 side east (README: orientation and world coordinates). The curtain and its corner towers are the ring this proposal was
-laid out against (ward 1's earlier stone-rail wall and the plain corner towers in two
-colourways), written in Mason (ward_dye_curtain.mason.yaml, with the gate's passage) and
+west, the front north and the x 0 side east (README: orientation and world coordinates). The curtain and its corner towers are ward 1's current ring, as
+ward 2's (the railed Dec 2026 design: the walk at g + 7, the deepslate rail on diorite corbels,
+the railed corner towers), written in Mason (ward_dye_curtain.mason.yaml, with the gate's passage) and
 stamped by the castle kit's Ward on ward 1's ward file (RING_FILE): the curtain is 4 thick
 centred on the outer plot seams (x -2..1 and 46..49, z -2..1 and 62..65) and the 8 x 8 corner
 towers are centred on the corner seam points (x -4..3 / 44..51, z -4..3 / 60..67). The left
@@ -57,14 +57,11 @@ WARD = 'v10_ward'           # FILE: ward 1's ward file: plot size, curtain spec 
 PLOT = 16                   # USER: 16 x 16 plots
 BORDER = 2                  # USER: 2-block plot border (4-wide lanes)
 PLOTS = (3, 4)              # USER: 3 x 4 plots
-CURTAIN_VARIANT = 'buttressed_wallrail'   # FILE: the ward 1 ring this proposal was laid out against
-                            # (stone wall rail, walk at g + 6, square_corner towers, roofed gatehouse).
-                            # Ward 1 now builds the railed wall, towers and gatehouse; their corbelled
-                            # tower heads stand 1 out at the deck and would take the Kiln house's
-                            # 2-block clearance to 1, so the dye ward keeps the earlier ring (its walk
-                            # at g + 6 for the ward's proportions; the blocks are the Mason files')
-RING_FILE = os.path.join(HERE, 'ward_dye_curtain.mason.yaml')   # FILE: that ring's curtain and corner
-                            # towers in Mason (the front right and back left towers dark, the others light)
+CURTAIN_VARIANT = 'railed'  # FILE (USER, Dec 2026, ward 1's main design): ward 1's ring, as ward 2's:
+                            # the railed curtain (deepslate rail, diorite corbels, walk at g + 7) and
+                            # the railed corner towers; the blocks are the Mason file's
+RING_FILE = os.path.join(HERE, 'ward_dye_curtain.mason.yaml')   # FILE: the ring's curtain, its four
+                            # railed corner towers and the gate's passage in Mason
 RING_AT = (-16, -16)        # FILE: that file's site corner in the ward's design frame
 GATE_SIDE = 'right'         # USER: the gate in the x 48 side, not the front wall
 GATE_Z = (30, 33)           # USER: centred on z 32, on the lane z 30..33 (COUNT: the passage's 4 columns)
@@ -219,8 +216,7 @@ def ward():
     w2.data['grid']['origin'] = [0, 0]
     keep = ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
     w2.data['curtain']['variant'] = CURTAIN_VARIANT
-    w2.data['buildings'] = [{k: v for k, v in b.items() if k != 'variant'}
-                            for b in wd.data['buildings'] if b['id'] in keep]
+    w2.data['buildings'] = [dict(b) for b in wd.data['buildings'] if b['id'] in keep]   # railed, as ward 1's
     w2.placements = {p['id']: p for p in w2.data['buildings']}
     w2.__dict__.pop('_tower_boxes', None)
     w2.__dict__.pop('_ring_stamp', None)
@@ -240,9 +236,13 @@ def plain_side(w, own, g):
     """The shared left curtain drawn plain (USER: to be taken down, so not dressed): between
     the corner towers, everything outside its field face (x -2) goes, the plinth, the buttresses,
     the corbelled parapet with its rail, posts and lanterns, and a plain parapet 2 high stands on
-    the field face instead. The curtain's own cells in `own` are kept in step."""
+    the field face instead. The run between the towers is measured on the towers' bodies (at grade,
+    from the field face in): their corbel rings and skirts stand 1 out over and beside the run's
+    end columns, which are the curtain's and go plain too. Only the curtain's blocks are touched;
+    the curtain's own cells in `own` are kept in step."""
     cur = own['curtain']
-    towers = {(x, z) for k in ('corner_fl', 'corner_bl') for (x, y, z) in own[k]}
+    tower = {p for k in ('corner_fl', 'corner_bl') for p in own[k]}
+    towers = {(x, z) for (x, y, z) in tower if y == g and x >= -2}
     z0 = max(z for (x, z) in towers if z < 32) + 1
     z1 = min(z for (x, z) in towers if z > 32) - 1
     face = min(x for (x, y, z) in cur if z0 <= z <= z1 and y == g)   # the field face's x at grade
@@ -254,6 +254,8 @@ def plain_side(w, own, g):
         cur.discard(p)
     for z in range(z0, z1 + 1):
         for y in (walk + 1, walk + 2):
+            if (face, y, z) in tower:
+                continue
             w.put(face, y, z, 'stone_bricks')
             cur.add((face, y, z))
     return dict(z=(z0, z1), face=face, removed=len(gone))

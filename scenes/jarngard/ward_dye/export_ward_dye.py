@@ -75,8 +75,18 @@ def shared_cells(res):
 
 
 def shared_columns(res):
-    """The (x, z) columns of ward 1's wall and towers (their footprint)."""
-    return {(x, z) for x, y, z in shared_cells(res)}
+    """The (x, z) columns of ward 1's wall and towers (their footprint on the ground: the wall,
+    the towers' bodies and skirts). The railed towers' corbel rings overhang a block further, over
+    the ward's front and back curtain ends (design x 4, from the deck's row, above the curtain's
+    top): those cells are ward 1's too (shared_cells, kept as structure_void), not their columns."""
+    g = res['g']
+    tower = {p for k in SHARED for p in res['own'][k]}
+    return {(x, z) for x, y, z in shared_cells(res) if p_foot(x, y, z, g, tower)}
+
+
+def p_foot(x, y, z, g, tower):
+    """True for a shared cell on ward 1's footprint: the curtain's, or a tower's below g + 2."""
+    return (x, y, z) not in tower or y < g + 2
 
 
 def files_world(res):
@@ -117,13 +127,15 @@ def _files(res):
 
 
 def void_cells(res, w):
-    """Design cells inside the export box that the ward does not own: every empty cell over ward 1's
-    wall and tower footprint, and every cell of a box column the ward has no block in. The .nbt holds
+    """Design cells inside the export box that the ward does not own: every cell of ward 1's wall
+    and towers, every empty cell over their footprint, and every cell of a box column the ward has
+    no block in. The .nbt holds
     them as structure_void so a structure block paste keeps what stands there."""
     xs, ys, zs = zip(*w.blocks)
     own = {(x, z) for x, y, z in w.blocks}
     cols = shared_columns(res)
-    out = set()
+    out = {p for p in shared_cells(res) if p not in w.blocks   # ward 1's own cells (the corbel rings)
+           and min(xs) <= p[0] <= max(xs) and min(ys) <= p[1] <= max(ys) and min(zs) <= p[2] <= max(zs)}
     for x in range(min(xs), max(xs) + 1):
         for z in range(min(zs), max(zs) + 1):
             if (x, z) in cols or (x, z) not in own:
