@@ -131,8 +131,10 @@ are still sorted, only more slowly** (RESEARCH, USER). So the rule (USER):
 Nearest is walking distance on the room floor and the strip from the golem's cell to the
 column's front. A spare (empty) chest among the nearest 10 would take every item the golem
 cannot place, so none is left there; an item with no chest of its own waits in the copper
-chest until the golem finds a chest for it or a hand takes it. One golem is enough; a second
-on the same copper chest only adds speed. A vault names its bay's goods on its `chunk vault:`
+chest until the golem finds a chest for it or a hand takes it. One golem is enough for most
+vaults, which give it little to do (USER). **A busy vault (e.g. the stonemason) gets a second
+golem at the same copper chest so it empties faster; everything else keeps one** (USER): the
+same copper chest and hopper line, only a second golem on the strip beside the first. A vault names its bay's goods on its `chunk vault:`
 line (`bay holding: [...]`, exactly 10, nearest first, and optionally `overflow holding: [...]`
 for the further chests, the lower rows first, then the third row); the library checks the
 count. The bay of each column (corner core, hoppers behind the first cell; nearest first,
