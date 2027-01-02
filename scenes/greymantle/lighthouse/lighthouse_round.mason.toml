@@ -3,7 +3,7 @@
 name = "lighthouse_round"
 title = "Lighthouse"
 # the pictures the module page shows
-views = ["iso_sea", "iso_land", "front", "plan_entry", "plan_keeper", "plan_shaft", "plan_lantern", "cutaway_tower"]
+views = ["iso_sea", "iso_land", "front", "plan_entry", "plan_keeper", "plan_shaft", "plan_lantern"]
 exports = ["litematic", "nbt", "html"]
 
 # the file's frame to world X, Y, Z: the clifftop's walking level at Y 70, the sea's surface at Y 63

@@ -4,8 +4,7 @@ name = "nether_portal"
 title = "Nether portal hall"
 scale = 46                     # ESTIMATE (view only): px per block in the isometric views
 # the pictures the module page shows
-views = ["iso", "iso_rear", "front", "plan_main", "plan_vault", "section_stair", "section_portal",
-         "cutaway_hall", "cutaway_vault"]
+views = ["iso", "iso_rear", "front", "plan_main", "plan_vault"]
 exports = ["litematic", "nbt", "html"]
 
 # not placed in a ward: the plot frame, the main floor's walking level Y 93

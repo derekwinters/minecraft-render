@@ -1,3 +1,6 @@
 # The chapel.mason.yaml pictures (python -m blockrender.mason build scenes/greymantle/chapel/chapel.mason.yaml).
 # A new module: no Python building to compare with.
 title = "Wayside chapel in Mason (chapel.mason.yaml)"
+# The published set for a building: the 3D views, the front elevation and the
+# floor plans (the standard set less its section).
+views = ["iso", "rear", "front"]

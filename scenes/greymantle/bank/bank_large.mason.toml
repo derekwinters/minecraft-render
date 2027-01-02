@@ -3,8 +3,7 @@ name = "bank_large"
 title = "Large bank"
 scale = 30                     # ESTIMATE (view only): px per block in the isometric views
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_storey4", "cutaway_ground",
-         "cutaway_storey2", "cutaway_storey3", "cutaway_storey4", "section"]
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_storey4"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page

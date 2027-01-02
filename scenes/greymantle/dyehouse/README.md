@@ -65,13 +65,12 @@ Renders, all `out/*.png`:
 - `dyehouse_iso_front` (front-west, the banners) and `dyehouse_iso_rear`
   (back-east, the side that keeps 2 blocks to the curtain);
 - `dyehouse_front`, the north gable elevation with the vault ring below grade;
-- the plans: `dyehouse_plan_cellar`, `dyehouse_plan_hoppers` (every hopper
-  line from a deposit barrel to its copper chest), `dyehouse_plan_ground`,
-  `dyehouse_plan_loft`;
-- the cutaways: `dyehouse_cutaway_cellar`, `dyehouse_cutaway_ground`,
-  `dyehouse_cutaway_loft`;
-- `dyehouse_section`, a long section across the ward at z 6, looking toward
-  the back, through the yard, the building and both vaults with their hall.
+- the plans: `dyehouse_plan_cellar`, `dyehouse_plan_ground`,
+  `dyehouse_plan_loft`.
+
+The sidecar keeps the hopper-line plan, the cutaways and the long section
+across the ward but does not draw them: the site publishes a building's 3D
+views, front elevation and floor plans.
 
 The pictures are drawn in the file's frame, the rulers numbered in game (x and z from the
 building's north-west corner, Y world Y).

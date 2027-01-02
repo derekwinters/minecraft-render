@@ -3,7 +3,7 @@
 # house lifted off its vault.
 name = "standard_vault_farmhouse_file"
 title = "Standard chunk vault"
-views = ["farmhouse"]
+views = []
 exports = false
 
 [files]

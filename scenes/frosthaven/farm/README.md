@@ -21,9 +21,8 @@ it, at negative z.
 | Outside the barn | three composters and a stack of hay on its left, by the beds; hay bales and a water barrel on its right, a path out of the gable door; a woodpile along the back eave line |
 
 The views: an iso from the front-left (the gate nearest) and one from the
-back-right (the barn nearest), the front elevation from the gate, a cutaway of
-the barn with its roof and front wall taken off, a section through the front
-beds at the scarecrow (the channels, the lanterns on their stones) and a plan.
+back-right (the barn nearest), the front elevation from the gate and a plan. The sidecar keeps its cutaways and sections as cuts but does not draw them:
+the site publishes a building's 3D views, front elevation and floor plans.
 
 A farmer can live here: one bed, the barn's composter (a farmer's job site)
 and the farmland are what one farmer villager needs. Bring a villager in and

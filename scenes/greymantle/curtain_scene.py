@@ -17,9 +17,6 @@ field side):
     out/curtain_iso_field.png   from the field side (north-west), full height
     out/curtain_iso_ward.png    from the ward side (south-east): walk, inner railing, ladder
     out/curtain_front.png       front (field) elevation, world X / Y rulers
-    out/curtain_cut_lantern.png section through a lantern post and its buttress
-    out/curtain_cut_block.png   section through a block post and the slit under it
-    out/curtain_cuts.png        the two sections side by side
     out/curtain_plan.png        plan cut just above the walk
     out/curtain_3d/curtain.litematic / .nbt / _viewer.html / _blocks.json /
         _placement.txt          the section in world coordinates
@@ -54,13 +51,10 @@ LANTERN_GRID = 10         # USER: lantern posts on world X ending in 0
 LANTERN_TOP = 4           # USER: the lantern at walk + 4 (the form sets the blocks)
 GROUND_PAD = 3            # ESTIMATE (view only): grass strip around the section, in blocks
 GROUND_BLOCK = 'grass_block'   # ESTIMATE (view only): the ground drawn for context, not exported
-CUT_LANTERN_X = 44        # DERIVED: design x of world X 2660, a lantern post over a buttress
-CUT_BLOCK_X = 39          # DERIVED: design x of world X 2655, a block post over a slit
 PLAN_CUT = 1              # ESTIMATE (view only): the plan keeps the towers up to walk + 1
 LABEL_SIZE = 26           # ESTIMATE (view only): label font px
 ISO_SCALE = 40            # ESTIMATE (view only): px per block, isometric views
 ELEV_SCALE = 36           # ESTIMATE (view only): px per block, front elevation
-CUT_SCALE = 64            # ESTIMATE (view only): px per block, sections
 PLAN_SCALE = 34           # ESTIMATE (view only): px per block, plan
 ISO_YAW = 24              # ESTIMATE (view only): turn toward the long face
 ISO_PITCH = 20            # ESTIMATE (view only): low enough to see the buttresses and corbels
@@ -92,24 +86,6 @@ def with_ground(w, g, x0, x1, z0, z1):
     return out
 
 
-def sheet(paths, out, title):
-    from PIL import Image, ImageDraw
-    from blockrender.render import font
-    ims = [Image.open(p).convert('RGB') for p in paths]
-    w = sum(i.width for i in ims)
-    h = max(i.height for i in ims)
-    head = 90
-    S = Image.new('RGB', (w, head + h), (236, 233, 226))
-    ImageDraw.Draw(S).text((30, 24), title, fill=(30, 30, 30), font=font(40))
-    x = 0
-    for im in ims:
-        S.paste(im, (x, head + h - im.height))      # bottoms aligned
-        x += im.width
-    S.save(out)
-    print(f'wrote {out}  {S.width}x{S.height}')
-    return out
-
-
 def main():
     wd = Ward(WARD)
     w, own, infos, _ = wd.build(ids=RING_IDS, curtain=True)
@@ -128,7 +104,6 @@ def main():
     sec = crop(w, lambda x, y, z: x0 <= x <= x1 and z0 <= z <= z1 and y >= g - 1)
     lit = [x for x in range(r0, r1 + 1) if X(x) % LANTERN_GRID == 0]
     blk = [x for x in range(r0, r1 + 1) if X(x) % BLOCK_GRID == 0 and x not in lit]
-    assert X(CUT_LANTERN_X) in [X(x) for x in lit] and CUT_BLOCK_X in blk, (lit, blk)
     tx0, tx1, tz0, tz1 = infos['corner_fl']['footprint']
     ttop = g + infos['corner_fl']['top']             # the tower's deck row
     gT = infos['gatehouse']['T']
@@ -233,55 +208,6 @@ def main():
            ruler_hmap=DX, ruler_vmap=Y, ruler_htitle='X (world)', ruler_vtitle='Y (world)',
            ruler_every=5)
     outs.append(path)
-
-    # --- sections (seen from the east, field side on the right)
-    cuts = []
-    for cx, kind in ((CUT_LANTERN_X, 'lantern'), (CUT_BLOCK_X, 'block')):
-        cut = with_ground(crop(w, lambda x, y, z: x == cx and z0 <= z <= rz0 + p.wall_thick - 1
-                               and y >= g - 1), g, cx, cx, z0 - pad, rz0 + p.wall_thick - 1 + pad)
-        labs = [
-            L(f'Walk on Y {Y(walk)}: 3 wide', (cx + 0.5, walk, rz0 + 1.5), 'left'),
-            L('Inner railing (stone-brick wall)', (cx + 0.5, walk + 0.9, rz0 + 3.5), 'left'),
-            L(f'Wall 4 thick (Z {wd.xz(0, rz0)[1]}..{wd.xz(0, rz0 + 3)[1]})',
-                (cx + 0.5, g + 3.5, rz0 + 2.5), 'left'),
-            L(f'Ground Y {Y(g)}, walk {p.wall_walk} above', (cx + 0.5, g, rz0 + 5.5), 'left'),
-        ]
-        if kind == 'lantern':
-            labs += [
-                L(f'Lantern, Y {Y(lantern_y)} (walk + 4)', (cx + 0.5, lantern_y + 0.4, d + 0.5), 'right'),
-                L('Two deepslate brick walls', (cx + 0.5, walk + 2.5, d + 0.5), 'right'),
-                L('Post body: two deepslate bricks (walk, walk + 1)', (cx + 0.5, walk + 1, d + 0.5),
-                    'right'),
-                L('Diorite block where the buttress meets the corbels',
-                    (cx + 0.5, walk - 0.5, d + 0.5), 'right'),
-                L('Deepslate buttress, 1 out up to the corbels', (cx + 0.5, g + 4.5, rz0 - 0.5), 'right'),
-                L('Long diorite quoin, row 2', (cx + 0.5, g + 2.5, rz0 - 0.5), 'right'),
-                L('Foot 2 out: deepslate stair on cobblestone', (cx + 0.5, g + 1, rz0 - 1.5), 'right'),
-            ]
-            t = f'Section through the lantern post on X {X(cx)}'
-        else:
-            labs += [
-                L('Block post: one deepslate brick in the rail line',
-                    (cx + 0.5, walk + 1.5, d + 0.5), 'right'),
-                L('Stone parapet row on two diorite corbels', (cx + 0.5, walk - 0.5, d + 0.5), 'right'),
-                L('Chiseled stone head over the slit', (cx + 0.5, g + 5.5, rz0 + 0.5), 'right'),
-                L('Slit 1 x 3, 2 deep', (cx + 0.5, g + 3.5, rz0 + 1), 'right'),
-                L('Diorite base course on the cobblestone plinth', (cx + 0.5, g + 1.5, rz0 + 0.5),
-                    'right'),
-            ]
-            t = f'Section through the block post and the slit on X {X(cx)}'
-        path = f'{OUT}/{NAME}_cut_{kind}.png'
-        render(cut, ortho('right'), path, labels=labs, title=t,
-               note=f'Slice at world X {X(cx)}, seen from the east: field (north) on the right, ward '
-                    f'on the left; rulers world Z and Y',
-               scale=CUT_SCALE, style=st, ruler=True, ruler_vmap=Y, ruler_vtitle='Y (world)',
-               ruler_hmap=lambda v: wd.xz(0, v)[1], ruler_htitle='Z (world)', ruler_every=2,
-               min_long_side=1600)
-        cuts.append(path)
-        outs.append(path)
-    outs.append(sheet(cuts, f'{OUT}/{NAME}_cuts.png',
-                      f'Sections: lantern post over a buttress (X {X(CUT_LANTERN_X)}) and block post '
-                      f'over a slit (X {X(CUT_BLOCK_X)}); field side right'))
 
     # --- plan, the towers cut at walk + PLAN_CUT so the ladder shows
     tower = set(own['corner_fl']) | set(own['gatehouse'])

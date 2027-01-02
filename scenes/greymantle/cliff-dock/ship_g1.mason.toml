@@ -3,7 +3,7 @@
 # Places are the site's: in-game x + 14, Y - 63, z + 16.
 name = "ship_g1"                # the 3D files' names (out/ship_options/g1/ship_g1.*)
 title = "The ship, a caravel with a pirate-flag sail"
-views = ["sail", "lower_room", "upper_room", "plan_lower", "plan_upper"]
+views = ["plan_lower", "plan_upper"]
 exports = ["litematic", "nbt", "html"]
 rulers = "in game"              # the elevations' and plans' rulers in in-game numbers
 

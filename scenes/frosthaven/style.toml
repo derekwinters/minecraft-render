@@ -46,10 +46,6 @@ outputs = [
   { glob = "out/frosthaven_longhouse_iso_front.png", caption = "From the front-left: the porch, props and shields along the long side, the banded roof and its smoke louvre" },
   { glob = "out/frosthaven_longhouse_iso_rear.png", caption = "From the back-right: the far gable door under its hood, firewood along the back wall, the back slope" },
   { glob = "out/frosthaven_longhouse_front.png", caption = "Front elevation with rulers: the ridge and eave lines rising toward the gables" },
-  { glob = "out/frosthaven_longhouse_gable.png", caption = "Gable end elevation: the crossed bargeboards and dragon-head finials, the hooded door, vent and porch" },
-  { glob = "out/frosthaven_longhouse_cutaway.png", caption = "Cutaway, roof taken off: long fire with a table off each end, benches, roof posts, tapestries, high seat, the loft over the store end" },
-  { glob = "out/frosthaven_longhouse_tables.png", caption = "The feasting tables in line with the long fire, one off each end of its kerb: oak top slabs, stools down both sides" },
-  { glob = "out/frosthaven_longhouse_section.png", caption = "Long section on the ridge line: roof posts and tie beams, the loft and its ladder, the long fire under the louvre" },
   { glob = "out/frosthaven_longhouse_plan.png", caption = "Plan cut at row 2" },
 ]
 hero = "frosthaven_longhouse_iso_front.png"
@@ -72,7 +68,6 @@ mason = "dwelling/dwelling.mason.yaml"      # the module page shows it; each var
 outputs = [
   { glob = "out/frosthaven_dwelling_iso_front.png", caption = "From the front-left: the door gable, garden and woodpile side" },
   { glob = "out/frosthaven_dwelling_iso_rear.png", caption = "From the back-right: the closed gable, the woodpile along the back eave line and the hide rack" },
-  { glob = "out/frosthaven_dwelling_cutaway.png", caption = "Cutaway, roof taken off: hearth, beds, stores" },
   { glob = "out/frosthaven_dwelling_plan.png", caption = "Plan cut at row 2" },
 ]
 exports = [
@@ -126,7 +121,6 @@ summary = "A 9 x 7 forge shed with its left gable open under a stripped-log lint
 scene = ["smithy/smithy.mason.yaml"]
 outputs = [
   { glob = "out/frosthaven_smithy_iso_front.png", caption = "From the front-left: the open gable, the chimney, shields, the apron with its weapon rack and barrels" },
-  { glob = "out/frosthaven_smithy_cutaway.png", caption = "Cutaway, roof and front wall taken off: forge and bellows, anvil, quench pot, tool rack" },
   { glob = "out/frosthaven_smithy_iso_rear.png", caption = "From the back-right: the lean-to store and the log and charcoal stack" },
   { glob = "out/frosthaven_smithy_plan.png", caption = "Plan cut at row 2" },
 ]
@@ -149,9 +143,6 @@ outputs = [
   { glob = "out/frosthaven_mining_outpost_iso_front.png", caption = "From the front-left: the open gable with the rails, buffer and spoil heap, the crossed gable beams, the porch" },
   { glob = "out/frosthaven_mining_outpost_iso_rear.png", caption = "From the back-right: the stone back gable, the cart shed's bay open at the back, pit props stacked behind the house" },
   { glob = "out/frosthaven_mining_outpost_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/frosthaven_mining_outpost_cutaway.png", caption = "Cutaway, roof and the house's front wall taken off: the chest minecart and stores in the shed, the shaft head with its fence rail and windlass, tool rack, bench, crate store" },
-  { glob = "out/frosthaven_mining_outpost_cutaway_shaft.png", caption = "The shaft cut open from the front-right: ladder, cribbing, the lantern on its chain, the gallery at the foot" },
-  { glob = "out/frosthaven_mining_outpost_section.png", caption = "Section through the shaft and gallery: the ladder 13 rows down the shaft's back wall, soil over rock, the gallery's timber sets" },
   { glob = "out/frosthaven_mining_outpost_plan.png", caption = "Plan cut at row 2" },
 ]
 hero = "frosthaven_mining_outpost_iso_front.png"
@@ -174,8 +165,6 @@ outputs = [
   { glob = "out/frosthaven_enchanting_house_iso_front.png", caption = "From the front-left: the porch with its carved lintel, the lantern with its louvres and horned gable over the ridge, the rune stones beyond" },
   { glob = "out/frosthaven_enchanting_house_iso_rear.png", caption = "From the back-right: the lantern's louvres, the props under the back eave, the woodpile, the rune stones round the amethyst seeing stone" },
   { glob = "out/frosthaven_enchanting_house_front.png", caption = "Front elevation with rulers: the lantern rising over the porch to its ridge on row 15" },
-  { glob = "out/frosthaven_enchanting_house_cutaway.png", caption = "Cutaway, roof, lantern and front wall taken off: the enchanting table in its ring of 15 bookshelves, the anvil and grindstone corner, the lectern, the lapis store, the amethyst geode" },
-  { glob = "out/frosthaven_enchanting_house_section.png", caption = "Section through the enchanting table: the ring's back row, the tie beams, the shaft open up the lantern, the lantern on its chain" },
   { glob = "out/frosthaven_enchanting_house_plan.png", caption = "Plan cut at row 2: the ring of 15 bookshelves round the table, open toward the door" },
 ]
 hero = "frosthaven_enchanting_house_iso_front.png"
@@ -198,8 +187,6 @@ outputs = [
   { glob = "out/frosthaven_farm_iso_front.png", caption = "From the front-left, the gate nearest: the four beds with their channels and lanterns, the scarecrow, the paths, the barn behind" },
   { glob = "out/frosthaven_farm_iso_rear.png", caption = "From the back-right, the barn nearest: its gable door, the hay bales and water barrel, the woodpile under the back eave" },
   { glob = "out/frosthaven_farm_front.png", caption = "Front elevation from the gate, with rulers" },
-  { glob = "out/frosthaven_farm_cutaway.png", caption = "Barn cutaway, roof and front wall taken off: hay, chests of seed under the tool rack, grindstone and barrels by the gable door, the floor's middle clear" },
-  { glob = "out/frosthaven_farm_section.png", caption = "Section through the front beds at the scarecrow: farmland round the water channels, the lanterns on their stones" },
   { glob = "out/frosthaven_farm_plan.png", caption = "Plan cut at row 2: the beds, channels, paths, fence and the barn" },
 ]
 hero = "frosthaven_farm_iso_front.png"
@@ -222,9 +209,6 @@ outputs = [
   { glob = "out/frosthaven_granary_iso_front.png", caption = "From the front-left: the granary on its stilts with its steps, the store house's porch and smoke louvre, the fish racks" },
   { glob = "out/frosthaven_granary_iso_rear.png", caption = "From the back-right: the stilts and the props carried down, the gravel bed under the floor, the store house's gable door and woodpile" },
   { glob = "out/frosthaven_granary_front.png", caption = "Front elevation with rulers: the granary's floor on row 2 over its stilts, the store house beside it" },
-  { glob = "out/frosthaven_granary_cutaway.png", caption = "Granary cutaway, roof and front wall taken off: the aisle between the hay, composters and barrels, the chests of seed, the stilts and steps" },
-  { glob = "out/frosthaven_granary_cutaway_store.png", caption = "Store house cutaway, roof and front wall taken off: the smoking hearth between its racks, the smoker, barrels and chests of food along the walls" },
-  { glob = "out/frosthaven_granary_section.png", caption = "Long section through the granary's aisle: the stilts, the floor on row 2, the steps and door, the lanterns over the aisle and under the floor" },
   { glob = "out/frosthaven_granary_plan.png", caption = "Plan cut at row 1: the store house, the granary's stilts and steps, the fish racks" },
   { glob = "out/frosthaven_granary_plan_granary.png", caption = "The granary's floor cut at row 4: the bins along both long walls, the aisle 3 wide from the door" },
 ]
@@ -247,8 +231,6 @@ scene = ["animal_pens/animal_pens.mason.yaml"]
 outputs = [
   { glob = "out/frosthaven_animal_pens_iso_front.png", caption = "From the front-left: the path between the pens up to the feed byre, the airlocks off its middle, the lean-tos on the pens' far sides" },
   { glob = "out/frosthaven_animal_pens_iso_rear.png", caption = "From the back-right: the lean-tos' back walls closing the rings, the mud wallow, the entrance between its lantern poles" },
-  { glob = "out/frosthaven_animal_pens_cutaway.png", caption = "Cutaway, everything from row 2 up taken off: the four gates, hay bedding under the lean-tos, the byre's hay, feed barrels and loom" },
-  { glob = "out/frosthaven_animal_pens_section.png", caption = "Section on the gates' row: path gate, airlock and pen gate on each side, the lean-tos' profiles (3 rows under the back, 2 at the eave)" },
   { glob = "out/frosthaven_animal_pens_plan.png", caption = "Plan cut at row 2: the pens, airlocks, troughs, lean-tos, stores and lanterns" },
 ]
 hero = "frosthaven_animal_pens_iso_front.png"

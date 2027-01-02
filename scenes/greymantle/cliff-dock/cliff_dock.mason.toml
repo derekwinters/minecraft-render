@@ -2,7 +2,7 @@
 # (python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock.mason.yaml).
 name = "cliff_dock"            # the 3D files' names (out/cliff_dock/cliff_dock.*)
 title = "Cliff dock and boathouse"
-views = ["front", "iso_water", "iso_land", "plan_dock", "plan_top", "section_stair", "cutaway_boathouse"]
+views = ["front", "iso_water", "iso_land", "plan_dock", "plan_top"]
 exports = ["litematic", "nbt", "html"]
 
 # the file's frame to world X, Y, Z: x 0 is X -6, y 0 the clifftop Y 70, z 0 is Z -16

@@ -4,7 +4,7 @@
 # Scales, yaws and label sizes: view only (ESTIMATE).
 name = "frosthaven_smithy"
 title = "Frosthaven smithy"
-views = ["iso_front", "cutaway", "iso_rear", "plan"]
+views = ["iso_front", "iso_rear", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]

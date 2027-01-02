@@ -4,7 +4,7 @@
 # Scales, yaws and label sizes: view only (ESTIMATE).
 name = "frosthaven_mining_outpost"
 title = "Frosthaven mining outpost"
-views = ["iso_front", "iso_rear", "front", "cutaway", "cutaway_shaft", "section", "plan"]
+views = ["iso_front", "iso_rear", "front", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]

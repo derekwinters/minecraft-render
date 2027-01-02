@@ -3,8 +3,7 @@
 # Places are the site's: in-game x + 15, z + 12 (its corner is in-game x -15, z -12).
 name = "path_finished"          # the 3D files' names (out/path_3d/path_finished.*)
 title = "Greymantle path, 5 wide"
-views = ["finished_iso", "finished_plan", "closeup", "section", "bridge_head", "landing", "crossing", "tee",
-         "slope_stages", "curve_layout", "stages"]
+views = ["finished_iso", "finished_plan"]
 exports = ["litematic", "html"]
 rulers = "in game"              # the plans' and sections' rulers in in-game numbers
 

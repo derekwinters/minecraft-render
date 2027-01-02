@@ -165,7 +165,7 @@ slabs then full blocks), `normal` (the default, all stairs) or `steep`
 is a plain 45-degree oak gable on a greymantle house (step 137, the
 three pitches side by side):
 
-[![The same spruce gable at pitch steep, normal and low](../styles/examples/mason-step137-roof-pitch/mason_step137_roof_pitch_front.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step137-roof-pitch/index.md)
+[![The same spruce gable at pitch steep, normal and low](../styles/examples/mason-step137-roof-pitch/mason_step137_roof_pitch_iso.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-step137-roof-pitch/index.md)
 
 `swap:` changes one block for another everywhere the build uses it,
 and everything made of it goes with it (the stairs and slabs of a roof,
@@ -186,10 +186,9 @@ buildings:
 ```
 
 That is the timber theme's house with quartz walls in place of calcite
-plaster, and dark oak in place of spruce (theme step 5, here beside the
-plain timber house):
+plaster, and dark oak in place of spruce (theme step 5):
 
-[![The timber house (left) and the same house with calcite swapped for quartz and spruce for dark oak (right)](../styles/examples/mason-theme05-swap/mason_theme05_swap_pair.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-theme05-swap/index.md)
+[![The timber house with calcite swapped for quartz and spruce for dark oak](../styles/examples/mason-theme05-swap/mason_theme05_swap_iso.webp){ loading=lazy .no-lightbox }](../styles/examples/mason-theme05-swap/index.md)
 
 `swap:` also takes a list, `swap: [white concrete with pale oak]`. To try
 a swap without editing the file, `render` draws one unlabelled view:

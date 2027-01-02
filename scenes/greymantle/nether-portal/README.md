@@ -194,14 +194,11 @@ writes, in `out/`:
   portal bay from the front-left and the back-right;
 - `nether_portal_front.png`: front elevation;
 - `nether_portal_plan_main.png`: the main floor and the bay, cut at y 4;
-- `nether_portal_plan_vault.png`: the vault under the whole plot, cut at y -2;
-- `nether_portal_section_stair.png`: section along the stair (cut at x 4,
-  seen from the left): the 6 treads from the portal floor to the vault;
-- `nether_portal_section_portal.png`: section across the portal bay (cut at
-  z 9, seen from the front): the portal under its pointed arch, the vault below;
-- `nether_portal_cutaway_hall.png`: the portal floor in 3D, cut at y 4,
-  front and left walls off, looking over the arch at the portal;
-- `nether_portal_cutaway_vault.png`: the vault in 3D, cut open.
+- `nether_portal_plan_vault.png`: the vault under the whole plot, cut at y -2.
+
+The sections along the stair and across the portal bay and the two
+cutaways are kept in the sidecar but not drawn: the site publishes a
+building's 3D views, front elevation and floor plans.
 
 ## 3D files
 

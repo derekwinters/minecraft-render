@@ -2,8 +2,7 @@
 # (python -m blockrender.mason build scenes/palespire/homes/townhouse.mason.yaml).
 name = "palespire_townhouse"
 title = "Palespire townhouse"
-views = ["iso", "rear", "front", "section", "plan_ground", "plan_storey2", "plan_storey3", "plan_lookout",
-         "cutaway_ground", "cutaway_storey2", "cutaway_storey3"]
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_lookout"]
 exports = ["litematic", "nbt", "html"]
 
 # GROUND_Y 64 (ESTIMATE: no site given yet): the house's own frame, its front-left corner at X 0, Z 0

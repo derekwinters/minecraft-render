@@ -4,7 +4,7 @@
 name = "animal_pen"
 title = "Animal pens (chickens, sheep, cows)"
 # the pictures the module page shows
-views = ["iso_gate", "iso_back", "front", "coop_section", "closeup"]
+views = ["iso_gate", "iso_back", "front"]
 exports = ["litematic", "nbt", "html"]
 
 # PLOTS (0, 1) to (0, 3) of ward 1, chunks 165, -13..-11: the plot's corner X 2640, Z -208, walking level Y 93

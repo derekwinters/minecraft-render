@@ -434,7 +434,7 @@ for one; the totals did not change.)
   block away from open sky, so the backs of the openings and the rooms
   behind them are shaded darker (each view's `style` in
   `castle/castle.mason.toml` and `castle/tower.mason.toml`). The windows read dark grey rather than the near-black
-  of the evening picture; the sections, cutaway and plans keep the flat
+  of the evening picture; the plans keep the flat
   shading.
 - Interiors are simple: plank floors at the plinth top and the walk, the
   belfry floor, a ladder up the pier in the left bay and a second ladder from

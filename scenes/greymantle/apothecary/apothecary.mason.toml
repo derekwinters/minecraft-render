@@ -2,8 +2,7 @@
 name = "apothecary"
 title = "Apothecary"
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan_ground", "plan_kiln_storey2", "plan_garden", "cutaway_shop",
-         "cutaway_cleric", "cutaway_stillroom", "cutaway_drying", "section"]
+views = ["iso", "rear", "front", "plan_ground", "plan_kiln_storey2"]
 exports = ["litematic", "nbt", "html"]
 iso = "front-right"            # the iso from the front right, the kiln to the fore
 

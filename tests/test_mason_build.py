@@ -96,7 +96,8 @@ class Labels(unittest.TestCase):
         s = settings(b.path)
         views = {v.name: v for v in select(plan(b, s), s.views)}
         self.assertEqual(list(views)[:3], ['iso', 'rear', 'front'])
-        self.assertIn('section_smoker', views)                          # a cut of the sidecar's own
+        self.assertIn('section_smoker', {v.name for v in plan(b, s)})   # a cut of the sidecar's own,
+        self.assertNotIn('section_smoker', views)                       # kept but not published
         self.assertNotIn('compare', views)                              # no side-by-side on the module page
         iso = {lb.text for lb in views['iso'].labels}
         self.assertIn('Door: dark oak, 2 left of the middle', iso)      # one caption a part (captions.py)
@@ -114,9 +115,11 @@ class Labels(unittest.TestCase):
         b = load(path)
         s = settings(b.path)
         self.assertEqual(s.name, 'bakery_mason')
+        every = [v.name for v in select(plan(b, s), 'standard')]
+        self.assertEqual(every, ['iso', 'rear', 'front', 'section', 'rooms', 'rooms_bakehouse', 'rooms_plan',
+                                 'rooms_upstairs'])   # furnished: its rooms too (furniture.py)
         views = {v.name: v for v in select(plan(b, s), s.views)}
-        self.assertEqual(list(views), ['iso', 'rear', 'front', 'section', 'rooms', 'rooms_bakehouse', 'rooms_plan',
-                                       'rooms_upstairs'])   # furnished: its rooms too (furniture.py)
+        self.assertEqual(list(views), ['iso', 'rear', 'front', 'rooms_plan'])   # published: 3D, front, plan
         rear = {lb.text for lb in views['rear'].labels}
         self.assertTrue(any(t.startswith('Bakehouse chimney:') for t in rear))
 
@@ -130,7 +133,7 @@ class Labels(unittest.TestCase):
 class Settings(unittest.TestCase):
     def test_names_and_titles(self):
         s = settings(os.path.join(STEPS, 'step11b_shed_roof.mason.yaml'))
-        self.assertEqual((s.name, s.title, s.views), ('mason_step11b_shed_roof', 'Mason step 11b: shed roof', 'all'))
+        self.assertEqual((s.name, s.title, s.views), ('mason_step11b_shed_roof', 'Mason step 11b: shed roof', ['iso']))
         t = settings(os.path.join(STEPS, 'theme01_greymantle.mason.yaml'))
         self.assertEqual(t.focus, 'theme')
         g = settings(os.path.join(GREY, 'path', 'path.mason.yaml'))

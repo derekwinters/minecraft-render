@@ -116,8 +116,9 @@ walk, or wider for carts).
 - `out/arch_bridge_long_iso.png`: the bridge from downstream left.
 - `out/arch_bridge_front.png`: its front elevation, the labels naming in-game x
   and y.
-- `out/arch_bridge_closeup.png`: the west arch (102..118) close up, its
-  columns 1-17 labelled.
+- The west arch's close-up (`[cuts.closeup]`, its columns 1-17 labelled) is
+  kept in the sidecar but not drawn: the site publishes a module's 3D views,
+  front elevation and floor plans. Add `closeup` to `views` to draw it.
 - `out/arch_bridge_3d/`: `arch_bridge.litematic`, the structure-block file(s),
   `arch_bridge_viewer.html` and `arch_bridge_placement.txt`.
 

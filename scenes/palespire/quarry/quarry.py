@@ -8,8 +8,6 @@ it, and a small stone quarry house on the rim.
     out/palespire_quarry_iso_back.png   from the back-right
     out/palespire_quarry_front.png      front elevation with block rulers
     out/palespire_quarry_plan.png       plan cut at y 1: the pit's steps and the house's walls
-    out/palespire_quarry_section.png    section through the pit and the crane tower (z >= 6)
-    out/palespire_quarry_cutaway.png    the quarry house cut away above y 2
     out/palespire_quarry_3d/            litematic, nbt, 3D viewer and placement note
 
 The quarry house is a Mason file (quarry_house.mason.yaml, the workshop hall
@@ -107,8 +105,6 @@ ISO_YAW, ISO_PITCH = 38, 50   # pitched steeply to see down into the pit
 SCALE_ISO = 34
 SCALE_ELEV = 40
 SCALE_PLAN = 38
-SCALE_CUT = 60
-CUT_Y = 2                    # the cutaway keeps the house's walls up to row 2
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30, sky=0.25, sky_full=14, sky_span=4)
 OUT = 'out'
 NAME = 'palespire_quarry'
@@ -342,7 +338,6 @@ def build():
 def main():
     w, t = build()
     x1, z1 = PIT_X0 + PIT_W - 1, PIT_Z0 + PIT_D - 1
-    floor_y = -LEVELS[-1]
     note = (f'Pit {PIT_W} x {PIT_D}: ledges {LEVELS[0]}, {LEVELS[1]} and {LEVELS[2]} down the front and right, '
             f'the floor {LEVELS[-1]} below the grass; crane tower {TOWER_SIZE} x {TOWER_SIZE} on the house side, from the '
             f'pit floor to a platform at y {PLATFORM_Y}, jib at y {MAST_TOP}; quarry house {HOUSE_WIDE} x {HOUSE_DEEP}, '
@@ -397,37 +392,6 @@ def main():
                L('Ladders down each step', (x1 - 0.5, 1, PIT_LADDER_Z + 0.5), side='left'),
                L(f'Ledge: {LEVELS[1]} down', (x1 - 2.5, 1, PIT_Z0 + 5.5), side='left'),
                L(f'Ledge: {LEVELS[2]} down', (x1 - 4.5, 1, PIT_Z0 + 3.5), side='left'),
-           ])
-    sz = TOWER_Z0 + TOWER_SIZE // 2
-    render(w, ortho('front'), f'{OUT}/{NAME}_section.png', clip={'z': (sz, None)},
-           title=f'Palespire mining quarry: section through the crane tower (z >= {sz})', note=note,
-           scale=SCALE_ELEV, ruler=True, style=style, labels=[
-               L('Quarry house beyond the cut', (HOUSE_WIDE / 2, 4.5, sz), side='right'),
-               L(f'Platform: y {PLATFORM_Y}', (TOWER_X0 - 1, PLATFORM_Y + 0.5, sz), side='right'),
-               L('Tower ladder: from the rim to the platform', (TOWER_X0 - 0.5, -3.5, sz), side='right'),
-               L('Tower: 3 x 3 spruce, log rings every 4', (TOWER_X0 + 1.5, -6.5, sz), side='right'),
-               L(f'Pit floor: {LEVELS[-1]} down (y {floor_y})', (PIT_X0 + 5.5, floor_y, sz), side='right'),
-               L('Mast: spruce log', t['mast'], side='left'),
-               L(f'Jib: on y {MAST_TOP}, braced off the mast', t['jib'], side='left'),
-               L('Hoist chain', t['chain'], side='left'),
-               L('Load: a block of stone', t['load'], side='left'),
-               L('Shoring: walers along the sheer back wall', (PIT_X0 + 6.5, -5.5, sz), side='left'),
-               L(f'Rim ledge: {LEVELS[0]} down', (x1 - 0.5, -LEVELS[0], sz), side='left'),
-               L(f'Ledge: {LEVELS[1]} down', (x1 - 2.5, -LEVELS[1], sz), side='left'),
-               L(f'Ledge: {LEVELS[2]} down', (x1 - 4.5, -LEVELS[2], sz), side='left'),
-           ])
-    render(w, cam(), f'{OUT}/{NAME}_cutaway.png', clip={'x': (-3, HOUSE_WIDE + 3), 'y': (-2, CUT_Y), 'z': (-3, HOUSE_DEEP + 2)},
-           title=f'Palespire quarry house, cut away above y {CUT_Y}', scale=SCALE_CUT, style=style,
-           note=f'A {HOUSE_WIDE} x {HOUSE_DEEP} stone hall, one storey (ceiling on row 5), spruce floor.',
-           labels=[
-               L('Stonecutter: the mason\'s job block', (2.5, 1.6, 4.5), side='right'),
-               L('Grindstone', (1.5, 1.8, 2.5), side='right'),
-               L('Barrels: stores', (1.5, 2, 5), side='right'),
-               L('Floor: spruce', (4.5, 1, 4.5), side='right'),
-               L('Front door', (3.5, 1.5, 0), side='right'),
-               L('Dressed stone bricks waiting to go', (4.5, 2, 5.5), side='left'),
-               L('Side door: to the pit', (HOUSE_WIDE - 0.5, 1.5, 3.5), side='left'),
-               L('Stack of dressed stone outside', (8.5, 2, 5.5), side='left'),
            ])
     from blockrender.export import export, Placement
     export(w, f'{OUT}/{NAME}_3d/{NAME}', formats=('litematic', 'nbt', 'html'),

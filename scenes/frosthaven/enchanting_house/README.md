@@ -22,9 +22,8 @@ the Mason file; the floor and the yard's grass are row -1.
 | Rune stones | to the right of the hall (x 15 to 19, z 2 to 6): four standing stones of stone and chiseled stone bricks (one mossy) round an amethyst seeing stone on mossy cobble, two candles, on gravel |
 
 The views: an iso from the front-left and one from the back-right, the front
-elevation, a cutaway with the roof, the lantern and the front wall taken off
-(the yard cropped), a section through the table looking at the ring's back row
-and up the lantern, and a plan.
+elevation and a plan. The sidecar keeps its cutaways and sections as cuts but does not draw them:
+the site publishes a building's 3D views, front elevation and floor plans.
 
 The ring is laid by `blocks:` lines, not the greymantle enchanting tower's
 `enchanting room:` word, which belongs to that tower's octagon. The ring's

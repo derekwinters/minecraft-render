@@ -248,28 +248,6 @@ def views(w, P=None):
                  L(f'Stair well, {m("fence")} rail', (4.5, 7, 4.5), side='left'),
                  L('Balcony', (3.5, 7, -1.5), side='left'),
              ]),
-        dict(view='cutaway', cam=iso('front-left'),
-             title='cutaway of the ground floor: front and left walls removed, cut at y 4',
-             clip={'x': (1, None), 'y': (None, 4), 'z': (1, None)}, labels=[
-                 L('Chest and bookshelf', (1.5, 1.5, 1.5), side='right'),
-                 L('Table and chairs on a green rug', (2.5, 1.5, 4.5), side='right'),
-                 L('Kitchen: smoker, crafting table, barrels', (1.5, 1.5, 7.5), side='right'),
-                 L('Stairs up along the right wall', (5.5, 2.5, 4.5), side='left'),
-                 L('Lantern', (3.5, 3.5, 3.5), side='left'),
-                 L('Back window', (3.5, 2.5, 8), side='left'),
-             ]),
-        dict(view='cutaway_upper', cam=iso('front-right'),
-             title='cutaway of the upper floor: front and right walls and the roof removed (y <= 9)',
-             clip={'x': (None, 5), 'y': (None, WALL_TOP), 'z': (1, None)}, labels=[
-                 L('Turret nook: a seat by the lancets', (-0.5, 6.5, 8.5), side='right'),
-                 L('Bookshelves', (1.5, 7.5, 1.5), side='right'),
-                 L('White rug', (2, 6.1, 3), side='right'),
-                 L('Bed (double): green', (4, 6.5, 7), side='left'),
-                 L('Lectern', (5.5, 6.8, 7.5), side='left'),
-                 L(f'Stair well with a {m("fence")} rail', (4.5, 6.5, 4.5), side='left'),
-             ]),
-        dict(view='section', cam=ortho('left'), title='section through the stairs (x >= 4), seen from the left',
-             clip={'x': (4, None)}, ruler=True),
     ]
 
 

@@ -22,8 +22,8 @@ Nobody writes these pages: the [site generator](site-pages.md) builds them
 from the module's `[[module]]` table in its
 [style manifest](style-manifest.md), the renders in `index.json` and, for
 a module written in Mason, its building file in the repository.
-The template is the lava house page (views, plans, sections and cutaways, a
-variant with its own 3D files, downloads and the 3D viewer); this page is the
+The template is the lava house page (views, plans, a variant with its own
+3D files, downloads and the 3D viewer); this page is the
 contract, `module_page()` in `blockrender/tools/site.py` implements it.
 
 ## Sections, in order
@@ -73,11 +73,21 @@ outline (and the same table of contents):
 > *Not yet available: no floor plans of this module.*
 
 The wording is fixed per section: `no exterior views or elevations`, `no
-floor plans`, `no sections or cutaways`, `no layer-by-layer build`, `no 3D
+floor plans`, `no layer-by-layer build`, `no 3D
 viewer`, `no 3D files (Litematica, structure block)`, `this module is not
 written in Mason yet`, `no design notes`. A
 module without variants says *None: this module has no variants.* (a missing
 variant is not a gap). The note is styled as a muted line (`.mr-gap`).
+
+*Sections and cutaways* is empty by choice: a module publishes its 3D
+views, its front elevation and a plan of each floor (a Mason ladder step
+its one isometric view), so its scenes draw no sections or cutaways. The
+section keeps its heading and says so, not as a gap:
+
+> *Not published: module pages show the 3D views, the front elevation and
+> the floor plans; sections and cutaways are not drawn.*
+
+An output of kind `section` still goes there if a module lists one.
 
 When the module itself has nothing for an image section, the 3D viewer or the
 downloads but one of its variants does (the farmhouse cottage keeps its plans

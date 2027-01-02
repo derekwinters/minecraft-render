@@ -116,11 +116,11 @@ beam.
 ## Renders
 
 `python -m blockrender.mason build scenes/greymantle/cliff-dock/ship_g1.mason.yaml`
-writes `out/ship_options_g1_sail.png` (the pirate-flag sail face-on),
-`out/ship_options_g1_lower_room.png` and `out/ship_options_g1_upper_room.png`
-(the decorated rooms with the roof and near walls cut away) and
-`out/ship_options_g1_plan_lower.png` and `out/ship_options_g1_plan_upper.png`
-(decorated plans at the two walking levels); building
+writes `out/ship_options_g1_plan_lower.png` and `out/ship_options_g1_plan_upper.png`
+(decorated plans at the two walking levels); the sidecar keeps the sail
+face-on and the two rooms cut open (`[cuts.sail]`, `[cuts.lower_room]`,
+`[cuts.upper_room]`) but does not draw them, as the site publishes a
+module's 3D views, front elevation and floor plans. Building
 `ship_g1_berth.variant.toml` writes `out/ship_options_g1_berth.png` (the
 ship at the crane berth, labelled).
 

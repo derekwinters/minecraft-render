@@ -3,7 +3,7 @@
 name = "palespire_tower_hall"
 title = "Palespire tower hall in Mason (tower_hall.mason.yaml)"
 # the pictures the module page shows
-views = ["iso", "iso_back", "front", "side", "section"]
+views = ["iso", "iso_back", "front"]
 exports = ["litematic", "nbt", "html"]
 
 # GROUND_Y 64, ESTIMATE: in-game y of the hall's first wall row (no site given yet). The hall's

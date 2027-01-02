@@ -84,7 +84,8 @@ The `site` command takes the same values as `--root` and `--renders`.
   each `.mason.yaml` with a link that opens it in the live editor; see
   [Links to the live editor](#links-to-the-live-editor)),
   Notes (the module's `readme`) and the provenance footer. A section with nothing to show keeps its heading and says
-  *Not yet available: ...* in one line. The viewer goes where its export
+  *Not yet available: ...* in one line (Sections and cutaways, empty by
+  choice, says *Not published: ...* instead). The viewer goes where its export
   is: a module-level viewer under the `## 3D viewer` heading, a variant's
   viewer inside that variant's tab under a **3D viewer (layer by layer)**
   label after its downloads (a label, not a heading, so the table of

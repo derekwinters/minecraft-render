@@ -218,11 +218,12 @@ colour.
   lean-to;
 - `apiary_front.png`: front elevation with a height ruler;
 - `apiary_plan.png`: plan cut at y 2: hives, the walk round them, the
-  fence and gate meeting the lean-to, flower beds, paths, lean-to;
-- `apiary_section.png`: section through a middle hive column (x 7) of both
-  rows, seen from the left;
-- `apiary_cutaway.png`: the beekeeper's lean-to with its roof and west wall
-  cut away (the flipped roof shows in the isos).
+  fence and gate meeting the lean-to, flower beds, paths, lean-to.
+
+The sidecar keeps the section through a hive column and the lean-to's
+cutaway (`[cuts.section]`, `[cuts.cutaway]`) but does not draw them: the
+site publishes a building's 3D views, front elevation and floor plans. Add
+a name to `views` to draw it again.
 
 ## 3D files
 

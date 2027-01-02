@@ -4,8 +4,7 @@
 # (Y 93); the house's own places + 18 in x and + 2 in z.
 name = "dyehouse"
 title = "Dyehouse (Färgargården)"
-views = ["iso_front", "iso_rear", "front", "plan_cellar", "plan_hoppers", "plan_ground", "plan_loft",
-         "cutaway_cellar", "cutaway_ground", "cutaway_loft", "section"]
+views = ["iso_front", "iso_rear", "front", "plan_cellar", "plan_ground", "plan_loft"]
 exports = ["litematic", "nbt", "html"]
 rulers = "in game"              # x and z from the house's north-west corner, in-game Y
 

@@ -5,7 +5,7 @@ scale = 36                     # ESTIMATE (view only): px per block in the isome
 front_scale = 36               # ESTIMATE (view only): px per block in the front elevation
 top_scale = 40                 # ESTIMATE (view only): px per block in the plan, the long strip read large
 # the pictures the module page shows
-views = ["iso", "iso_back", "front", "top", "iso_west", "iso_east", "iso_gate", "section"]
+views = ["iso", "iso_back", "front", "top", "iso_west", "iso_east", "iso_gate"]
 exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
 
 [files]                        # the pictures' file names on the module page

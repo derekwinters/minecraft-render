@@ -29,10 +29,8 @@ pair and the stores, lantern and ore cart in them) and a tree, not by shrinking
 the house: the head house, shaft, porch and gable beams are as they were.
 
 The views: an iso from the front-left (turned to look into the open gable), one
-from the back-right, the front elevation, a cutaway with the roof and the
-house's front wall taken off, a second cutaway from the front-right with the
-ground in front of the shaft taken away (the shaft and gallery in 3D), a section
-on the line of the shaft and gallery looking at the ladder, and a plan.
+from the back-right, the front elevation and a plan. The sidecar keeps its cutaways and sections as cuts but does not draw them:
+the site publishes a building's 3D views, front elevation and floor plans.
 
 Rails and the ores are library blocks added with this module; a minecart stands
 on a rail, which the 3D files hold in its cell, the cart itself placed by hand.

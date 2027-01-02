@@ -3,7 +3,7 @@
 # the user): the slot plan.
 of = "standard_vault.mason.yaml"
 title = "Copper chest slots (corner core)"
-views = ["copper_slots"]
+views = []
 sheets = {}
 
 [files]
