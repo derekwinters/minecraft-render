@@ -3,7 +3,7 @@
 name = "tall"                  # the 3D files' names (out/tall_spec_3d/tall.*)
 title = "Tall tower house"
 # the pictures the module page shows: the switchback stair, then the furnished rooms
-views = ["cutaway", "cutaway_stair", "section_front", "section_side", "stair_plans", "plan_0_groundfloor", "plan_1_storey1", "plan_2_storey2", "plan_3_storey3", "plan_4_garret", "rooms_cutaway", "room_0_groundfloor", "room_1_storey1", "room_2_storey2", "room_3_storey3", "room_4_garret", "rooms_plans", "rooms_plan_0_groundfloor", "rooms_plan_1_storey1", "rooms_plan_2_storey2", "rooms_plan_3_storey3", "rooms_plan_4_garret"]
+views = ["rooms_plan_0_groundfloor", "rooms_plan_1_storey1", "rooms_plan_2_storey2", "rooms_plan_3_storey3", "rooms_plan_4_garret"]
 exports = ["litematic", "nbt", "html"]
 
 # the file's frame to world X, Y, Z: ward 1's plot (2, 2), its corner X 2672, Z -192, the walking level Y 93

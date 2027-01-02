@@ -10,7 +10,6 @@ Every dimension is an ESTIMATE, not yet reviewed.
 
 ```
 python -m blockrender scenes/dwarven/bridge/bridge_renders.py
-python -m blockrender scenes/dwarven/bridge/compare.py    # parapet comparison sheet
 ```
 
 ## One builder for every span
@@ -120,8 +119,9 @@ default `'merlon'` parapet is unchanged.
   unchanged.
 - **Alternative tried**: the railing on a one-row deepslate brick curb
   (`RAIL_CURB = 1`). It keeps the bridge as heavy as the merlon parapet and
-  the rail reads as a different crenellation rather than a fence;
-  `compare.py` shows all three side by side.
+  the rail reads as a different crenellation rather than a fence. (The
+  three-way comparison sheet, `compare.py`, is gone from the repo: the site
+  publishes a module's 3D views, front elevation and plans; git history has it.)
 - **Library note**: `blockrender` draws a wall block's centre post on every
   block, so a straight run renders slightly toothed (post, arm, post). In
   game, a straight wall run with nothing above has no posts and its top is
@@ -160,7 +160,6 @@ default `'merlon'` parapet is unchanged.
 | `out/dwarven_bridge_long_railing_iso.png` | Long span, wall railing, over water, front-left |
 | `out/dwarven_bridge_long_railing_side.png` | Long span, wall railing, side elevation |
 | `out/dwarven_bridge_long_stepped_railing_iso.png` | Long span, stepped deck with the wall railing, front-left |
-| `out/dwarven_bridge_parapet_compare.png` | Long span: merlon parapet, wall railing, railing on a curb (`compare.py`) |
 
 ## Substitutions and open questions
 

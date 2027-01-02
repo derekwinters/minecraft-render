@@ -4,8 +4,7 @@
 name = "lava_house"
 title = "Lava house"
 # the pictures the module page shows
-views = ["iso_ward", "iso_field", "elevation", "plan_ground", "plan_upper", "cutaway", "section", "cross",
-         "hall_cutaway", "hall_plan", "hall_elevation", "stack"]
+views = ["iso_ward", "iso_field", "elevation", "plan_ground", "plan_upper"]
 exports = ["litematic", "nbt", "html"]
 
 # PLOT (3, 1) of ward 1, chunk 168, -13: the file's frame turned as the ward turns it (turn 3: the door

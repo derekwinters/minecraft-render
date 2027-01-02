@@ -12,7 +12,7 @@ title = "Ward keep, 75 blocks"
 name = "ward_keep75"
 exports = []
 
-views = ["iso", "front", "section"]
+views = ["iso", "front"]
 [house]                        # the house's lines, said again
 keep = "24 wide, 2 tiers of 24 rows, set back 2 a tier, storeys of 12 rows on floors 2 thick, spruce planks storey floors, walls 3 thick, pilasters 3 wide with panels recessed 1, polished diorite trim, deepslate bricks edge, chiseled stone bricks heads, quoins every 3 rows, foot 2 high, arrow slits 3 tall at 4 and 8 and 15 and 19 from rows 6 and 12 and 18, gothic windows 2 wide 6 tall 2 up reaching 8, windows at 5 and 13 in tier 2, glazed openings"
 "beacon spire" = "drum 13 tall 4 in, belfry openings 7 tall at 4 and 5 and 10 and 11, 2 rows a ring, iron block top 4 wide, beacons 2 wide"

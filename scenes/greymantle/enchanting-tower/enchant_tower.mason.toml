@@ -3,7 +3,7 @@
 name = "enchant_short_spiral"   # the 3D files' names (out/enchant_spec_3d/enchant_short_spiral.*)
 title = "Enchanting bell tower"
 # the pictures the module page shows
-views = ["iso", "front", "stair_cut", "stair_plans"]
+views = ["iso", "front", "stair_plans"]
 exports = ["litematic", "nbt", "html"]
 
 # the file's frame to world X, Y, Z: ward 1's plot (1, 1), its corner X 2656, Z -208, the walking level Y 93

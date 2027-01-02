@@ -22,10 +22,9 @@ row -1. Places count from the granary's front-left corner.
 | Outside | two fish racks (cod, salmon) in the front yard, a path from the lane to the porch and along the front to the granary steps, a path out of the store house's gable door, lantern poles at the steps' foot, by the porch path and by the gable door, the hearth's woodpile along the store house's back eave line, a spruce at the back-left corner |
 
 The views: an iso from the front-left and one from the back-right, the front
-elevation, a cutaway of each building with its roof and front wall taken off,
-a long section through the granary's aisle (the stilts, the floor on row 2,
-the steps, the lanterns), a plan at row 1 (the store house, the stilts and
-steps) and a plan of the granary's floor.
+elevation, a plan at row 1 (the store house, the stilts and steps) and a plan
+of the granary's floor. The sidecar keeps its cutaways and sections as cuts but does not draw them:
+the site publishes a building's 3D views, front elevation and floor plans.
 
 `raised 3 on stilts` is a Norse word option (`blockrender/mason/norse.py`,
 `norse_kit.on_stilts`), so any Frosthaven hall can stand on stilts.

@@ -104,10 +104,10 @@ end pillars, a polished-diorite frame band (floor + 2) and a deepslate-tile corn
 
 ## Renders
 
-Thirteen pictures, `out/logging_hut_<view>.png`: iso front-left and rear, the front
-elevation, the main-level and cellar plans, two main-level cutaways, two cellar
-cutaways, the cellar cut from the front, a section through the middle, the stair in
-section and the front chest run in section.
+Five pictures, `out/logging_hut_<view>.png`: iso front-left and rear, the front
+elevation, and the main-level and cellar plans. The sidecar keeps the cutaways and
+sections but does not draw them: the site publishes a building's 3D views, front
+elevation and floor plans.
 
 ## Sources
 

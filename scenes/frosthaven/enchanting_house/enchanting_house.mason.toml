@@ -4,7 +4,7 @@
 # Scales, yaws and label sizes: view only (ESTIMATE).
 name = "frosthaven_enchanting_house"
 title = "Frosthaven enchanting house"
-views = ["iso_front", "iso_rear", "front", "cutaway", "section", "plan"]
+views = ["iso_front", "iso_rear", "front", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]

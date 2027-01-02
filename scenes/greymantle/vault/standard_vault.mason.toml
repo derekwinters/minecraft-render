@@ -5,7 +5,7 @@
 # world-true: north (the front) at the bottom of a plan, east on the left.
 name = "standard_vault"
 title = "Standard chunk vault"
-views = ["sheet", "plan", "iso", "core_options"]
+views = ["plan", "iso"]
 exports = false
 
 [cuts.plan]  # ESTIMATE (view only): px per block 56

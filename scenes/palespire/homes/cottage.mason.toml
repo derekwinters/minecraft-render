@@ -2,7 +2,7 @@
 # (python -m blockrender.mason build scenes/palespire/homes/cottage.mason.yaml).
 name = "palespire_cottage"
 title = "Palespire cottage"
-views = ["iso", "rear", "front", "section", "plan_ground", "plan_storey2", "cutaway_ground", "cutaway_storey2"]
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2"]
 exports = ["litematic", "nbt", "html"]
 
 # GROUND_Y 64 (ESTIMATE: no site given yet): the house's own frame, its front-left corner at X 0, Z 0

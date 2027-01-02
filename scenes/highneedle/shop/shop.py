@@ -210,27 +210,6 @@ def views(P=None):
                  L('Ladder head with a rail', (9.5, 7, 7), side='left'),
                  L('Jettied front wall', (8.5, 7, -0.5), side='left'),
              ]),
-        dict(view='cutaway', cam=iso('front-left'),
-             title='cutaway of the shop: front and left walls removed, cut at y 4',
-             clip={'x': (1, None), 'y': (None, FLOOR2_TOP - 2), 'z': (1, None)}, labels=[
-                 L('Counters with potted flowers', (2, 2.5, 2.5), side='right'),
-                 L('Azaleas for sale', (1.5, 1.5, 4.5), side='right'),
-                 L('Stock: barrels, chests, bookshelves', (3, 2.5, 7.5), side='right'),
-                 L('Lantern', (5.5, 4.4, 4.5), side='left'),
-                 L('Ladder up', (9.5, 3, 7.9), side='left'),
-                 L('Lectern and crafting table', (9.5, 1.8, 5), side='left'),
-             ]),
-        dict(view='cutaway_upper', cam=iso('front-left'),
-             title='cutaway of the living room: front and left walls and the roof removed (y <= 9)',
-             clip={'x': (1, None), 'y': (None, WALL_TOP), 'z': (0, None)}, labels=[
-                 L('Bed', (1.5, 6.5, 6.5), side='right'),
-                 L('Bookshelves', (1.5, 6.5, 0.5), side='right'),
-                 L('Table, chairs and candles on a white rug', (5.5, 7, 3.5), side='right'),
-                 L('Ladder head with a rail', (9.5, 6.5, 7), side='left'),
-                 L('Half-timbered back wall', (6, 8, 8), side='left'),
-             ]),
-        dict(view='section', cam=ortho('left'), title='section through the door and cross gable (x >= 5), seen from the left',
-             clip={'x': (5, None)}, ruler=True),
     ]
 
 

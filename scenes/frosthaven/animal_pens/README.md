@@ -24,11 +24,10 @@ the entrance are at the front (low z), the byre at the back.
 | Byre | norse hall 9 long x 7 wide, walls to row 2, eaves 1, sheer 1 and 1, small horn finials, side door at x 4 facing the path; inside hay stacked 2 high, feed barrels, a chest, a loom for the wool, a water cauldron, a composter; shears and a carrot in frames by the door; a woodpile along the back eave, a prop under it |
 | Lighting | lanterns on every pen corner post and two more on the sheep fold's long fences, on the airlocks' outer corners and under each lean-to; lantern poles (3 tall) either side of the entrance and of the byre door. Block light reaches 7 or more on every cell of the path, the airlocks and the pens (hostile mobs spawn only at block light 0, on Bedrock as on Java) |
 
-The views: an iso from the front-left and one from the back-right, a cutaway
-with everything from row 2 up taken off (the gates and what stands inside the
-byre and under the lean-tos), a section on the gates' row looking toward the
-byre (path gate, airlock and pen gate on each side, the lean-tos' profiles),
-and a plan.
+The views: an iso from the front-left and one from the back-right, and a
+plan. The sidecar also holds a cutaway with everything from row 2 up taken
+off and a section on the gates' row, but does not draw them: the site
+publishes a building's 3D views, front elevation and floor plans.
 
 ## Keeping the animals in
 

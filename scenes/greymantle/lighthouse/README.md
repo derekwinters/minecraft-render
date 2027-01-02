@@ -139,8 +139,8 @@ walking level (Y 70). The sidecar's placement offset puts it back.
 `python -m blockrender.mason build scenes/greymantle/lighthouse/lighthouse_round.mason.yaml`
 writes `out/lighthouse_round_*.png`: iso_sea, iso_land, front, plan_entry
 (the round base, 3-block flats, skirt), plan_keeper, plan_shaft (the three
-nested circles), plan_lantern (lamp, stairwell opening, the glass ring) and
-cutaway_tower (the front-left quarter taken away).
+nested circles) and plan_lantern (lamp, stairwell opening, the glass ring);
+the sidecar keeps the tower cutaway but does not draw it.
 
 ## 3D export
 

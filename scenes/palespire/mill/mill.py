@@ -13,8 +13,6 @@ oven corner and a cool storage cellar under it.
     out/palespire_mill_plan_bin.png         plan cut through the tower's bin floor (y 12)
     out/palespire_mill_plan_sack.png        plan cut through the tower's sack floor (y 17)
     out/palespire_mill_plan_cap.png         plan cut through the tower's cap floor (y 22)
-    out/palespire_mill_section.png          section through the tower and the hall (z >= 4)
-    out/palespire_mill_cutaway_<floor>.png  each floor cut away above it (cellar, ground, loft, bin, sack, cap)
     out/palespire_mill_3d/                  litematic, nbt, mcstructure, Bedrock mcpack, 3D viewer, placement note
 
 The granary hall is a Mason file (granary.mason.yaml, the workshop hall
@@ -118,11 +116,8 @@ ISO_YAW, ISO_PITCH = 38, 28
 SCALE_ISO = 30
 SCALE_ELEV = 34
 SCALE_PLAN = 48
-SCALE_CUT = 46
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30, sky=0.25, sky_full=14, sky_span=4)
-CUT_ROWS = 2                 # the cutaways keep each floor's walls 2 rows up
-CUT_YAW, CUT_PITCH = 36, 55   # looking well down into the rooms
-cut_style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
+cut_style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)   # the plans: no sky light
 OUT = 'out'
 NAME = 'palespire_mill'
 
@@ -639,79 +634,6 @@ def main():
         render(w, ortho('top'), f'{OUT}/{NAME}_plan_{key}.png', clip=clip,
                title=f'Palespire mill and granary: plan cut at y {cy}, {what}', note=note if key == 'ground' else None,
                scale=SCALE_PLAN, ruler=True, style=cut_style, refine=True, labels=labels)
-
-    sz = SHAFT[1]
-    render(g, ortho('front'), f'{OUT}/{NAME}_section.png', clip={'z': (sz, None)},
-           title=f'Palespire mill and granary: section through the tower and the hall (z >= {sz})', note=note,
-           scale=SCALE_ELEV, ruler=True, style=cut_style, refine=True, labels=[
-               L('Cap room: the windshaft meets the upright shaft', (SHAFT[0] + 0.5, WINDSHAFT_Y + 0.5, sz)),
-               L('Sack floor (y 16)', (TOWER_X[0] + 1.5, 16.5, sz)),
-               L('Bin floor (y 11)', (TOWER_X[0] + 1.5, 11.5, sz)),
-               L('Stone floor: the millstone (y 6)', (SHAFT[0] + 0.5, 6.5, sz)),
-               L('Meal floor (y 1), passage to the hall', (-1.5, 1.5, sz)),
-               L('Ladder through every floor', (LADDER[0] + 0.5, 13.5, LADDER[1])),
-               L('Grain loft under the roof (y 6)', (5.5, 7.5, sz)),
-               L('Loft stair along the back wall', (4.5, 3.5, 7.5)),
-               L('Hall ground floor (y 1)', (7.5, 1.5, sz)),
-               L('Cellar stair', (9.5, -2, sz)),
-               L('Cellar: 4 rows of air (y -4)', (5.5, -2.5, sz)),
-           ])
-
-    cuts = [
-        ('cellar', (CELLAR_FLOOR, CELLAR_FLOOR + 2), {'x': (-1, HALL_WIDE), 'z': (-1, HALL_DEEP)}, 'the cellar', [
-            L('Cool store: barrels on packed ice', (2.5, -3.5, 1.5)),
-            L('Chests along the left wall', (1.5, -3.5, 4.5)),
-            L('Barrels along the back wall', (4.5, -3, 7.5)),
-            L('Stair up to the hall', (9.5, -3.5, 5.5)),
-        ]),
-        ('ground', (0, CUT_ROWS), {}, 'the ground floor', [
-            L('Bake oven: smoker and furnace', (8.5, 1.5, 7)),
-            L('Cellar stair, railed: down to the cellar', (9.5, 1, 3.5)),
-            L('Loft stair', (3.5, 2.5, 7.5)),
-            L('Composter: farmer\'s job block', (2.5, 1.5, 1.5)),
-            L('Flour barrels', (1.5, 2.5, 1.5)),
-            L('Passage into the tower', (-0.5, 2, HALL_DOOR_Z + 0.5)),
-            L('Meal floor: sacks (barrels), a chest', (-6.5, 2, 2.5)),
-            L('Ladder up the tower', (lx + 0.5, 2.5, lz + 0.5)),
-            L('Tower door', (TOWER_X[0], 1.5, TOWER_DOOR_Z + 0.5)),
-        ]),
-        ('loft', (HALL_CEILING, HALL_CEILING + 1), {}, 'the grain loft and the stone floor', [
-            L('Hay bales along the low eaves', (HALL_WIDE - 1.5, 6.5, 3.5)),
-            L('Barrels of grain', (2.5, 6.5, 1.5)),
-            L('Loading door', (LOFT_DOOR[0] + 0.5, 6.5, 0.5)),
-            L('Rail round the stair hole', (5.5, 6.5, 6.5)),
-            L('Oven chimney', (OVEN[1][0] + 0.5, 6.5, OVEN[1][1] + 0.5)),
-            L('Millstone: grindstone on a smooth stone bed', (SHAFT[0] + 0.5, 6.8, SHAFT[1] + 0.5)),
-            L('Upright shaft', (SHAFT[0] + 0.5, 6.8, SHAFT[1] + 0.5)),
-            L('Ladder', (lx + 0.5, 6.5, lz + 0.5)),
-        ]),
-        ('bin', (TOWER_FLOORS[2], TOWER_FLOORS[2] + CUT_ROWS), {'x': (TOWER_X[0] - 2, TOWER_X[1] + 2), 'z': (0, TOWER_Z[1] + 1)},
-         'the tower\'s bin floor', [
-             L('Grain bins: hay bales', (-6.5, 12.5, 6.5)),
-             L('Barrel of grain', (-3.5, 12, 2.5)),
-             L('Upright shaft', (SHAFT[0] + 0.5, 12.5, SHAFT[1] + 0.5)),
-             L('Ladder', (lx + 0.5, 12.5, lz + 0.5)),
-         ]),
-        ('sack', (TOWER_FLOORS[3], TOWER_FLOORS[3] + CUT_ROWS), {'x': (TOWER_X[0] - 2, TOWER_X[1] + 2), 'z': (0, TOWER_Z[1] + 1)},
-         'the tower\'s sack floor', [
-             L('Chests for sacks', (-5, 16.5, 6.5)),
-             L('Barrel', (-3.5, 17, 2.5)),
-             L('Upright shaft', (SHAFT[0] + 0.5, 17.5, SHAFT[1] + 0.5)),
-             L('Ladder', (lx + 0.5, 17.5, lz + 0.5)),
-         ]),
-        ('cap', (TOWER_FLOORS[4], WINDSHAFT_Y + 1), {'x': (TOWER_X[0] + 1, TOWER_X[1] + 2), 'z': (BRAKE_WHEEL_Z, TOWER_Z[1] + 1)},
-         'the tower\'s cap floor', [
-             L('Windshaft, out through the front wall to the sails', (SHAFT[0] + 0.5, WINDSHAFT_Y + 1, BRAKE_WHEEL_Z + 1.5)),
-             L('Brake wheel: spruce planks', (SHAFT[0] - 0.5, WINDSHAFT_Y - 0.5, BRAKE_WHEEL_Z)),
-             L('Upright shaft down to the millstone', (SHAFT[0] + 0.5, 22, SHAFT[1] + 0.5)),
-             L('Ladder top', (lx + 0.5, 21.5, lz + 0.5)),
-         ]),
-    ]
-    for key, (y0, y1), extra, what, labels in cuts:
-        clip = {'y': (y0, y1), **extra}
-        render(w, cam(yaw=CUT_YAW, pitch=CUT_PITCH), f'{OUT}/{NAME}_cutaway_{key}.png', clip=clip,
-               title=f'Palespire mill and granary: {what}, cut away above y {y1}', scale=SCALE_CUT, style=cut_style,
-               refine=True, labels=labels)
 
     from blockrender.export import export, Placement
     export(w, f'{OUT}/{NAME}_3d/{NAME}', formats=('litematic', 'nbt', 'html'),

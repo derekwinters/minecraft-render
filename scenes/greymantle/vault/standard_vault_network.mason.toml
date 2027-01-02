@@ -1,7 +1,7 @@
 # The hall network (standard_vault_network.mason.yaml): vault level from above, the chunk lines in blue.
 name = "standard_vault_3x2"
 title = "Standard vaults, 3 x 2 chunks"
-views = ["network"]
+views = []
 exports = false
 
 [files]

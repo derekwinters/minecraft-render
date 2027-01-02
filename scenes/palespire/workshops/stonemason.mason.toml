@@ -3,7 +3,7 @@
 # workshop_street.py stamps the same file into the street.
 name = "palespire_stonemason"
 title = "Palespire stonemason"
-views = ["iso", "iso_back", "front", "cutaway"]
+views = ["iso", "iso_back", "front"]
 exports = ["litematic", "nbt", "html"]
 
 # GROUND_Y 64 (ESTIMATE: no site given yet): the hall's own frame, the site's corner at X -4, Z -3

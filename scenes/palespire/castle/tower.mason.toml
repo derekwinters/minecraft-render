@@ -4,7 +4,7 @@
 name = "palespire_tower"
 title = "Palespire tower"
 # the pictures the module page shows
-views = ["front", "plan", "iso", "section"]
+views = ["front", "plan", "iso"]
 exports = ["litematic", "nbt", "html"]
 
 # The grass plot is left out: only the build. The design's y 0 is the first stone course, put on a

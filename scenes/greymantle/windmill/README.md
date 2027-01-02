@@ -51,16 +51,13 @@ python -m pytest -q tests/test_mason_windmill.py
 ```
 
 Renders (`out/*.png`): `windmill_iso_front`, `windmill_iso_rear`,
-`windmill_front` (elevation), `windmill_side` (elevation from the east),
+`windmill_front` (elevation),
 `windmill_plan_site` (the whole plot cut under the sails: the open grass),
 `windmill_plan_cellar` (the cool cellar), `windmill_plan_ground` (the base
-storey), `windmill_plan_milling`, `windmill_plan_bin`, `windmill_plan_cap`,
-`windmill_cutaway_cellar` (the cellar in 3D), `windmill_cutaway_ground`
-(the base storey in 3D: the oven corner and the stairs down),
-`windmill_cutaway_milling`, `windmill_cutaway_cap`, `windmill_section` (at
-x 7, looking west, the cellar under the base) and `windmill_section_farm`
-(at z 7 through the cellar, the base, the tower and the farm door,
-looking south).
+storey), `windmill_plan_milling`, `windmill_plan_bin` and `windmill_plan_cap`.
+The sidecar keeps the side elevation, the cutaways and the two sections but
+does not draw them: the site publishes a building's 3D views, front
+elevation and floor plans.
 
 ## Layout (plot frame: x east, y world Y, z south; the door and sails face north)
 

@@ -2,8 +2,7 @@
 # (python -m blockrender.mason build scenes/palespire/enchanting_house/enchanting_house.mason.yaml).
 name = "palespire_enchanting_house"
 title = "Palespire enchanting house"
-views = ["iso", "rear", "front", "side", "section", "plan_ground", "plan_storey2", "plan_chamber", "plan_roof",
-         "cutaway_ground", "cutaway_storey2", "cutaway_chamber"]
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_chamber", "plan_roof"]
 exports = ["litematic", "nbt", "html"]
 
 # GROUND_Y 64 (ESTIMATE: no site given yet): the house's own frame, its front-left corner at X 0, Z 0

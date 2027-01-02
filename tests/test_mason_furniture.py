@@ -206,7 +206,7 @@ class RoomViews(unittest.TestCase):
     def test_the_bakery(self):
         b = load(BAKERY)
         s = settings(b.path)
-        views = {v.name: v for v in select(plan(b, s), s.views)}
+        views = {v.name: v for v in select(plan(b, s), 'standard')}   # the room views too (not published)
         texts = {n: {lb.text for lb in views[n].labels} for n in views}
         self.assertTrue(any(t.startswith('Oven') for t in texts['rooms_bakehouse']))   # each thing by name
         self.assertTrue(any(t.startswith('Red bed') for t in texts['rooms_upstairs']))

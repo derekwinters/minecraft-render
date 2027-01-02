@@ -763,6 +763,22 @@ def other_view(s, sheet, file, view):
 SHEET_PANEL = 1300               # px: each view's height on a sheet
 SHEET_GAP = 30                   # px between and round the views
 SHEET_HEAD, SHEET_CAPTION = 60, 70   # px: the title's band, each caption's
+SHEET_TITLE_LINE = 52            # px: each further line of a wrapped title
+
+
+def sheet_title(title, width):
+    """A sheet's title as lines that fit a sheet `width` px wide (never
+    narrower than MIN_TEXT_W) and the height they add to the title's band:
+    a long title wraps instead of widening the sheet."""
+    from ..render import MIN_TEXT_W, font, wrap_text
+    lines = wrap_text(title, font(40), max(width, MIN_TEXT_W + 2 * SHEET_GAP) - 2 * SHEET_GAP)
+    return lines, SHEET_TITLE_LINE * (len(lines) - 1)
+
+
+def draw_title(d, lines, x, y):
+    from ..render import INK, font
+    for i, line in enumerate(lines):
+        d.text((x, y + SHEET_TITLE_LINE * i), line, font=font(40), fill=INK)
 
 
 def draw_sheet(b, v, path):
@@ -789,15 +805,19 @@ def draw_sheet(b, v, path):
         ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
         width = sum(im.width for im in ims) + SHEET_GAP * (len(ims) + 1)
         height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
-    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))  # wide enough for its title
-    width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))  # the title wraps to the sheet
+    views_w = width
+    lines, more = sheet_title(v.title, width)
+    width = max(width, int(max(probe.textlength(t, font=font(40)) for t in lines)) + 2 * SHEET_GAP)
     sub = SHEET_NOTE if v.options.get('subtitle') else 0   # a line under the title
-    img = Image.new('RGB', (width, height + sub), BG)
+    img = Image.new('RGB', (width, height + sub + more), BG)
     d = ImageDraw.Draw(img)
-    d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
+    draw_title(d, lines, SHEET_GAP, SHEET_GAP)
     if sub:
-        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD), v.options['subtitle'], font=font(24, bold=False), fill=(70, 70, 70))
-    x, y = SHEET_GAP, SHEET_GAP + SHEET_HEAD + sub
+        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD + more), v.options['subtitle'], font=font(24, bold=False),
+               fill=(70, 70, 70))
+    sub += more
+    x, y = SHEET_GAP + (width - views_w) // 2, SHEET_GAP + SHEET_HEAD + sub   # centred under a wider title
     for im, caption in zip(ims, v.options['captions']):
         d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
         img.paste(im, (x, y + SHEET_CAPTION))
@@ -835,7 +855,6 @@ def grid_sheet(v, ims, path):
     notes = o.get('notes') or [''] * len(ims)
     cw, ch = max(im.width for im in ims), max(im.height for im in ims)
     rows = (len(ims) + ncol - 1) // ncol
-    head = SHEET_GAP + SHEET_HEAD + (SHEET_NOTE if o.get('subtitle') else 0)
     nf = font(22, bold=False)
     probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
 
@@ -852,17 +871,20 @@ def grid_sheet(v, ims, path):
     note_h = 12 + 28 * max(len(w_) for w_ in wrapped) if any(notes) else 0
     cell_h = SHEET_CAPTION + ch + note_h
     foot = SHEET_LINE * len(o['footer']) + 40 if o['footer'] else 0
-    width = ncol * cw + (ncol + 1) * SHEET_GAP
-    width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
+    width = grid_w = ncol * cw + (ncol + 1) * SHEET_GAP
+    lines, more = sheet_title(v.title, width)        # the title wraps to the sheet
+    width = max(width, int(max(probe.textlength(t, font=font(40)) for t in lines)) + 2 * SHEET_GAP)
+    head = SHEET_GAP + SHEET_HEAD + more + (SHEET_NOTE if o.get('subtitle') else 0)
     height = head + rows * (cell_h + SHEET_GAP) + foot + SHEET_GAP
     img = Image.new('RGB', (width, height), BG)
     d = ImageDraw.Draw(img)
-    d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
+    draw_title(d, lines, SHEET_GAP, SHEET_GAP)
     if o.get('subtitle'):
-        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD), o['subtitle'], font=font(24, bold=False), fill=(70, 70, 70))
+        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD + more), o['subtitle'], font=font(24, bold=False),
+               fill=(70, 70, 70))
     for i, (im, caption, note) in enumerate(zip(ims, o['captions'], wrapped)):
         r, c = divmod(i, ncol)
-        x = SHEET_GAP + c * (cw + SHEET_GAP)
+        x = SHEET_GAP + (width - grid_w) // 2 + c * (cw + SHEET_GAP)   # centred under a wider title
         y = head + r * (cell_h + SHEET_GAP)
         d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
         img.paste(im, (x + (cw - im.width) // 2, y + SHEET_CAPTION))
@@ -1274,5 +1296,7 @@ def long_side(world, v, labs):
               span(2) if corner in ('left', 'right') else span(0))
     if across <= WIDE:
         return base
-    cols = 18 * sum(max([len(lb.text) for lb in labs if lb.side == side] or [0]) for side in ('left', 'right'))
+    from ..render import COL_GAP, LABEL_MAX_W                 # a column: one wrapped label box at most
+    cols = sum(min(18 * max([len(lb.text) for lb in labs if lb.side == side] or [0]), LABEL_MAX_W + 24 + COL_GAP)
+               for side in ('left', 'right'))
     return int(min(LONGEST, max(base, cols + PX_WIDE * across)))

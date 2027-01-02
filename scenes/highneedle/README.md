@@ -125,7 +125,7 @@ All four buildings are plain Python modules on the style kit
 (`highneedle_kit.py`: wall faces, pointed arches, round windows, steep roofs,
 spires, corbel rings, ribs, buttresses, vines, planters, picture and export
 helpers). Each one renders a labelled front-left view, a back-right view, a
-front elevation, plan cuts, cutaways and a section, and exports a
+front elevation and a plan cut at each floor, and exports a
 `.litematic`, `.nbt` and a browser viewer to `out/highneedle_<name>_3d/`.
 The exports put the ground surface at Y 64, with the front facing north.
 `compare.py` puts the four side by side at one scale.

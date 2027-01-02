@@ -3,9 +3,7 @@
 name = "ward_keep"
 title = "Ward keep"
 # the pictures the module page shows
-views = ["iso", "iso_rear", "front", "plan_ground", "plan_middle", "plan_upper", "plan_roof", "section", "cutaway",
-         "stairs_cutaway", "stairs_base", "stairs_middle", "stairs_upper", "stairs_flight", "stairs_section", "walk_door", "belfry_stile",
-         "plan_stairs_0", "plan_stairs_12", "plan_stairs_24", "plan_stairs_36", "plan_stairs_48", "plan_stairs_60", "plan_stairs_72"]
+views = ["iso", "iso_rear", "front", "plan_ground", "plan_middle", "plan_upper", "plan_roof"]
 exports = ["litematic", "nbt", "mcstructure", "mcpack", "html"]   # mcstructure + mcpack: Bedrock
 
 # the file's frame to world X, Y, Z: the plot's corner, the walking level at Y 93

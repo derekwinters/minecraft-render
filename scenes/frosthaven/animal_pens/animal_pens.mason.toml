@@ -4,7 +4,7 @@
 # Scales, yaws and label sizes: view only (ESTIMATE).
 name = "frosthaven_animal_pens"
 title = "Frosthaven animal pens"
-views = ["iso_front", "iso_rear", "cutaway", "section", "plan"]
+views = ["iso_front", "iso_rear", "plan"]
 exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl; the Bedrock files come by default
 
 [placement]

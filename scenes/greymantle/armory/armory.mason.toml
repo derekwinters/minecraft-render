@@ -3,7 +3,7 @@ name = "armory"
 title = "Armory and smithy"
 scale = 46                     # ESTIMATE (view only): px per block in the isometric views
 # the pictures the module page shows
-views = ["iso", "rear", "front", "plan_ground", "cutaway_ground", "cutaway_left", "section"]
+views = ["iso", "rear", "front", "plan_ground"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page

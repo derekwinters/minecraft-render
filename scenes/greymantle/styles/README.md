@@ -148,10 +148,7 @@ draws the front run between the north-west corner tower and the gatehouse
 (design x 29..56, world X 2645..2672), with the whole corner tower and the
 whole gatehouse: a field-side and a ward-side view (`out/curtain_iso_field.png`,
 `out/curtain_iso_ward.png`), the front elevation with world rulers
-(`out/curtain_front.png`), cross-sections through the lantern post at X 2660
-and the block post over a slit at X 2655 (`out/curtain_cut_lantern.png`,
-`out/curtain_cut_block.png`, side by side in `out/curtain_cuts.png`), a plan
-cut just above the walk (`out/curtain_plan.png`) and the section as a
+(`out/curtain_front.png`), a plan cut just above the walk (`out/curtain_plan.png`) and the section as a
 Litematica file, structure block, viewer and placement note in world
 coordinates (`out/curtain_3d/`, paste corner X 2635 Y 92 Z -230). The grass
 is drawn for context only and is not exported.

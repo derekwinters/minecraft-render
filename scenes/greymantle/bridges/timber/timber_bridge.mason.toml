@@ -5,7 +5,7 @@ name = "timber_bridge"
 title = "Timber covered bridge: long span (two piers in the water)"
 scale = 28                     # ESTIMATE (view only): px per block, as SC_LONG
 front_scale = 28              # ESTIMATE (view only): px per block in the side elevation, as SC_LONG
-views = ["iso", "front", "compare"]
+views = ["iso", "front"]
 files = {iso = "timber_bridge_long_iso", front = "timber_bridge_long_side"}
 exports = false
 

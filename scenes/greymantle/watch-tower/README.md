@@ -137,10 +137,11 @@ or a horse in the shed.
 - `watch_tower_plan_bunk.png`, `watch_tower_plan_armoury.png`: the bunk room
   and the armoury and 2 blocks round the tower, cut 2 above their floors
   through the slits;
-- `watch_tower_plan_lookout.png`: the lookout platform, cut under the roof;
-- `watch_tower_section.png`: the back half seen from the front, cut on the
-  tower's centre line: the floors, the ladder and the bell;
-- `watch_tower_cutaway.png`: the same back half in 3D from the front-left.
+- `watch_tower_plan_lookout.png`: the lookout platform, cut under the roof.
+
+The section and cutaway through the tower's centre line are no longer
+drawn: the site publishes a building's 3D views, front elevation and floor
+plans (`--views section,cutaway` on the command line still draws them).
 
 ## 3D files
 

@@ -63,6 +63,10 @@ MODULE_HEADINGS = [h for _, h, _ in KIND_SECTIONS] + [
 # A style or city page's H2 headings, each optional, in this order.
 OVERVIEW_HEADINGS = ['Layouts', 'Whole-style render', 'Whole-style renders', 'Modules', 'Notes']
 GAP = 'Not yet available'
+# An empty Sections and cutaways section is a choice, not a gap: modules publish only
+# their 3D views, front elevation and floor plans (docs/tools/module-page.md).
+NOT_DRAWN = ('Not published: module pages show the 3D views, the front elevation and the '
+             'floor plans; sections and cutaways are not drawn.')
 IN_VARIANTS = 'See Variants'
 LAYER_VIEWER = ('See 3D viewer: its layer slider builds the module one layer at a time; '
                 'no layer-by-layer images yet.')
@@ -713,6 +717,8 @@ class _Gen:
                 out += gal
             elif kind in vkinds:
                 out += self.gap(missing, f'{IN_TABS[kind]} in the variant tabs.')
+            elif kind == 'section':
+                out += [f'<p class="mr-gap">{NOT_DRAWN}</p>', '']
             elif kind == 'layer' and (viewer or vviewer):
                 # every 3D viewer has a layer slider: the layer-by-layer build
                 out += [f'<p class="mr-gap">{LAYER_VIEWER if viewer else LAYER_VARIANTS}</p>',

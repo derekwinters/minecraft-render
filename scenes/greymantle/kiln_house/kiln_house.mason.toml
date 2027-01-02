@@ -4,8 +4,7 @@
 # the house's own places + 4 in x and + 2 in z.
 name = "kiln_house"
 title = "Kiln house (Färgargården)"
-views = ["iso_front", "iso_rear", "front", "plan_ground", "plan_cellar", "plan_hoppers", "plan_copper",
-         "cutaway_kiln", "cutaway_cellar", "section"]
+views = ["iso_front", "iso_rear", "front", "plan_ground", "plan_cellar"]
 exports = ["litematic", "nbt", "html"]
 rulers = "in game"              # x and z from the house's north-west corner, in-game Y
 

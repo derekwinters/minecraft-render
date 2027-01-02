@@ -3,7 +3,7 @@
 # points are the middle of each front gable end's verge, at its ridge, in
 # the site's frame (the houses' boxes at x 4, 19 and 34, z 4; the walls'
 # top row y 3; ridges y 6, 8 and 13, as Mason builds them).
-views = ["iso", "front"]
+views = ["iso"]
 
 [cuts.iso]
 labels = false                 # only the labels below
@@ -11,27 +11,17 @@ as_written = true
 camera = "iso front-left"
 title = "the same gable at each pitch"
 
-[cuts.front]
-labels = false
-as_written = true
-camera = "ortho front"
-scale = 45                     # px a block: the three gables legible beside the labels
-title = "front elevation: each gable's profile"
-
 [[labels]]
 text = "pitch low (rise 1/2): slabs, then full blocks"
 at = [8.5, 6.5, 3]
 side = "right"
-views = ["iso", "front"]
 
 [[labels]]
 text = "pitch normal (rise 1, the default): all stairs"
 at = [23.5, 8.5, 3]
 side = "right"
-views = ["iso", "front"]
 
 [[labels]]
 text = "pitch steep (rise 2): stairs on full blocks"
 at = [38.5, 13.5, 3]
 side = "left"
-views = ["iso", "front"]

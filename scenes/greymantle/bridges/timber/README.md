@@ -88,10 +88,13 @@ ends; the long span's piers stand on the ground.
 
 ## Renders (out/)
 
-- `timber_bridge_compare.png`: both spans side by side (the long span's sidecar puts the
-  short span's file beside it)
 - `timber_bridge_short_iso.png`, `timber_bridge_short_side.png`, `timber_bridge_short_land.png`
 - `timber_bridge_long_iso.png`, `timber_bridge_long_side.png`
+
+The `_side` pictures are each span's front elevation (the sidecars' `front`
+view). The long span's sidecar still holds the side-by-side comparison
+(`[compare]`) but does not draw it: the site publishes a module's 3D views,
+front elevation and floor plans.
 
 Each label is the caption a line gives with `label "..."`, or one Mason makes from the line.
 

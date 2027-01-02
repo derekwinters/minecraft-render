@@ -25,8 +25,7 @@ python -m blockrender scenes/palespire/quarry/quarry.py
 
 Renders: `out/palespire_quarry_iso.png` (front-left, labelled),
 `_iso_back.png` (back-right), `_front.png` (front elevation),
-`_plan.png` (plan cut at y 1), `_section.png` (section through the crane
-tower, z >= 6), `_cutaway.png` (the house above y 2 taken off); 3D files in
+`_plan.png` (plan cut at y 1); 3D files in
 `out/palespire_quarry_3d/`.
 
 ## Sizes

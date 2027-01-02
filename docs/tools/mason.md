@@ -3659,7 +3659,7 @@ It writes, under `out/` (`--out` to change):
 | `<name>_3d/<name>_placement.txt` | the corner to paste at |
 
 Those are the standard views. `--views all` (or `views = "all"` in a
-sidecar) adds the close-ups the step ladder shows each feature in:
+sidecar) adds a close-up of each feature:
 `_top.png` (the plan from above, chunk edges dashed), `_inside.png`
 (the ground storey with its front and left walls and the floor above cut
 away) and `_upper.png` (the floor between storeys on its own) for
@@ -3821,10 +3821,14 @@ match), then `<stem>.mason.toml` beside the file (`x.mason.toml` for
 | `labels` | none | extra labels: `[{ text = "...", at = [x, y, z], side = "left", views = ["iso"] }]` |
 | `compare` | none | `{ python = "../some_scene.py:build", label = "Python: ...", title = "...", camera = "front-left", gap = 4, underground = false }`: draw `_compare.png`, the World that function returns on the left, at -x (its walking level at y 0), and the Mason building on the right, at +x (seen from the front, as drawn, the Mason building is on the picture's left); on a site more than twice as wide as deep (a bridge, a strip of plots), the Python in front and the Mason behind it, so both stay big. `mason = "timber_bridge_short.mason.yaml"` in place of `python` puts another Mason file there (`mine = "..."` labels this one) |
 
-`scenes/examples/mason/mason.toml` names the steps `mason_<stem>` with
-every view; `scenes/greymantle/mason.toml` names the modules
-`<stem>_mason`, and each module's `<stem>.mason.toml` holds its title
-where it differs from the default, and its pictures' names.
+`scenes/examples/mason/mason.toml` names the steps `mason_<stem>` and
+draws one picture a step, its isometric view (`views = ["iso"]`; the
+docs site shows one 3D view a ladder step); `scenes/greymantle/mason.toml`
+names the modules `<stem>_mason`, and each module's `<stem>.mason.toml`
+holds its title where it differs from the default, its pictures' names and
+its `views`: a building publishes its 3D views, its front elevation and a
+plan of each floor, and keeps any other cut (a section, a cutaway, a
+close-up) in the sidecar undrawn until its name goes back in `views`.
 A style's `style.toml` lists a `.mason` or `.mason.yaml` file (or a
 folder of them) as the scene: `scene = "butcher/butcher.mason.yaml"`,
 `scene = "mason/step113_yaml.mason.yaml"`.

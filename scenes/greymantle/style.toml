@@ -61,9 +61,6 @@ outputs = [
   { glob = "out/curtain_iso_field.png", kind = "view", caption = "The front run X 2645..2672 from the field side (north-west), ground to lanterns, with the north-west corner tower and the gatehouse: deepslate buttresses under the lantern posts on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, a slit in every bay" },
   { glob = "out/curtain_iso_ward.png", kind = "view", caption = "The same from the ward side (south-east): the 3-wide walk on Y 100, the inner railing, the gatehouse deck and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
   { glob = "out/curtain_front.png", kind = "view", caption = "Front (field) elevation with world X and Y rulers: lanterns at Y 104, rail at Y 101, walk at Y 100, ground at Y 93; tower and gatehouse decks" },
-  { glob = "out/curtain_cuts.png", kind = "section", caption = "Cross-sections side by side: through a lantern post and its buttress (X 2660) and through a block post over a slit (X 2655)" },
-  { glob = "out/curtain_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: deepslate buttress with its diorite quoin and diorite corbel join, the deepslate post body, two deepslate walls and the lantern" },
-  { glob = "out/curtain_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one deepslate brick block post in the rail line, the stone parapet on diorite corbels, the slit 2 deep under its chiseled head and the diorite base course" },
   { glob = "out/curtain_plan.png", kind = "plan", caption = "Plan cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
   { glob = "out/ward_ring_iso.png", caption = "The whole ring in ward 1: curtain, the four corner towers, the three seam towers and the gatehouse, all railed" },
 ]
@@ -86,7 +83,6 @@ outputs = [
   { glob = "out/stable_iso_lane.png", caption = "From behind: the back wall and the hay-door gable" },
   { glob = "out/stable_front.png", caption = "Front elevation with rulers" },
   { glob = "out/stable_plan.png", caption = "Plan: the tack corner, three stalls with their hay and water, the paddock" },
-  { glob = "out/stable_cutaway_ground.png", caption = "Cutaway over the stalls: the gates, the hay, the cauldrons, the lanterns" },
   { glob = "out/stable_context.png", caption = "The row in the ward, from the south-east" },
 ]
 exports = [
@@ -108,9 +104,6 @@ outputs = [
   "out/armory_plain_iso_field.png",
   "out/armory_plain_elevation.png",
   "out/armory_plain_plan.png",
-  "out/armory_plain_cutaway.png",
-  "out/armory_plain_cutaway_left.png",
-  "out/armory_plain_section.png",
   "out/armory_plain_context.png",
 ]
 hero = "armory_plain_iso_ward.png"
@@ -136,9 +129,6 @@ outputs = [
   "out/armory_textured_iso_field.png",
   "out/armory_textured_elevation.png",
   "out/armory_textured_plan.png",
-  "out/armory_textured_cutaway.png",
-  "out/armory_textured_cutaway_left.png",
-  "out/armory_textured_section.png",
   "out/armory_textured_context.png",
 ]
 hero = "armory_textured_iso_ward.png"
@@ -181,7 +171,6 @@ scene = ["stonemason/stonemason.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/stonemason_spec_iso.png", caption = "The workshop over its plot, door (north) side" },
   { glob = "out/stonemason_spec_iso_back.png", caption = "From the back (south), the lane to the lava house" },
-  { glob = "out/stonemason_spec_vault.png", caption = "The golem vault from above" },
   { glob = "out/stonemason_spec_front.png", caption = "Front elevation (door side, facing the front curtain)" },
 ]
 exports = [
@@ -207,7 +196,6 @@ scene = "enchanting-tower/enchant_tower.mason.yaml"
 outputs = [
   { glob = "out/enchant_tower_short_iso.png", caption = "From the front-left" },
   { glob = "out/enchant_tower_short_front.png", caption = "Front elevation, rows above the walking level" },
-  { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
   { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, furniture, the ring's air gap kept clear" },
 ]
 hero = "enchant_tower_short_iso.png"
@@ -230,9 +218,7 @@ outputs = [
   { glob = "out/kitchen_rear.png", caption = "From behind: the back door and the kitchen yard" },
   { glob = "out/kitchen_front.png", caption = "Front elevation with rulers" },
   { glob = "out/kitchen_plan_ground.png", caption = "Plan of the kitchen: counters, the serving table and bench, the smoker column, the sink, the hearth" },
-  { glob = "out/kitchen_cutaway_ground.png", caption = "Cutaway over the kitchen" },
   { glob = "out/kitchen_plan_loft.png", caption = "The loft: the worker room in the front-left corner, the hay and the barrels" },
-  { glob = "out/kitchen_section.png", caption = "Section through the smoker column" },
   { glob = "out/ward_kitchen_iso.png", caption = "On its ward plot (1, 2)" },
 ]
 exports = [
@@ -255,31 +241,11 @@ summary = "A four-storey crow-stepped tower house with corner turrets and a swit
 scene = ["tall-tower-house/tall_tower_house.mason.yaml", "tall-tower-house/tower_workshop.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
-  { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the front-left: the switchback stair along the back wall on every floor, a flat half-landing at each turn", kind = "section" },
-  { glob = "out/tall_tower_house_cutaway_stair.png", caption = "Cutaway from the back-right: every flight and half-landing in profile, ground floor to garret", kind = "section" },
-  { glob = "out/tall_tower_house_section_front.png", caption = "Section through the back wall lane of the stair, seen from the back: 3 treads up off the half-landing, the top one set in the floor", kind = "section" },
-  { glob = "out/tall_tower_house_section_side.png", caption = "Section through the right end of the stair (treads and half-landings), seen from the left", kind = "section" },
-  { glob = "out/tall_tower_house_plans.png", caption = "Plans of every floor: stair, floor and half-landings, openings and guard rails", kind = "plan" },
-  { glob = "out/tall_tower_house_plan_0_groundfloor.png", caption = "Ground floor plan: stair foot", kind = "plan" },
-  { glob = "out/tall_tower_house_plan_1_storey1.png", caption = "Storey 1 plan", kind = "plan" },
-  { glob = "out/tall_tower_house_plan_2_storey2.png", caption = "Storey 2 plan", kind = "plan" },
-  { glob = "out/tall_tower_house_plan_3_storey3.png", caption = "Storey 3 plan", kind = "plan" },
-  { glob = "out/tall_tower_house_plan_4_garret.png", caption = "Garret plan: the stair arrives", kind = "plan" },
-  { glob = "out/tall_tower_house_rooms_cutaway.png", caption = "Furnished, cutaway from the front-left: store, hall, the main bedroom, personal storage and garret bunks", kind = "section" },
-  { glob = "out/tall_tower_house_room_0_groundfloor.png", caption = "Ground floor store: cask rack, upright barrels, double chest, hay, stair foot", kind = "section" },
-  { glob = "out/tall_tower_house_room_1_storey1.png", caption = "Storey 1 hall: long table with benches, lord's seat, red runner, sideboard, fireplace, lanterns and candles", kind = "section" },
-  { glob = "out/tall_tower_house_room_2_storey2.png", caption = "Storey 2, the main bedroom: red bed, night stands, banner, clothes chest, rug, desk, lectern, fireplace; the wardrobe on the right wall", kind = "section" },
-  { glob = "out/tall_tower_house_room_3_storey3.png", caption = "Storey 3, personal storage: stacked double chests (one on the front wall), barrels, shulker shelf, ender chest, crafting table", kind = "section" },
-  { glob = "out/tall_tower_house_room_4_garret.png", caption = "Garret: 3 bunks, hay, chests, lantern under the ridge", kind = "section" },
-  { glob = "out/tall_tower_house_rooms_plans.png", caption = "Furnished plans of every floor", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_0_groundfloor.png", caption = "Ground floor plan, furnished: store", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_1_storey1.png", caption = "Storey 1 plan, furnished: hall", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: the main bedroom", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_3_storey3.png", caption = "Storey 3 plan, furnished: personal storage (cut at the floor)", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_4_garret.png", caption = "Garret plan, furnished: bunks", kind = "plan" },
-  { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "The floor 2 workshop (6 x 6): plan, the storage wall and the rug; the stair opens at the far left of the stair wall, the runner leads to it", kind = "plan" },
-  { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "The floor 2 workshop, far and right walls: double chests with flowers and candles, corner bookshelves, the station bench, a blue and white rug with a runner to the stair at the far left", kind = "section" },
-  { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "The floor 2 workshop, far and left walls: the 12-barrel cask wall in a spruce frame with item-frame labels, starting one block in from the stair wall so the way in at the far left stays clear, red and blue banners, two hanging lanterns", kind = "section" },
 ]
 exports = [
   "out/tall_spec_3d/tall.litematic",
@@ -302,13 +268,6 @@ outputs = [
   { glob = "out/lava_house_elevation.png", caption = "West elevation, the door side" },
   { glob = "out/lava_house_plan_ground.png", caption = "Ground floor plan" },
   { glob = "out/lava_house_plan_upper.png", caption = "Upper storey plan" },
-  { glob = "out/lava_house_cutaway.png", caption = "Interior cutaway" },
-  { glob = "out/lava_house_section.png", caption = "Section along a cauldron row" },
-  { glob = "out/lava_house_cross.png", caption = "Cross-section through both rows" },
-  { glob = "out/lava_house_hall_cutaway.png", caption = "Smelting hall: furnaces, hoppers, chests" },
-  { glob = "out/lava_house_hall_plan.png", caption = "Smelting hall plan" },
-  { glob = "out/lava_house_hall_elevation.png", caption = "Smelting hall from the aisle" },
-  { glob = "out/lava_house_stack.png", caption = "The trapdoor-ring chimney on the vent stack" },
   { glob = "out/lava_house_context.png", caption = "The plot in the ward" },
 ]
 exports = [
@@ -333,8 +292,6 @@ outputs = [
   { glob = "out/animal_pen_iso_back.png", caption = "From the back (south) side" },
   { glob = "out/animal_pen_front.png", caption = "Front elevation, looking south from the gate" },
   { glob = "out/animal_pen_top.png", caption = "Top plan" },
-  { glob = "out/animal_pen_coop_section.png", caption = "Section through the chicken coop" },
-  { glob = "out/animal_pen_closeup.png", caption = "An airlock and the coop, close up" },
 ]
 exports = [
   "out/animal_pen_3d/animal_pen.litematic",
@@ -358,7 +315,6 @@ outputs = [
   { glob = "out/food_farm_iso_back.png", caption = "From the back: the berry bed and the service bay" },
   { glob = "out/food_farm_plan_top.png", caption = "Plan" },
   { glob = "out/food_farm_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/food_farm_section.png", caption = "Section through the plots" },
 ]
 exports = [
   "out/food_farm_3d/food_farm.litematic",
@@ -390,12 +346,6 @@ outputs = [
   "out/cottage_kit_base_plan_basement.png",
   "out/cottage_kit_base_plan_main.png",
   "out/cottage_kit_base_plan_upper.png",
-  "out/cottage_kit_base_cutaway_vault.png",
-  "out/cottage_kit_base_cutaway_basement.png",
-  "out/cottage_kit_base_cutaway_main.png",
-  "out/cottage_kit_base_cutaway_upper.png",
-  "out/cottage_kit_base_section_stairs.png",
-  "out/cottage_kit_base_section_upstairs.png",
 ]
 hero = "cottage_kit_base_iso_front.png"
 exports = [
@@ -419,12 +369,6 @@ outputs = [
   "out/cottage_kit_a_plan_basement.png",
   "out/cottage_kit_a_plan_main.png",
   "out/cottage_kit_a_plan_upper.png",
-  "out/cottage_kit_a_cutaway_vault.png",
-  "out/cottage_kit_a_cutaway_basement.png",
-  "out/cottage_kit_a_cutaway_main.png",
-  "out/cottage_kit_a_cutaway_upper.png",
-  "out/cottage_kit_a_section_stairs.png",
-  "out/cottage_kit_a_section_upstairs.png",
 ]
 hero = "cottage_kit_a_iso_front.png"
 exports = [
@@ -450,14 +394,6 @@ outputs = [
   "out/logging_hut_front_elevation.png",
   "out/logging_hut_plan.png",
   "out/logging_hut_plan_basement.png",
-  "out/logging_hut_cutaway.png",
-  "out/logging_hut_cutaway_b.png",
-  "out/logging_hut_cutaway_basement.png",
-  "out/logging_hut_cutaway_basement_b.png",
-  "out/logging_hut_cutaway_vault.png",
-  "out/logging_hut_section.png",
-  "out/logging_hut_section_stair.png",
-  "out/logging_hut_section_chests.png",
 ]
 hero = "logging_hut_iso_front_left.png"
 exports = [
@@ -487,17 +423,6 @@ outputs = [
   { glob = "out/ward_keep_plan_middle.png", caption = "Middle shaft plan (storey 3), cut through the windows, over the first setback walk" },
   { glob = "out/ward_keep_plan_upper.png", caption = "Upper shaft plan (storey 5), cut through the windows, over the second setback walk" },
   { glob = "out/ward_keep_plan_roof.png", caption = "Roof plan: the setback walks and the spire from above" },
-  { glob = "out/ward_keep_section.png", caption = "Section through the middle: storey floors and the Gothic windows from inside" },
-  { glob = "out/ward_keep_cutaway.png", caption = "Cutaway: the back half in 3D, storeys and windows from inside" },
-  { glob = "out/ward_keep_stairs_cutaway.png", caption = "Stairs cutaway: the newel stair core in each tier's back-left corner, its stair towers cut away, from the ground to the spire floor" },
-  { glob = "out/ward_keep_stairs_flight.png", caption = "One lap of the stairs close up: a flat landing at each corner, a stair between, a lantern in the tower wall" },
-  { glob = "out/ward_keep_stairs_base.png", caption = "Stairs in the base tier: storeys 1 and 2, up to floor 24" },
-  { glob = "out/ward_keep_stairs_middle.png", caption = "Stairs in the middle tier: storeys 3 and 4, up to floor 48" },
-  { glob = "out/ward_keep_stairs_upper.png", caption = "Stairs in the upper tier: storeys 5 and 6, up to the spire drum's floor at 72" },
-  { glob = "out/ward_keep_stairs_section.png", caption = "Section through the stair core, cut in steps along each ring's front" },
-  { glob = "out/ward_keep_plan_stairs_*.png", caption = "Stair plans at each floor (0 to 72): the ring, its stair tower and doorway, each step's height (blue a stair, orange a landing)" },
-  { glob = "out/ward_keep_walk_door.png", caption = "Walk door: a spruce door from floor 24 out onto the first set-back walk, the parapet cut away" },
-  { glob = "out/ward_keep_belfry_stile.png", caption = "Belfry stile: a step over the front belfry opening's sill onto the spire walk" },
 ]
 hero = "ward_keep_iso.png"
 exports = [
@@ -518,7 +443,6 @@ summary = "The keep at 75 blocks to the top of the beacon, in two 24-tall tiers 
 outputs = [
   { glob = "out/ward_keep75_iso.png", caption = "The 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers under a 16 x 16 spire drum, in 2 per side from the upper deck" },
   { glob = "out/ward_keep75_front.png", caption = "75-block keep: front elevation with heights above the ground" },
-  { glob = "out/ward_keep75_section.png", caption = "75-block keep: section through the middle, four storeys and the Gothic windows from inside" },
 ]
 hero = "ward_keep75_iso.png"
 
@@ -539,8 +463,6 @@ outputs = [
   { glob = "out/watch_tower_plan_bunk.png", caption = "Bunk room plan (storey 2): three beds, the ladder hole, the arrow slits" },
   { glob = "out/watch_tower_plan_armoury.png", caption = "Armoury plan (storey 3): armour stands, anvil, grindstone, fletching table" },
   { glob = "out/watch_tower_plan_lookout.png", caption = "Lookout platform plan: the parapet, the signal brazier, the roof posts and the bell" },
-  { glob = "out/watch_tower_section.png", caption = "Section through the tower's centre line: the floors and the ladder" },
-  { glob = "out/watch_tower_cutaway.png", caption = "Cutaway: the back half in 3D, the storeys from inside" },
 ]
 hero = "watch_tower_iso.png"
 exports = [
@@ -568,8 +490,6 @@ outputs = [
   { glob = "out/cliff_dock_front.png", caption = "Front elevation from the water, the labels in in-game Y" },
   { glob = "out/cliff_dock_plan_dock.png", caption = "Plan at dock level" },
   { glob = "out/cliff_dock_plan_top.png", caption = "Clifftop plan: boathouse floor, stair notch, hoist" },
-  { glob = "out/cliff_dock_section_stair.png", caption = "Section along the stairway" },
-  { glob = "out/cliff_dock_cutaway_boathouse.png", caption = "The boathouse cut open at its ridge line" },
 ]
 hero = "cliff_dock_iso_water.png"
 exports = [
@@ -590,7 +510,6 @@ summary = "JÄRNGÅRD in 4-high polished blackstone capitals inlaid flush in a f
 outputs = [
   { glob = "out/cliff_dock_lettering_iso.png", kind = "view", caption = "From the water side, with JÄRNGÅRD on the cliff face" },
   { glob = "out/cliff_dock_lettering_front.png", kind = "view", caption = "Front elevation from the water, the labels in in-game Y" },
-  { glob = "out/cliff_dock_lettering_closeup.png", kind = "view", caption = "The lettered wall face-on: 4-high capitals, umlaut dots and the Å ring in the two rows above" },
 ]
 hero = "cliff_dock_lettering_iso.png"
 
@@ -605,9 +524,6 @@ summary = "A caravel moored at the cliff dock's crane berth, under the boathouse
 scene = ["cliff-dock/ship_g1.mason.yaml", "cliff-dock/ship_g1_berth.variant.toml"]
 outputs = [
   { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "The ship at the crane berth: 26 x 7 in dark oak, one mast with a 9 x 15 pirate-flag sail, a black banner at the masthead, decorated inside and on deck" },
-  { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "The pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
-  { glob = "out/ship_options_g1_lower_room.png", kind = "section", caption = "The lower room, the captain's cabin (4 deep x 5 wide plus a 1 x 3 stern alcove), roof and near walls cut away: bunk, chart table, chairs, lectern, bookshelves, chests and barrels" },
-  { glob = "out/ship_options_g1_upper_room.png", kind = "section", caption = "The upper room, the navigation room (2 deep x 3 wide), roof and near walls cut away: cartography table, lectern, chest and barrels; the helm on the quarterdeck" },
   { glob = "out/ship_options_g1_plan_lower.png", kind = "plan", caption = "Decorated plan at the lower room and main deck (walk y=65): cabin, cargo, deck guns, lanterns, forecastle store" },
   { glob = "out/ship_options_g1_plan_upper.png", kind = "plan", caption = "Decorated plan at the upper room, quarterdeck and forecastle roof (walk y=68): navigation room, helm, ship's bell" },
 ]
@@ -638,7 +554,6 @@ outputs = [
   { glob = "out/lighthouse_round_plan_keeper.png", caption = "Keeper's room plan: bed, chest, table round the open stair well, inside a 2-thick round wall" },
   { glob = "out/lighthouse_round_plan_shaft.png", caption = "Plan in the upper shaft: the 7-wide shaft, the 9-wide ledge and the 11-wide skirt nested" },
   { glob = "out/lighthouse_round_plan_lantern.png", caption = "Lantern room plan: the 7-wide round glass ring, lamp on the newel, the stairwell opening, the floor cells round it" },
-  { glob = "out/lighthouse_round_cutaway_tower.png", caption = "Front-left quarter cut away: the newel stair through every room up into the lantern, inside 2-thick walls" },
 ]
 hero = "lighthouse_round_iso_sea.png"
 exports = [
@@ -666,10 +581,6 @@ outputs = [
   { glob = "out/nether_portal_front.png", caption = "Front elevation: the hooded door between its windows, the bay's front gable and round window over the hall roof" },
   { glob = "out/nether_portal_plan_main.png", caption = "Main floor plan: the hall, the portal bay with its dais and arch, the stair opening with its rail, the travel kit; the cobbled apron, the dirt path ring and the grass border round them" },
   { glob = "out/nether_portal_plan_vault.png", caption = "Vault plan: the vault under the whole plot, 14 x 14 inside: the eighteen chest pairs on three walls, the overflow barrels, the work row at the stair foot, the display island, the pillars" },
-  { glob = "out/nether_portal_section_stair.png", caption = "Section along the stair: the 6 treads from the portal floor down to the vault, which runs from the plot's front edge to its back edge" },
-  { glob = "out/nether_portal_section_portal.png", caption = "Section across the portal bay: the portal face on under its pointed arch, the dais, the plot-wide vault below with its chests and display island" },
-  { glob = "out/nether_portal_cutaway_hall.png", caption = "The portal floor in 3D, cut at y 4 with the front and left walls off: over the arch to the portal on its dais, the travel kit, the stair opening" },
-  { glob = "out/nether_portal_cutaway_vault.png", caption = "The vault in 3D, ceiling and front and left walls taken away: the chests on three walls, the display island, the stair slot and the pillars" },
 ]
 hero = "nether_portal_iso.png"
 exports = [
@@ -698,10 +609,6 @@ outputs = [
   { glob = "out/tavern_plan_cellar.png", caption = "Cellar plan: barrel racks round the walls and down the middle, chests, the foot of the cellar stair" },
   { glob = "out/tavern_plan_ground.png", caption = "Ground floor plan on the plot: taproom tables and benches, hearth, bar counter and stools, back bar, both stairs, the front lawn, grass strips and lane" },
   { glob = "out/tavern_plan_upper.png", caption = "Upper floor plan: three guest rooms (bed, chest, candle) off a 1-wide corridor, the landing and the stairwell opening" },
-  { glob = "out/tavern_cutaway_cellar.png", caption = "The cellar in 3D, front wall and everything above the racks taken away" },
-  { glob = "out/tavern_cutaway_ground.png", caption = "The taproom in 3D, front and east walls and the upper storey taken away: hearth, tables, bar, back bar, up flight" },
-  { glob = "out/tavern_cutaway_upper.png", caption = "The guest-room floor in 3D, cut just above the beds: corridor, three rooms, the stairwell opening" },
-  { glob = "out/tavern_section.png", caption = "Section through the stair strip: the spruce up flight over the stone-brick cellar flight, both from one landing cell" },
 ]
 hero = "tavern_iso_front.png"
 exports = [
@@ -730,12 +637,6 @@ outputs = [
   { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
   { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
-  { glob = "out/apothecary_plan_garden.png", caption = "Garden plan: cold frame with mushrooms, berries, nether wart on soul sand, rain cauldron, composter, path, and the grass round the kiln (plants drawn as flat colours)" },
-  { glob = "out/apothecary_cutaway_shop.png", caption = "The shop range in 3D, roof, front and west walls taken away: display ledge, counter, shelves in the walls, the cleric's corner, the doorway into the kiln" },
-  { glob = "out/apothecary_cutaway_cleric.png", caption = "Close view of the cleric's corner from the back: the bed, the brewing stand touching its head, the stone arch, the candle" },
-  { glob = "out/apothecary_cutaway_stillroom.png", caption = "The kiln stillroom in 3D: the sunken campfire ringed by four cauldrons, the copper still, the curved stair over barrels" },
-  { glob = "out/apothecary_cutaway_drying.png", caption = "The kiln drying floor in 3D: slatted floor, copper grate, herb bundles, cobwebs, barrels, the stair head" },
-  { glob = "out/apothecary_section.png", caption = "Section at z 10 through the kiln: fire pit, cauldrons, the grate, the drying floor, herb beams, the hollow cone and the cowl, the still pipe" },
 ]
 hero = "apothecary_iso_front.png"
 exports = [
@@ -766,12 +667,6 @@ outputs = [
   { glob = "out/butcher_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: the shop (bench, chopping blocks, both stairs), the smokehouse (the smoker on its hopper feed, the hearth under its hood) and the yard" },
   { glob = "out/butcher_plan_loft.png", caption = "Loft plan: the butcher's bed (the only one), chests, a barrel, the stair opening and its railing, the gable windows" },
   { glob = "out/butcher_plan_cellar.png", caption = "Cold store plan: the cellar stair, the wall of packed ice, meat on chains over blue ice, barrels and chests" },
-  { glob = "out/butcher_cutaway_shop.png", caption = "The ground storey in 3D, cut at y 1: the shop's bench, chopping block and barrels, the stall and its meat out front, the smokehouse's smoker and hearth, and the walled back yard" },
-  { glob = "out/butcher_cutaway_smokehouse.png", caption = "The smokehouse in 3D, roof, rack beams, front and east walls and the front rack's meat taken away: the smoker on its hopper feed, the hood, the back rack's meat" },
-  { glob = "out/butcher_cutaway_loft.png", caption = "The loft in 3D, roof, front and east walls taken away: the butcher's bed, the stair head and its railing, chests, the back gable window" },
-  { glob = "out/butcher_cutaway_cellar.png", caption = "The cold store in 3D, shop floor, front and west walls taken away: the packed-ice wall, meat on chains over blue ice, barrels, chests, the soul lantern" },
-  { glob = "out/butcher_section.png", caption = "Section at z 7: the cold store, the cellar stair, the shop, the loft under the gable, the curing racks, the hearth on its hay bale and the open flue to the chimney top" },
-  { glob = "out/butcher_section_smoker.png", caption = "Side section at x 9 through the smoker's hopper feed: input chest and hopper on top, the fuel hopper into its side, the output hopper into the chest below" },
 ]
 hero = "butcher_iso_front.png"
 exports = [
@@ -802,10 +697,6 @@ outputs = [
   { glob = "out/bank_small_plan_ground.png", caption = "Ground plan of the whole plot: the steps and portico, the banking hall, the trading desk with two villager tellers, the display cases, the stair up" },
   { glob = "out/bank_small_plan_first.png", caption = "First-floor plan: storage chests, barrels and shulker boxes, the counting room table, the two flights" },
   { glob = "out/bank_small_plan_vault.png", caption = "Vault-floor plan: the antechamber, the redstone-locked vault door, the stores of blocks, shulker boxes and the beacon" },
-  { glob = "out/bank_small_cutaway_ground.png", caption = "The banking hall in 3D: the teller screen, villagers beside their job blocks, the lintel rail, the display cases" },
-  { glob = "out/bank_small_cutaway_first.png", caption = "The first floor in 3D: storage along the walls, the counting room, the stair up to the vault floor" },
-  { glob = "out/bank_small_cutaway_vault.png", caption = "The vault in 3D: the iron doors and pier with the lever, bullion two high, shulker boxes, the beacon, items in frames" },
-  { glob = "out/bank_small_section.png", caption = "Section at x 8 through the vault stack: hall, storage, the vault over the entrance, the roof and towers" },
 ]
 hero = "bank_small_iso_front.png"
 exports = [
@@ -831,11 +722,6 @@ outputs = [
   { glob = "out/bank_large_plan_first.png", caption = "First-floor plan: the counting room, the storage rows and chest island, the tower stores" },
   { glob = "out/bank_large_plan_vault.png", caption = "Vault-floor plan: the antechamber, the vault door in the 2-thick wall, bullion, the display-case island, the tower rooms, the guard room" },
   { glob = "out/bank_large_plan_strongroom.png", caption = "Strongroom plan: the beacon on its base, chests, the stair head" },
-  { glob = "out/bank_large_cutaway_ground.png", caption = "The banking hall in 3D: the six tellers behind the screen, the lintel rail, the display cases" },
-  { glob = "out/bank_large_cutaway_first.png", caption = "The first floor in 3D: the counting room and the storage" },
-  { glob = "out/bank_large_cutaway_vault.png", caption = "The vault floor in 3D: the vault wall and door, bullion, the display-case island, the tower rooms" },
-  { glob = "out/bank_large_cutaway_strongroom.png", caption = "The attic strongroom in 3D: the beacon on its base, the items in frames, the armour stand" },
-  { glob = "out/bank_large_section.png", caption = "Section at z 8 through the vault stack: hall, storage, vault, strongroom, towers" },
 ]
 hero = "bank_large_iso_front.png"
 exports = [
@@ -863,8 +749,6 @@ outputs = [
   { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the back hive row, the walk's east end, the back fence running into the apiary shed's east wall, the shed's roof falling to its back wall, the back bed" },
   { glob = "out/apiary_front.png", caption = "Front elevation with heights above the ground" },
   { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the walk round them, the fence and gate meeting the apiary shed, the flower beds, the paths and the shed; each label names a thing its file places" },
-  { glob = "out/apiary_section.png", caption = "Section through a middle hive column, seen from the left: campfire y 0, carpet y 1, hive y 2 under the gable" },
-  { glob = "out/apiary_cutaway.png", caption = "Cutaway of the apiary shed (the beekeeper's lean-to): cauldron, chest, barrels, honey block and bench" },
 ]
 hero = "apiary_iso.png"
 exports = [
@@ -898,10 +782,6 @@ outputs = [
   { glob = "out/barracks_plan_bunks.png", caption = "Tier 2 and terrace 1 (Y 102): the sergeant's room, the bunk room (ten beds, a footlocker at each foot), flight B, the drill ground and external stairs" },
   { glob = "out/barracks_plan_kit.png", caption = "The summit (Y 108): terrace 2, the antechamber, the lever-locked kit door, the kit room's stands, rack and grindstone, the ladder" },
   { glob = "out/barracks_plan_watch.png", caption = "The watch platform (Y 115) on the kit-room lid over terrace 2: merlons, banners, the ladder head" },
-  { glob = "out/barracks_cutaway_ground.png", caption = "The mess hall in 3D: the guard post, the long tables and benches, the hearth, the cook's corner" },
-  { glob = "out/barracks_cutaway_bunks.png", caption = "The bunk tier in 3D: two rows of beds with footlockers and keepsakes, the sergeant's room, the drill ground" },
-  { glob = "out/barracks_cutaway_kit.png", caption = "The kit room in 3D: the weapon rack, armour stands, grindstone and anvil, the iron kit door and its pier" },
-  { glob = "out/barracks_section.png", caption = "Section at x 16 through a long table, two bunks and the kit room, looking west" },
 ]
 hero = "barracks_iso_front.png"
 exports = [
@@ -931,19 +811,12 @@ outputs = [
   { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it" },
   { glob = "out/windmill_iso_rear.png", caption = "From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind" },
   { glob = "out/windmill_front.png", caption = "Front elevation in in-game Y: the sails' sweep across the plot (tips Y 108..120), the hub, the base 9 wide with its roof ring (Y 97..98), the tower 7 and 5 wide" },
-  { glob = "out/windmill_side.png", caption = "Side elevation from the east (the farm side): the sail plane in front of the tower, the cap, band and curb, the base roof and the farm door with its step" },
   { glob = "out/windmill_plan_site.png", caption = "Site plan cut under the sails: the mill in the middle of the plot, the base roof ring round the tower, the two door steps, open grass all round (73 of the 144 usable cells)" },
   { glob = "out/windmill_plan_cellar.png", caption = "The cool cellar (Y 90): five barrels on packed ice along the front, grain barrels 2 high, a double chest and a barrel by it, hay bales, the stone-brick flight down the left wall" },
   { glob = "out/windmill_plan_ground.png", caption = "The base storey (Y 94): the bake oven corner (smoker and furnace under the hood), the composter, the railed opening of the stairs down, flour barrels, meal sacks by the farm door, two chests, hay, the hoist sack, ladder A on its post, both doors" },
   { glob = "out/windmill_plan_milling.png", caption = "Milling floor (Y 100): the pair of millstones under the hopper chute, the meal barrel, the upright shaft, the grindstone, ladders A and B, the hoist chain" },
   { glob = "out/windmill_plan_bin.png", caption = "Bin floor (Y 106): the grain bin over the chute, the upright shaft, the hoist chain, ladder B arriving and ladder C up" },
   { glob = "out/windmill_plan_cap.png", caption = "Cap floor (Y 112): the windshaft, brake wheel and wallower, the hoist head, ladder C arriving, the cap walls 5 x 6" },
-  { glob = "out/windmill_cutaway_cellar.png", caption = "The cool cellar in 3D from the front-left, the base's floor and left wall taken away: the flight down, the barrels on packed ice, the grain barrels and hay, the lanterns" },
-  { glob = "out/windmill_cutaway_ground.png", caption = "The base storey in 3D from the front-left, its roof and the front and left walls taken away: the lit smoker and furnace under the hood in the back-right corner, the composter, the meal sacks, the chests, the railed stairs down, ladder A" },
-  { glob = "out/windmill_cutaway_milling.png", caption = "The milling floor in 3D: millstones, hopper chute, upright shaft, meal barrel, grindstone, the ladders and the hoist chain" },
-  { glob = "out/windmill_cutaway_cap.png", caption = "The bin floor and the cap from the front-left: the grain bin over the chute, the upright shaft, ladder C, the windshaft, wallower and brake wheel, the hoist chain" },
-  { glob = "out/windmill_section.png", caption = "Section at x 7 through the windshaft, the upright shaft, the stones and chute, the hoist, ladder A and the front door, looking west: four floors over the base and the cool cellar under it" },
-  { glob = "out/windmill_section_farm.png", caption = "Section at z 7 through the cellar, the base, the tower and the farm door, looking south: the cellar under the base, the oven corner and its hood, the roof ring, the tower rising out of it" },
 ]
 hero = "windmill_iso_front.png"
 exports = [
@@ -967,7 +840,6 @@ outputs = [
   { glob = "out/chapel_mason_iso.png", caption = "The wayside chapel, written in YAML first (chapel.mason.yaml): the nave on its plinth, the bell tower and spire beside it, the porch, the walled garden with its fountain, oak, birch and lantern posts; each label a caption from its line" },
   { glob = "out/chapel_mason_rear.png", caption = "From behind: the chancel, a cross wing out of the nave's back wall" },
   { glob = "out/chapel_mason_front.png", caption = "Front elevation with rulers: the arched double door under the porch, the tower's belfry light and its spire to y 23" },
-  { glob = "out/chapel_mason_section.png", caption = "Cut through the middle of the nave, seen from the front" },
 ]
 exports = [
   { glob = "out/chapel_mason_3d/chapel_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
@@ -989,10 +861,6 @@ outputs = [
   { glob = "out/bakery_mason_iso.png", caption = "The Mason bakery, written in YAML: the stone shop with its quoins, loft dormer, door hood and shop window, the brick bakehouse against its east wall, barrels and hay before it; each label a caption from its line of bakery.mason.yaml" },
   { glob = "out/bakery_mason_rear.png", caption = "From behind: the bakehouse's chimney stack 3 wide on its back wall, over the oven inside" },
   { glob = "out/bakery_mason_front.png", caption = "Front elevation with rulers: the shop's ridge at y 12, the dormer, the door at x 4 under its hood, the bakehouse's hip at y 6" },
-  { glob = "out/bakery_mason_section.png", caption = "Cut through the middle, seen from the front: the shop and its loft over a spruce floor, the doorway into the bakehouse, the oven's fire" },
-  { glob = "out/bakery_mason_rooms.png", caption = "Inside the shop, its front and left walls and ceiling cut away: the counter with its candles and cake, the window of cakes, the flour barrel and baker's board, the hanging lantern; each label names its furniture" },
-  { glob = "out/bakery_mason_rooms_bakehouse.png", caption = "Inside the bakehouse: the domed brick oven at the chimney's foot, its fire in the arched mouth, a flour barrel with a lantern on it" },
-  { glob = "out/bakery_mason_rooms_upstairs.png", caption = "The baker's loft cut out on its own: the red bed, the chest and its lantern, the ladder coming up" },
   { glob = "out/bakery_mason_rooms_plan.png", caption = "Plan of the shop and bakehouse, cut at floor +2" },
 ]
 exports = [
@@ -1020,13 +888,10 @@ scene = ["mini-gate/mini_gate.mason.yaml", "mini-gate/mini_gate_b.mason.yaml", "
 mason = ["mini-gate/mini_gate.mason.yaml", "mini-gate/mini_gate_b.mason.yaml", "mini-gate/mini_gate_b_as_built.mason.yaml", "mini-gate/mini_gate_b2.mason.yaml", "mini-gate/mini_gate_as_built.mason.yaml", "mini-gate/mini_gate_ward2_curtain.mason.yaml"]   # the module page shows them: the forms, the walls as built (for the change lists) and the staked ward's ring; each shape's tab shows its own
 outputs = [
   { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },
-  { glob = "out/mini_gate_context_plan.png", caption = "The same from above (north / gate at the bottom, east on the left): ward 1's lane runs through the gate into ward 2's" },
   { glob = "out/mini_gate_a_iso_ward2.png", caption = "A from ward 2 (east): the old field face opened with the gatehouse's arch" },
   { glob = "out/mini_gate_a_iso_ward1.png", caption = "A from inside ward 1: the old ground door widened to the same arch, on the lane" },
   { glob = "out/mini_gate_a_front.png", caption = "A: elevation from ward 2, rulers in the gate's frame" },
   { glob = "out/mini_gate_a_plan.png", caption = "A: plan cut through the passage (ward 2 at the bottom, north on the right)" },
-  { glob = "out/mini_gate_a_section.png", caption = "A: section through the passage, a one-block slice" },
-  { glob = "out/mini_gate_a_cutaway.png", caption = "A: the tower cut open along the passage" },
 ]
 hero = "mini_gate_context_iso.png"
 exports = [
@@ -1051,8 +916,6 @@ outputs = [
   { glob = "out/mini_gate_b_iso_ward1.png", caption = "B from inside ward 1" },
   { glob = "out/mini_gate_b_front.png", caption = "B: elevation from ward 2, rulers in the gate's frame" },
   { glob = "out/mini_gate_b_plan.png", caption = "B: plan cut through the passage" },
-  { glob = "out/mini_gate_b_section.png", caption = "B: section through the passage and the gate room" },
-  { glob = "out/mini_gate_b_cutaway.png", caption = "B: cut open along the passage" },
 ]
 hero = "mini_gate_b_iso_ward2.png"
 exports = [
@@ -1076,7 +939,6 @@ outputs = [
   { glob = "out/mini_gate_b2_iso_ward1.png", caption = "B2 from inside ward 1" },
   { glob = "out/mini_gate_b2_front.png", caption = "B2: elevation from ward 2, rulers in the gate's frame" },
   { glob = "out/mini_gate_b2_plan.png", caption = "B2: plan cut through the passage" },
-  { glob = "out/mini_gate_b2_section.png", caption = "B2: section through the passage" },
 ]
 hero = "mini_gate_b2_iso_ward2.png"
 exports = [
@@ -1105,7 +967,6 @@ scene = "bridges/stone-arch/stone_arch_bridge.mason.yaml"
 outputs = [
   { glob = "out/arch_bridge_long_iso.png", caption = "Long span from downstream left: buttresses on 100, 120, 140, 160, lantern posts over the crowns on 110, 130, 150" },
   { glob = "out/arch_bridge_front.png", caption = "Front elevation, the labels in in-game X and Y: the drawn arch in all three openings, springing at the waterline y=63, keystone y=69" },
-  { glob = "out/arch_bridge_closeup.png", caption = "The west arch (102..118) close up, its columns 1-17 labelled: jamb stair, stairs 2 and 3, the runs 4-5 / 6-7 / 8-10, keystone above 9" },
 ]
 hero = "arch_bridge_long_iso.png"
 exports = [
@@ -1128,14 +989,13 @@ title = "Timber covered bridge"
 summary = "A covered bridge in spruce and dark oak on stone abutments: a short shore-only span (11 clear) and a long span on two river piers (39 clear, three 11-block bays)."
 scene = ["bridges/timber/timber_bridge.mason.yaml", "bridges/timber/timber_bridge_short.mason.yaml", "bridges/timber/timber_bridge_short_land.mason.yaml"]
 outputs = [
-  { glob = "out/timber_bridge_compare.png", caption = "The short and the long span side by side, same camera and scale" },
   { glob = "out/timber_bridge_short_iso.png", caption = "Short span over a river (front cut open at the abutment face)" },
   { glob = "out/timber_bridge_short_side.png", caption = "Short span, side elevation of the front truss" },
   { glob = "out/timber_bridge_short_land.png", caption = "Short span over a dry gully" },
   { glob = "out/timber_bridge_long_iso.png", caption = "Long span over a river (front cut open at the abutment face)" },
   { glob = "out/timber_bridge_long_side.png", caption = "Long span, side elevation of the front truss" },
 ]
-hero = "timber_bridge_compare.png"
+hero = "timber_bridge_long_iso.png"
 readme = "bridges/timber/README.md"
 
 # The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
@@ -1160,16 +1020,7 @@ scene = "path/path.mason.yaml"
 mason = ["path/path.mason.yaml", "path/path_dirt.variant.toml", "path/path_cobblestone.variant.toml", "path/path_layout.mason.yaml", "path/path_bridge.mason.yaml"]   # the page shows the stages, the layout plan and the bridge it stamps too
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the stone arch bridge" },
-  { glob = "out/path_finished_closeup.png", caption = "A straight stretch close up: the randomised chevron walk, chiseled inlays on the 5s, a lantern pair on the 0s" },
   { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines, inlays on the 5s" },
-  { glob = "out/path_section.png", caption = "Cross-sections: the path at a lantern pair beside the bridge deck at its lantern posts over the crown, the same five rows and the same post", kind = "section" },
-  { glob = "out/path_bridge_head.png", caption = "Bridge head: the path's edge rows run into the final bridge deck's face rows at its bank-end lantern posts, the walk onto the deck walk, lantern posts on every 0-line on the bridge and the path" },
-  { glob = "out/path_landing.png", caption = "The landing: the 4-wide gate stairs land on a 7 x 5 pad and leave as the 5-wide path" },
-  { glob = "out/path_crossing.png", caption = "The 4-way crossing: the walks carry through, posts on the edge rows' inner corners" },
-  { glob = "out/path_tee.png", caption = "The T junction: posts on the branch mouth's corners and on the far edge row" },
-  { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps on the dirt path, cobblestone-slab half steps, then each block's own slab", kind = "section" },
-  { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
-  { glob = "out/path_compare.png", caption = "The three stages on the same cells, stacked: 1 dirt path + torches, 2 cobblestone + torches (the torches on the ground on the future post spots), 3 the full build, lantern posts on the 10s" },
 ]
 exports = [
   "out/path_3d/path_finished.litematic",
@@ -1207,20 +1058,11 @@ scene = [
   "vault/standard_vault_farmhouse_lifted.variant.toml",
 ]
 outputs = [
-  { glob = "out/standard_vault_sheet.png", caption = "The standard on one sheet: plan, cutaway, section, the 3 x 2 chunk network and the key rules" },
   { glob = "out/standard_vault_plan.png", caption = "One chunk at vault level with the corner core: halls, ring, stair and landing, iron door, 29 double chests and an example copper column, A2, with its barrel and line (north at the bottom, east on the left)" },
   { glob = "out/standard_vault_iso.png", caption = "Cutaway from the north-west, ceiling off: hall, arches, stair, iron door, chest bays and the stair core" },
-  { glob = "out/standard_vault_section.png", caption = "Stepped section looking east with the level ruler: 2-wide halls, arch, iron door, stair headroom, chest column and sunken strip" },
-  { glob = "out/standard_vault_network.png", caption = "3 x 2 chunks: identical vaults whose outer rows join into 2-wide halls on every chunk line, with 2 x 2 crossings at the chunk corners" },
-  { glob = "out/standard_vault_core_options.png", caption = "The 7 core positions at one scale (corner, out 1, in 2, in 4, middle, deep straight, deep U-stair) with their chest counts, and the 8 orientations of the corner core" },
-  { glob = "out/standard_vault_copper_columns.png", caption = "The menu of copper columns: the 10 chest columns of the corner vault, A1 to D2, and the wall behind each where its hopper column comes down; a building turns one into its copper column" },
-  { glob = "out/standard_vault_feed.png", caption = "The example copper column A2 in plan: the deposit barrel in the room, the line at g-2, the hopper column in the ring behind A2, the copper chest at its foot, the iron door the golems stay behind (12 hoppers) and the golem bay, main goods 1..10, the rest overflow" },
-  { glob = "out/standard_vault_feed_section.png", caption = "The example feed in section along its line: barrel, line at g-2 in the vault ceiling, the hopper column replacing the ring behind A2 (4 hoppers show on the hall side), the copper chest fed sideways from behind, its golem" },
-  { glob = "out/standard_vault_farmhouse.png", caption = "Worked example: the greymantle farmhouse cottage on Järngård ward 1 plot (3, 2) unmoved, its own cellar stair as the core; main floor and vault plans (35 double chests, copper column D1 on the core face beside the stair)" },
   { glob = "out/standard_vault_farmhouse_iso.png", caption = "Worked example: the farmhouse lifted off its vault, its one deposit barrel feeding copper column D1 beside the stair" },
-  { glob = "out/standard_vault_farmhouse_feed.png", caption = "Worked example: the farmhouse's copper column D1 in plan: the deposit barrel beside the stair top, the hoppers down the core wall behind D1, the copper chest, the iron door (9 hoppers, none seen) and the golem bay holding the crops" },
 ]
-hero = "standard_vault_sheet.png"
+hero = "standard_vault_iso.png"
 readme = "vault/README.md"
 
 # The Dyehouse (Dec 2026): Färgargården's workshop, 10 x 11 on the gate-side plot of the dye ward's
@@ -1239,13 +1081,8 @@ outputs = [
   { glob = "out/dyehouse_iso_rear.png", caption = "From the back-east: the east wall, which keeps 2 open blocks to the curtain, and the yard over the second vault beyond" },
   { glob = "out/dyehouse_front.png", caption = "Front elevation of the north gable in in-game Y, with the vault ring below grade" },
   { glob = "out/dyehouse_plan_cellar.png", caption = "Vault plan: two standard chunk vaults side by side, joined by their hall under the lane, 4 copper chests and golems each; one column per colour, dye / wool / concrete, the inputs on the core faces" },
-  { glob = "out/dyehouse_plan_hoppers.png", caption = "Hopper lines from the 8 deposit barrels in the building to their copper chests, under the walls and west through the vault ceilings to the yard vault" },
   { glob = "out/dyehouse_plan_ground.png", caption = "Ground plan: dye room and textile room, the 8 deposit barrels, looms, cauldrons, the vault stair and the loft ladder" },
   { glob = "out/dyehouse_plan_loft.png", caption = "Loft plan: carpets, beds and banners in single-chest colour columns on the walls and a back-to-back island" },
-  { glob = "out/dyehouse_cutaway_cellar.png", caption = "The two vaults in 3D: chest columns 3 high, copper chests and golems in wall slots, the joined hall, the sealed row under the curtain" },
-  { glob = "out/dyehouse_cutaway_ground.png", caption = "The dye room and textile room in 3D" },
-  { glob = "out/dyehouse_cutaway_loft.png", caption = "The loft in 3D: the single-chest colour columns" },
-  { glob = "out/dyehouse_section.png", caption = "Long section across the ward at z 6, looking toward the back: the yard, the building, both vaults and their hall, in-game Y" },
 ]
 hero = "dyehouse_iso_front.png"
 exports = [
@@ -1273,11 +1110,6 @@ outputs = [
   { glob = "out/kiln_house_front.png", caption = "Front elevation in in-game Y, the vault ring below grade" },
   { glob = "out/kiln_house_plan_ground.png", caption = "Kiln room plan: 2 furnaces with a hopper above and one beside each, the barrel stacks (stained glass, dyed terracotta, raw stock), the crafting table, the one deposit barrel beside the stair top, the vault stair" },
   { glob = "out/kiln_house_plan_cellar.png", caption = "Vault plan: the standard chunk vault, all terracotta in colour order, the copper chest and golem at the foot of column D2 (the core face) and its golem bay of plain and glazed terracotta in the lower rows; the dyed in the third row, a later expansion" },
-  { glob = "out/kiln_house_plan_hoppers.png", caption = "The feed from above: the deposit barrel beside the stair top and its line at y=91 to the core wall behind column D2, none seen" },
-  { glob = "out/kiln_house_plan_copper.png", caption = "The copper column D2 in plan: the deposit barrel, the hopper column down the core wall behind D2, the copper chest at its foot, the iron door the golems stay behind (8 hoppers) and the golem bay, its 10 nearest lower-row chests" },
-  { glob = "out/kiln_house_cutaway_kiln.png", caption = "The kiln room in 3D: 2 furnaces and their 4 hoppers in a brick chimney breast, the smoke hood, the barrel stacks" },
-  { glob = "out/kiln_house_cutaway_cellar.png", caption = "The vault in 3D, the outer hall row sealed under the shared curtain" },
-  { glob = "out/kiln_house_section.png", caption = "Section at z 6 through the furnaces, the chimney and the vault, in-game Y" },
 ]
 hero = "kiln_house_iso_front.png"
 exports = [

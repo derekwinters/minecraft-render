@@ -45,13 +45,13 @@ Renders, all `out/*.png`; every one notes the footprint:
 
 - small: `bank_small_iso_front` (the hero view), `bank_small_iso_rear`,
   `bank_small_front` (elevation), `bank_small_plan_ground`, `_plan_first`,
-  `_plan_vault`, `bank_small_cutaway_ground`, `_cutaway_first`,
-  `_cutaway_vault`, `bank_small_section` (at x 8 through the vault stack);
+  `_plan_vault`;
 - large: `bank_large_iso_front`, `bank_large_iso_rear`, `bank_large_front`,
-  `bank_large_plan_ground`, `_plan_first`, `_plan_vault`, `_plan_strongroom`,
-  `bank_large_cutaway_ground`, `_cutaway_first`, `_cutaway_vault`,
-  `_cutaway_strongroom`, `bank_large_section` (at z 8 through the vault
-  stack).
+  `bank_large_plan_ground`, `_plan_first`, `_plan_vault`, `_plan_strongroom`.
+
+Each sidecar keeps its storey cutaways and its section through the vault
+stack but does not draw them: the site publishes a building's 3D views,
+front elevation and floor plans.
 
 ## Layout (the plot frame)
 

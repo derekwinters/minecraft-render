@@ -11,7 +11,7 @@
 # ESTIMATE (view only): the cuts.
 of = "standard_vault.mason.yaml"
 title = "Copper column and its feed"
-views = ["feed", "feed_section"]
+views = []
 sheets = {}
 
 [files]

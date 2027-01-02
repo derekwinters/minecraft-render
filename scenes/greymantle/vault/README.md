@@ -7,15 +7,20 @@ a chest column it picks from its own main level. It has been the standard since 
 
 The vault is written in Mason. `standard_vault.mason.yaml` builds one chunk (the corner core,
 an example copper column, A2, fed from a barrel in the room) on a `vault plot:` and its sidecar
-draws the plan, the cutaway, the sheet and the core options; the 7 `standard_vault_core_*.variant.toml` files
+draws the plan and the cutaway (`standard_vault_iso.png`); the 7 `standard_vault_core_*.variant.toml` files
 swap its `chunk vault:` line for each core option, and `standard_vault_orientations.mason.yaml`
 lays out the 8 turns. `standard_vault_copper_columns.variant.toml` (the 10 chest columns, the
 menu of copper columns), `standard_vault_feed.variant.toml` (the example's drop point, line,
 hopper column, copper chest and iron door in a plan and a section), `standard_vault_section.mason.yaml`
 (3 x 3 chunks), `standard_vault_network.mason.yaml` (3 x 2 chunks) and
 `standard_vault_farmhouse.mason.yaml` with `standard_vault_farmhouse_lifted.variant.toml`
-(the worked example, the cottage's Mason file stamped over its vault) draw the rest. Build them
-with `python -m blockrender.mason build scenes/greymantle/vault`. The words, every constant
+(the worked example, the cottage's Mason file stamped over its vault) hold the rest. The
+site publishes only the plan, the cutaway and the lifted farmhouse
+(`standard_vault_farmhouse_iso.png`), so the sheet, the core options, the copper column menu,
+the feed plans (the example's and the farmhouse's) and section, the section and the network are
+kept as sidecar cuts and sheets but not drawn (add a
+name to a sidecar's `views` to draw it). Build them with
+`python -m blockrender.mason build scenes/greymantle/vault`. The words, every constant
 and the core layouts are in `blockrender/mason/chunk_vault.py` (`vault_house.py` reads the
 lines). The buildings that stand on the standard (the Dyehouse and the Kiln house) use the
 same `chunk vault:` line under a `vault house:`, with `vault ground:` and `deposit feed:`
@@ -89,8 +94,8 @@ golems live, so they stay inside. The chest columns stay in their standard place
 each building turns **one of them into its copper column**, picked from where its **main level**
 puts the drop point (the deposit barrel), so the main level is never designed round one hopper
 (USER). Columns are named by bay and number along the run: A1..A3 (the right wall), B1..B3
-(the back wall), C1, C2 (the front wall), D1, D2 (the core's face); the copper column plan
-(`standard_vault_copper_columns.png`) is the menu. In a `chunk vault:` line:
+(the back wall), C1, C2 (the front wall), D1, D2 (the core's face); the copper column menu
+(`standard_vault_copper_columns.variant.toml`, a sidecar cut not drawn by default) lists them. In a `chunk vault:` line:
 `copper column D2` (its hoppers behind the column's first cell along the run; `cell 2` for the
 other), with its `line` and `barrel at` on a vault plot, or a `deposit feed:` line under a
 vault house (`deposit feed: vault 1, column D2, barrel at 5 2, line ...`). A line with no
@@ -180,8 +185,9 @@ never designed round one hopper.
 Counts: the example (A2, a barrel in the middle of the room) uses 12 hoppers (1 under the
 barrel, 5 along g-2, 6 down the ring); a barrel against a full-size building's wall over a
 ring column about 8; the Kiln house (D2, barrel beside the stair top) 8; the farmhouse (D1) 9.
-The feed render shows the example in a plan and a section: the drop point, the line, the hopper
-column, the copper chest and the iron door together.
+The feed sidecar (`standard_vault_feed.variant.toml`, not drawn by default: add `feed` or
+`feed_section` to its `views`) shows the example in a plan and a section: the drop point, the
+line, the hopper column, the copper chest, the iron door and the golem bay together.
 
 ## Worked example: the farmhouse cottage
 
@@ -199,8 +205,8 @@ chest); **C1** potato, carrot; **K2** beetroot, beetroot seeds; **W2** pumpkin, 
 **F1** wheat seeds, pumpkin seeds; **K1** sugar cane (bottom chest). The rest of the vault
 (further chests and the third row, a later expansion) is overflow. (The first draft fed 4
 copper chests through 32 hoppers; the next one copper chest in the core wall, CD, which was not a
-chest column.) `standard_vault_farmhouse_feed.png` draws the barrel, the line, the hopper
-column, the copper chest and the iron door in one plan.
+chest column.) The farmhouse sidecar's `feed` cut (not drawn by default) draws the barrel, the
+line, the hopper column, the copper chest, the iron door and the golem bay in one plan.
 
 This is drawn as an example only: the cottage module's own whole-plot cellar is unchanged.
 

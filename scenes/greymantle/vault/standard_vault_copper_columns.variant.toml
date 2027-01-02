@@ -6,7 +6,7 @@
 # is fitted here: the plan shows the choices, not a vault with every one.
 of = "standard_vault.mason.yaml"
 title = "Copper columns (corner core)"
-views = ["copper_columns"]
+views = []
 sheets = {}
 
 [files]
@@ -53,16 +53,16 @@ note = "Blue: the ring-wall columns A, B, C; purple: the core-face columns D. Or
 text = "Ring-wall column: its hoppers come down the ring behind it"
 at = [1.5, -4, 8.0]
 side = "right"
-views = ["copper_columns"]
+views = []
 
 [[labels]]
 text = "Core-face column: its hoppers come down the core wall behind it"
 at = [11.5, -4, 8.0]
 side = "left"
-views = ["copper_columns"]
+views = []
 
 [[labels]]
 text = "Iron door: the copper chest is always on this side, with the golems"
 at = [11.5, -5.5, 3.5]
 side = "left"
-views = ["copper_columns"]
+views = []
