@@ -18,9 +18,9 @@ the other bits (USER).
               middle, open on all four sides.
 
 Run: python -m blockrender scenes/greymantle/construction-yard/construction_yard_options.py
-Writes out/construction_yard_opt1_{iso,plan,front}.png,
-       out/construction_yard_opt3_{iso,plan,front}.png and
-       out/construction_yard_compare.png (the two iso views side by side).
+Writes out/construction_yard_opt1_{iso,plan,front,section}.png. The user picked option 1
+(v2: the roof flipped, high on the yard side); with OPTION3 = True it also writes
+out/construction_yard_opt3_{iso,plan,front}.png and out/construction_yard_compare.png.
 
 Frame (so the open south side is the front, as the module will be):
     x runs WEST (x 0 = the chunk's east edge, world X 2719), z runs NORTH
@@ -87,7 +87,12 @@ WING = 4                  # lean-to depth, wall to post line (chest + 2 aisle + 
 E_WING = (2, 5)           # x of the east wing (chests at x 2, posts at x 5)
 N_WING = (10, 13)         # z of the north wing (chests at z 13, posts at z 10)
 N_WING_X1 = 11            # its west end, clear of ward 1's tower (x 12..13)
-BEAM_Y = 3                # front beams and tie beams; clear height under them 3
+BEAM_Y = 3                # tie beams (wall to post) and, in option 3, every beam
+FRONT_Y = 4               # option 1 v2: the front beam on the posts; clear height 4 under it
+LOW_HH = 9                # option 1 v2 (USER: high side inside): roof surface at the wall, in
+#                           half blocks (g+4.5), rising 1/2 a block per block to the yard eave
+OPTION3 = False           # USER picked option 1; option 3 is kept in code but not rendered
+VALLEY = 'polished_deepslate_slab'   # the valley line where the two wings meet
 EAVE_HH = 9               # roof surface at the eave, in half blocks (4.5)
 E_POSTS_Z = (2, 6, 10)    # east wing post line x 5
 N_POSTS_X = (5, 8, 11)    # north wing post line z 10
@@ -117,12 +122,12 @@ def world_xyz(x, y, z):
     return CHUNK_X_MIN + 15 - x, G_Y + y, CHUNK_Z_MIN + 15 - z
 
 
-def roof_at(w, x, z, hh):
+def roof_at(w, x, z, hh, block=ROOF):
     """A deepslate tile slab whose top is at hh/2 (bottom slab on .5, top slab on whole)."""
     if hh % 2:
-        w.put(x, hh // 2, z, ROOF, half='bottom')
+        w.put(x, hh // 2, z, block, half='bottom')
     else:
-        w.put(x, hh // 2 - 1, z, ROOF, half='top')
+        w.put(x, hh // 2 - 1, z, block, half='top')
 
 
 def roof_bottom(hh):
@@ -234,11 +239,11 @@ def scaffold(w, cells):
 
 # ---------------------------------------------------------------- option 1: L-shed
 def hh_east(x):
-    return EAVE_HH + (E_WING[1] + 1 - x)          # x 6 eave (d0) .. x 2 at the wall (d4)
+    return LOW_HH + (x - E_WING[0])               # x 2 at the wall (g+4.5) .. x 6 yard eave (g+6.5)
 
 
 def hh_north(z):
-    return EAVE_HH + (z - (N_WING[0] - 1))         # z 9 eave (d0) .. z 13 at the wall (d4)
+    return LOW_HH + (N_WING[1] - z)               # z 13 at the wall .. z 9 yard eave
 
 
 def build_opt1():
@@ -251,30 +256,41 @@ def build_opt1():
         w.fill(USE0, -1, USE0, USE1, -1, USE1, YARD)
     w.fill(e0, -1, USE0, e1, -1, USE1, FLOOR)
     w.fill(e0, -1, n0, N_WING_X1, -1, n1, FLOOR)
-    # roof: east lean-to over z 1..13, north lean-to over x 2..11, the corner takes the higher
+    # roof (v2, USER: high side inside): each wing rises from the curtain to its yard eave.
+    # Where the wings meet the corner takes the LOWER of the two slopes, which makes a valley
+    # from the inner corner down to the wall corner (marked in polished deepslate); the low
+    # edge butts the curtain's inner face, so there is no gap along the walls.
     cells = {}
     for x in range(e0, e1 + 2):
         for z in range(1, n1 + 1):
             cells[(x, z)] = hh_east(x)
+    valley = set()
     for x in range(e0, N_WING_X1 + 1):
         for z in range(n0 - 1, n1 + 1):
-            cells[(x, z)] = max(cells.get((x, z), 0), hh_north(z))
+            if (x, z) in cells:
+                if hh_north(z) == cells[(x, z)]:
+                    valley.add((x, z))
+                cells[(x, z)] = min(cells[(x, z)], hh_north(z))
+            else:
+                cells[(x, z)] = hh_north(z)
     for (x, z), hh in cells.items():
-        roof_at(w, x, z, hh)
-    # posts, front beams, tie beams to the wall with struts under the roof
+        roof_at(w, x, z, hh, VALLEY if (x, z) in valley else ROOF)
+    # posts to the front beam (g+4), tie beams from the wall at g+3, struts under the roof
     for z in E_POSTS_Z:
-        post(w, e1, z)
+        post(w, e1, z, top=FRONT_Y - 1)
         w.fill(e0, BEAM_Y, z, e1 - 1, BEAM_Y, z, POST, axis='x')
     for x in N_POSTS_X:
-        post(w, x, n0)
+        post(w, x, n0, top=FRONT_Y - 1)
         w.fill(x, BEAM_Y, n0 + 1, x, BEAM_Y, n1, POST, axis='z')
-    w.fill(e1, BEAM_Y, USE0, e1, BEAM_Y, n0, POST, axis='z')
-    w.fill(e1 + 1, BEAM_Y, n0, N_WING_X1, BEAM_Y, n0, POST, axis='x')
+    w.fill(e1, FRONT_Y, USE0, e1, FRONT_Y, n0, POST, axis='z')
+    w.fill(e1 + 1, FRONT_Y, n0, N_WING_X1, FRONT_Y, n0, POST, axis='x')
     post(w, e0, USE0)                                  # back post at the east wing's south end
-    for (x, z), hh in cells.items():                   # struts from the tie beams up
-        if w.get(x, BEAM_Y, z) and w.get(x, BEAM_Y, z).name == POST:
+    for (x, z), hh in cells.items():                   # struts; planks close the two gable ends
+        b = w.get(x, BEAM_Y, z)
+        if b and b.name == POST and not (x == e1 or z == n0):
+            end = z == USE0 or x == N_WING_X1
             for y in range(BEAM_Y + 1, roof_bottom(hh)):
-                w.put(x, y, z, FENCE)
+                w.put(x, y, z, PLANK if end else FENCE)
     # east wing: the chest wall, 2 high (containers, metalwork, lighting, south to north)
     for (_, icon), za, zb in E1_RUN:
         for z in range(za, zb + 1):
@@ -290,7 +306,7 @@ def build_opt1():
     for x in (3, 4):
         for y in (0, 1):
             chest(w, x, y, n1, '-z', LADDER[1])
-    w.fill(5, 0, n1, 5, 4, n1, 'ladder', wall='+z')
+    w.fill(5, 0, n1, 5, roof_bottom(cells[(5, n1)]) - 1, n1, 'ladder', wall='+z')
     w.put(6, 0, n1, 'crafting_table')
     w.put(7, 0, n1, 'stonecutter', axis='x')
     for x in (8, 9, 10, 11):
@@ -325,7 +341,8 @@ def labels_opt1(view, jib):
             L('North wing: ladders and scaffolding, workshop, copper golem supplies', (9.5, 1.5, 12.9), 'left'),
             L('Copper golem by the supplies', (12.5, 1, 11.5), 'left'),
             L('Misc / current job chest', (10, 0.5, 10), 'left'),
-            L('Lean-to roof, top g+6.5: half a block under the walk', (3.5, 6, 5.5), 'right'),
+            L('Lean-to roof: high eave g+6.5 on the yard side, down to g+4.5 at the curtain', (5.5, 6, 5.5), 'right'),
+            L('Valley where the wings meet', (4, 5.5, 11), 'right'),
             L('Scaffolding stack', (9.5, 3, 2.5), 'left'),
         ]
         if jib:
@@ -352,8 +369,9 @@ def labels_opt1(view, jib):
         Ls += [
             L('Curtain walk g+7 (Y 100)', (9.5, WALK_TOP, 14), 'right'),
             L('Parapet rail top g+9.5', (6.5, RAIL_TOP, 18), 'right'),
-            L('Roof top g+6.5 (Y 99.5)', (3.5, 6.5, 12), 'right'),
-            L('Eave g+4.5, clear height 3 under the beams', (5.5, 3, 2), 'right'),
+            L('High eave g+6.5 on the yard side (Y 99.5)', (6.5, 6.5, 1), 'right'),
+            L('Low edge g+4.5 against the curtain', (2.5, 4.5, 12), 'right'),
+            L('Front beam g+4 to g+5: clear height 4', (5.5, 4.5, 2), 'right'),
             L('Ward 1 NE corner tower', (16, 11, 12), 'right'),
         ]
         if jib:
@@ -524,26 +542,52 @@ def compare(a, b, path):
     sheet.save(path)
 
 
+SECTION_Z = 6             # render setting: the east wing section cuts through a post and tie beam
+SECTION_X1 = 9            # render setting: keep the section to the wing and a strip of yard
+
+
+def section_opt1(w, path):
+    """Section through the east wing at z = SECTION_Z, looking north: the curtain, the chests,
+    the tie beam, the post and the roof rising from the wall to the yard."""
+    z = SECTION_Z + .5
+    render(w, ortho('front'), path, clip={'z': (SECTION_Z, SECTION_Z), 'x': (None, SECTION_X1)}, ruler=True,
+           ruler_vfmt=lambda y: 'g' if y == 0 else f'g{y:+d}',
+           title='Option 1 v2: section through the east wing, looking north',
+           labels=[L('Curtain walk g+7 (Y 100)', (-0.5, WALK_TOP, z), 'right'),
+                   L('Parapet rail top g+9.5', (-2.5, RAIL_TOP, z), 'right'),
+                   L('Low edge g+4.5, tight to the curtain face', (2, 4.5, z), 'right'),
+                   L('High eave g+6.5 over the yard', (6.5, 6.5, z), 'right'),
+                   L('Tie beam g+3, strut to the roof', (3.5, 3.5, z), 'right'),
+                   L('Post and front beam: clear height 4', (5.5, 2, z), 'right'),
+                   L('Chests 2 high against the wall', (2.5, 1, z), 'right')],
+           note='The roof slopes down toward the curtain (USER: high side inside) and stays under the '
+                'walk. The ruler numbers block rows; the labels give surface heights.', refine='crossings')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     w1, jib1, cells1 = build_opt1()
     top1 = max(hh for hh in cells1.values()) / 2
+    low1 = min(hh for hh in cells1.values()) / 2
     assert top1 < WALK_TOP, top1
     n1 = sum(1 for _, b in w1.items() if b.name == 'chest')
-    p1 = views('opt1', 'Option 1: L-shaped shed round a yard', w1,
+    p1 = views('opt1', 'Option 1 v2: L-shaped shed round a yard', w1,
                lambda v: labels_opt1(v, jib1),
                f'PROPOSAL. Open-fronted lean-to along the north and east curtain, {n1} chests '
-               f'(17 doubles: the misc / current job double by the yard included), roof top g+{top1:g}, under the walk at g+7. '
+               f'(17 doubles: the misc / current job double by the yard included). The roof is high on the '
+               f'yard side (g+{top1:g}) and slopes down to the curtain (g+{low1:g}), under the walk at g+7. '
                'The crane is one toggle (CRANE).')
-    w3, jib3, groups = build_opt3()
-    top3 = max(hh_pav(x) for x in range(PAV_X[0], PAV_X[1] + 1)) / 2
-    assert top3 < WALK_TOP, top3
-    n3 = sum(1 for _, b in w3.items() if b.name == 'chest')
-    p3 = views('opt3', 'Option 3: open pavilion', w3, lambda v: labels_opt3(v, jib3, groups),
-               f'PROPOSAL. One gable roof on 6 posts over a storage spine, open on all sides, {n3} chests '
-               f'(14 doubles and the current job chest), ridge top g+{top3:g}, under the walk at g+7.')
-    compare(p1['iso'], p3['iso'], f'{OUT}/construction_yard_compare.png')
-    print('option 1 chests', n1, 'roof top', top1, '| option 3 chests', n3, 'roof top', top3)
+    section_opt1(w1, f'{OUT}/construction_yard_opt1_section.png')
+    print('option 1 chests', n1, 'roof high', top1, 'low', low1)
+    if OPTION3:
+        w3, jib3, groups = build_opt3()
+        top3 = max(hh_pav(x) for x in range(PAV_X[0], PAV_X[1] + 1)) / 2
+        assert top3 < WALK_TOP, top3
+        n3 = sum(1 for _, b in w3.items() if b.name == 'chest')
+        p3 = views('opt3', 'Option 3: open pavilion', w3, lambda v: labels_opt3(v, jib3, groups),
+                   f'PROPOSAL. One gable roof on 6 posts over a storage spine, open on all sides, {n3} chests '
+                   f'(14 doubles and the current job chest), ridge top g+{top3:g}, under the walk at g+7.')
+        compare(p1['iso'], p3['iso'], f'{OUT}/construction_yard_compare.png')
     print('usable plot world X', world_xyz(USE1, 0, 0)[0], '..', world_xyz(USE0, 0, 0)[0],
           'Z', world_xyz(0, 0, USE1)[2], '..', world_xyz(0, 0, USE0)[2])
 
