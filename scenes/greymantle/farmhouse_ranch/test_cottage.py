@@ -186,11 +186,10 @@ class _Cottage:
         self.assertIn(self.info['interior']['carpet'], main)
 
     def test_storage_only_in_the_basement(self):
-        drop = {(x, y, z) for x, y, z in [c['barrel'] for c in self.info['cellar']['coppers'].values()
-                                          if c['barrel']]}
+        cu = self.info['cellar']['copper']
+        drop = {cu['barrel']}
         self.assertEqual(drop, {(7, 1, 10)})                     # the kitchen's deposit barrel
-        dx, _, dz = next(iter(drop))
-        column = {(dx, y, dz) for y in range(CK.B + 1, 1)}      # its hopper column
+        column = set(cu['chain'])                                # its hopper line
         above = [(p, b.name) for p, b in self.blocks() if b.name in CK.STORE_BLOCKS and p[1] >= 0]
         self.assertEqual(sorted(p for p, _ in above), sorted(drop | {q for q in column if q[1] >= 0}))
         rx0, rx1, rz0, rz1 = CK.ROOM
@@ -200,21 +199,21 @@ class _Cottage:
                 continue
             self.assertTrue(rx0 <= x <= rx1 and rz0 <= z <= rz1 and CK.LOW <= y < -2, ((x, y, z), n))
         below = [n for _, n in store]
-        self.assertEqual(below.count('chest'), 45 * 2 + 1)      # 45 double chests + bone meal
-        self.assertEqual(below.count('copper_chest'), 6)
+        self.assertEqual(below.count('chest'), 44 * 2 + 1)      # 44 double chests + bone meal
+        self.assertEqual(below.count('copper_chest'), 2)        # ONE double copper chest (vault rule)
         self.assertEqual(below.count('barrel'), 2 + 1 + 1 + 1)  # compost surplus, tools, feed, drop
         self.assertEqual(below.count('composter'), 2)
-        self.assertEqual(below.count('hopper'), 4 + 6)          # compost bay + the drop column
+        self.assertEqual(below.count('hopper'), 4 + 10)         # compost bay + the copper line
         self.assertEqual(below.count('hay_block'), 2)
         golems = [p for p, b in self.blocks() if b.name == 'copper_golem']
-        self.assertEqual(len(golems), 6)
+        self.assertEqual(len(golems), 1)
         self.assertTrue(all(p[1] == CK.B for p in golems))
 
     def test_chest_and_golem_counts(self):
         """Was 15 double chests and 2 golems in an 8 x 10 cellar; now the whole plot."""
         cols = self.info['cellar']['columns']
-        self.assertEqual(len(cols), 45)
-        self.assertEqual(len([q for q in cols if q['kind'] == 'spine']), 12)
+        self.assertEqual(len(cols), 44)                         # the copper chest took one
+        self.assertEqual(len([q for q in cols if q['kind'] == 'spine']), 11)
         per = {}
         for q in cols:
             per[q['bay']] = per.get(q['bay'], 0) + 1
@@ -270,7 +269,7 @@ class _Cottage:
         item frame on the band over the column (the bottom one on its front)."""
         B, band, low = CK.B, CK.B + CK.BAND_UP, CK.LOW
         cols = self.info['cellar']['columns']
-        self.assertEqual(len(cols), 45)
+        self.assertEqual(len(cols), 44)
         seen = set()
         for col in cols:
             (ax, az), (bx, bz) = col['cells']
@@ -316,8 +315,12 @@ class _Cottage:
             by_cells.setdefault(col['cells'], []).append(col['y'])
         spine = {q['cells'] for q in self.info['cellar']['columns'] if q['kind'] == 'spine'}
         self.assertEqual(len(by_cells), 11 + 6)                 # wall columns + spine columns
+        copper = tuple((x, z) for x, _, z in self.info['cellar']['copper']['cells'])
         for cells, ys in by_cells.items():
-            self.assertEqual(sorted(ys), [B, B + 1] if cells in spine else [low, B, B + 1], cells)
+            want = [B, B + 1] if cells in spine else [low, B, B + 1]
+            if set(cells) == set(copper):                       # its bottom chest is the copper chest
+                want = want[1:]
+            self.assertEqual(sorted(ys), want, cells)
         for bay in CK.RUNS:
             run = bay['run']
             cols = [cl for cl in by_cells if cl[0] in run]
@@ -363,31 +366,43 @@ class _Cottage:
         self.assertEqual(CK.VAULT_STAIRS, 'polished_diorite_stairs')
         self.assertEqual(CK.BUTTON, 'polished_blackstone_button')
 
-    def test_sorter_bays(self):
+    def test_the_copper_column(self):
+        """The vault rule: ONE copper chest, inside the iron door, at the foot of a standard
+        chest column (the spine's east middle column), fed from behind by the kitchen drop."""
         B = CK.B
-        cel = self.info['cellar']
-        for bay in CK.BAYS:
-            cx, cz = bay['copper']
-            self.assertEqual(self.c.get(cx, B, cz).name, 'copper_chest')
-            above = self.c.get(cx, B + 1, cz)                   # it opens: air, or the drop
-            self.assertTrue(above is None or above.name == 'hopper', (cx, cz, above))
-            gx, gz = bay['golem']
-            self.assertEqual(self.c.get(gx, B, gz).name, 'copper_golem')
-            self.assertEqual(abs(gx - cx) + abs(gz - cz), 1)    # beside its copper chest
-            mine = [col for col in cel['columns'] if col['bay'] == bay['id']]
-            self.assertTrue(0 < len(mine) <= 9, bay['id'])
-            if 'items' in bay and bay['id'] in [r['id'] for r in CK.RUNS]:
-                self.assertEqual(sorted(map(str, [c['item'] for c in mine])),
-                                 sorted(map(str, bay['items'])))
-                for col in mine:                                # its chests are on its own wall
-                    self.assertTrue(set(col['cells']) <= set(bay['run']))
-        crops = [c['item'] for c in cel['columns'] if c['bay'] == 'back']
-        self.assertEqual(sorted(crops), sorted(CK.CROPS))
-        d = cel['coppers']['back']                              # the kitchen drop feeds the crops
-        self.assertEqual(d['barrel'], (7, 1, 10))
-        for y in range(B + 1, 1):
-            self.assertEqual(self.c.get(7, y, 10).name, 'hopper', y)
+        cu = self.info['cellar']['copper']
+        self.assertEqual(cu['cells'], [(6, B, 8), (6, B, 9)])
+        for x, y, z in cu['cells']:
+            self.assertEqual(self.c.get(x, y, z).name, 'copper_chest')
+            self.assertEqual(self.c.get(x, y + 1, z).name, 'chest')   # the column's upper chest stays
+        self.assertEqual(cu['back'], (5, 9))                    # the spine's core behind it
+        last = self.c.get(5, B, 9)
+        self.assertEqual((last.name, last.props['facing']), ('hopper', '+x'))
+        self.assertEqual(cu['chain'][0], (7, 0, 10))            # under the kitchen's deposit barrel
+        self.assertTrue(all(y == -1 for _, y, _ in cu['chain'][1:5]))   # along the subfloor
         self.assertEqual(self.c.get(7, 1, 10).name, 'barrel')
+        self.assertEqual(self.c.get(*cu['golem']).name, 'copper_golem')
+        self.assertEqual(cu['golem'], (7, B, 9))                # in the room, inside the iron door
+        crops = {c['item'] for c in self.info['cellar']['columns'] if c['bay'] in ('back', 'spine_east')}
+        self.assertTrue(set(CK.CROPS) <= crops)
+
+    def test_the_golem_bay_holds_the_crops(self):
+        """A vault starts 2 high (the third row is a later expansion): the 10 double chests the
+        golem walks to first, in those two rows, hold the crops, each labelled, none spare."""
+        from blockrender import World
+        from blockrender.mason.copper_column import golem_bay, golem_chests, later_row
+        lw = World()
+        lw.blocks = dict(self.blocks())
+        golem = self.info['cellar']['copper']['golem']
+        item = {(cell, q['y']): q['item'] for q in self.info['cellar']['columns'] for cell in q['cells']}
+        got = [item.get(((x, z), y)) for x, y, z in golem_bay(lw, golem)]
+        self.assertEqual(got, ['wheat', 'wheat_seeds', 'carrot', 'potato', 'beetroot', 'beetroot_seeds',
+                               'pumpkin_seeds', 'sugar', 'paper', 'pumpkin'])
+        self.assertFalse(any(later_row(lw, p) for p in golem_bay(lw, golem)))   # no third row
+        used, far = golem_chests(lw, golem)
+        tenth = used[9][0]
+        self.assertTrue(all(item.get(((x, z), y)) for d, (x, y, z) in used if d <= tenth))   # ties too
+        self.assertEqual({y for _, y, _ in far}, {CK.B + 1})   # only top rows are out of reach
 
     def test_headroom(self):
         """4 clear rows (floor to ceiling), the ceiling slab at y -2 over the whole room."""

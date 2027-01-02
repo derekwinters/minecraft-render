@@ -906,8 +906,9 @@ The tree-farm hut concept. The lumber store is the standalone logging hut
 (`logging-hut/`, written in Mason), with its storage in a basement reached
 by stairs (USER, Dec 2026). It is a standalone 16 x 16 plot module, not in
 ward 1, with no world site set. The basement is the stonemason-style storage vault
-under the whole plot (USER, Dec 2026): 54 double chests and 7 copper golems,
-with deposit barrels on the main level dropping into the copper chests.
+under the whole plot (USER, Dec 2026): 53 double chests and one copper chest
+and golem (the vault rule, Jan 2027), fed from behind by one deposit barrel
+inside the front door.
 
 | Item | Value |
 |---|---|

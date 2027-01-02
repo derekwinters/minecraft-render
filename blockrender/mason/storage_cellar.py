@@ -6,6 +6,7 @@ reached by a straight stair, its chests in labelled columns.
         vestibule 13 to 14 by 6 to 14 and 11 by 5 to 13, iron door at 11 13,
         posts at 10 14 and 1 14, strip 2 to 9 by 13 and 2 by 2 to 12,
         steps at 9 10 facing left, spine at 5 from 4 to 11 2 high sorted by copper chests 2 and 6,
+        spine right holding spruce and birch,
         lanterns at 8 9 and 8 5, tool chest at 13 5 facing front holding axe then saw,
         lantern over the foot
     chest run: 9 14 to 2 14, facing front, holding oak and spruce and birch, sorted by copper chest 1
@@ -30,17 +31,24 @@ bottom one a row down, over a `strip` of the walk sunk a row in polished
 diorite, `steps` of diorite stairs out of it) in columns of two, a post
 of deepslate tiles between columns `with spacers`, more `posts` where
 named. A `spine` is a core of the ring's block with the band on top, chests
-`2 high` on both sides. `tool chest` sets a chest with a frame over it
+`2 high` on both sides; `spine right holding oak and spare` gives that
+face's columns, in order along the spine, a wood each (logs in the walk's
+row, planks over them, a labelled frame each; `spare` or none: empty). `tool chest` sets a chest with a frame over it
 on the band and one on the cornice, each holding a thing in turn.
 
 Each `chest run:` line is a row of chest columns from one cell to another
 along the ring or the vestibule, the chests `facing` the room, each column
-`holding` a wood (logs in the walk's row, planks over them, stripped logs
-in the sunk row, a labelled frame for each; `spare` for an empty column);
+`holding` a wood, a labelled frame for each chest (`spare` for an empty
+column): 3 high, planks in the sunk row, logs in the walk's row and stripped
+logs in the row over them, the third row, built later; 2 high, logs in the
+walk's row and planks over them;
 `sorted by copper chest 1` names the copper chest that sorts into it. Each
 `copper chest:` line, in order, is a copper chest on the walk, its copper
 golem beside it, a hopper column from the floor over it down into it and a
 deposit barrel over that with a frame on its lid showing its first wood.
+Or one `copper column:` line (copper_column.py) in place of the copper
+chests: the cellar's one copper chest at the foot of a chest column, fed
+from behind; every run's chests go nearest it, no `sorted by` needed.
 """
 import re
 from dataclasses import dataclass, field
@@ -76,6 +84,7 @@ class Cellar:
     strip: list = field(default_factory=list)       # (x0, x1, z0, z1)
     steps: list = field(default_factory=list)       # ((x, z), facing)
     spine: tuple = None                  # (along, at, lo, hi, high, (copper a, copper b))
+    spine_woods: dict = field(default_factory=dict)  # a spine face ('+x' ...) -> a wood a column, None spare
     lanterns: list = field(default_factory=list)
     tool: tuple = None                   # (x, z, facing, items)
     foot_lantern: bool = False
@@ -119,7 +128,8 @@ def read_cellar(src, n, value):
 
     def spine(g):
         along = 'z' if g[1] == 'at' else 'x'
-        put(spine=(along, int(g[2]), int(g[3]), int(g[4]), int(g[5]), (int(g[6]), int(g[7]))))
+        put(spine=(along, int(g[2]), int(g[3]), int(g[4]), int(g[5]),
+                   (int(g[6]), int(g[7])) if g[6] else None))
 
     def tool(g):
         put(tool=(int(g[1]), int(g[2]), FACE[g[3]], ['_'.join(i.split()) for i in g[4].split(' then ')]))
@@ -137,7 +147,9 @@ def read_cellar(src, n, value):
         (r'strip (.+)', lambda g: boxes(g, 'strip')),
         (r'steps at (.+)', lambda g: put(steps=[((int(a), int(c)), FACE[f]) for a, c, f in
                                                  re.findall(r'(\d+) (\d+) facing (front|back|left|right)', g[1])])),
-        (r'spine (at|across) (\d+) from (\d+) to (\d+) (\d+) high sorted by copper chests (\d+) and (\d+)', spine),
+        (r'spine (at|across) (\d+) from (\d+) to (\d+) (\d+) high(?: sorted by copper chests (\d+) and (\d+))?', spine),
+        (r'spine (front|back|left|right) holding (.+)', lambda g: k.spine_woods.update(
+            {FACE[g[1]]: [None if w.strip() == 'spare' else '_'.join(w.split()) for w in g[2].split(' and ')]})),
         (r'lanterns at (.+)', lambda g: put(lanterns=_pairs(g[1]))),
         (r'tool chest at (\d+) (\d+) facing (front|back|left|right) holding (.+)', tool),
         (r'lantern over the foot', lambda g: put(foot_lantern=True)),
@@ -193,9 +205,11 @@ def _cells_of(boxes):
     return [(x, z) for x0, x1, z0, z1 in boxes for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
 
 
-def build(w, k, runs, coppers, site_w, site_d, roles=None):
+def build(w, k, runs, coppers, site_w, site_d, roles=None, column=None):
     """Dig the cellar's shell (before what stands over it), lay the stair -> a
-    function that lays its room (after the floors over it), giving its info."""
+    function that lays its room (after the floors over it), giving its info.
+    `column` is a copper column (copper_column.py) in place of the copper
+    chests: every run's chests nearest it first."""
     R = dict(ROLES, vault_wall=k.walls, **(roles or {}))
     put = lambda x, y, z, role, **p: w.put(x, y, z, R.get(role, role), **p)   # noqa: E731
     C = -k.deep
@@ -280,14 +294,18 @@ def build(w, k, runs, coppers, site_w, site_d, roles=None):
         for u, v in posts:
             for y in range(low, corn + 1):
                 put(u, y, v, 'vault_trim')
-        cps = {i: cp for i, cp in enumerate(coppers, 1)}
+        cps = {} if column else {i: cp for i, cp in enumerate(coppers, 1)}
         columns_ = []
         for r, cols, pil in rows:                                   # chests nearest their copper chest first
             cp = cps.get(r.copper)
-            if cp is None:
+            if column:
+                cx, cz = column.fed or column.cells[0]
+            elif cp is None:
                 raise ValueError(f'chest run sorted by copper chest {r.copper}: there are {len(coppers)}')
-            order = sorted(cols, key=lambda cl: abs((cl[0][0] + cl[1][0]) / 2 - cp.x) +
-                           abs((cl[0][1] + cl[1][1]) / 2 - cp.z))
+            else:
+                cx, cz = cp.x, cp.z
+            order = sorted(cols, key=lambda cl: abs((cl[0][0] + cl[1][0]) / 2 - cx) +
+                           abs((cl[0][1] + cl[1][1]) / 2 - cz))
             wall, into = BACK[r.facing], INTO[r.facing]
             lx, lz = LEFT_OF[wall]
             seq = [(cl, y) for cl in order for y in (C, C + 1)] + ([(cl, low) for cl in order] if k.high == 3 else [])
@@ -295,8 +313,9 @@ def build(w, k, runs, coppers, site_w, site_d, roles=None):
             wood_of = {tuple(cl): wd for cl, wd in zip(cols, woods)}
             for cl, y in seq:
                 wd = wood_of[tuple(cl)]
+                rows3 = {low: 1, C: 0, C + 1: 2}                    # 3 high: the third row (later) stripped
                 item = None if wd is None else (f'{wd}_log', f'{wd}_planks', f'stripped_{wd}_log')[
-                    {C: 0, C + 1: 1, low: 2}[y]]
+                    rows3[y] if k.high == 3 else {C: 0, C + 1: 1}[y]]
                 for u, v in cl:
                     w.put(u, y, v, 'chest', facing=r.facing)
                 left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
@@ -309,7 +328,7 @@ def build(w, k, runs, coppers, site_w, site_d, roles=None):
                 w.put(fa[0], fy, fa[1], 'item_frame', wall=wall, item=item)
                 columns_.append(dict(cells=tuple(cl), y=y, item=item, wood=wd, kind='run', frame=(fa[0], fy, fa[1])))
         if k.spine:                                                 # the spine, chests both sides
-            along, at, lo, hi, high, (ca, cb) = k.spine
+            along, at, lo, hi, high, _ = k.spine
             P = (lambda u, v: (u, v)) if along == 'x' else (lambda u, v: (v, u))
             for y in range(C, band + 1):
                 for u in range(lo, hi + 1):
@@ -323,13 +342,15 @@ def build(w, k, runs, coppers, site_w, site_d, roles=None):
                     for y in range(C, band + 1):
                         put(x, y, z, 'vault_trim')
                 lx, lz = LEFT_OF[ff]
-                for cl in cols:
+                woods = list(k.spine_woods.get(face, [])) + [None] * len(cols)
+                for cl, wd in zip(cols, woods):
                     left, right = sorted(cl, key=lambda q: -(q[0] * lx + q[1] * lz))
                     for y, fa in ((C, left), (C + 1, right))[:high]:
+                        item = None if wd is None else f'{wd}_log' if y == C else f'{wd}_planks'
                         for a, bb in cl:
                             w.put(a, y, bb, 'chest', facing=face)
-                        w.put(fa[0], band, fa[1], 'item_frame', wall=ff, item=None)
-                        columns_.append(dict(cells=tuple(cl), y=y, item=None, wood=None, kind='spine',
+                        w.put(fa[0], band, fa[1], 'item_frame', wall=ff, item=item)
+                        columns_.append(dict(cells=tuple(cl), y=y, item=item, wood=wd, kind='spine',
                                              frame=(fa[0], band, fa[1])))
         first = {}                                                  # each copper chest's first wood: its barrel's
         for r in runs:
@@ -346,6 +367,17 @@ def build(w, k, runs, coppers, site_w, site_d, roles=None):
             gx, gz = cp.golem
             w.put(gx, C, gz, 'copper_golem', facing=cp.facing)
             golems.append(dict(copper=(cp.x, C, cp.z), golem=(gx, C, gz), barrel=(cp.x, 0, cp.z)))
+        copper = None
+        if column:                                                  # the one copper chest, fed from behind
+            from .copper_column import fit, golem_bay
+            if column.item is None and first:
+                column.item = next(iter(first.values()))
+            copper = fit(w, column, (low, C))
+            cy = copper['cells'][0][1]                              # its double chest is gone
+            columns_ = [q for q in columns_ if not (set(q['cells']) == set(column.cells) and q['y'] == cy)]
+            golems.append(dict(copper=copper['cells'][0], golem=copper['golem'], barrel=copper['barrel']
+                               or copper['chain'][0]))
+            copper['bay'] = golem_bay(w, copper['golem'])
         for u, v in k.lanterns:
             put(u, corn, v, 'lantern', hanging=True)
         if k.high == 3:                                             # the ring down to the sunk slab
@@ -364,5 +396,5 @@ def build(w, k, runs, coppers, site_w, site_d, roles=None):
         if k.foot_lantern:
             put(foot[0], corn, foot[1], 'lantern', hanging=True)
         return dict(walk=C, low=low, band=band, cornice=corn, foot=foot, door=(dx, C, dz), columns=columns_,
-                    golems=golems, tool_chest=tool, vestibule=solid, runs=[r for r, _, _ in rows])
+                    golems=golems, copper=copper, tool_chest=tool, vestibule=solid, runs=[r for r, _, _ in rows])
     return stair, room

@@ -27,7 +27,8 @@ the row just inside the ring, along it from 4 to 11 (x along the front and
 back walls, z along the left and right ones): two chests, a post of the
 trim, two chests, and so on, each column of chests 3 high (`2 high`)
 facing the room from a row under the walk, an item frame on the wall over
-it (`frames holding potato, wheat, ...`, an item in each frame in turn),
+it (`frames holding potato, wheat, ...`, an item in each frame in turn,
+`spare` for an empty one),
 the posts up to the cornice. A run ending 3 blocks or fewer from a corner
 fills the rest of the row to that corner with posts. In front of the
 chests the walk is sunk a row, of the band's block, from the first chest
@@ -39,7 +40,10 @@ by the last post.
 `chest spine: 5 from left, 5 to 12 from front` stands a spine of chests
 down the vault: a core of the walls' block along x 5, z 5 to 12, chests 2
 high (`3 high`) on both sides facing out, in pairs between posts of the
-trim, the band over the core, a frame over each column of chests.
+trim, the band over the core, a frame over each column of chests
+(`right frames holding potato, beetroot`: an item in each of that face's
+frames in turn along the spine, `left`, or `front` and `back` across;
+`spare` leaves one empty).
 `across 5 from front, 3 to 10 from left` runs one left to right.
 
 `vault stair: 10 from left, 4 to 10 from front, door on the left` climbs
@@ -57,6 +61,9 @@ front, 3 to 9 from left` left to right.
 facing back, a copper golem in front of it facing the same way (`golem on
 the left`, `on the right`, seen from behind the chest); `fed from above`
 drops a line of hoppers into the chest from the floor over it.
+`sorting: column at 6 8 and 6 9, facing right, fed at 6 9, barrel at 7 1
+10, line ...` puts the copper chest at the foot of that chest column
+instead, fed from behind (copper_column.py: the greymantle vault rule).
 
 `vault lanterns: 3 8, 5 4` hangs a lantern from the cornice's row over each
 place named.
@@ -115,6 +122,7 @@ class Spine:
     b: int
     across: bool = False
     high: int = 2
+    holding: dict = field(default_factory=dict)   # a face ('-x' ...) -> the items in its frames, in turn
 
 
 @dataclass
@@ -169,18 +177,29 @@ def read_chest_run(src, n, value):
     if not m:
         _err(src, n, f"say the wall and where the run goes along it, like '{RUN}'")
     a, b = sorted((int(m[2]), int(m[3])))
-    holding = tuple('_'.join(i.split()) for i in _phr(items))
-    return ChestRun(m[1], a, b, int(m[4] or 3), holding, tuple('_'.join(i.split()) for i in _phr(low)))
+    def item(i):
+        return None if i == 'spare' else '_'.join(i.split())
+    holding = tuple(item(i) for i in _phr(items))
+    return ChestRun(m[1], a, b, int(m[4] or 3), holding, tuple(item(i) for i in _phr(low)))
 
 
 def read_spine(src, n, value):
-    """'5 from left, 5 to 12 from front' or 'across 6 from front, 3 to 10 from left'."""
+    """'5 from left, 5 to 12 from front' or 'across 6 from front, 3 to 10 from left'
+    (', right frames holding potato, beetroot', ', left frames holding pumpkin')."""
+    head, *rest = re.split(r',\s*(left|right|front|back) frames holding\s+', str(value).strip())
     m = re.fullmatch(r'(across )?(\d+) from (left|front), (\d+) to (\d+) from (left|front)(?:, (\d+) high)?',
-                     str(value).strip())
+                     head.strip())
     if not m or m[3] == m[6] or bool(m[1]) != (m[3] == 'front'):
         _err(src, n, f"say the spine's core and its ends, like '{SPINE}'")
     a, b = sorted((int(m[4]), int(m[5])))
-    return Spine(int(m[2]), a, b, bool(m[1]), int(m[7] or 2))
+    holding = {}
+    for side, items in zip(rest[::2], rest[1::2]):
+        if (side in ('front', 'back')) != bool(m[1]):
+            _err(src, n, f"a spine along z has left and right faces, one across front and back, like "
+                         f"'{SPINE}, right frames holding potato, beetroot'")
+        holding[{'left': '-x', 'right': '+x', 'front': '-z', 'back': '+z'}[side]] = tuple(
+            None if i == 'spare' else '_'.join(i.split()) for i in _phr(items))
+    return Spine(int(m[2]), a, b, bool(m[1]), int(m[7] or 2), holding)
 
 
 def read_vault_stair(src, n, value):
@@ -193,7 +212,12 @@ def read_vault_stair(src, n, value):
 
 
 def read_sorting(src, n, value):
-    """'3 3 facing back' (', golem on the left', ', fed from above') -> Sorting."""
+    """'3 3 facing back' (', golem on the left', ', fed from above') -> Sorting;
+    'column at 6 8 and 6 9, facing right, ...' -> a CopperColumn (copper_column.py)."""
+    if str(value).strip().startswith('column '):
+        from .copper_column import read_copper_column
+        return read_copper_column(src, n, value, 'sorting: column at 6 8 and 6 9, facing right, fed at 6 9, '
+                                                 'barrel at 7 1 10, line 7 0 10 then 7 -1 10 then 5 -1 10 then 5 -1 9')
     m = re.fullmatch(r'(\d+) (\d+),? facing (front|back|left|right)(?:,? golem (in front|on the left|on the right))?'
                      r'(,? fed from above)?', str(value).strip())
     if not m:
@@ -328,7 +352,14 @@ def build_vault(world, w, d, v, runs=(), spines=(), stair=None, sortings=(), lan
         _spine(world, v, sp, B)
     if stair:
         _stair(world, v, stair, B, under_block or v.walls)
+    from .copper_column import CopperColumn, fit
     for s in sortings:
+        if isinstance(s, CopperColumn):                  # a chest column's foot, fed from behind
+            try:
+                fit(world, s, (B - 1, B))
+            except ValueError as e:
+                raise MasonError(f'sorting: {e}') from None
+            continue
         put(s.x, B, s.z, 'copper_chest', facing=s.facing)
         way = {'front': s.facing, 'left': LEFT[s.facing], 'right': RIGHT[s.facing]}[s.golem]
         put(s.x + STEP[way][0], B, s.z + STEP[way][1], 'copper_golem', facing=s.facing)
@@ -340,6 +371,7 @@ def build_vault(world, w, d, v, runs=(), spines=(), stair=None, sortings=(), lan
 
 
 def _spine(world, v, sp, B):
+    items = {f: iter(sp.holding.get(f, ())) for f in ('-x', '+x', '-z', '+z')}
     for i, kind in enumerate(_pattern(sp.b - sp.a + 1)):
         k = sp.a + i
         core = (sp.at, k) if not sp.across else (k, sp.at)
@@ -352,7 +384,8 @@ def _spine(world, v, sp, B):
             if kind == 'c':
                 for y in range(B, B + sp.high):
                     world.put(x, y, z, 'chest', facing=face)
-                world.put(x, B + sp.high, z, 'item_frame', wall=BACK[face])
+                item = next(items[face], None)
+                world.put(x, B + sp.high, z, 'item_frame', wall=BACK[face], **({'item': item} if item else {}))
             else:
                 for y in range(B, B + sp.high + 1):
                     world.put(x, y, z, v.trim)

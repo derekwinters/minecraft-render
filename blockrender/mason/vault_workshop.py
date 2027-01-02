@@ -36,6 +36,10 @@ at`, one iron door in the vestibule wall with a button either side; and
 lanterns hung from the cornice. Each `copper chest:` line sets, bay by
 bay in the order the runs are named, a copper chest, its golem, a hopper
 column from the workshop's floor down into it and a deposit barrel over that (bay 1's column fed by the furnace bank instead).
+Or one `copper column:` (copper_column.py, the greymantle vault rule) sets
+the vault's one copper chest at the foot of a chest column, fed from
+behind: its `line` starts at the cell the hand-over feeds, so the bank and
+its deposit barrel feed it, and every run's chests are nearest it.
 
 `furnace bank:` sets furnaces along x (`at 4 from 8`, z 8 on), each fed by a
 hopper from a barrel over it and fuelled from the back (`fuel at 3`), their
@@ -54,7 +58,7 @@ BANK = 'furnace bank: 4 furnaces at 4 from 8, fuel at 3, hand-over at 3 13, depo
 VAULT = 'golem vault: chests 3 high, with spacers, band 2 up, cornice 3 up, left run 3 to 10'
 COPPER = 'copper chest: at 2 13, facing front, golem at 3 12'
 WORDS = ('theme', 'site', 'yard', 'at', 'vault workshop', 'furnace bank', 'golem vault', 'copper chest',
-         'furniture')
+         'copper column', 'furniture')
 FACE = {'front': '-z', 'back': '+z', 'left': '-x', 'right': '+x'}
 RUN = {'left': ('+x', '-x', (1, 0)), 'front': ('+z', '-z', (0, 1)),
        'right': ('-x', '+x', (-1, 0)), 'back': ('-z', '+z', (0, -1))}
@@ -108,6 +112,8 @@ class GolemVault:
     steps: list = field(default_factory=list)  # ((x, z), facing)
     strip: tuple = (2, 13)
     spine: tuple = None                 # (mid z, x0, x1, high)
+    holding: dict = field(default_factory=dict)   # a run's side -> its chests' items, column by column, bottom up
+    spine_holding: dict = field(default_factory=dict)   # 'front' / 'back' -> the spine face's items, the same way
     vest_wall: tuple = (13, 1, 6)
     vest_stair: tuple = (14, 2, 6)
     turn: int = 7
@@ -182,17 +188,27 @@ def read_bank(src, n, value):
     return k
 
 
+def _items(s):
+    """'stone and spare and stone bricks' -> ['stone', None, 'stone_bricks']."""
+    return [None if i.strip() == 'spare' else '_'.join(i.split()) for i in s.split(' and ')]
+
+
 def read_vault(src, n, value):
     k = GolemVault()
     b = lambda s: _block(src, n, s)                     # noqa: E731
     put = lambda **kw: k.__dict__.update(kw)           # noqa: E731
+
+    def run(g):
+        k.runs.append((g[1], int(g[2]), int(g[3])))
+        if g[4]:
+            k.holding[g[1]] = _items(g[4])
     _read(src, n, value, 'a golem vault', [
         (r'chests (\d+) high', lambda g: put(high=int(g[1]))),
         (r'with spacers', lambda g: put(spacer=True)),
         (r'band (\d+) up', lambda g: put(band_up=int(g[1]))),
         (r'cornice (\d+) up', lambda g: put(cornice_up=int(g[1]))),
         (r'under the house from (\d+) (\d+) to (\d+) (\d+)', lambda g: put(under=tuple(int(g[i]) for i in range(1, 5)))),
-        (r'(left|front|right|back) run (\d+) to (\d+)', lambda g: k.runs.append((g[1], int(g[2]), int(g[3])))),
+        (r'(left|front|right|back) run (\d+) to (\d+)(?: holding (.+))?', lambda g: run(g)),
         (r'corner posts at ' + NUMS, lambda g: put(corners=_pairs(g[1]))),
         (r'end posts at ' + NUMS, lambda g: put(ends=_pairs(g[1]))),
         (r'steps at (.+)', lambda g: put(steps=[((int(a), int(c)), FACE[f]) for a, c, f in
@@ -200,6 +216,7 @@ def read_vault(src, n, value):
         (r'strip (\d+) to (\d+)', lambda g: put(strip=(int(g[1]), int(g[2])))),
         (r'spine across (\d+) from front (\d+) to (\d+) (\d+) high',
          lambda g: put(spine=(int(g[1]), int(g[2]), int(g[3]), int(g[4])))),
+        (r'spine (front|back) holding (.+)', lambda g: k.spine_holding.update({g[1]: _items(g[2])})),
         (r'vestibule wall (\d+) from front (\d+) to (\d+)', lambda g: put(vest_wall=(int(g[1]), int(g[2]), int(g[3])))),
         (r'vestibule stair (\d+) from front (\d+) to (\d+) turning at (\d+)',
          lambda g: put(vest_stair=(int(g[1]), int(g[2]), int(g[3])), turn=int(g[4]))),
@@ -286,7 +303,7 @@ def _runs(v, w, d):
         line = {'left': 1, 'front': 1, 'right': w - 2, 'back': d - 2}[side]
         rng = range(a, b + 1)
         cells = [(line, q) for q in rng] if side in ('left', 'right') else [(q, line) for q in rng]
-        out.append(dict(bay=bay, cells=cells, face=face, wall=wall, into=into))
+        out.append(dict(bay=bay, cells=cells, face=face, wall=wall, into=into, side=side))
     return out
 
 
@@ -305,8 +322,18 @@ def _strip(v, runs, pillars):
     return strip | {q for q, _ in v.steps}
 
 
-def build_vault(c, v, coppers, w, d, C):
-    """The vault's shell and its one room, walk at C -> the hopper column tops by bay."""
+def _column_items(items, cols, high, C, low):
+    """A run's (or a spine face's) items, column by column in its cell order,
+    each column's chests bottom up (the sunk row first when 3 high) ->
+    {(column, y): item}."""
+    rows = ([low] if high == 3 and low is not None else []) + [C, C + 1][:2 if high >= 2 else 1]
+    it = iter(items)
+    return {(tuple(cl), y): next(it, None) for cl in cols for y in rows}
+
+
+def build_vault(c, v, coppers, w, d, C, column=None):
+    """The vault's shell and its one room, walk at C -> the hopper column tops by bay
+    (with a copper `column`, copper_column.py: bay 1's top is its line's first hopper)."""
     r0x, r1x, r0z, r1z = 0, w - 1, 0, d - 1
     for y in range(C - 2, -1):                                      # the ring
         role = 'vault_wall_base' if y == C else 'vault_wall'
@@ -364,15 +391,23 @@ def build_vault(c, v, coppers, w, d, C):
     for u, w_ in pillars:
         for y in range(low, corn + 1):
             c.put(u, y, w_, 'vault_trim')
+    labelled = bool(v.holding or v.spine_holding)                  # item frames with icons, else open frames
+
+    def frame(x, y, z, wall, item, open_facing):
+        if labelled:
+            c.put_block(x, y, z, 'item_frame', wall=wall, item=item)
+        else:
+            c.put_block(x, y, z, 'item_frame', open=True, facing=open_facing)
     cu = {i: (cp.x, cp.z) for i, cp in enumerate(coppers, 1)}
     for r in runs2:                                                 # the chests, nearest the copper chest first
-        cx, cz = cu[r['bay']]
+        cx, cz = (column.fed or column.cells[0]) if column else cu[r['bay']]
         order = sorted(r['cols'], key=lambda cl: abs((cl[0][0] + cl[1][0]) / 2 - cx) +
                        abs((cl[0][1] + cl[1][1]) / 2 - cz))
         lx, lz = LEFT_OF[r['wall']]
         seq = [(cl, y) for cl in order for y in (C, C + 1)]
         if high == 3:
             seq += [(cl, low) for cl in order]
+        items = _column_items(v.holding.get(r['side'], ()), r['cols'], high, C, low)
         for cl, y in seq:
             for u, w_ in cl:
                 c.put_block(u, y, w_, 'chest', facing=r['face'])
@@ -384,14 +419,15 @@ def build_vault(c, v, coppers, w, d, C):
             else:
                 fa = (left[0] + r['into'][0], left[1] + r['into'][1])
                 fy, ff = low, DIRN[r['into']]
-            c.put_block(fa[0], fy, fa[1], 'item_frame', open=True, facing=ff)
+            frame(fa[0], fy, fa[1], r['wall'], items.get((tuple(cl), y)), ff)
     if v.spine:                                                     # the spine, chests both sides
         vm, u0, u1, sh = v.spine
         for y in range(C, band + 1):
             for u in range(u0, u1 + 1):
                 c.put(u, y, vm, 'vault_frame' if y == band else 'vault_wall')
-        for line, face, ff in ((vm - 1, '-z', '+z'), (vm + 1, '+z', '-z')):
+        for line, face, ff, side in ((vm - 1, '-z', '+z', 'front'), (vm + 1, '+z', '-z', 'back')):
             cols, pil = columns([(u, line) for u in range(u0, u1 + 1)], v.spacer)
+            items = _column_items(v.spine_holding.get(side, ()), cols, sh, C, None)
             for q in pil:
                 for y in range(C, band + 1):
                     c.put(q[0], y, q[1], 'vault_trim')
@@ -401,7 +437,7 @@ def build_vault(c, v, coppers, w, d, C):
                 for y, fa in ((C, left), (C + 1, right))[:sh]:
                     for a, bb in cl:
                         c.put_block(a, y, bb, 'chest', facing=face)
-                    c.put_block(fa[0], band, fa[1], 'item_frame', open=True, facing=ff)
+                    frame(fa[0], band, fa[1], ff, items.get((tuple(cl), y)), ff)
     tops = {}
     for bay, cp in enumerate(coppers, 1):                           # copper chest, hopper column, golem
         c.put_block(cp.x, C, cp.z, 'copper_chest', facing=cp.facing)
@@ -413,6 +449,12 @@ def build_vault(c, v, coppers, w, d, C):
             c.put_block(cp.x, 1, cp.z, 'item_frame', wall='-y')
         gx, gz = cp.golem
         c.put_block(gx, C, gz, 'copper_golem', facing='-x' if gx > 7 else '+x')
+    if column:                                                      # the one copper chest, fed from behind
+        from .copper_column import fit, golem_bay
+        got = fit(c.w, column, (low, C))
+        got['bay'] = golem_bay(c.w, got['golem'])
+        tops[1] = got['chain'][0]
+        tops['copper'] = got
     for u, w_ in v.lanterns:
         c.put(u, corn, w_, 'lantern', hanging=True)
     if high == 3:                                                   # the ring down to the sunk slab
@@ -467,14 +509,14 @@ def steep_gable(c, x0, x1, z0, z1, y, eaves):
     return top
 
 
-def build(w, box, k, bank, v, coppers, roles, site_w, site_d):
+def build(w, box, k, bank, v, coppers, roles, site_w, site_d, column=None):
     """Lay the workshop over its vault in `w` -> its cells, for labels and checks."""
     c = Canvas(w, dict(roles, accent_a=k.trim, beam=k.beam, timber_planks=k.floor, timber_fence=k.rail, accent_b=k.edge,
                        feature=k.head))
     C = -k.storey
     top = k.tall - 1
     x0, x1, z0, z1 = box.x0, box.x1, box.z0, box.z1
-    tops = build_vault(c, v, coppers, site_w, site_d, C)
+    tops = build_vault(c, v, coppers, site_w, site_d, C, column)
     col_top = c.get(*tops[1])
     for x in range(site_w):                                         # the ground slab's top row
         for z in range(site_d):
@@ -554,4 +596,4 @@ def build(w, box, k, bank, v, coppers, roles, site_w, site_d):
     c.clear(t, -1, vw - 1, t, 0, vw - 1)
     for x in (t - 1, t + 1):
         c.put(x, 0, vw - 1, 'timber_fence')
-    return dict(vault=C, ridge=ridge, door=door, tops=tops, bank=(bx, zl, zh))
+    return dict(vault=C, ridge=ridge, door=door, tops=tops, bank=(bx, zl, zh), copper=tops.pop('copper', None))

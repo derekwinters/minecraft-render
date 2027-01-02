@@ -49,8 +49,9 @@ its front edge, y 0 the walking level. The hut's front door is at the front
 - **Doors**: the front door in the middle of the front, a stripped spruce lintel
   over it and a torch each side; a loading double door in the left wall onto the
   log yard.
-- **Deposit barrels**: the cellar's drops, each over a hopper column into a copper
-  chest below, with a frame on its lid.
+- **Deposit barrel**: the cellar's one drop, just inside the front door by the axe
+  rack, with a frame on its lid; its hoppers run straight down the vestibule wall
+  into the copper chest.
 
 ### Stair (no ladders)
 
@@ -67,11 +68,21 @@ over a 1-row sunken strip, a full-block spacer between columns, solid corner and
 end pillars, a polished-diorite frame band (floor + 2) and a deepslate-tile cornice
 (floor + 3), and a spine of chests 2 high on both faces.
 
-- **54 double chests**: a column per wood (oak, spruce, birch, jungle, acacia,
-  dark oak, cherry), its logs on the floor row, planks above, stripped logs in the
-  strip, with a labelled frame each; the other columns are spare, their frames empty.
-- **7 copper chests and 7 copper golems**, one per group of at most 9 double chests,
-  each fed by a deposit barrel above.
+- **53 double chests**: a column per wood, its planks in the strip, logs on the floor row
+  and stripped logs in the third row over them (a later expansion: the vault can start
+  2 high); a spine column holds logs with planks over them. Each has a labelled frame:
+  jungle, birch and acacia on the vestibule wall, oak and spruce on the spine's right
+  face, cherry on the north ring, dark oak on the south ring; the other columns are
+  spare, their frames empty.
+- **One copper chest and one copper golem** (the greymantle vault rule): the copper
+  chest takes the foot of the vestibule wall's acacia column, inside the iron door,
+  fed from behind by the deposit barrel's 7 hoppers down the vestibule wall. The
+  golem prefers its **golem bay**, the 10 double chests it walks to first, all in the
+  two rows the vault starts with and all labelled with the most common woods: acacia
+  log, birch planks and log, oak and spruce logs and planks, dark oak planks and log,
+  jungle planks (numbered in the sidecar's `plan_copper` cut, kept but not drawn). After 10 misses it wanders
+  and tries the others, so the third rows and the far runs still get sorted, only
+  slower, or by hand. Acacia planks have no chest: the copper chest took their row.
 - A tool chest (spare axes and saws) with an axe and a saw frame over it; seven
   lanterns over the aisles.
 - Castle stone: deepslate-brick walls on a deepslate-tile course, polished-deepslate
@@ -88,7 +99,7 @@ end pillars, a polished-diorite frame band (floor + 2) and a deepslate-tile corn
 ## Downloads and placement
 
 `out/logging_hut_3d/`: `logging_hut.litematic`, `logging_hut.nbt`,
-`logging_hut_viewer.html` and `logging_hut_placement.txt`, **2242 blocks**.
+`logging_hut_viewer.html` and `logging_hut_placement.txt`, **2208 blocks**.
 
 - The 3D files are in the **module frame**, the file's frame turned round: X and Z
   count from the plot's north-west corner, the front door faces **+Z (south)**.
@@ -97,16 +108,17 @@ end pillars, a polished-diorite frame band (floor + 2) and a deepslate-tile corn
   walking level (USER: ground level 93).
 - **Dig first**: the cellar needs a pit under the whole plot (Y 84..91), or paste
   with Litematica's replace-all.
-- Not in the files (place by hand): 71 item frames, 7 copper golems, 1 armour stand
+- Not in the files (place by hand): 64 item frames, 1 copper golem, 1 armour stand
   and the 2 chopping blocks (no vanilla block: a stripped oak log with an axe in it).
-  Chests are exported empty; put one item of the column's kind in each so the golems
-  sort into it.
+  Chests are exported empty; put one item of the column's kind in each, the golem
+  bay's ten first (the golem drops anything in an empty chest among them).
 
 ## Renders
 
 Five pictures, `out/logging_hut_<view>.png`: iso front-left and rear, the front
-elevation, and the main-level and cellar plans. The sidecar keeps the cutaways and
-sections but does not draw them: the site publishes a building's 3D views, front
+elevation, and the main-level and cellar plans. The sidecar keeps the cutaways,
+sections and the copper column plan (`plan_copper`: the drop, the hopper column, the
+copper chest, the iron door and the golem bay numbered) but does not draw them: the site publishes a building's 3D views, front
 elevation and floor plans.
 
 ## Sources

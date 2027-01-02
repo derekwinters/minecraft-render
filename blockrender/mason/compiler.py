@@ -1282,11 +1282,19 @@ def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fai
     for word in got:
         if word not in VW.WORDS and not word.startswith(('furniture ', 'copper chest ')):
             fail(word, f"a vault workshop has no {word} so far: it has {', '.join(VW.WORDS[4:])}")
-    for word in ('furnace bank', 'golem vault', 'copper chest'):
+    column = got.get('copper column')
+    for word in ('furnace bank', 'golem vault') + (() if column else ('copper chest',)):
         if word not in got:
             fail('vault workshop', f"a vault workshop has its {word}: add a '{word}:' line")
     coppers = [got[kk] for kk in got if kk == 'copper chest' or kk.startswith('copper chest ')]
-    if len(coppers) != len(got['golem vault'].runs):
+    if column and coppers:
+        fail('copper column', "a vault has its copper column or its copper chests, not both")
+    if column:
+        hx, hz = got['furnace bank'].handover
+        first = column.line[0] if column.line else None
+        if first is None or (first[0], first[2]) != (hx - 1, hz) or first[1] != -1:
+            fail('copper column', f"its line starts at the cell the furnace bank hands over to, {hx - 1} -1 {hz}")
+    elif len(coppers) != len(got['golem vault'].runs):
         fail('copper chest', f"a copper chest for each chest run: {len(got['golem vault'].runs)}")
     box = Box(k.wide, k.deep, k.tall)
     said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
@@ -1314,7 +1322,12 @@ def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fai
                  vault_wall=v.walls, vault_wall_base=v.base, vault_slab=v.slab, vault_floor=v.floor,
                  vault_floor_line=v.line, vault_frame=v.frame, vault_trim=v.trim, vault_stairs=v.stairs,
                  vault_button=v.button)
-    cells = VW.build(w, box, k, got['furnace bank'], v, coppers, roles, site.width, site.depth)
+    try:
+        cells = VW.build(w, box, k, got['furnace bank'], v, coppers, roles, site.width, site.depth, column)
+    except ValueError as e:
+        if column is None or 'copper column' not in str(e):
+            raise
+        fail('copper column', str(e))
     things = [(kk, got[kk]) for kk in got if kk == 'furniture' or kk.startswith('furniture ')]
     furnish(w, things, [0], (box.x0 + 1, box.z0 + 1), fail)
     if box.weathered:
@@ -1703,11 +1716,14 @@ def _hut(src, facts, got, line, theme, themed, name, site, title, fail):
             fail(word, f"a hut has no {word} so far: it has {', '.join(HT.WORDS[5:])}")
     coppers = [got[kk] for kk in got if kk == 'copper chest' or kk.startswith('copper chest ')]
     runs = [got[kk] for kk in got if kk == 'chest run' or kk.startswith('chest run ')]
-    if (runs or coppers) and 'storage cellar' not in got:
-        fail('chest run' if runs else 'copper chest', "chest runs and copper chests are a storage cellar's: add a "
-                                                      "'storage cellar:' line")
+    column = got.get('copper column')
+    if (runs or coppers or column) and 'storage cellar' not in got:
+        fail('chest run' if runs else 'copper column' if column else 'copper chest',
+             "chest runs and copper chests are a storage cellar's: add a 'storage cellar:' line")
+    if column and coppers:
+        fail('copper column', "a cellar has its copper column or its copper chests, not both")
     for r in runs:
-        if not 1 <= r.copper <= len(coppers):
+        if not column and not 1 <= r.copper <= len(coppers):
             fail('chest run', f'a chest run is sorted by one of the {len(coppers)} copper chests')
     box = Box(k.wide, k.deep, k.tall + 1)
     said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
@@ -1734,9 +1750,14 @@ def _hut(src, facts, got, line, theme, themed, name, site, title, fail):
                  ground=yard.ground if yard else 'grass_block')
     cellar = None
     if 'storage cellar' in got:                         # dug first: the hut's floor is its ceiling
-        cellar = SC.build(w, got['storage cellar'], runs, coppers, site.width, site.depth)
-    cells = HT.build(w, box, k, roles, site.width, site.depth, yard.lane if yard else 0, got.get('log yard'),
-                     got.get('log stacks'), got.get('hand cart'), got.get('sawbuck'), cellar)
+        cellar = SC.build(w, got['storage cellar'], runs, coppers, site.width, site.depth, column=column)
+    try:
+        cells = HT.build(w, box, k, roles, site.width, site.depth, yard.lane if yard else 0, got.get('log yard'),
+                         got.get('log stacks'), got.get('hand cart'), got.get('sawbuck'), cellar)
+    except ValueError as e:
+        if column is None or 'copper column' not in str(e):
+            raise
+        fail('copper column', str(e))
     things = [(kk, got[kk]) for kk in got if kk == 'furniture' or kk.startswith('furniture ')]
     furnish(w, things, [0], (box.x0 + 1, box.z0 + 1), fail)
     if box.weathered:

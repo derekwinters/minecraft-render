@@ -58,7 +58,8 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual((b.chimney.x, b.chimney.z), S.D1_CHIMNEY)       # the Python stack, through the back slope
         self.assertEqual(b.world.get(*S.D1_CHIMNEY[:1], S.F, S.D1_CHIMNEY[1]).name, 'campfire')
         self.assertEqual(b.vault.deep, 6)                                   # the vault under the whole plot
-        self.assertEqual(b.world.get(3, -6, 3).name, 'copper_chest')          # a sorting chest on its walk
+        self.assertEqual(b.world.get(6, -6, 9).name, 'copper_chest')          # the spine's copper column, fed from behind
+        self.assertEqual(b.world.get(5, -6, 9).props['facing'], '+x')        # its last hopper, in the spine's core
         self.assertEqual(b.theme, 'greymantle')
         self.assertFalse(b.box.weathered)
         self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))
@@ -90,6 +91,29 @@ class MasonCottage(unittest.TestCase):
         self.assertTrue({'chest', 'copper_chest', 'copper_golem', 'item_frame', 'deepslate_bricks'} <= vault)
         self.assertEqual(self.b.world.get(0, -9, 0).name, 'deepslate_bricks')         # its ring on the plot's edge
         self.assertEqual(self.b.world.get(0, -1, 0).name, 'gravel')                   # the lane over it
+
+    def test_the_golem_bay_holds_the_crops(self):
+        # a vault starts 2 high (the third row is a later expansion): the 10 double chests the
+        # golem walks to first, in those two rows
+        # (and any as near as the 10th) have their crops in the frames over them
+        from blockrender.mason.copper_column import golem_bay, golem_chests, later_row
+        w = self.b.world
+        self.assertFalse(any(later_row(w, p) for p in golem_bay(w, (7, -6, 9))))
+        used, far = golem_chests(w, (7, -6, 9))
+        self.assertEqual({y for _, y, _ in far}, {-5})
+        frames = {p: b.props.get('item') for p, b in w.items() if b.name == 'item_frame'}
+        spine = [frames[(6, -4, z)] for z in (5, 6, 9, 11, 12)]     # the copper column's spine face
+        self.assertEqual(spine, ['potato', 'beetroot', 'wheat', 'wheat_seeds', 'carrot'])
+        tenth = used[9][0]
+        near = [p for d, p in used if d <= tenth]
+        self.assertEqual(len(near), 14)                              # the 10th's distance ties four more
+        for x, y, z in near:                                         # a frame with an item over each
+            mate = [q for q in ((x, z + 1), (x, z - 1), (x + 1, z), (x - 1, z))
+                    if w.get(q[0], y, q[1]) is not None and w.get(q[0], y, q[1]).name == 'chest']
+            cells = [(x, z)] + mate[:1]
+            tops = [frames.get((a, -4, b)) for a, b in cells] + [frames.get((a + da, -7, b + db))
+                    for a, b in cells for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            self.assertTrue(any(tops), (x, y, z))
 
     def test_the_white_pale_oak_finish(self):
         from blockrender.mason.load import load

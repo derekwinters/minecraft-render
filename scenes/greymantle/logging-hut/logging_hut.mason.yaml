@@ -9,9 +9,9 @@
 # sawbuck, a water cauldron and lantern posts. Under the whole plot the
 # storage cellar: a stair from the front door down a vestibule to one iron
 # door, a column of three double chests per wood round the walls (logs,
-# planks, stripped logs, a labelled frame each), a spine of chests, seven
-# copper golems sorting into copper chests fed from deposit barrels
-# above, a tool chest. Sources: storage in a cellar reached by stairs, the
+# planks, stripped logs, a labelled frame each), a spine of chests, one
+# copper golem sorting from one copper chest at the foot of a chest
+# column, fed from behind by a deposit barrel above, a tool chest. Sources: storage in a cellar reached by stairs, the
 # cellar under the whole plot, the plot and its 2-block border, the grass
 # yard with its dirt path (stated by the user); every other size an
 # estimate (the design's proposal). The plot's own frame: the door at the
@@ -88,26 +88,30 @@ buildings:
       posts: [10 14, 1 14, 1 13, 1 12, 1 3, 1 2, 1 1, 2 1, 14 5]
       strip: [2 to 9 by 13, 2 by 2 to 12, 3 to 13 by 2, 9 by 5 to 12, 13 by 3 to 4]
       steps: [9 10 facing left, 4 13 facing front, 2 6 facing right, 5 2 facing back]
-      spine: {at: 5, from: 4, to: 11, high: 2, sorted by: 2 and 6}
+      spine: {at: 5, from: 4, to: 11, high: 2}
+      spine right holding: [oak, spruce]   # the golem's bay: oak and spruce logs and planks
       lanterns: [8 9, 8 5, 3 8, 3 5, 5 12, 5 3, 12 3]
       tool chest: {at: 13 5, facing: front, holding: [axe, saw]}
       lantern over the foot: yes
-    # a column of 3 double chests a wood (spare: empty), each run sorted by its copper chest
+    # a column of double chests a wood (spare: empty), each run's chests nearest the copper column first:
+    # planks in the sunk row, logs on the walk, stripped logs in the third row over them (a later
+    # expansion; the vault starts 2 high). The golem prefers the 10 double chests it walks to first:
+    # acacia logs over the copper chest, birch planks and logs beside it, oak and spruce logs and planks
+    # on the spine's right face, dark oak planks and logs at the front run's near end, jungle planks
+    # next. After 10 misses it wanders and tries the others, so the later and farther chests still
+    # get sorted, only slower, or by hand.
     chest run:
-      - {from: 9 14 to 2 14, facing: front, holding: [oak, spruce, birch], sorted by copper chest: 1}
-      - {from: 10 12 to 10 5, facing: left, holding: [jungle, acacia, dark oak], sorted by copper chest: 3}
-      - {from: 1 11 to 1 4, facing: right, holding: [cherry, spare, spare], sorted by copper chest: 7}
-      - {from: 10 1 to 3 1, facing: back, sorted by copper chest: 4}
-      - {from: 14 1 to 11 1, facing: back, sorted by copper chest: 5}
-      - {from: 14 4 to 14 2, facing: left, sorted by copper chest: 5}
-    copper chest:
-      - {at: 7 12, facing: back, golem at: 8 12}
-      - {at: 7 11, facing: left, golem at: 8 11}
-      - {at: 7 7, facing: right, golem at: 8 7}
-      - {at: 8 3, facing: front, golem at: 7 3}
-      - {at: 12 4, facing: right, golem at: 11 3}
-      - {at: 4 3, facing: back, golem at: 3 3}
-      - {at: 3 12, facing: left, golem at: 3 11}
+      - {from: 9 14 to 2 14, facing: front, holding: [cherry, spare, spare]}
+      - {from: 10 12 to 10 5, facing: left, holding: [jungle, birch, acacia]}
+      - {from: 1 11 to 1 4, facing: right}
+      - {from: 10 1 to 3 1, facing: back, holding: [dark oak]}
+      - {from: 14 1 to 11 1, facing: back}
+      - {from: 14 4 to 14 2, facing: left}
+    # the one copper chest (the greymantle vault rule): the foot of the vestibule
+    # wall's front column (x 10, z 5..6), inside the iron door; its hoppers come
+    # straight down the vestibule wall behind it (x 11, z 6) from the deposit
+    # barrel just inside the front door, by the axe rack and the stair's head
+    copper column: {at: 10 6 and 10 5, facing: left, fed at: 10 6, barrel at: 11 0 6, barrel holding: oak log}
     # the fit-out, counted from the inside of the hut's front-left corner (x 6, z 6)
     furniture:
       - stonecutter, 0 from left, 5 from front, 2 deep, lying front to back   # the saws

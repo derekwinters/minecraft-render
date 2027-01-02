@@ -81,11 +81,105 @@ U_FUEL_X = 2                # fuel row behind them (x 2): side hopper into the b
 U_HANDOVER = (3, 13)        # derived: 1 hand-over hopper at g-1 pointing -x into H1's column top
 U_PORTAL_DROP = (4, 12)     # ESTIMATE: portal room only, the portal drop-off barrel beside the
 #                             portal exit, on a hopper (g-1) pointing -x into the bank line -> H1
-U_EXTRA_TITLES = {          # ESTIMATE: furnace output whose slot is in bay 2 lands in bay 1's
-    '1.1.5': None,          #   copper chest too; its first extra chest takes it (golem_house
-    '2.1.5': ('Smelted deepslate from the furnaces', 'Deepslate (furn.)', 'Deepslate'),
-    '7.1.5': ('Quartz from the furnaces and the portal', 'Quartz (furn.)', 'Quartz'),
-}                           #   already makes 1.1.5 "Copper ingots from the forge")
+U_HOLDING = {               # USER (golem reach, Jan 2027): a vault starts 2 high (a column's
+    # third row, g-5, is a later expansion), so the 10 double chests the golem walks to first, in
+    # those two rows, hold the workshop's main goods, the furnace bank's output first, each in a
+    # labelled frame; after 10 misses it wanders and tries the rest (later or further, sorted
+    # slowly). PROPOSAL: slot code -> (title, short, frame icon); a slot not named keeps the
+    # plan's title (its "Extra" slots later or further)
+    'stone': {
+        '2.1.1': ('Stone from the furnaces', 'Stone (furn.)', 'stone'),
+        '2.1.2': ('Extra Stone & Smooth Stone', 'Extra Stone', 'stone'),
+        '2.1.3': ('Smooth Stone from the furnaces', 'Smooth Stone', 'smooth_stone'),
+        '2.1.4': ('Extra Cobblestone', 'Extra Cobblestone', 'cobblestone'),
+        '2.1.5': ('Deepslate from the furnaces', 'Deepslate (furn.)', 'deepslate'),
+        '2.1.6': ('Extra Deepslate', 'Extra Deepslate', 'deepslate'),
+        '2.1.7': ('The copper chest H1 (its row)', 'Copper chest', None),
+        '2.1.8': ('Cobblestone', 'Cobblestone', 'cobblestone'),
+        '2.1.9': ('Cobbled Deepslate', 'Cobbled Deepslate', 'cobbled_deepslate'),
+        '2.2.1': ('Mossy Cobblestone & Mossy Stone Bricks', 'Mossy Stone', 'mossy_stone_bricks'),
+        '2.2.2': ('Cracked & Chiseled Stone Bricks', 'Cracked & Chiseled', 'chiseled_stone_bricks'),
+        '2.2.3': ('Extra Cobbled Deepslate', 'Extra Cobbled Deepslate', 'cobbled_deepslate'),
+        '2.2.4': ('Tuff, Calcite & Dripstone', 'Tuff & Dripstone', 'tuff_bricks'),
+        '2.3.1': ('Extra Andesite', 'Extra Andesite', 'andesite'),
+        '2.3.2': ('Extra Diorite', 'Extra Diorite', 'diorite'),
+        '2.3.3': ('Extra Granite', 'Extra Granite', 'granite'),
+        '2.3.4': ('Extra Stone', 'Extra Stone', 'stone'),
+        '2.4.2': ('Extra Smooth Stone', 'Extra Smooth Stone', 'smooth_stone'),
+        '2.in.1': ('Andesite', 'Andesite', 'andesite'),
+        '2.in.2': ('Diorite', 'Diorite', 'diorite'),
+        '2.in.3': ('Polished Andesite, Diorite & Granite', 'Polished A/D/G', 'polished_andesite'),
+        '2.in.4': ('Stone Brick Slabs & Stairs', 'Brick Slabs', 'stone_brick_slab'),
+        '2.in.5': ('Stone Bricks from the stonecutters', 'Stone Bricks', 'stone_bricks'),
+        '2.in.6': ('Granite', 'Granite', 'granite'),
+        '2.in.7': ('Polished Deepslate', 'Polished Deepslate', 'polished_deepslate'),
+        '2.in.8': ('Deepslate Bricks & Tiles', 'Deepslate Bricks', 'deepslate_bricks'),
+    },
+    'ore': {
+        '1.1.1': ('Iron from the blast furnaces', 'Iron (furn.)', 'iron_ingot'),
+        '1.1.2': ('Extra Iron', 'Extra Iron', 'iron_block'),
+        '1.1.3': ('Gold from the blast furnaces', 'Gold (furn.)', 'gold_ingot'),
+        '1.1.4': ('Extra Gold', 'Extra Gold', 'gold_block'),
+        '1.1.5': ('Copper ingots from the forge', 'Cu ingots', 'copper_ingot'),
+        '1.1.7': ('The copper chest H1 (its row)', 'Copper chest', None),
+        '1.1.8': ('Raw Iron & Raw Gold', 'Raw Ore', 'raw_iron'),
+        '1.1.9': ('Netherite & Ancient Debris', 'Netherite', 'netherite_ingot'),
+        '1.2.1': ('Waxed Copper', 'Waxed Copper', 'copper_block'),
+        '1.2.2': ('Copper Decor', 'Copper Decor', 'copper_block'),
+        '1.2.3': ('Extra Copper Blocks', 'Extra Copper', 'copper_block'),
+        '1.2.4': ('Extra Raw Iron', 'Extra Raw Iron', 'raw_iron'),
+        '1.3.1': ('Redstone Components', 'Redstone Parts', 'redstone'),
+        '1.3.2': ('Hoppers, Chests & TNT', 'Hoppers & Chests', 'hopper'),
+        '1.3.3': ('Extra Redstone', 'Extra Redstone', 'redstone'),
+        '1.3.4': ('Raw Copper', 'Raw Copper', 'copper_ingot'),
+        '1.4.1': ('Extra Raw Gold', 'Extra Raw Gold', 'raw_gold'),
+        '1.4.2': ('Extra Gold Ingots', 'Extra Gold', 'gold_ingot'),
+        '1.in.1': ('Redstone', 'Redstone', 'redstone'),
+        '1.in.2': ('Coal & Charcoal (fuel)', 'Coal', 'coal'),
+        '1.in.3': ('Iron & Gold Blocks', 'Metal Blocks', 'iron_block'),
+        '1.in.4': ('Diamond & Emerald Blocks', 'Gem Blocks', 'diamond_block'),
+        '1.in.5': ('Diamonds', 'Diamonds', 'diamond'),
+        '1.in.6': ('Emeralds & Lapis', 'Emeralds & Lapis', 'emerald'),
+        '1.in.7': ('Copper Blocks', 'Copper Blocks', 'copper_block'),
+        '1.in.8': ('Amethyst', 'Amethyst', 'amethyst_block'),
+    },
+    'portal': {
+        '7.1.1': ('Nether Bricks from the furnaces', 'Nether Bricks', 'nether_bricks'),
+        '7.1.2': ('Extra Nether Bricks', 'Extra Nether Bricks', 'nether_bricks'),
+        '7.1.3': ('Netherrack', 'Netherrack', 'netherrack'),
+        '7.1.4': ('Extra Soul Sand', 'Extra Soul Sand', 'soul_sand'),
+        '7.1.5': ('Quartz from the furnaces and the portal', 'Quartz (furn.)', 'quartz_block'),
+        '7.1.7': ('The copper chest H1 (its row)', 'Copper chest', None),
+        '7.1.8': ('Basalt & Smooth Basalt', 'Basalt', 'polished_basalt'),
+        '7.1.9': ('Blackstone', 'Blackstone', 'blackstone'),
+        '7.2.1': ('Quartz Blocks', 'Quartz Blocks', 'quartz_block'),
+        '7.2.2': ('Obsidian', 'Obsidian', 'obsidian'),
+        '7.2.3': ('End Stone & Purpur', 'End Stone', 'end_stone'),
+        '7.2.4': ('Chorus & End Loot', 'End Loot', 'purpur_block'),
+        '7.3.1': ('Common Mob Drops', 'Mob Drops', 'gunpowder'),
+        '7.3.2': ('Rare Mob Drops', 'Rare Mob Drops', 'blaze_powder'),
+        '7.3.3': ('Extra Netherrack', 'Extra Netherrack', 'netherrack'),
+        '7.in.1': ('Magma Blocks', 'Magma', 'magma_block'),
+        '7.in.2': ('Nether Wart', 'Nether Wart', 'nether_wart'),
+        '7.in.3': ('Polished Blackstone', 'Pol. Blackstone', 'polished_blackstone_bricks'),
+        '7.in.4': ('Crying Obsidian', 'Crying Obsidian', 'crying_obsidian'),
+        '7.in.5': ('Soul Sand & Soul Soil', 'Soul Sand', 'soul_sand'),
+        '7.in.6': ('Glowstone', 'Glowstone', 'glowstone'),
+        '7.in.7': ('Gold from the piglins', 'Piglin Gold', 'gold_ingot'),
+        '7.in.8': ('Ghast Tears & Blaze Rods', 'Ghast & Blaze', 'ghast_tear'),
+    },
+}
+U_COPPER_COLUMN = dict(     # USER (vault rule): ONE copper chest per vault, in the golem room
+    cells=((1, 9), (1, 10)),  # inside the iron door, at the foot of a standard chest column (the
+    facing='+x',              # left run's back column, x 1, z 9..10: its bottom row), fed from
+    fed=(1, 10),              # behind: the hoppers replace the ring cell behind it (x 0, z 10).
+    line=((2, -1, 13),        # ESTIMATE: the line (y from g) starts at bay 1's old column top,
+          (2, -2, 13),        # where the bank's hand-over and bay 1's deposit barrel already
+          (2, -2, 10),        # feed, drops into the vault's ceiling slab (g-2), runs along it
+          (0, -2, 10)),       # to the ring and down it. None: golem_house's 4 copper chests
+    golems=2)                 # USER (busy vault): a second golem at the same chest, in the strip
+#                             in front of its other cell; every store house has a furnace bank
+#                             feeding the chest, the stonemason's turnaround
 U_LEFT_WIN_Z = (5, 7)       # ESTIMATE: left-wall windows clear of the bank (z 9..12)
 U_SIDE_WIN_Z = (6, 11)      # ESTIMATE: right-wall windows
 U_SHOP_WIN_X = (4, 11)      # ESTIMATE: workshop windows front and back (g+1 .. g+2)
@@ -390,7 +484,7 @@ def u_cellar(w, n, button, inner):
     (at g, item frame on the lid), golems and the optional inner spine. The
     buttons become this workshop's button, the deposit frames lie flat on
     the barrel lids and the furnace-output extras get their titles
-    (U_EXTRA_TITLES)."""
+    (U_HOLDING)."""
     P = OPTIONS[U_OPT]
     info = GH.new_u1_info()
     GH.u1_cellar(w, P, n, info, inner=inner, high=U_HIGH, spacer=U_SPACER)
@@ -399,13 +493,90 @@ def u_cellar(w, n, button, inner):
         b = w.get(*p)
         w.put(*p, button, facing=b.get('facing'))
     for cl in info['cells']:                       # deposit frames lie flat on the barrel lids
-        w.put(*cl['deposit_frame'], 'item_frame', wall='-y')
+        w.put(*cl['deposit_frame'], 'item_frame', wall='-y')     # (before the copper column)
+    key = {v: k for k, v in ISLE_OF.items()}[n]
     for s_ in info['slot_list']:
-        t = U_EXTRA_TITLES.get(s_['code'])
+        t = U_HOLDING[key].get(s_['code'])
         if t:
-            s_.update(title=t[0], short=t[1], frame=t[2])
+            s_.update(title=t[0], short=t[1], icon=t[2])
+        elif s_['title'].startswith('Extra (golem-sorted'):
+            s_.update(title='Extra (later / further, sorted slowly or by hand)')
     info['P'] = P
+    if U_COPPER_COLUMN:
+        u_copper_column(w, info, P)
+        u_label_frames(w, info)
     return info
+
+
+def u_label_frames(w, info):
+    """Every chest's frame shows its goods (the slot's icon; empty for a
+    spare one): the item frame hung on the wall side, as castlekit
+    parts.storage_cellar's labelled frames, in place of golem_house's
+    open frames. Each slot is marked `sort`: 'golem' (the copper column's
+    bay) or 'later' (a third row or a farther chest: sorted slowly or by hand)."""
+    walls = {r['bay']: r['wall'] for r in info['u1']['runs']}
+    bay = {(p[0], p[2], p[1]) for p in info['copper_column']['bay']}
+    for s_ in info['slot_list']:
+        cells = [tuple(q) for q in s_['cells']]
+        s_['sort'] = 'golem' if any((x, z, s_['level']) in bay for x, z in cells) else 'later'
+        fx, fz = s_['frame_at']
+        b = w.get(fx, s_['frame_y'], fz)
+        if b is None or b.name != 'item_frame':
+            continue                                           # the copper chest's row
+        wall = walls[s_['bay']] if s_.get('ring') == 'outer' else b.get('facing')
+        w.put(fx, s_['frame_y'], fz, 'item_frame', wall=wall, item=s_.get('icon'))
+
+
+def u_copper_column(w, info, P, cc=None):
+    """The vault rule on golem_house's cellar: take out its 4 copper chests,
+    their hopper columns, golems and bays 2..4's deposit barrels (the wall,
+    slab and floor they stood in made good), then fit the ONE copper column
+    (blockrender.mason.copper_column): a double copper chest at the foot of
+    a chest column, its golem in front, its hoppers from bay 1's old column
+    top (g-1) along the ceiling and down the wall behind it. Bay 1 keeps its
+    deposit barrel over the line's first hopper; every bay's record points
+    at the one copper chest (the runs stay as they are: the golem sorts the
+    10 chests it walks to first in the two starting rows, its bay, U_HOLDING's
+    main goods; after 10 misses it wanders and tries the rest, sorted slowly)."""
+    from blockrender.mason.copper_column import column, fit, golem_bay
+    cc = cc or U_COPPER_COLUMN
+    g, C = GH.G, GH.CELLAR
+    low = C - 1 if U_HIGH == 3 else C
+    vw, (vu0, vu1) = GH.U1_VEST_WALL_V, GH.U1_VEST_U
+    wall_row = {C: P['wall_base'], C + GH.BAND_UP: P['frame'], C + GH.CORNICE_UP: P['trim']}
+    old = 0
+    for cl in info['cells']:
+        w.remove(*cl['golem'])
+        in_wall = cl['cu'][2] == vw and vu0 <= cl['cu'][0] <= vu1
+        for x, y, z in [cl['cu']] + list(cl['col']):
+            if y == g - 1:
+                w.put(x, y, z, P['floor'])
+            elif y == g - 2:
+                w.put(x, y, z, P['slab'])
+            elif in_wall:
+                w.put(x, y, z, wall_row.get(y, P['wall']))
+            else:
+                w.remove(x, y, z)
+        old += len(cl['col'])
+        if cl['bay'] != 1:
+            w.remove(*cl['deposit'])
+            w.remove(*cl['deposit_frame'])
+    line = [(x, g + y, z) for x, y, z in cc['line']]
+    got = fit(w, column(cc['cells'], cc['facing'], cc.get('fed'), line=line, golems=cc.get('golems', 1)), (low, C))
+    got['bay'] = golem_bay(w, got['golem'])
+    fed = got['fed']
+    cu = (fed[0], got['cells'][0][1], fed[1])
+    for cl in info['cells']:
+        one = cl['bay'] == 1
+        cl.update(cu=cu, golem=got['golem'], col=list(got['chain']) if one else [],
+                  deposit=cl['deposit'] if one else None, deposit_frame=cl['deposit_frame'] if one else None)
+    info['copper_column'] = got
+    info['hoppers'] += len(got['chain']) - old
+    info['col_hoppers'] = len(got['chain'])
+    info['barrels'] -= len(info['cells']) - 1
+    info['deposits'] = 1
+    info['copper'], info['golems'] = 1, len(got['golems'])
+    return got
 
 
 def u_shell(w, g, p, key, P):
@@ -456,7 +627,7 @@ def u_stair(w, g, cellar):
     on the workshop side of the opening (bay 1's deposit barrel at x 2 is
     part of it)."""
     st = GH.U1_STAIR_V
-    deposits = {cl['deposit'] for cl in cellar['cells']}
+    deposits = {cl['deposit'] for cl in cellar['cells'] if cl['deposit']}
     rail = []
     for x in range(GH.U1_STAIR_U[0], GH.U1_STAIR_U[1] + 1):
         if (x, g, st - 1) not in deposits:
@@ -493,7 +664,8 @@ def u_chain(w, g, furnace, cellar, key):
         portal_drop = (px, g, pz)
         sources.append(('portal drop-off', portal_drop, U_FEED_BAY))
     for cl in cells:
-        sources.append((f'deposit barrel {cl["name"]}', cl['deposit'], cl['bay']))
+        if cl['deposit']:
+            sources.append((f'deposit barrel {cl["name"]}', cl['deposit'], cl['bay']))
     return dict(sources=sources, handover=(hx, g - 1, hz), portal_drop=portal_drop,
                 line=[(x, g - 1, z) for z in U_BANK_Z])
 
@@ -932,16 +1104,41 @@ def check_u(w, info):
         and all(solid_stone(w.get(u, C - 2, v)) for u, v in u1['strip'])
     golem_ok = all(w.get(*cl['golem']) is not None and w.get(*cl['golem']).name == 'copper_golem'
                    and w.get(*cl['cu']).name == 'copper_chest' for cl in R['cells'])
-    ok = n_chest == 2 * R['chests'] and n_frames == R['frames'] == R['chests'] and strip_ok \
-        and golem_ok and R['copper'] == 4 and R['golems'] == 4
+    one = bool(R.get('copper_column'))
+    n_cu = 1 if one else 4
+    n_g = len(R['copper_column']['golems']) if one else 4     # a busy vault: 2 golems at its one chest
+    golem_ok = golem_ok and (not one or all(w.get(*p) is not None and w.get(*p).name == 'copper_golem'
+                                            for p in R['copper_column']['golems']))
+    lost = 1 if one else 0                                   # the copper chest takes a double chest
+    n_fr = sum(1 for (x, y, z), b in w.items() if b.name == 'item_frame' and y < g - 1)
+    ok = n_chest == 2 * (R['chests'] - lost) and n_fr == R['frames'] - lost and R['frames'] == R['chests'] \
+        and strip_ok and golem_ok and R['copper'] == n_cu and R['golems'] == n_g
     lines.append(f'  golem room (one room, {u1["high"]} high, spacers {u1["spacer"]}): '
                  f'{outer} double chests round the walls (per bay {" / ".join(map(str, per))}), '
                  f'inner spine {R["inner"]}, total {R["slots"]}; {len(u1["pillars"])} pillar '
                  f'cells; frames {n_frames}; sunken strip {len(u1["strip"])} cells '
-                 f'{"OK" if strip_ok else "FAIL"}; 4 copper chests + 4 golems '
+                 f'{"OK" if strip_ok else "FAIL"}; {n_cu} copper chest{"s" if n_cu > 1 else ""} + '
+                 f'{n_g} golem{"s" if n_g > 1 else ""} '
                  f'{"OK" if golem_ok else "FAIL"}  {"OK" if ok else "FAIL"}')
     if not ok:
         bad.append('room')
+    if one:                                                  # the golem bay: labelled, in reach
+        cc = R['copper_column']
+        slots = {(tuple(c), s['level']): s for s in R['slot_list'] for c in s['cells']}
+        got = [slots.get(((p[0], p[2]), p[1])) for p in cc['bay']]
+        from blockrender.mason.copper_column import later_row
+        top = [p for p in cc['bay'] if later_row(w, p)]
+        ok = len(got) == 10 and all(s and s.get('icon') for s in got) and not top and all(
+            w.get(*s['frame_at'][:1], s['frame_y'], s['frame_at'][1]).get('item') == s['icon'] for s in got)
+        if R['inner']:
+            lines.append(f'  golem bay: {len(got)} double chests, every one labelled with its goods '
+                         f'({", ".join(s["short"] for s in got if s)}), none a third row '
+                         f'{"OK" if ok else "FAIL"}')
+            if not ok:
+                bad.append('bay')
+        else:                                                # the design has the spine (U_INNER)
+            lines.append(f'  note: without the inner spine the golem bay is '
+                         f'{", ".join(s["short"] for s in got if s)}: relabel it before building so')
     over = [p for p in per if p > GOLEM_CHESTS_PER_TRIP]
     if over:
         lines.append(f'  note: a bay has {max(over)} double chests > ~{GOLEM_CHESTS_PER_TRIP} '
@@ -971,17 +1168,19 @@ def check_u(w, info):
     if hb:
         bad.append('stair')
     gaps = []                                               # ring C-3 .. g-2, floor under all
+    line = set(R['copper_column']['chain']) if one else set()   # the copper line comes down the ring
     for x in range(v0, v1 + 1):
         for z in range(v0, v1 + 1):
             if x in U_VAULT or z in U_VAULT:
                 for y in range(C - 3, g - 1):
-                    if not solid_stone(w.get(x, y, z)):
+                    if not solid_stone(w.get(x, y, z)) and (x, y, z) not in line:
                         gaps.append((x, y, z))
             elif not solid_stone(w.get(x, C - 2, z)) or not (
                     solid_stone(w.get(x, C - 3, z)) or solid_stone(w.get(x, C - 1, z)) or
                     w.get(x, C - 1, z) is not None):
                 gaps.append((x, C - 2, z))
-    lines.append(f'  perimeter wall (g-9 .. g-2) + floor slab (stepped under the strip): '
+    lines.append(f'  perimeter wall (g-9 .. g-2) + floor slab (stepped under the strip)'
+                 f'{", the copper line down it at x 0, z 10" if one else ""}: '
                  f'{"sealed OK" if not gaps else "GAPS " + str(gaps[:4])}')
     if gaps:
         bad.append('perimeter')
@@ -989,12 +1188,14 @@ def check_u(w, info):
     opening = set(info['stair']['opening'])
     holes = [(x, z) for x in range(v0 + 1, v1) for z in range(v0 + 1, v1)
              if not solid_stone(w.get(x, g - 2, z)) and (x, z) not in cols | opening]
-    lines.append(f'  ceiling slab g-2: openings only the 4 hopper columns and the stair '
+    lines.append(f'  ceiling slab g-2: openings only the {"copper column line" if one else "4 hopper columns"} '
+                 f'and the stair '
                  f'{"OK" if not holes else "FAIL " + str(holes[:4])}')
     if holes:
         bad.append('ceiling')
     n_h = sum(1 for _, b in w.items() if b.name == 'hopper')
-    lines.append(f'  hoppers: {n_h} ({R["col_hoppers"]} in the 4 columns)')
+    lines.append(f'  hoppers: {n_h} ({R["col_hoppers"]} in the '
+                 f'{"copper column" if one else "4 columns"})')
     info['hoppers'] = n_h
     return lines, bad
 

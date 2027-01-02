@@ -53,6 +53,7 @@ from .vault_house import (read_chunk_vault, read_deposit_feed, read_gable_window
 from .tower_house import read_chimney_stack, read_switchback, read_tower_house, read_turrets
 from .hut import read_hand_cart, read_hut, read_log_yard, read_log_stacks, read_sawbuck
 from .storage_cellar import read_cellar as read_storage_cellar, read_chest_run as read_cellar_run
+from .copper_column import read_copper_column
 from .vault_workshop import read_bank, read_copper, read_vault as read_golem_vault, read_workshop
 from .workshop_hall import WORD_READERS as WORKSHOP_HALL_WORDS
 from .norse import REPEATED as NORSE_REPEATED, WORD_READERS as NORSE_WORDS
@@ -166,6 +167,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'furnace bank': read_bank,
     'golem vault': read_golem_vault,
     'copper chest': read_copper,
+    'copper column': read_copper_column,
     'tower house': read_tower_house,
     'arch bridge': read_arch_bridge,
     'cliff dock': read_cliff_dock,

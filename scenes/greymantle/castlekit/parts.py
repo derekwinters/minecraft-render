@@ -1384,6 +1384,11 @@ def storage_cellar(c, S, C):
                    `top` (default y -1) down into the copper chest, barrel = a
                    deposit barrel on the floor above (top + 1) with a frame on
                    its lid (barrel_item: the frame's icon)
+      column       dict(cells, facing, fed, barrel, line, item): the one copper
+                   column (blockrender.mason.copper_column, the greymantle vault
+                   rule) in place of `coppers`: a double copper chest at the
+                   foot of a chest column, fed from behind; tops[1] is its
+                   line's first hopper
       lanterns     cells hung at the cornice row
       frames       'open' (the stonemason's plain frames) or 'labelled' (a
                    frame with an item icon, `wall` side)
@@ -1443,10 +1448,14 @@ def storage_cellar(c, S, C):
 
     # chests: per bay, columns nearest the copper chest first; the two floor-level rows take
     # the first chests, then the bottom row (3 high)
-    coppers = S['coppers']
+    coppers = S.get('coppers') or {}
+    cc = S.get('column')                                           # one copper column instead
+    if cc is not None:
+        from blockrender.mason.copper_column import column as _column, fit as _fit
+        cc = _column(**cc)
     columns = []
     for r in runs:
-        cu = tuple(coppers[r['bay']]['at'])
+        cu = (cc.fed or cc.cells[0]) if cc is not None else tuple(coppers[r['bay']]['at'])
         order = sorted(r['cols'], key=lambda cl: (abs((cl[0][0] + cl[1][0]) / 2 - cu[0]) +
                                                    abs((cl[0][1] + cl[1][1]) / 2 - cu[1])))
         lx, lz = VAULT_LEFT_OF[r['wall']]
@@ -1521,6 +1530,12 @@ def storage_cellar(c, S, C):
         c.put_block(gx, C, gz, 'copper_golem', facing=cp['golem_facing'])
         cps[bay] = dict(copper=(cu, C, cv), golem=(gx, C, gz), drop=bool(cp.get('drop')),
                         barrel=(cu, top + 1, cv) if cp.get('drop') and cp.get('barrel') else None)
+    copper = None
+    if cc is not None:                                             # the copper column (greymantle rule)
+        copper = _fit(c, cc, (low, C))
+        tops[1] = copper['chain'][0]
+        cy, cells = copper['cells'][0][1], set(map(tuple, cc.cells))   # its double chest is gone
+        columns = [q for q in columns if not (set(map(tuple, q['cells'])) == cells and q['y'] == cy)]
     for u, v in S.get('lanterns', ()):
         c.put(u, corn, v, R['lantern'], hanging=True)
     if high == 3:                                                  # ring down to the lowered slab
@@ -1528,7 +1543,7 @@ def storage_cellar(c, S, C):
             c.fill(r0x, C - 3, az, r1x, C - 3, az, R['vault_wall'])
             c.fill(ax, C - 3, r0z, ax, C - 3, r1z, R['vault_wall'])
     return dict(runs=runs, spines=spines, columns=columns, pillars=pillars, strip=strip,
-                coppers=cps, tops=tops, door=(dx, C, dz), buttons=[q for q, _ in S['buttons']],
+                coppers=cps, copper=copper, tops=tops, door=(dx, C, dz), buttons=[q for q, _ in S['buttons']],
                 band=band, cornice=corn, low=low, ring=tuple(S['ring']))
 
 
