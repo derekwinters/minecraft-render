@@ -23,7 +23,7 @@ outputs = [
   { glob = "out/ward_iso_gate.png", caption = "The whole ward from outside the gate (north-west)" },
   { glob = "out/ward_iso_back.png", caption = "The whole ward from the back (south-east)" },
   { glob = "out/ward_plan.png", caption = "Top view: north (gate) at the bottom, east on the left" },
-  { glob = "out/ward_plan_top.png", caption = "Plot map as built: every plot's use, the lanes and the ring; the Nether portal hall on 165,-11, the animal pen on 165,-13..-12 unconfirmed" },
+  { glob = "out/ward_plan_top.png", caption = "Plot map as built: every plot's use, the lanes and the ring; ward 1 full: the Nether portal hall on 165,-11, the animal pens (chickens and cows) on 165,-13..-12, the tavern on 167,-13" },
   { glob = "out/ward_gate_front_iso.png", caption = "The front row from inside the ward: stable, gate court with the fountain, stonemason in the east corner" },
   { glob = "out/ward_gate_front_plan.png", caption = "The front two plot rows from above: with the lava house behind the stonemason" },
 ]
@@ -33,7 +33,7 @@ id = "wards-site-plan"
 title = "Wards 1 to 4 map (as built)"
 scene = [{ path = "wards_site_plan.py", args = ["--current"] }]
 outputs = [
-  { glob = "out/wards_site_plan_stagger.png", caption = "The wards as built (Jan 2027), from above, north (gate) at the bottom, east on the left: ward 1 (165-168, -14..-11) with the Nether portal hall on 165,-11, the food farm on 166-168,-11 and the animal pen on 165,-13..-12 (unconfirmed); ward 2, Färgargården, the dye ward, west of it (162-164, -14..-11); ward 3 on the east (169,-14 plus 169-171, -13..-11), walls built, plots undecided; ward 4 planned, not built, behind ward 1 (165-168, -10..-7: keep, apothecary, watch tower; pale walls); other chunks are open grass outside the walls. One curtain runs round all four wards, with no walls or gates between them; MG = main gate. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward" },
+  { glob = "out/wards_site_plan_stagger.png", caption = "The wards as built (Jan 2027), from above, north (gate) at the bottom, east on the left: ward 1 (165-168, -14..-11) full: the Nether portal hall on 165,-11, the food farm on 166-168,-11, the animal pens (chickens and cows) on 165,-13..-12 and the tavern on 167,-13; ward 2, Färgargården, the dye ward, west of it (162-164, -14..-11); ward 3 on the east (169,-14 plus 169-171, -13..-11), walls built, 169,-14 planned for a construction yard, the other plots open; ward 4 planned, not built, behind ward 1 (165-168, -10..-7: keep, apothecary, watch tower; pale walls); other chunks are open grass outside the walls. One curtain runs round all four wards, with no walls or gates between them; MG = main gate. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward" },
 ]
 
 # The logging ward (PROPOSAL, Dec 2026; drawn as "ward 2", now not yet placed: ward 2 is

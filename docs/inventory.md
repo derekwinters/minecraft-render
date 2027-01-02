@@ -126,11 +126,12 @@ relative to its plot's north-west corner. The farmhouse cottage is on ward plot 
 
 - Järngård as built (USER, Jan 2027; `scenes/jarngard/wards_site_plan.py`): ward 2 is
   Färgargården (162..164, -14..-11), ward 3 is on the east (169,-14 plus 169..171,
-  -13..-11; walls only, plots undecided), ward 4 (165..168, -10..-7) is planned; no walls
-  or gates between wards (the inner walls are being torn down). In ward 1 the Nether
-  portal hall stands on 165,-11; the ward file still gives that plot to the 1 x 3 animal
-  pens (whether the pen is on 165,-13..-12 is to be confirmed), so the ward file and
-  ward 1's 3D renders are still to be brought in line.
+  -13..-11; walls only, 169,-14 planned for a construction yard, the other plots open),
+  ward 4 (165..168, -10..-7) is planned; no walls or gates between wards (the inner walls
+  are being torn down). Ward 1 is full: the Nether portal hall stands on 165,-11, the
+  animal pens (chickens and cows) on 165,-13..-12 and the tavern on 167,-13; the ward file
+  still has the 1 x 3 animal pens and 167,-13 free, so the ward file and ward 1's 3D
+  renders are still to be brought in line.
 
 - Färgargården, the dye ward, ward 2 (Dec 2026, `scenes/jarngard/ward_dye/`): a 3 x 4
   plot ward with the Dyehouse and the Kiln house, west of ward 1 (USER, Dec 2026), on the

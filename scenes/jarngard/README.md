@@ -67,16 +67,16 @@ Plot (i, j) is chunk (165 + i, -14 + j).
 |---|---|---|---|---|
 | **Back (j 3)** | Animal pens (as built: Nether portal hall) | Food farm | Food farm | Food farm |
 | **j 2** | Animal pens | Kitchen house | Tall tower house | Farmhouse cottage |
-| **j 1** | Animal pens | Enchanting bell tower | Free plot | Lava house |
+| **j 1** | Animal pens | Enchanting bell tower | Free plot (as built: Tavern) | Lava house |
 | **Front (j 0)** | Stable and paddock | Stable and paddock | Gate court + gatehouse + fountain | Stonemason |
 
-As built (USER, Jan 2027): the Nether portal hall stands on 165,-11, the back-west corner
-plot that the ward file still gives to the animal pens, and the food farm is on 166..168,-11.
-Whether the animal pen is on 165,-13..-12 is not confirmed yet. The ward file is not changed:
-`ward_plan_top.py` draws ward 1 as built (the portal hall on 165,-11, the pen on
-165,-13..-12 marked unconfirmed) through its `AS_BUILT_PLOTS` / `AS_BUILT_ADD` overrides, and
-the wards map uses the same overrides; `ward1_scene.py` and `ward_gate_front.py` still show
-the ward file's 1 x 3 pen.
+As built (USER, Jan 2027), ward 1 is full: the Nether portal hall stands on 165,-11, the
+back-west corner plot that the ward file still gives to the animal pens; the animal pens
+(chickens and cows) are on 165,-13..-12; the tavern (the greymantle tavern module) is built
+on 167,-13, the plot the ward file still has free; the food farm is on 166..168,-11. The ward
+file is not changed: `ward_plan_top.py` draws ward 1 as built through its `AS_BUILT_PLOTS`,
+`AS_BUILT_SPEC` and `AS_BUILT_ADD` overrides, and the wards map uses the same overrides;
+`ward1_scene.py` and `ward_gate_front.py` still show the ward file's 1 x 3 pen and free plot.
 
 Rearranged in Dec 2026 (the fountain moved into the gate courtyard, the lava house moved
 down, and the farmhouse put where the lava house was):
@@ -122,14 +122,15 @@ ward's design frame is the world's).
 (Jan 2027) `wards_site_plan.py --current` draws the wards as built
 (`out/wards_site_plan_stagger.png`; USER, Jan 2027), on ward 1's plot grid:
 
-- **Ward 1** (165..168, -14..-11) as built: the Nether portal hall on 165,-11, the food farm
-  on 166..168,-11, the animal pen on 165,-13..-12 (unconfirmed), the rest as the ward file
-  has it. The armory and the barracks of the earlier plan are not placed; the tavern on
-  167,-13 (the small bank's plot) is still planned, the plot free for now.
+- **Ward 1** (165..168, -14..-11) as built, full: the Nether portal hall on 165,-11, the food
+  farm on 166..168,-11, the animal pens (chickens and cows) on 165,-13..-12, the tavern on
+  167,-13, the rest as the ward file has it. The armory and the barracks of the earlier plan
+  are not placed.
 - **Ward 2** is Färgargården, the dye ward (162..164, -14..-11), even with ward 1's front
   wall, drawn with its layout v5.
 - **Ward 3** is on the east: 169,-14 plus the 3 x 3 block 169..171, -13..-11. Only its walls
-  are built; its plots are undecided.
+  are built; 169,-14 is planned for a construction yard (its design still to be settled), the
+  other plots are open (the owner is still deciding).
 - **Ward 4** is the 4 x 4 ward directly behind ward 1 (165..168, -10..-7), planned, not built:
   the ward keep on 166..167, -10..-9, the apothecary on 168,-10, the watch tower on 165,-7
   and free plots, with a seam tower mid back wall as ward 1 has. Its walls and towers are

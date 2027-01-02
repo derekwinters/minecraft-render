@@ -16,13 +16,13 @@ area as a flat coloured pad (one colour per building, gravel for free plots, lig
 for the gate court with its fountain basin, grass for the animal pen); the 2-block lanes as path;
 the food farm with plan D's crop layout (food_farm_plan_d.py).
 
-As built (USER, Jan 2027): the Nether portal hall stands on 165,-11, the back-west
-corner plot the ward file still gives to the animal pens (165,-13..-11). The map shows
-the ward as built without changing the ward file (AS_BUILT, applied by as_built_rows):
-the portal hall on 165,-11 and the animal pen cut back to 165,-13..-12, marked
-unconfirmed until the owner says whether the pen is there. The ward file, and with it
-ward1_scene.py, ward_gate_front.py and the ward tests, still has the 1 x 3 pen (the
-animal pens module is drawn for a 1 x 3 column only).
+As built (USER, Jan 2027; ward 1 is full): the Nether portal hall stands on 165,-11, the
+back-west corner plot the ward file still gives to the animal pens (165,-13..-11); the
+animal pens (chickens and cows) are on 165,-13..-12; the tavern is built on 167,-13, the
+plot the ward file still has free (open_cr1). The map shows the ward as built without
+changing the ward file (AS_BUILT_*, applied by as_built_rows). The ward file, and with it
+ward1_scene.py, ward_gate_front.py and the ward tests, still has the 1 x 3 pen and the
+free plot (the animal pens module is drawn for a 1 x 3 column only).
 
 Sources: ward file and branches (USER decisions recorded there), tower footprints from
 the building forms (CODE), heights below are drawing choices (ESTIMATE).
@@ -63,6 +63,7 @@ PAD = {                   # pad block per building spec (chosen colours)
     'enchant_tower': 'amethyst_block',
     'farmhouse_cottage': 'pale_oak_planks',
     'nether_portal': 'obsidian',
+    'tavern': 'red_terracotta',
 }
 NAME = {
     'armory': 'Armory', 'fountain': 'Courtyard fountain', 'gate_court': 'Gate court',
@@ -72,12 +73,17 @@ NAME = {
     'lava_house': 'Lava house', 'enchant_tower': 'Enchanting tower', 'enchant': 'Enchanting tower',
     'farmhouse_cottage': 'Farmhouse',
     'nether_portal': 'Nether portal hall',
+    'tavern': 'Tavern',
 }
 # As built (USER, Jan 2027: "In ward 1, the farm takes 168,-11 to 166,-11. The nether portal hall
-# is 165 -11"): map-level overrides of the ward file, (building id, new plots (i, j), note):
-# the animal pen keeps its two front plots (165,-13..-12; unconfirmed: the owner is asked),
-# and the Nether portal hall (greymantle module nether-portal/) takes plot (0, 3) = 165,-11.
-AS_BUILT_PLOTS = {'animal_farm': ([(0, 1), (0, 2)], 'unconfirmed')}
+# is 165 -11"; "the animal pens are correct for chicken and cows"; "ward 1 is full. the tavern is
+# 167, -13"): map-level overrides of the ward file. AS_BUILT_PLOTS: building id -> (new plots
+# (i, j), note): the animal pens keep their two front plots, 165,-13..-12. AS_BUILT_SPEC:
+# building id -> (new id, spec, Mason file): the tavern (greymantle module tavern/) on the free
+# plot open_cr1, (2, 1) = 167,-13. AS_BUILT_ADD: (id, spec, plots, Mason file): the Nether portal
+# hall (greymantle module nether-portal/) on plot (0, 3) = 165,-11.
+AS_BUILT_PLOTS = {'animal_farm': ([(0, 1), (0, 2)], 'chickens and cows')}
+AS_BUILT_SPEC = {'open_cr1': ('tavern', 'tavern', 'tavern/tavern.mason.yaml')}
 AS_BUILT_ADD = [('portal_hall', 'nether_portal', [(0, 3)], 'nether-portal/nether_portal.mason.yaml')]
 
 TOWER_NAME = {'corner_fl': 'NW corner tower', 'corner_fr': 'NE corner tower',
@@ -111,7 +117,8 @@ def chunk_text(wb):
 
 
 def as_built_rows(rows, geo):
-    """The ward file's address rows with the as-built overrides (AS_BUILT_PLOTS, AS_BUILT_ADD):
+    """The ward file's address rows with the as-built overrides (AS_BUILT_PLOTS, AS_BUILT_SPEC,
+    AS_BUILT_ADD):
     same (id, kind, world box, entry) shape; an overridden entry is a copy with its new
     `plots` and a `note`."""
     def wbox(plots):
@@ -124,6 +131,9 @@ def as_built_rows(rows, geo):
             plots, note = AS_BUILT_PLOTS[bid]
             b = dict(b, plots=[list(q) for q in plots], note=note)
             wb = wbox(plots)
+        if bid in AS_BUILT_SPEC:
+            bid, kind, mason = AS_BUILT_SPEC[bid]
+            b = dict(b, id=bid, spec=kind, mason=mason)
         out.append((bid, kind, wb, b))
     for bid, spec, plots, mason in AS_BUILT_ADD:
         out.append((bid, spec, wbox(plots), {'id': bid, 'spec': spec, 'plots': [list(q) for q in plots],
@@ -263,8 +273,8 @@ def main():
 
     free = [f'{r[0]} {chunk_text(r[2])}' for r in plot_rows if r[3]['spec'] == 'open_plot']
     note = (f'Read from wards/v10_ward.json, the settled layout (as ward_map.py), drawn as built (Jan 2027): '
-            f'the Nether portal hall on 165,-11 and the animal pen on 165,-13..-12 (unconfirmed); '
-            f'the ward file still has the pen on 165,-13..-11.\n'
+            f'the Nether portal hall on 165,-11, the animal pens on 165,-13..-12, the tavern on 167,-13 '
+            f'(ward 1 is full); the ward file still has the pen on 165,-13..-11 and 167,-13 free.\n'
             f'Curtain ring X {rb[0]}..{rb[1]} Z {rb[2]}..{rb[3]}; plot grid X {grid_w[0]}..{grid_w[1]} '
             f'Z {grid_w[2]}..{grid_w[3]}; walk Y {geo.w["walk_y"]}, pad Y {geo.w["walk_y"] - 1}.\n'
             f'Free plots: {", ".join(free) or "none"}. Pads = usable area of each module; dashed lines = chunk '

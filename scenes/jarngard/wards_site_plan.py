@@ -7,13 +7,14 @@ With --current (as the docs site renders it) only the current map, 'stagger'
 
 - Ward 1 (165..168, -14..-11) as built: the ward file (wards/v10_ward.json, read through
   ward_map.py) with ward_plan_top's as-built overrides: the Nether portal hall on 165,-11,
-  the food farm on 166..168,-11 and the animal pen on 165,-13..-12, unconfirmed (USER, Jan
-  2027; the owner is asked about the pen). The earlier plan's armory and barracks (166,-11,
-  167..168,-11) are not placed; its tavern on 167,-13 is still planned (the plot is free).
+  the food farm on 166..168,-11, the animal pens (chickens and cows) on 165,-13..-12 and the
+  tavern on 167,-13 (USER, Jan 2027: ward 1 is full). The earlier plan's armory and barracks
+  (166,-11, 167..168,-11) are not placed.
 - Ward 2 is Färgargården, the dye ward (162..164, -14..-11, even with ward 1's front wall;
   USER), drawn with its as-built layout v5 (ward_dye/README.md).
 - Ward 3 is on the east: 169,-14 plus the 3 x 3 block 169..171, -13..-11 (USER). Only its walls
-  are built; every plot is "Undecided".
+  are built; 169,-14 is planned for a construction yard (USER), the other plots are "Open"
+  (the owner is still deciding).
 - Ward 4 is the 4 x 4 ward behind ward 1 (165..168, -10..-7), planned, not built (USER): the
   earlier plan's keep (166..167, -10..-9), apothecary (168,-10), watch tower (165,-7) and free
   plots; its walls and towers are drawn pale (PLANNED_WALL, PLANNED_TOWER).
@@ -174,14 +175,15 @@ WARD4 = dict(ward=4, x0=2704, z0=-224, cols=2, rows=6, uses=W4_USES, rest=None) 
 # Ward 1 as built: the ward file (check_built) with ward_plan_top's as-built overrides
 # (WPT.AS_BUILT_*): the Nether portal hall on 165,-11 (USER: "The nether portal hall is 165 -11"),
 # the food farm on 166..168,-11 (USER: "the farm takes 168,-11 to 166,-11"), the animal pen cut
-# back to 165,-13..-12 (unconfirmed: the owner is asked). (name, pad, plots (i, j), note, spec)
+# back to 165,-13..-12 (USER: "correct for chicken and cows"), the tavern on 167,-13 (USER: "ward 1
+# is full. the tavern is 167, -13"). (name, pad, plots (i, j), note, spec)
 W1_BUILT_USES = [
     ('Stable', 'stable', [(0, 0), (1, 0)], '', 'stable'),
     ('Gate court + fountain', 'gate_court', [(2, 0)], '', 'gate_court'),
     ('Stonemason', 'stonemason', [(3, 0)], '', 'stonemason'),
-    ('Animal pen (unconfirmed)', 'animal_farm', [(0, 1), (0, 2)], '', 'animal_farm'),
+    ('Animal pens', 'animal_farm', [(0, 1), (0, 2)], '', 'animal_farm'),   # chickens and cows
     ('Enchanting tower', 'enchant_tower', [(1, 1)], '', 'enchant_tower'),
-    ('Free plot', 'open_plot', [(2, 1)], '', 'open_plot'),   # tavern still planned here (USER, Dec 2026)
+    ('Tavern', 'tavern', [(2, 1)], '', 'tavern'),
     ('Lava house', 'lava_house', [(3, 1)], '', 'lava_house'),
     ('Kitchen', 'kitchen_house', [(1, 2)], '', 'kitchen_house'),
     ('Tall tower house', 'tall_tower_house', [(2, 2)], '', 'tall_tower_house'),
@@ -202,8 +204,11 @@ WARD2_DYE = dict(ward=2, x0=2592, z0=-224, cols=3, rows=4, rest=None, uses=[
 ])
 # Ward 3, east: chunk 169,-14 plus the 3 x 3 block 169..171, -13..-11 (USER, Jan 2027: "ward 3
 # uses 169,-14, and then is a 3x3 grid with 169,-13 and 171,-11 as opposite corners"); walls
-# built, plot uses not decided (USER), so every plot is "Undecided".
-WARD3_EAST = dict(ward=3, x0=2704, z0=-224, cols=3, rows=4, uses=[], rest=('Undecided', 'sand'),
+# built. 169,-14 is planned for a construction yard (USER, Jan 2027: "I like 169,-14 for the
+# construction yard"; its design is still to be discussed); the other plots are open, the owner
+# still deciding (USER: "I am still deciding what I'll do in ward 3").
+WARD3_EAST = dict(ward=3, x0=2704, z0=-224, cols=3, rows=4, rest=('Open', 'sand'),
+                  uses=[('Construction yard (planned)', 'copper_block', [(0, 0)], '')],
                   plots=[(0, 0)] + [(c, r) for r in (1, 2, 3) for c in range(3)])
 # Ward 4, planned (not built; USER, Jan 2027: "I haven't done ward 4 yet"): the 4 x 4 ward
 # directly behind ward 1, chunks 165..168, -10..-7, with the earlier plan's uses (ward 3 then):
@@ -220,7 +225,7 @@ FOOTNOTES_BUILT = [
     'Each plot is one chunk; the plan shows chunk x over chunk z. A range such as {eg} '
     'is one building on chunks z {eg_z}.',
     'Lanes are dirt paths; grey = walls and towers as built; pale = planned walls and towers '
-    '(ward 4). The ward file still has the animal pen on 165,-13..-11.',
+    '(ward 4). The ward file still has the animal pens on 165,-13..-11 and 167,-13 free.',
     'North (main gate) at the bottom, east on the left: the view walking in through the gate, '
     'as in ward_plan_top.',
 ]
@@ -293,16 +298,15 @@ VARIANTS = {
         footnotes=FOOTNOTES_BUILT,
         notes=['As built (Jan 2027): ward 2 is Färgargården, the dye ward (162..164, -14..-11), even with '
                'ward 1\'s front wall; ward 3 is on the east (169,-14 plus 169..171, -13..-11), only its '
-               'walls built, its plots undecided; ward 4 (165..168, -10..-7, behind ward 1) is planned, '
+               'walls built, 169,-14 planned for a construction yard, the other plots open; ward 4 (165..168, -10..-7, behind ward 1) is planned, '
                'not built: its curtain and towers are drawn pale. Other chunks are open grass outside '
                'the walls.',
                'No walls and no gates between wards: the walls between joined wards are being taken '
                'down as the city grows; one curtain runs round all four wards, with its towers and the '
                'main gate (MG).',
-               'Ward 1: the food farm is on 166..168, -11 and the Nether portal hall on 165,-11, so the '
-               'armory and the barracks of the earlier plan are not placed. The animal pen on '
-               '165,-12..-13 is unconfirmed. The tavern on 167,-13 (the small bank\'s plot) is still '
-               'planned; the plot is free for now.',
+               'Ward 1 is full: the food farm is on 166..168, -11, the Nether portal hall on 165,-11, '
+               'the animal pens (chickens and cows) on 165,-12..-13 and the tavern on 167,-13, so the '
+               'armory and the barracks of the earlier plan are not placed.',
                'Not placed: the logging ward (its proposal stays on its own page) and the old ward 4 farm '
                'offshoot east of ward 1 (expansion pen, animal pens, apiary, windmill, 3 x 2 farm field).'],
     ),
