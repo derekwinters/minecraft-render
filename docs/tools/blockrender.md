@@ -118,26 +118,31 @@ from blockrender import World, render, iso, ortho, L, Style
 | `compass={'+x': 'E', '-z': 'N'}` | a small direction rose |
 | `guides=[((x, y, z), (x, y, z)), ...]` | dashed lines between world points, for example chunk or plot edges |
 | `overlay=fn` | calls `fn(canvas, to_canvas)` before the labels are drawn; `to_canvas((x, y, z))` gives a world point's canvas pixel, so a scene can draw its own marks at world points with Pillow |
-| `min_long_side=1800` / `scale=` | the canvas auto-fits its content (below); the drawing's long side is about `min_long_side` px unless `scale` fixes pixels per block |
+| `min_long_side=1800` / `scale=` | the canvas auto-fits its content (below); its long side is about `min_long_side` px unless `scale` fixes pixels per block |
 | `style=Style(...)` | glow strength, edge ambient occlusion (`ao`, off by default), sky light (`sky`, off by default; below), outline darkness, margins, label font size |
 | `light_world=` | with sky light on, the world that is lit (default: the one drawn, after `clip`); pass the whole build to keep its lighting in a close-up of a part |
 
-**Canvas.** The canvas is fitted to its content: the drawing (cut to what
-it draws, its glow and its label points, with `CROP_PAD` 8 px round it),
-its ruler, and a label column at each side that has labels, `COL_GAP`
-(64 px) from the drawing or its ruler. The title and the note wrap to that
-width, never narrower than `MIN_TEXT_W` (1100 px), so a long title or note
-makes the text block taller, not the canvas wider; only a drawing narrower
-than that gets a wider canvas, and then the content is centred under the
-text. `Style.margin` (32 px) goes round everything. The automatic scale is
-fitted with the room the earlier, looser layout used (`FIT_COL_GAP`,
-`FIT_MARGIN`), so a drawing keeps its pixels per block. A render whose
-earlier, looser canvas met `MIN_CANVAS_LONG` (1600 px) on its long side
-does not fall under it: a tighter canvas that would (only a fixed `scale`
-makes one) is widened, or heightened, to it with the content centred. A
-picture that was smaller already (a small build at a small fixed scale)
-is not padded, and neither is one written under an `_`-named folder (an
-intermediate tile); `render(..., min_canvas=px)` sets the floor itself.
+**Canvas.** Pictures are judged at the size the docs site shows them: a
+hero render is about 690 CSS px wide on a laptop, so a canvas much wider
+than its drawing makes the drawing and its labels too small to read
+without zooming. The canvas is fitted to its content: the drawing (cut to
+what it draws, its glow and its label points, with `CROP_PAD` 8 px round
+it), its ruler, and a label column at each side that has labels,
+`COL_GAP` (36 px) from the drawing or its ruler. The title and the note
+wrap to that width, never narrower than `MIN_TEXT_W` (600 px), so a long
+title or note makes the text block taller, not the canvas wider; a
+narrower drawing is centred under them. `Style.margin` (32 px) goes round
+everything. No canvas is padded with empty background.
+
+With an automatic scale the picture's long side is about `min_long_side`
+(1800 px by default, never more than 4% over it): the drawing is drawn as
+big as the labels, ruler and margins leave room for, so it takes most of
+the width. A fixed `scale` is kept, except that a render the earlier,
+looser layout made at least `MIN_CANVAS_LONG` (1600 px) long, and the
+tighter one would make shorter, is drawn at a bigger scale to reach it. A
+small build at a small fixed scale stays small, and a picture written
+under an `_`-named folder (an intermediate tile) is never rescaled;
+`render(..., min_canvas=px)` sets that long side itself.
 `wrap_text(text, font, width)` is the wrapping helper, for scenes that lay
 out their own sheets; Mason's sheets wrap their titles with it the same way
 (the views centred under a title that still needs more room).
@@ -163,7 +168,9 @@ labels=[L('Door', (3, 1, 0)), L('Chimney', (5, 9, 2), side='right')]
 `L(text, (x, y, z), side='auto' | 'left' | 'right')` anchors a label to a 3D
 world point. Labels are white rounded boxes stacked in a column at the side
 of the picture, `COL_GAP` from it, without overlapping, with a leader line
-to the point. Never
+to the point. A label's text wraps to lines no wider than `LABEL_MAX_W`
+(320 px), in one box of several lines, so a long label makes its column
+taller, not wider. Never
 place labels by hand in pixel coordinates.
 
 - `side='auto'` puts a label in the column on the side its point falls;

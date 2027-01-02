@@ -1296,5 +1296,7 @@ def long_side(world, v, labs):
               span(2) if corner in ('left', 'right') else span(0))
     if across <= WIDE:
         return base
-    cols = 18 * sum(max([len(lb.text) for lb in labs if lb.side == side] or [0]) for side in ('left', 'right'))
+    from ..render import COL_GAP, LABEL_MAX_W                 # a column: one wrapped label box at most
+    cols = sum(min(18 * max([len(lb.text) for lb in labs if lb.side == side] or [0]), LABEL_MAX_W + 24 + COL_GAP)
+               for side in ('left', 'right'))
     return int(min(LONGEST, max(base, cols + PX_WIDE * across)))
