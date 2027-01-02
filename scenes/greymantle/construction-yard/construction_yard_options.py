@@ -100,10 +100,16 @@ SPINE = (7, 8)            # the back-to-back storage spine
 SPINE_Z = (4, 9)          # chest run of the spine
 PAV_CRANE = (13, 10)      # crane mast on the west strip beside ward 1's tower, jib south
 
-# items and their frame icons (icons are the nearest the palette has; labels name them)
-GROUPS_E1 = [('Chains', 'lead'), ('Iron bars, gates, doors', 'iron_ingot'),
-             ('Lanterns and lights', 'glowstone'), ('Item frames, signs', 'leather'),
-             ('Spare chests and barrels', 'oak_planks')]
+# Storage groups (USER, revision 2): a few broad shared groups rather than one per item,
+# with a small visual cue by each where it fits. Frame icons are the nearest the palette has.
+METAL = ('Metalwork: chains, bars, gates, doors', 'iron_ingot')
+LIGHT = ('Lighting', 'glowstone')
+CONTAIN = ('Containers and frames: chests, barrels, item frames, signs', 'oak_planks')
+LADDER = ('Ladders and scaffolding', 'spruce_planks')
+COPPER = ('Copper golem supplies: copper blocks, pumpkins, shears', 'copper_ingot')
+MISC = ('Misc / current job', 'paper')
+# option 1's east wall, south to north: (group, first z, last z), chests 2 high at x 2
+E1_RUN = [(CONTAIN, 3, 6), (METAL, 7, 10), (LIGHT, 11, 12)]
 
 
 # ---------------------------------------------------------------- helpers
@@ -269,63 +275,74 @@ def build_opt1():
         if w.get(x, BEAM_Y, z) and w.get(x, BEAM_Y, z).name == POST:
             for y in range(BEAM_Y + 1, roof_bottom(hh)):
                 w.put(x, y, z, FENCE)
-    # east wing: the chest wall, 2 high, 5 groups of 2 doubles (z 3..12)
-    for i, (_, icon) in enumerate(GROUPS_E1):
-        for z in (3 + 2 * i, 4 + 2 * i):
+    # east wing: the chest wall, 2 high (containers, metalwork, lighting, south to north)
+    for (_, icon), za, zb in E1_RUN:
+        for z in range(za, zb + 1):
             for y in (0, 1):
                 chest(w, e0, y, z, '+x', icon)
-    # north wing along the wall, z 13: misc bits, crafting table, stonecutter, copper corner
+    # cues: barrels by the containers, chains hanging from the roof over the metalwork,
+    # a lantern standing on the lighting chests (non-full blocks: the chests still open)
+    w.put(e1, 0, 3, 'barrel'); w.put(e1, 1, 3, 'barrel'); w.put(e1, 0, 4, 'barrel')   # on the post line
+    w.fill(e0, 2, 8, e0, roof_bottom(hh_east(e0)) - 1, 8, 'chain')
+    w.put(e0, 2, 11, 'lantern')
+    # north wing along the wall, z 13: ladders and scaffolding with a ladder on the wall beside
+    # them, crafting table, stonecutter, copper golem supplies
     for x in (3, 4):
         for y in (0, 1):
-            chest(w, x, y, n1, '-z', 'spruce_planks')
+            chest(w, x, y, n1, '-z', LADDER[1])
+    w.fill(5, 0, n1, 5, 4, n1, 'ladder', wall='+z')
     w.put(6, 0, n1, 'crafting_table')
     w.put(7, 0, n1, 'stonecutter', axis='x')
-    for x in (8, 9):
+    for x in (8, 9, 10, 11):
         for y in (0, 1):
-            chest(w, x, y, n1, '-z', 'copper_ingot')
-    for x in (10, 11):
-        chest(w, x, 0, n1, '-z', 'pumpkin_seeds')
-        chest(w, x, 1, n1, '-z', 'shears')
-    w.put(9, 2, n1, 'carved_pumpkin', facing='-z')     # a sample on top, as a sign
-    w.put(8, 2, n1, 'copper_block')
-    # current job chest by the yard, on the north wing's post line
-    chest(w, 10, 0, n0, '-z', 'paper')
+            chest(w, x, y, n1, '-z', COPPER[1])
+    # cues by the copper corner: a carved pumpkin on the floor and a copper golem in the yard
+    # corner (the pumpkin stands on stone, not on a copper block, so no golem is made)
+    w.put(N_WING_X1, 0, n1 - 1, 'carved_pumpkin', facing='-z')
+    w.put(12, 0, n0 + 1, 'copper_golem', facing='-z')
+    # misc / current job: one double by the yard on the post line, a lantern on it
+    for x in (9, 10):
+        chest(w, x, 0, n0, '-z', MISC[1])
     w.put(10, 1, n0, 'lantern')
     # hanging lanterns under the tie beams
     for x, z in ((3, 6), (3, 10), (8, 12), (11, 12)):
         w.put(x, BEAM_Y - 1, z, 'lantern', hanging=True)
     # yard: crane and scaffolding stack
     jib = crane(w, (11, 7), '-z', 4) if CRANE else None
-    scaffold(w, [(7, 2, 4), (8, 2, 3), (7, 3, 2)])
+    scaffold(w, [(9, 2, 4), (10, 2, 3), (9, 3, 2)])
     return w, jib, cells
 
 
 def labels_opt1(view, jib):
+    n = lambda g, k: f'{g[0]} ({k} double{"s" if k > 1 else ""})'   # noqa: E731
     Ls = []
     if view == 'iso':
         Ls += [
             L('Curtain walk at g+7 (Y 100), rail to g+9.5', (5.5, WALK_TOP, 15.5), 'right'),
             L('Ward 1 NE corner tower (stays)', (12, 9, 14), 'left'),
-            L('East wing: 20 chests, 2 high, a frame on each', (3, 1.5, 4.5), 'right'),
-            L('North wing: workshop and copper golem corner', (9.5, 1.5, 12.9), 'left'),
-            L('Current job chest', (10.5, 0.5, 10), 'left'),
+            L('East wing: containers, metalwork, lighting; 20 chests, 2 high', (3, 1.5, 5.5), 'right'),
+            L('Barrels by the containers chests', (5.5, 1.5, 3.5), 'right'),
+            L('North wing: ladders and scaffolding, workshop, copper golem supplies', (9.5, 1.5, 12.9), 'left'),
+            L('Copper golem by the supplies', (12.5, 1, 11.5), 'left'),
+            L('Misc / current job chest', (10, 0.5, 10), 'left'),
             L('Lean-to roof, top g+6.5: half a block under the walk', (3.5, 6, 5.5), 'right'),
-            L('Scaffolding stack', (7.5, 3, 2.5), 'right'),
-            L('Open yard, 8 x 8 (gravel)', (10.5, 0, 3.5), 'left'),
+            L('Scaffolding stack', (9.5, 3, 2.5), 'left'),
         ]
         if jib:
-            Ls.append(L('Timber crane (CRANE toggle)', (11.5, 8.5, 5.5), 'left'))
+            Ls.append(L('Mini timber crane (CRANE toggle)', (11.5, 8.5, 5.5), 'left'))
     elif view == 'plan':
-        for i, (name, _) in enumerate(GROUPS_E1):
-            Ls.append(L(f'{name} (2 doubles)', (2.5, 2, 4 + 2 * i), 'right'))
         Ls += [
-            L('Misc bits: doors, trapdoors, buttons (2 doubles)', (4, 2, 13.5), 'right'),
-            L('Crafting table', (6.5, 1, 13.5), 'left'),
-            L('Stonecutter', (7.5, 0.6, 13.5), 'left'),
-            L('Copper blocks (2 doubles)', (9, 2, 13.5), 'left'),
-            L('Carved pumpkins below, shears above (2 doubles)', (11, 2, 13.5), 'left'),
-            L('Current job chest (single)', (10.5, 1, 10.5), 'left'),
-            L('Scaffolding stack', (7.5, 2, 2.5), 'left'),
+            L(n(CONTAIN, 4), (2.5, 2, 5), 'right'),
+            L('Barrels: cue for containers', (5.5, 2, 3.5), 'right'),
+            L(n(METAL, 4) + ', chains hanging over them', (2.5, 2, 9), 'right'),
+            L(n(LIGHT, 2) + ', a lantern on top', (2.5, 2, 12), 'right'),
+            L(n(LADDER, 2), (4, 2, 13.5), 'right'),
+            L('Ladder on the wall', (5.5, 1, 13.9), 'right'),
+            L('Crafting table and stonecutter', (7, 1, 13.5), 'left'),
+            L(n(COPPER, 4), (10, 2, 13.5), 'left'),
+            L('Carved pumpkin and copper golem (cues)', (11.5, 1, 12.5), 'left'),
+            L(n(MISC, 1), (10, 1, 10.5), 'left'),
+            L('Scaffolding stack', (9.5, 2, 2.5), 'left'),
             L('Ward 1 NE corner tower', (16, 2, 16), 'left'),
             L('Ward 1 east curtain (coming down)', (16, 0, 6), 'left'),
         ]
@@ -381,58 +398,65 @@ def build_opt3():
     w.put(a, 0, 3, 'stonecutter', axis='z')
     w.put(b, 0, 3, 'barrel')
     w.put(b, 1, 2, 'lantern')
-    # the spine: x 7 faces east (-x), x 8 faces west (+x), z 4..9, 2 high
-    east = [('lead', 'Chains'), ('iron_ingot', 'Iron bars, gates, doors'),
-            ('glowstone', 'Lanterns and lights')]
-    west = [('leather', 'Item frames, signs'), ('oak_planks', 'Spare chests and barrels'),
-            ('spruce_planks', 'Misc bits: doors, trapdoors, buttons')]
+    # the spine: x 7 faces east (-x), x 8 faces west (+x), z 4..9, 2 high; (group, icon) per pair
+    east = [METAL, METAL, LIGHT]
+    west = [CONTAIN, CONTAIN, LADDER]
     for i in range(3):
         for z in (SPINE_Z[0] + 2 * i, SPINE_Z[0] + 2 * i + 1):
             for y in (0, 1):
-                chest(w, a, y, z, '-x', east[i][0])
-                chest(w, b, y, z, '+x', west[i][0])
-    # back end: copper golem corner (copper blocks below, carved pumpkins and shears above)
+                chest(w, a, y, z, '-x', east[i][1])
+                chest(w, b, y, z, '+x', west[i][1])
+    # back end: copper golem supplies
     for x in (a, b):
-        chest(w, x, 0, 10, '+z', 'copper_ingot')
-        chest(w, x, 1, 10, '+z', 'pumpkin_seeds' if x == a else 'shears')
-    w.put(a, 2, 10, 'copper_block')
-    w.put(b, 2, 10, 'carved_pumpkin', facing='+z')
+        for y in (0, 1):
+            chest(w, x, y, 10, '+z', COPPER[1])
+    # cues: chains under the middle tie beam by the metalwork, a lantern on the lighting
+    # chests, barrels on the west post line by the containers, a ladder on a post and the
+    # scaffolding stack by the ladders chests, a carved pumpkin and a golem by the copper
+    w.put(a - 1, BEAM_Y - 1, PAV_POSTS_Z[1], 'chain')
+    w.put(a, 2, SPINE_Z[1], 'lantern')
+    px = PAV_POSTS_X[1]
+    w.put(px, 0, 4, 'barrel'); w.put(px, 1, 4, 'barrel'); w.put(px, 0, 5, 'barrel')
+    w.fill(px + 1, 0, PAV_POSTS_Z[1], px + 1, BEAM_Y, PAV_POSTS_Z[1], 'ladder', wall='-x')
+    w.put(b + 1, 0, 11, 'carved_pumpkin', facing='+z')
+    w.put(a - 1, 0, 11, 'copper_golem', facing='+z')
     for x, z in ((5, 6), (10, 6), (5, 10), (10, 10)):
         w.put(x, BEAM_Y - 1, z, 'lantern', hanging=True)
     jib = crane(w, PAV_CRANE, '-z', 4) if CRANE else None
-    scaffold(w, [(2, 13, 4), (3, 13, 3), (2, 12, 2)])
+    scaffold(w, [(px + 1, 8, 3), (px + 1, 9, 2)])
     return w, jib, (east, west)
 
 
 def labels_opt3(view, jib, groups):
-    east, west = groups
+    n = lambda g, k: f'{g[0]} ({k} double{"s" if k > 1 else ""})'   # noqa: E731
     Ls = []
     if view == 'iso':
         Ls += [
             L('Curtain walk at g+7 (Y 100), rail to g+9.5', (4.5, WALK_TOP, 15.5), 'right'),
             L('Ward 1 NE corner tower (stays)', (12, 9, 14), 'left'),
             L('Storage spine: 24 chests back to back, 2 high', (9, 1.5, 5), 'right'),
-            L('Current job chest and crafting table', (7.5, 0.5, 1.9), 'right'),
-            L('Copper golem corner at the back of the spine', (8, 2.5, 10.5), 'left'),
+            L('Misc / current job chest and crafting table', (7.5, 0.5, 1.9), 'right'),
+            L('Ladder on a post by the ladders and scaffolding chests', (12.5, 1.5, 6.5), 'left'),
+            L('Barrels by the containers chests', (11.5, 1.5, 4.5), 'left'),
             L('Gable roof, top g+6.5: half a block under the walk', (5.5, 6, 3), 'right'),
-            L('Scaffolding stack in the wall corner', (2.5, 4, 13), 'right'),
-            L('Open on all four sides', (12.5, 0, 5), 'left'),
+            L('Open on all four sides', (3.5, 0, 1.5), 'right'),
         ]
         if jib:
-            Ls.append(L('Timber crane (CRANE toggle)', (PAV_CRANE[0] + .5, 8.5, PAV_CRANE[1] - 2), 'left'))
+            Ls.append(L('Mini timber crane (CRANE toggle)', (PAV_CRANE[0] + .5, 8.5, PAV_CRANE[1] - 2), 'left'))
     elif view == 'plan':
-        for i in range(3):
-            Ls.append(L(f'{east[i][1]} (2 doubles)', (7, 2, 5 + 2 * i), 'right'))
-            Ls.append(L(f'{west[i][1]} (2 doubles)', (9, 2, 5 + 2 * i), 'left'))
         Ls += [
-            L('Current job chest (single)', (7.5, 1, 2.5), 'right'),
-            L('Crafting table', (8.5, 1, 2.5), 'left'),
-            L('Stonecutter', (7.5, 0.6, 3.5), 'right'),
-            L('Barrel: small parts', (8.5, 1, 3.5), 'left'),
-            L('Copper blocks below, pumpkins and shears above (2 doubles)', (8, 2, 11), 'left'),
-            L('Scaffolding stack', (2.5, 2, 13.5), 'right'),
+            L(n(METAL, 4) + ', a chain under the beam', (7, 2, 6), 'right'),
+            L(n(LIGHT, 2) + ', a lantern on top', (7, 2, 9), 'right'),
+            L(n(CONTAIN, 4), (9, 2, 6), 'left'),
+            L('Barrels: cue for containers', (11.5, 2, 4.5), 'left'),
+            L(n(LADDER, 2), (9, 2, 9), 'left'),
+            L('Ladder on the post, scaffolding stack', (12.5, 2, 7.5), 'left'),
+            L(n(COPPER, 2), (7.5, 2, 11), 'right'),
+            L('Carved pumpkin and copper golem (cues)', (6.5, 1, 11.5), 'right'),
+            L('Misc / current job chest (single)', (7.5, 1, 2.5), 'right'),
+            L('Crafting table, stonecutter, barrel', (8.5, 1, 3), 'left'),
             L('Ward 1 NE corner tower', (16, 2, 16), 'left'),
-            L('Ward 1 east curtain (coming down)', (16, 0, 4), 'left'),
+            L('Ward 1 east curtain (coming down)', (16, 0, 3), 'left'),
         ]
         if jib:
             Ls.append(L('Crane mast', (PAV_CRANE[0] + .5, 2, PAV_CRANE[1] + .5), 'left'))
@@ -509,7 +533,7 @@ def main():
     p1 = views('opt1', 'Option 1: L-shaped shed round a yard', w1,
                lambda v: labels_opt1(v, jib1),
                f'PROPOSAL. Open-fronted lean-to along the north and east curtain, {n1} chests '
-               f'(16 doubles and the current job chest), roof top g+{top1:g}, under the walk at g+7. '
+               f'(17 doubles: the misc / current job double by the yard included), roof top g+{top1:g}, under the walk at g+7. '
                'The crane is one toggle (CRANE).')
     w3, jib3, groups = build_opt3()
     top3 = max(hh_pav(x) for x in range(PAV_X[0], PAV_X[1] + 1)) / 2
